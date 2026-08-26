@@ -6,8 +6,6 @@ import {
     onCatDragStart, onCatDragOver, onCatDrop,
     onFavDragStart, onFavDragOver, onFavDrop
 } from "./dragdrop.js";
-import { onSwipeStart, onSwipeMove, onSwipeEnd } from "./swipe.js";
-
 //
 // DOM ELEMENTE CACHEN
 //
@@ -64,14 +62,54 @@ function setupItemActionPanel() {
         btn.addEventListener("click", () => changeActiveItemCount(btn.dataset.step === "plus" ? 1 : -1));
     });
 
+    const commitItemCount = () => {
+        if (!activeItemAction?.item) return;
+
+        const parsed = parseInt(els.itemActionCount.value, 10);
+        const nextValue = Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
+
+        activeItemAction.item.count = nextValue;
+        els.itemActionCount.value = String(nextValue);
+        saveLists();
+        renderList();
+    };
+
+    els.itemActionCount?.addEventListener("input", () => {
+        if (!activeItemAction?.item) return;
+
+        const parsed = parseInt(els.itemActionCount.value, 10);
+        if (Number.isFinite(parsed) && parsed >= 1) {
+            activeItemAction.item.count = parsed;
+            saveLists();
+            renderList();
+        }
+    });
+
+    els.itemActionCount?.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            commitItemCount();
+        }
+    });
+
+    els.itemActionCount?.addEventListener("blur", commitItemCount);
+
     els.itemActionUnit?.addEventListener("change", () => {
-        if (!activeItemAction) return;
+        if (!activeItemAction?.item) return;
         activeItemAction.item.unit = els.itemActionUnit.value;
         saveLists();
         renderList();
+        renderItemActionPanel();
     });
 
     els.itemActionMoveBtn?.addEventListener("click", moveActiveItemToList);
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && els.itemActionPanel?.classList.contains("show")) {
+            event.preventDefault();
+            closeItemActionPanel();
+        }
+    });
 
     els.itemActionBackdrop.dataset.bound = "true";
 }
@@ -80,16 +118,26 @@ function renderItemActionPanel() {
     if (!activeItemAction || !els.itemActionPanel) return;
 
     const { item } = activeItemAction;
-    const unit = item.unit || "Stück";
+    if (!item) {
+        closeItemActionPanel();
+        return;
+    }
 
-    els.itemActionTitle.textContent = item.text;
-    els.itemActionCount.textContent = item.count || 1;
+    const unit = item.unit || "Stück";
+    const safeCount = Number(item.count) || 1;
+    item.count = safeCount;
+
+    els.itemActionTitle.textContent = item.text || "Artikel";
+    if (els.itemActionCount) {
+        els.itemActionCount.value = String(safeCount);
+    }
 
     if (els.itemActionUnit) {
         const units = ["Stück", "kg", "g", "l", "ml", "Packung", "Flasche", "Dose", "Bund", "Kasten", "Beutel"];
         els.itemActionUnit.innerHTML = units
             .map(u => `<option value="${u}" ${u === unit ? "selected" : ""}>${u}</option>`)
             .join("");
+        els.itemActionUnit.value = unit;
     }
 
     if (els.itemActionList) {
@@ -117,13 +165,13 @@ function closeItemActionPanel() {
 }
 
 function changeActiveItemCount(delta) {
-    if (!activeItemAction) return;
+    if (!activeItemAction?.item) return;
 
     const item = activeItemAction.item;
-    item.count = Math.max(1, (item.count || 1) + delta);
+    item.count = Math.max(1, (Number(item.count) || 1) + delta);
     saveLists();
     renderList();
-    if (els.itemActionCount) els.itemActionCount.textContent = item.count || 1;
+    if (els.itemActionCount) els.itemActionCount.value = String(item.count || 1);
 }
 
 function moveActiveItemToList() {
@@ -300,10 +348,6 @@ export function renderList() {
             event.stopPropagation();
             openItemActionPanel(item, index);
         });
-
-        li.addEventListener("touchstart", onSwipeStart);
-        li.addEventListener("touchmove", e => onSwipeMove(e, item, index));
-        li.addEventListener("touchend", onSwipeEnd);
     });
 }
 

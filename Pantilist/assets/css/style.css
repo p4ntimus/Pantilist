@@ -15,24 +15,25 @@ body {
     margin: 0;
     min-height: 100vh;
     font-family: "Inter", sans-serif;
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.42;
     letter-spacing: 0.1px;
     color: #2f2437;
     background: #f9f1f8;
+    -webkit-tap-highlight-color: transparent;
 }
 
 main {
     max-width: 760px;
     margin: 0 auto;
-    padding: 12px 10px 72px;
+    padding: 12px 12px 88px;
 }
 
 /* Cards */
 .card {
-    border-radius: 14px;
-    padding: 12px;
-    margin-bottom: 10px;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
 }
 
 .app-header {
@@ -157,14 +158,14 @@ main {
     max-width: 280px;
     padding: 10px 12px;
     border-radius: 14px;
-    height: 44px;
+    height: 48px;
 }
 
 .add-list-btn,
 .settings-btn {
-    width: 44px;
-    min-width: 44px;
-    height: 44px;
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
     border-radius: 14px;
     padding: 0;
 }
@@ -242,7 +243,8 @@ main {
 .input-row input {
     flex: 1 1 auto;
     min-width: 0;
-    height: 40px;
+    height: 48px;
+    font-size: 1rem;
 }
 
 .search-section input {
@@ -264,12 +266,13 @@ main {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    width: 100%;
 }
 
 .item-main {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     flex: 1;
     min-width: 0;
 }
@@ -278,15 +281,16 @@ main {
     flex: 1;
     min-width: 0;
     word-break: break-word;
+    font-size: 0.98rem;
 }
 
 .item-action-btn {
     border: none;
     background: rgba(255,255,255,0.78);
     color: var(--text);
-    min-width: 42px;
-    height: 42px;
-    border-radius: 12px;
+    min-width: 48px;
+    height: 48px;
+    border-radius: 14px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -325,7 +329,7 @@ main {
     color: var(--text, #2f2437);
     border-radius: 24px 24px 0 0;
     box-shadow: 0 -12px 40px rgba(0,0,0,0.2);
-    padding: 14px 16px 24px;
+    padding: 16px 16px 22px;
     transform: translateY(110%);
     transition: transform 0.25s ease;
     z-index: 1600;
@@ -372,12 +376,12 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: 10px;
 }
 
 .item-action-step {
-    width: 44px;
-    height: 44px;
+    width: 48px;
+    height: 48px;
     border: none;
     border-radius: 14px;
     background: var(--btn-bg, #7c5cff);
@@ -387,10 +391,27 @@ main {
 }
 
 .item-action-count {
-    min-width: 44px;
+    width: 96px;
+    min-width: 96px;
     text-align: center;
     font-size: 1.1rem;
     font-weight: 700;
+    border: 1px solid var(--input-border, #d8c7dc);
+    border-radius: 12px;
+    padding: 12px 8px;
+    background: var(--card, #fff);
+    color: var(--text, #2f2437);
+}
+
+.item-action-count::-webkit-outer-spin-button,
+.item-action-count::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.item-action-count {
+    appearance: textfield;
+    -moz-appearance: textfield;
 }
 
 .item-action-field {
@@ -401,21 +422,23 @@ main {
 }
 
 .item-action-field select {
-    padding: 10px 12px;
+    padding: 12px 12px;
     border-radius: 12px;
     border: 1px solid var(--input-border, #d8c7dc);
     background: var(--card, #fff);
     color: var(--text, #2f2437);
+    min-height: 48px;
 }
 
 .item-action-move-btn {
     border: none;
     border-radius: 14px;
-    padding: 12px 14px;
+    padding: 14px 16px;
     background: var(--btn-bg, #7c5cff);
     color: var(--btn-text, #fff);
     font-size: 1rem;
     cursor: pointer;
+    min-height: 48px;
 }
 
 body.panel-open {
@@ -489,14 +512,15 @@ section.favorites-section .favorites-buttons,
 /* List Items */
 #list li {
     list-style: none;
-    padding: 10px 12px;
+    padding: 12px 12px;
     margin-bottom: 10px;
-    border-radius: 12px;
+    border-radius: 14px;
     display: flex;
     align-items: center;
     gap: 8px;
     transition: 0.2s;
     background: transparent !important;
+    min-height: 58px;
     /* KEIN background, KEIN border-left → Kategorie-Farbe gewinnt */
 }
 
@@ -624,7 +648,7 @@ button:active {
     font-weight: 700;
 }
 
-//.settings-panel .form-row {
+.settings-panel .form-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -639,8 +663,8 @@ button:active {
     margin: 0;
 }
 
-//.settings-panel //.form-row select,
-//.settings-panel //.form-row input {
+.settings-panel .form-row select,
+.settings-panel .form-row input {
     flex: 1 1 240px;
     max-width: 100%;
 }

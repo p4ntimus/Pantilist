@@ -86,17 +86,33 @@ export function filterList() {
 }
 
 //
-// SORTIEREN (offen oben, erledigt unten, GLOBAL)
+// SORTIEREN (offen oben, erledigt unten, dann nach Kategorie, GLOBAL)
 //
 export function sortCurrentList() {
     const list = state.lists[state.activeList];
     const items = list.items || [];
 
+    const getCategoryOrder = item => {
+        const categories = list.categories || [];
+        const index = categories.indexOf(item.category);
+        return index >= 0 ? index : Number.MAX_SAFE_INTEGER;
+    };
+
     const open = items.filter(i => !i.done);
     const done = items.filter(i => i.done);
 
-    open.sort((a, b) => a.text.localeCompare(b.text));
-    done.sort((a, b) => a.text.localeCompare(b.text));
+    const sortItems = arr => arr.sort((a, b) => {
+        const categoryDiff = getCategoryOrder(a) - getCategoryOrder(b);
+        if (categoryDiff !== 0) return categoryDiff;
+
+        const textDiff = (a.text || "").localeCompare(b.text || "", undefined, { sensitivity: "base" });
+        if (textDiff !== 0) return textDiff;
+
+        return (a.count || 1) - (b.count || 1);
+    });
+
+    sortItems(open);
+    sortItems(done);
 
     list.items = [...open, ...done];
 }
