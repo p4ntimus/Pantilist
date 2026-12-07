@@ -42,7 +42,16 @@ window.addEventListener("DOMContentLoaded", () => {
     //
     // 1. Daten laden + Migration
     //
-    loadData();
+    if (!loadData()) {
+        const message = document.createElement("p");
+        message.setAttribute("role", "alert");
+        message.textContent = "Deine gespeicherten Listen konnten nicht sicher geladen werden. Die vorhandenen Daten wurden nicht absichtlich gelöscht. Bitte lösche keine Browserdaten und starte die App erneut, wenn der Speicher wieder verfügbar ist.";
+        document.querySelector("main").replaceChildren(message);
+        document.querySelectorAll("button, input, select").forEach(element => {
+            element.disabled = true;
+        });
+        return;
+    }
 
     //
     // 2. UI aufbauen
