@@ -15,6 +15,9 @@ const els = {
     itemInput: null,
     searchInput: null,
     favoritesMain: null,
+    shoppingCount: null,
+    shoppingProgress: null,
+    shoppingEmpty: null,
     favoritesEditor: null,
     categoryEditor: null,
     settingsPanel: null,
@@ -48,6 +51,9 @@ function cacheEls() {
     els.itemInput = document.getElementById("itemInput");
     els.searchInput = document.getElementById("searchInput");
     els.favoritesMain = document.getElementById("favoritesMain");
+    els.shoppingCount = document.getElementById("shoppingCount");
+    els.shoppingProgress = document.getElementById("shoppingProgress");
+    els.shoppingEmpty = document.getElementById("shoppingEmpty");
     els.favoritesEditor = document.getElementById("favoritesEditor");
     els.categoryEditor = document.getElementById("categoryEditor");
     els.settingsPanel = document.getElementById("settingsPanel");
@@ -276,6 +282,7 @@ export function renderCategoryTabs() {
 
         btn.style.backgroundColor = color;
 
+        btn.setAttribute("aria-pressed", String(cat === state.activeCategory));
         if (cat === state.activeCategory) {
             btn.classList.add("active");
             btn.style.boxShadow = "0 0 0 3px rgba(0,0,0,0.15)";
@@ -297,69 +304,55 @@ export function renderCategoryTabs() {
 export function renderList() {
     const listEl = els.list;
     if (!listEl) return;
-
     const list = state.lists[state.activeList];
     const items = list.items || [];
-    const metaAll = list.categoryMeta || {};
-
-    const html = items
-        .map((item, index) => {
-            const text = item.count > 1 
-                ? `${item.text} (${item.count}×)` 
-                : item.text;
-
-            const doneClass = item.done ? "done" : "";
-
-            const meta = metaAll[item.category] || {};
-            const color = safeColor(meta.color);
-            const emoji = meta.emoji || "";
-            const style = `style="border-left: 10px solid ${color}; --item-bg: ${color}ee; background: ${color}ee;"`;
-            
-
-
-            const unit = item.unit || "Stück";
-            const unitSuffix = unit && unit !== "Stück" ? ` · ${unit}` : "";
-            const displayText = item.count > 1 ? `${item.text} (${item.count}×${unitSuffix})` : `${item.text}${unitSuffix}`;
-
-            return `
-                <li class="${doneClass}" data-index="${index}" ${style.trim()}>
-                    <div class="item-row">
-                        <div class="item-main">
-                            ${emoji ? `<span class="item-emoji">${escapeHTML(emoji)}</span>` : ""}
-                            <span class="item-text">${escapeHTML(displayText)}</span>
-                        </div>
-                        <button class="item-action-btn" type="button" data-index="${index}" aria-label="Artikelaktionen öffnen">
-                            <span class="item-action-btn__box">⋯</span>
-                        </button>
-                    </div>
-                </li>
-                ${((index + 1) % 5 === 0) ? `<div class="ad-inline">Hier könnte Werbung sein.</div>` : ""}
-            `;
-        })
-        .join("");
-
-    listEl.innerHTML = html;
-
-    listEl.querySelectorAll("li").forEach((li, index) => {
+    const doneCount = items.filter(item => item.done).length;
+    if (els.shoppingCount) els.shoppingCount.textContent = doneCount + " von " + items.length + " erledigt";
+    if (els.shoppingProgress) { els.shoppingProgress.max = Math.max(1,items.length); els.shoppingProgress.value = doneCount; }
+    const clearButton = document.querySelector(".clear-done");
+    if (clearButton) clearButton.hidden = doneCount === 0;
+    const ordered = items.map((item,index)=>({item,index})).sort((a,b)=>
+        Number(a.item.done)-Number(b.item.done) || list.categories.indexOf(a.item.category)-list.categories.indexOf(b.item.category) ||
+        a.item.text.localeCompare(b.item.text,"de",{sensitivity:"base"}));
+    listEl.innerHTML = ordered.map(({item,index}) => {
+        const color = safeColor(list.categoryMeta?.[item.category]?.color);
+        const unit = item.unit || "Stück";
+        const quantity = item.count > 1 || unit !== "Stück" ? item.count + " " + unit : "";
+        return `<li class="${item.done ? "done" : ""}" data-index="${index}" style="--category-color:${color}">
+            <div class="item-row"><button class="item-check" type="button" role="checkbox" aria-checked="${item.done === true}" aria-label="${escapeHTML(item.text)}">
+                <span class="check-mark" aria-hidden="true">${item.done ? "✓" : ""}</span>
+                <span class="item-main"><span class="item-text">${escapeHTML(item.text)}</span><span class="item-category">${escapeHTML(capitalize(item.category))}</span></span>
+                ${quantity ? `<span class="item-quantity">${escapeHTML(quantity)}</span>` : ""}
+            </button><button class="item-action-btn" type="button" aria-label="Artikelaktionen öffnen" data-index="${index}">⋯</button></div>
+        </li>`;
+    }).join("");
+    listEl.querySelectorAll("li[data-index]").forEach(li => {
+        const index = Number(li.dataset.index);
         const item = items[index];
-
-        li.onclick = event => {
-            if (event.target.closest(".item-action-btn")) {
-                event.stopPropagation();
-                openItemActionPanel(item, index);
-                return;
-            }
-
+        li.querySelector(".item-check").onclick = () => {
             item.done = !item.done;
             saveLists();
             renderList();
+            listEl.querySelector('li[data-index="' + index + '"] .item-check')?.focus({preventScroll:true});
         };
-
-        li.querySelector(".item-action-btn")?.addEventListener("click", event => {
-            event.stopPropagation();
-            openItemActionPanel(item, index);
-        });
+        li.querySelector(".item-action-btn").onclick = () => openItemActionPanel(item,index);
     });
+    applyShoppingFilter();
+}
+
+export function applyShoppingFilter() {
+    if (!els.list) return;
+    const query = (els.searchInput?.value || "").trim().toLocaleLowerCase("de-DE");
+    const rows = [...els.list.querySelectorAll("li[data-index]")];
+    let visible = 0;
+    for (const row of rows) {
+        row.hidden = !row.textContent.toLocaleLowerCase("de-DE").includes(query);
+        if (!row.hidden) visible++;
+    }
+    if (els.shoppingEmpty) {
+        els.shoppingEmpty.hidden = visible > 0;
+        els.shoppingEmpty.textContent = rows.length ? "Keine passenden Artikel gefunden." : "Noch keine Artikel. Füge oben etwas hinzu.";
+    }
 }
 
 //
@@ -379,6 +372,8 @@ export function renderFavoritesMain() {
         return f;
     });
 
+    const section = container.closest(".favorites-section");
+    if (section) section.hidden = favs.length === 0;
     const meta = list.categoryMeta?.[state.activeCategory] || {};
     const favColor = safeColor(meta.color);
 

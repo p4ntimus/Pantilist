@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased – Foundation, Build 005
+## Unreleased – Shopping, Build 006
+
+- Kompakte mobile Hauptansicht, Eingabe im Mittelpunkt, Fortschritt und Abhakflächen.
+- Artikel nach offen/erledigt und Kategorien sortiert dargestellt; Suche bleibt beim Rendern aktiv, leere Favoriten ausgeblendet, keine Werbeplatzhalter.
+- Alle sechs Themes mit gemeinsamem Layout. Wieder hinzugefügte erledigte Stückartikel werden reaktiviert.
+
+## Foundation, Build 005 – 07.12.2026
 
 - Schutz vor doppelten Listennamen und reservierten Objektschlüsseln, sichere Kategorien- und Favoritenmigration.
 - Validierte Datenmigration mit Sicherung und Schreibsperre bei Ladefehlern.
@@ -11,4 +17,4 @@
 - Ungenutzte alte JavaScript- und CSS-Dateien entfernt. Root-Icons als Kompatibilitätsreserve beibehalten; aktive Icons liegen unter assets/img.
 - README und Entwicklungsregeln ergänzt.
 
-Status: Entwicklungsbranch, noch keine öffentliche Freigabe. Löschen von Listen ist endgültig; Export/Wiederherstellung bleiben geplant.
+Foundation wurde auf main übernommen. Löschen von Listen ist endgültig; Export/Wiederherstellung bleiben geplant.

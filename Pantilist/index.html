@@ -25,66 +25,30 @@
   <link id="theme-unicorn" rel="stylesheet" href="assets/css/themes/theme-unicorn.css" disabled>
   <link id="theme-coreblue" rel="stylesheet" href="assets/css/themes/theme-coreblue.css" disabled>
 
+  <link rel="stylesheet" href="assets/css/shopping.css">
 </head>
 
-<body class="size-normal">
+<body class="size-normal shopping-ui" data-theme="default">
 
-  <!-- HEADER -->
   <header class="app-header card">
-    <div class="header-left">
-      <select id="listSelect" class="list-select" aria-label="Liste auswählen"></select>
-      <button id="addListBtn" class="add-list-btn" aria-label="Neue Liste hinzufügen">+</button>
-    </div>
-    <div class="header-right">
-      <div class="title-row">
-        <h1>Pantilist</h1>
-        <button class="settings-btn icon-btn" aria-label="Einstellungen">⚙️</button>
-      </div>
-      <span class="subtitle">Dein smarter Einkaufshelfer</span>
-    </div>
+    <div class="shopping-brand"><h1>Pantilist</h1><button class="settings-btn icon-btn" aria-label="Einstellungen">⚙</button></div>
+    <div class="header-left"><select id="listSelect" class="list-select" aria-label="Liste auswählen"></select><button id="addListBtn" class="add-list-btn" aria-label="Neue Liste hinzufügen">+</button></div>
   </header>
-  <div class="app-build-bar">
-    <span id="appBuild">Foundation 05 · Build 005</span>
-    <button id="updateAppBtn" type="button" hidden>Update prüfen</button>
-    <span id="updateStatus" role="status" aria-live="polite"></span>
-  </div>
-    
-      
-    
-    
-
-
   <main>
-
-    <!-- KATEGORIEN (TABS) -->
-    <section class="category-tabs card">
-        <div id="categoryTabs" class="tabs-container"></div>
+    <section class="input-section card" aria-label="Artikel hinzufügen">
+      <div class="input-row"><input id="itemInput" type="text" placeholder="Was brauchst du?" aria-label="Artikel eingeben" autocomplete="off"><button class="add-btn" aria-label="Artikel hinzufügen">+</button></div>
+      <div class="category-tabs"><span class="shopping-label">Kategorie für neue Artikel</span><div id="categoryTabs" class="tabs-container"></div></div>
+      <div class="favorites-section"><span class="shopping-label">Favoriten</span><div id="favoritesMain" class="favorites-buttons"></div></div>
     </section>
-
-    <!-- FAVORITEN -->
-    <section class="favorites-section card">
-      <span class="favorites-label">Favoriten</span>
-      <div id="favoritesMain" class="favorites-buttons"></div>
-    </section>
-
-    <!-- EINGABE -->
-    <section class="input-section card">
-      <div class="input-row">
-        <input id="itemInput" placeholder="Artikel eingeben…">
-        <button class="add-btn">+</button>
-      </div>
-    </section>
-
-    <!-- SUCHE -->
-    <section class="search-section card">
-      <input id="searchInput" placeholder="Liste durchsuchen…">
-    </section>
-
-    <!-- LISTE -->
-    <section class="list-section card">
+    <section class="list-section card" aria-label="Einkaufsliste">
+      <div class="shopping-list-head"><h2>Einkauf</h2><span id="shoppingCount" role="status">0 von 0 erledigt</span></div>
+      <progress id="shoppingProgress" max="1" value="0" aria-label="Einkaufsfortschritt"></progress>
+      <details class="search-section"><summary>Liste durchsuchen</summary><input id="searchInput" type="search" placeholder="Artikel suchen…" aria-label="Liste durchsuchen"></details>
+      <p id="shoppingEmpty" class="shopping-empty">Noch keine Artikel. Füge oben etwas hinzu.</p>
       <ul id="list"></ul>
+      <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
     </section>
-
+    <div class="app-build-bar"><span id="appBuild">Shopping 01 · Build 006</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
   </main>
 
   <div id="itemActionBackdrop" class="item-action-backdrop" hidden></div>
@@ -116,8 +80,6 @@
     </div>
   </div>
 
-  <!-- FLOATING DELETE BUTTON -->
-  <button class="clear-done">Erledigte löschen</button>
 
   <!-- SETTINGS PANEL -->
   <div id="settingsPanel" class="settings-panel">

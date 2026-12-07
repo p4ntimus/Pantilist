@@ -164,6 +164,42 @@ try {
             assert.equal((await active(page)).items.length,1);
         } finally {await context.close();}
     });
+    await test("mobile: compact shopping screen, progress, search and completed items",async()=>fresh(async page=>{
+        await add(page,"Brot");
+        await add(page,"Milch");
+        assert.equal(await page.locator("#shoppingCount").innerText(),"0 von 2 erledigt");
+        assert.equal(await page.locator(".favorites-section").isVisible(),false);
+        assert.equal(await page.locator(".clear-done").isVisible(),false);
+        const item=page.locator(".item-check").filter({hasText:"Brot"});
+        const box=await item.boundingBox();
+        assert.ok(box.y+box.height<520,"first article must be visible early on mobile");
+        assert.ok(box.height>=44);
+        await item.click();
+        assert.equal(await page.locator("#shoppingCount").innerText(),"1 von 2 erledigt");
+        assert.equal(await page.locator("#list li").last().getAttribute("class"),"done");
+        await page.locator(".search-section summary").click();
+        await page.locator("#searchInput").fill("Milch");
+        assert.equal(await page.locator("#list li:visible").count(),1);
+        await add(page,"Apfel");
+        assert.equal(await page.locator("#list li:visible").count(),1);
+        await page.locator("#searchInput").fill("");
+        await page.locator(".clear-done").click();
+        assert.equal(await page.locator("#shoppingCount").innerText(),"0 von 2 erledigt");
+        assert.equal(await page.locator(".ad-inline").count(),0);
+    }));
+    await test("mobile: themes and header fit at 320px width",async()=>fresh(async page=>{
+        await page.setViewportSize({width:320,height:700});
+        await add(page,"Ein sehr langer Artikelname für den kleinen Bildschirm");
+        for(const theme of ["default","forest","diablo","blackfantasy","unicorn","coreblue"]){
+            await page.locator(".settings-btn").click();
+            await page.locator("#themeSelect").selectOption(theme);
+            await page.locator(".close-btn").click();
+            assert.equal(await page.locator("body").getAttribute("data-theme"),theme);
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"horizontal overflow in "+theme);
+            const left=await page.locator("#listSelect").boundingBox(), right=await page.locator("#addListBtn").boundingBox();
+            assert.ok(left.x+left.width<=right.x+1,"header overlap");
+        }
+    }));
     await test("mobile: literal HTML input stays text",async()=>fresh(async page=>{
         const text='<img src=x onerror="window.injected=true">';
         await add(page,text);

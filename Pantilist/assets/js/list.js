@@ -1,6 +1,6 @@
 import { state } from "./state.js";
 import { saveLists } from "./storage.js";
-import { renderList } from "./ui.js";
+import { renderList, applyShoppingFilter } from "./ui.js";
 
 //
 // ITEM HINZUFÜGEN (mit Stacking, GLOBAL)
@@ -20,11 +20,12 @@ export function addItem(textOverride = null) {
 
     // Stacking: gleiche Items in derselben Kategorie zusammenfassen
     const existing = list.items.find(
-        i => i.category === cat && i.text.toLowerCase() === text.toLowerCase()
+        i => i.category === cat && (i.unit || "Stück") === "Stück" && i.text.toLowerCase() === text.toLowerCase()
     );
 
     if (existing) {
-        existing.count = (existing.count || 1) + 1;
+        existing.count = (existing.done ? 0 : (existing.count || 1)) + 1;
+        existing.done = false;
         // Kategorie NICHT ändern – bleibt wie erstes Auftreten
     } else {
         list.items.push({
@@ -68,20 +69,7 @@ export function clearDone() {
 // SUCHE (bleibt gleich)
 //
 export function filterList() {
-    const input = document.getElementById("searchInput");
-    const list = document.getElementById("list");
-    if (!input || !list) return;
-
-    const query = input.value.toLowerCase();
-
-    list.querySelectorAll("li").forEach(li => {
-        const text = li.textContent.toLowerCase();
-        li.style.display = text.includes(query) ? "" : "none";
-    });
-
-    list.querySelectorAll(".ad-inline").forEach(ad => {
-        ad.style.display = query ? "none" : "";
-    });
+    applyShoppingFilter();
 }
 
 //

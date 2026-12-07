@@ -37,6 +37,7 @@ export function changeTheme() {
 
     const theme = select.value;
     state.theme = theme;
+    document.body.dataset.theme = theme;
 
     // Alle Themes deaktivieren
     const themes = ["default", "forest", "diablo", "blackfantasy", "unicorn", "coreblue"];
