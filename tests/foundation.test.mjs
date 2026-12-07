@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { state } from "../Pantilist/assets/js/state.js";
 import { loadData, saveLists } from "../Pantilist/assets/js/storage.js";
 import { deleteCategory, saveNewCategory } from "../Pantilist/assets/js/categories.js";
+import { escapeHTML, safeColor } from "../Pantilist/assets/js/ui.js";
 
 const key = "pantilist_lists_v2";
 const backup = key + "_backup_before_migration";
@@ -107,4 +108,16 @@ test("reserved category names are rejected", () => {
     saveNewCategory();
     assert.equal(alerts.length, 1);
     assert.equal(state.lists.default.categories.includes("__proto__"), false);
+});
+
+test("user text and quoted attributes are escaped", () => {
+    assert.equal(escapeHTML('<img src=x onerror="x"> & \'test\''), '&lt;img src=x onerror=&quot;x&quot;&gt; &amp; &#39;test&#39;');
+    assert.equal(escapeHTML("Äpfel & Milch"), "Äpfel &amp; Milch");
+    assert.equal(escapeHTML(null), "");
+});
+
+test("only six-digit hex colors can enter generated markup", () => {
+    assert.equal(safeColor("#12aBcF"), "#12aBcF");
+    assert.equal(safeColor('red" onclick="x'), "#ffd966");
+    assert.equal(safeColor("url(example)"), "#ffd966");
 });
