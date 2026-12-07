@@ -62,7 +62,18 @@ async function controlled(page) {
 try {
     await test("mobile: create, rename, reuse name, cancel deletion, delete, protect last list",async()=>fresh(async page=>{
         assert.match(await page.locator("#appBuild").innerText(),/Build 004/);
-        assert.match(await dialogClick(page,"#addListBtn","Standardliste"),/existiert bereits/);
+        const dialogs=[];
+        const handle = async dialog => {
+            dialogs.push(dialog.message());
+            if (dialog.type()==="prompt") await dialog.accept("Standardliste");
+            else await dialog.accept();
+        };
+        page.on("dialog",handle);
+        await page.locator("#addListBtn").click();
+        await page.waitForFunction(()=>document.querySelector("#listSelect").options.length===1);
+        assert.equal(dialogs.length,2);
+        assert.match(dialogs[1],/existiert bereits/);
+        page.off("dialog",handle);
         await dialogClick(page,"#addListBtn","Testliste");
         await add(page,"Kakao");
         const original=(await stored(page)).activeList;
