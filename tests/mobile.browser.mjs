@@ -227,6 +227,63 @@ try {
         assert.equal((await active(page)).history.length,0);
         assert.ok((await active(page)).items.some(i=>i.text==="Milch"));
     }));
+    await test("mobile: edit name, amount, unit, category and cancel changes",async()=>fresh(async page=>{
+        await add(page,"Brot");
+        await page.locator(".item-action-btn").click();
+        await page.locator("#itemActionName").fill("Roggenbrot");
+        await page.locator("#itemActionCount").fill("1.5");
+        await page.locator("#itemActionUnit").selectOption("kg");
+        await page.locator("#itemActionCategory").selectOption("essen");
+        await page.locator("#itemActionSave").click();
+        assert.equal(await page.locator("#itemActionPanel").isVisible(),false);
+        assert.deepEqual((await active(page)).items[0],{text:"Roggenbrot",count:1.5,unit:"kg",done:false,category:"essen"});
+        await page.locator(".item-action-btn").click();
+        await page.locator("#itemActionName").fill("Nicht speichern");
+        await page.locator("#itemActionClose").click();
+        assert.equal((await active(page)).items[0].text,"Roggenbrot");
+        await page.reload();
+        assert.equal((await active(page)).items[0].count,1.5);
+    }));
+    await test("mobile: delete and undo single and completed articles without overwriting later additions",async()=>fresh(async page=>{
+        await add(page,"Brot");await add(page,"Milch");
+        await page.locator("#list li[data-index]").filter({hasText:"Brot"}).locator(".item-action-btn").click();
+        await page.locator("#itemActionDelete").click();
+        assert.equal((await active(page)).items.length,1);
+        await add(page,"Apfel");
+        await page.locator("#shoppingUndoBtn").click();
+        assert.equal((await active(page)).items.length,3);
+        assert.ok((await active(page)).items.some(i=>i.text==="Apfel"));
+        await page.locator(".item-check").filter({hasText:"Brot"}).click();
+        await page.locator(".clear-done").click();
+        assert.equal((await active(page)).history[0].text,"Brot");
+        await page.locator("#shoppingUndoBtn").click();
+        assert.ok((await active(page)).items.some(i=>i.text==="Brot"&&i.done));
+        assert.equal(((await active(page)).history||[]).length,0);
+        assert.equal(await page.locator("#shoppingUndo").isVisible(),false);
+    }));
+    await test("mobile: reorder categories with touch buttons and persist",async()=>fresh(async page=>{
+        await page.locator("#categoryTabs button").filter({hasText:"Essen"}).click();await add(page,"Brot");
+        await page.locator("#categoryTabs button").filter({hasText:"Trinken"}).click();await add(page,"Milch");
+        await page.locator(".settings-btn").click();
+        await page.locator(".cat-editor-item").filter({hasText:"Trinken"}).locator(".cat-up").tap();
+        await page.locator(".close-btn").click();
+        assert.deepEqual(await page.locator(".shopping-group").allTextContents(),["Trinken","Essen"]);
+        await page.reload();
+        assert.deepEqual(await page.locator(".shopping-group").allTextContents(),["Trinken","Essen"]);
+    }));
+    await test("mobile: move edited item to another list",async()=>fresh(async page=>{
+        await add(page,"Brot");
+        await dialogClick(page,"#addListBtn","Zweite");
+        await page.locator("#listSelect").selectOption("default");
+        await page.locator(".item-action-btn").click();
+        await page.locator("#itemActionList").selectOption("zweite");
+        await page.locator("#itemActionSave").click();
+        const data=await stored(page);
+        assert.equal(data.activeList,"zweite");
+        assert.equal(data.lists.default.items.length,0);
+        assert.equal(data.lists.zweite.items[0].category,"allgemein");
+        assert.equal(data.lists.zweite.items[0].text,"Brot");
+    }));
     await test("mobile: literal HTML input stays text",async()=>fresh(async page=>{
         const text='<img src=x onerror="window.injected=true">';
         await add(page,text);

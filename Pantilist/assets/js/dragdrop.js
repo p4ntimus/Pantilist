@@ -27,34 +27,17 @@ export function onCatDrop(e) {
         return;
     }
 
-    const list = state.lists[state.activeList];
-    const cats = list.categories;
+    const from=dragCatIndex;dragCatIndex=null;
+    moveCategory(from,targetIndex);
+}
 
-    // Kategorie verschieben
-    const movedCat = cats.splice(dragCatIndex, 1)[0];
-    cats.splice(targetIndex, 0, movedCat);
-
-    // ⭐ categoryMeta mit verschieben (stabil & migrationssicher)
-    if (list.categoryMeta) {
-        const metaEntries = Object.entries(list.categoryMeta);
-
-        const ordered = cats.map(cat => {
-            const found = metaEntries.find(([key]) => key === cat);
-            return [
-                cat,
-                found
-                    ? found[1]
-                    : { color: "#ffd966", emoji: "📦" } // Fallback
-            ];
-        });
-
-        list.categoryMeta = Object.fromEntries(ordered);
-    }
-
-    dragCatIndex = null;
-
-    saveLists();
-    renderUI();
+export function moveCategory(from,to) {
+    const list=state.lists[state.activeList],previous=list.categories;
+    if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=previous.length||to>=previous.length||from===to)return false;
+    list.categories=[...previous];
+    const moved=list.categories.splice(from,1)[0];list.categories.splice(to,0,moved);
+    try{saveLists();}catch{list.categories=previous;return false;}
+    renderUI();return true;
 }
 
 //

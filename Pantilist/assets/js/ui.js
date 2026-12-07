@@ -1,11 +1,11 @@
 import { state } from "./state.js";
 import { saveLists } from "./storage.js";
-import { addItem } from "./list.js";
+import { addItem, deleteArticle, updateArticle, getPendingUndo, undoDeletion } from "./list.js";
 import { suggestions, normalizeHistory, parseArticle } from "./history.js";
 import { saveNewCategory, deleteCategory } from "./categories.js";
 import { saveNewFavorite, deleteFavorite, addFavoriteToInput } from "./favorites.js";
 import { 
-    onCatDragStart, onCatDragOver, onCatDrop,
+    onCatDragStart, onCatDragOver, onCatDrop, moveCategory,
     onFavDragStart, onFavDragOver, onFavDrop
 } from "./dragdrop.js";
 //
@@ -48,6 +48,7 @@ export function safeColor(value) {
 }
 
 let activeItemAction = null;
+let itemActionTrigger = null;
 
 function cacheEls() {
     els.list = document.getElementById("list");
@@ -76,7 +77,8 @@ function cacheEls() {
     els.categoryEditor = document.getElementById("categoryEditor");
     els.settingsPanel = document.getElementById("settingsPanel");
     els.listSelect = document.getElementById("listSelect");
-    els.itemActionBackdrop = document.getElementById("itemActionBackdrop");
+    const undo=document.getElementById("shoppingUndoBtn");
+    if(undo)undo.onclick=undoDeletion;
     els.itemActionPanel = document.getElementById("itemActionPanel");
     els.itemActionTitle = document.getElementById("itemActionTitle");
     els.itemActionCount = document.getElementById("itemActionCount");
@@ -88,164 +90,57 @@ function cacheEls() {
 }
 
 function setupItemActionPanel() {
-    if (!els.itemActionBackdrop || !els.itemActionPanel || els.itemActionBackdrop.dataset.bound === "true") return;
-
-    els.itemActionBackdrop.addEventListener("click", closeItemActionPanel);
-    els.itemActionClose?.addEventListener("click", closeItemActionPanel);
-
-    els.itemActionPanel.querySelectorAll("[data-step]").forEach(btn => {
-        btn.addEventListener("click", () => changeActiveItemCount(btn.dataset.step === "plus" ? 1 : -1));
-    });
-
-    const commitItemCount = () => {
-        if (!activeItemAction?.item) return;
-
-        const parsed = Number(els.itemActionCount.value);
-        const nextValue = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
-
-        activeItemAction.item.count = nextValue;
-        els.itemActionCount.value = String(nextValue);
-        saveLists();
-        renderList();
+    const panel=els.itemActionPanel;
+    if(!panel||panel.dataset.bound==="true")return;
+    panel.dataset.bound="true";
+    const form=document.getElementById("itemActionForm");
+    const error=document.getElementById("itemActionError");
+    const category=document.getElementById("itemActionCategory");
+    const target=els.itemActionList;
+    const fillCategories=(preferred)=>{
+        const list=state.lists[target.value];
+        category.replaceChildren();
+        for(const cat of list.categories){const option=document.createElement("option");option.value=cat;option.textContent=capitalize(cat);category.appendChild(option);}
+        category.value=list.categories.includes(preferred)?preferred:list.categories[0];
     };
-
-    els.itemActionCount?.addEventListener("input", () => {
-        if (!activeItemAction?.item) return;
-
-        const parsed = Number(els.itemActionCount.value);
-        if (Number.isFinite(parsed) && parsed > 0) {
-            activeItemAction.item.count = parsed;
-            saveLists();
-            renderList();
-        }
+    target.onchange=()=>fillCategories(category.value);
+    els.itemActionClose.onclick=()=>panel.close();
+    panel.addEventListener("close",()=>{
+        activeItemAction=null;
+        if(itemActionTrigger?.isConnected)itemActionTrigger.focus({preventScroll:true});
+        else document.getElementById("itemInput")?.focus({preventScroll:true});
+        itemActionTrigger=null;
     });
-
-    els.itemActionCount?.addEventListener("keydown", event => {
-        if (event.key === "Enter") {
-            event.preventDefault();
-            commitItemCount();
-        }
-    });
-
-    els.itemActionCount?.addEventListener("blur", commitItemCount);
-
-    els.itemActionUnit?.addEventListener("change", () => {
-        if (!activeItemAction?.item) return;
-        activeItemAction.item.unit = els.itemActionUnit.value;
-        saveLists();
-        renderList();
-        renderItemActionPanel();
-    });
-
-    els.itemActionMoveBtn?.addEventListener("click", moveActiveItemToList);
-
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape" && els.itemActionPanel?.classList.contains("show")) {
-            event.preventDefault();
-            closeItemActionPanel();
-        }
-    });
-
-    els.itemActionBackdrop.dataset.bound = "true";
-}
-
-function renderItemActionPanel() {
-    if (!activeItemAction || !els.itemActionPanel) return;
-
-    const { item } = activeItemAction;
-    if (!item) {
-        closeItemActionPanel();
-        return;
-    }
-
-    const unit = item.unit || "Stück";
-    const safeCount = Number(item.count) || 1;
-    item.count = safeCount;
-
-    els.itemActionTitle.textContent = item.text || "Artikel";
-    if (els.itemActionCount) {
-        els.itemActionCount.value = String(safeCount);
-    }
-
-    if (els.itemActionUnit) {
-        const units = ["Stück", "kg", "g", "l", "ml", "Packung", "Flasche", "Dose", "Bund", "Kasten", "Beutel"];
-        els.itemActionUnit.innerHTML = units
-            .map(u => `<option value="${u}" ${u === unit ? "selected" : ""}>${u}</option>`)
-            .join("");
-        els.itemActionUnit.value = unit;
-    }
-
-    if (els.itemActionList) {
-        els.itemActionList.innerHTML = Object.entries(state.lists)
-            .map(([id, list]) => `<option value="${escapeHTML(id)}" ${id === state.activeList ? "selected" : ""}>${escapeHTML(list.name)}</option>`)
-            .join("");
-    }
-
-    els.itemActionPanel.classList.add("show");
-    els.itemActionBackdrop.classList.add("show");
-    els.itemActionBackdrop.hidden = false;
-    els.itemActionPanel.setAttribute("aria-hidden", "false");
-    document.body.classList.add("panel-open");
-}
-
-function closeItemActionPanel() {
-    if (!els.itemActionPanel || !els.itemActionBackdrop) return;
-
-    activeItemAction = null;
-    els.itemActionPanel.classList.remove("show");
-    els.itemActionBackdrop.classList.remove("show");
-    els.itemActionBackdrop.hidden = true;
-    els.itemActionPanel.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("panel-open");
-}
-
-function changeActiveItemCount(delta) {
-    if (!activeItemAction?.item) return;
-
-    const item = activeItemAction.item;
-    item.count = Math.max(0.01, Math.round(((Number(item.count) || 1) + delta)*1000000)/1000000);
-    saveLists();
-    renderList();
-    if (els.itemActionCount) els.itemActionCount.value = String(item.count || 1);
-}
-
-function moveActiveItemToList() {
-    if (!activeItemAction || !els.itemActionList) return;
-
-    const targetId = els.itemActionList.value;
-    if (!targetId || !state.lists[targetId]) return;
-
-    const currentList = state.lists[state.activeList];
-    const targetList = state.lists[targetId];
-    const item = activeItemAction.item;
-
-    if (!Array.isArray(currentList.items)) currentList.items = [];
-    if (!Array.isArray(targetList.items)) targetList.items = [];
-
-    const currentIndex = currentList.items.indexOf(item);
-    if (currentIndex > -1) currentList.items.splice(currentIndex, 1);
-
-    const targetCategory = targetList.categories?.includes(item.category)
-        ? item.category
-        : (targetList.categories?.[0] || "allgemein");
-
-    const movedItem = {
-        ...item,
-        category: targetCategory,
-        unit: item.unit || "Stück"
+    form.onsubmit=event=>{
+        event.preventDefault();
+        if(!activeItemAction)return;
+        const ok=updateArticle(activeItemAction.item,{text:document.getElementById("itemActionName").value,count:els.itemActionCount.value,unit:els.itemActionUnit.value,category:category.value},target.value);
+        if(ok)panel.close();
+        else {error.textContent="Änderung konnte nicht gespeichert werden. Prüfe Name und Menge.";error.hidden=false;}
     };
-
-    targetList.items.push(movedItem);
-    state.activeList = targetId;
-    state.activeCategory = targetCategory;
-    saveLists();
-    renderUI();
-    closeItemActionPanel();
+    document.getElementById("itemActionDelete").onclick=()=>{
+        if(activeItemAction&&deleteArticle(activeItemAction.item))panel.close();
+        else {error.textContent="Artikel konnte nicht gelöscht werden.";error.hidden=false;}
+    };
+    panel.addEventListener("open-item",()=>fillCategories(activeItemAction.item.category));
 }
 
-function openItemActionPanel(item, index) {
-    activeItemAction = { item, index };
-    renderItemActionPanel();
+function openItemActionPanel(item,index) {
+    activeItemAction={item,index};
+    itemActionTrigger=document.activeElement;
+    const panel=els.itemActionPanel;
+    document.getElementById("itemActionError").hidden=true;
+    document.getElementById("itemActionName").value=item.text;
+    els.itemActionCount.value=String(item.count||1);
+    const units=[...new Set(["Stück","kg","g","l","ml","Packung","Flasche","Dose","Bund","Kasten","Beutel",item.unit||"Stück"])];
+    els.itemActionUnit.replaceChildren();
+    for(const unit of units){const option=document.createElement("option");option.value=unit;option.textContent=unit;els.itemActionUnit.appendChild(option);}
+    els.itemActionUnit.value=item.unit||"Stück";
+    els.itemActionList.replaceChildren();
+    for(const [id,list] of Object.entries(state.lists)){const option=document.createElement("option");option.value=id;option.textContent=list.name;els.itemActionList.appendChild(option);}
+    els.itemActionList.value=state.activeList;
+    panel.dispatchEvent(new Event("open-item"));
+    panel.showModal();
 }
 
 //
@@ -325,6 +220,8 @@ export function renderList() {
     if (!listEl) return;
     const list = state.lists[state.activeList];
     const items = list.items || [];
+    const undo=getPendingUndo(list),undoBar=document.getElementById("shoppingUndo");
+    if(undoBar){undoBar.hidden=!undo;document.getElementById("shoppingUndoText").textContent=undo ? (undo.removed.length===1?"Artikel gelöscht":undo.removed.length+" Artikel entfernt") : "";}
     const doneCount = items.filter(item => item.done).length;
     if (els.shoppingCount) els.shoppingCount.textContent = doneCount + " von " + items.length + " erledigt";
     if (els.shoppingProgress) { els.shoppingProgress.max = Math.max(1,items.length); els.shoppingProgress.value = doneCount; }
@@ -354,7 +251,7 @@ export function renderList() {
         const item = items[index];
         li.querySelector(".item-check").onclick = () => {
             item.done = !item.done;
-            saveLists();
+            try{saveLists();}catch{item.done=!item.done;return;}
             renderList();
             listEl.querySelector('li[data-index="' + index + '"] .item-check')?.focus({preventScroll:true});
         };
@@ -539,6 +436,7 @@ export function renderCategoryEditor() {
                     <input type="text" class="cat-emoji-input" value="${escapeHTML(emoji)}" maxlength="4">
 
                     <span class="cat-text">${escapeHTML(capitalize(cat))}</span>
+                    <div class="cat-order-actions"><button type="button" class="cat-up" aria-label="${escapeHTML(capitalize(cat))} nach oben" ${index===0?"disabled":""}>↑</button><button type="button" class="cat-down" aria-label="${escapeHTML(capitalize(cat))} nach unten" ${index===categories.length-1?"disabled":""}>↓</button></div>
 
                     <button class="cat-delete">
                         <svg viewBox="0 0 24 24" class="trash-icon" fill="none" stroke="currentColor">
@@ -579,6 +477,8 @@ export function renderCategoryEditor() {
             renderFavoritesMain();
         });
 
+        row.querySelector(".cat-up").onclick=()=>moveCategory(index,index-1);
+        row.querySelector(".cat-down").onclick=()=>moveCategory(index,index+1);
         row.querySelector(".cat-delete").onclick = () => deleteCategory(cat);
     });
 }

@@ -1,7 +1,9 @@
 import { state } from "./state.js";
 import { saveLists } from "./storage.js";
-import { renderList, applyShoppingFilter, renderSuggestions } from "./ui.js";
+import { renderList, applyShoppingFilter, renderSuggestions, renderUI } from "./ui.js";
 import { parseArticle, rememberCompleted, normalizeText } from "./history.js";
+
+const undoByList = new WeakMap();
 
 //
 // ITEM HINZUFÜGEN (mit Stacking, GLOBAL)
@@ -48,6 +50,7 @@ export function clearDone() {
     list.history = rememberCompleted(list,items);
     list.items = items.filter(i => !i.done);
     try {saveLists();} catch {list.items=items;list.history=previousHistory;return;}
+    undoByList.set(list,{removed:items.filter(i=>i.done).map(i=>({...i})),previousHistory,expectedHistory:list.history,bulk:true});
     renderList();
     renderSuggestions();
 }
@@ -96,4 +99,44 @@ export function sortCurrentList() {
 //
 export function addItemDirect(text) {
     addItem(text);
+}
+
+// One undo per list and page session. Restore only removed records, never an old entire list.
+export function getPendingUndo(list) {
+    const entry=undoByList.get(list);
+    if(entry?.bulk && list.history!==entry.expectedHistory){undoByList.delete(list);return null;}
+    return entry || null;
+}
+export function deleteArticle(item) {
+    const list=state.lists[state.activeList];
+    if(!list.items.includes(item))return false;
+    const previous=list.items;
+    list.items=previous.filter(i=>i!==item);
+    try{saveLists();}catch{list.items=previous;return false;}
+    undoByList.set(list,{removed:[{...item}],bulk:false});
+    renderList();renderSuggestions();return true;
+}
+export function undoDeletion() {
+    const list=state.lists[state.activeList],entry=getPendingUndo(list);
+    if(!entry)return false;
+    const previous=list.items,history=list.history;
+    list.items=[...previous,...entry.removed.map(item=>({...item,category:list.categories.includes(item.category)?item.category:list.categories[0]}))];
+    if(entry.bulk)list.history=entry.previousHistory;
+    sortCurrentList();
+    try{saveLists();}catch{list.items=previous;list.history=history;return false;}
+    undoByList.delete(list);
+    renderList();renderSuggestions();return true;
+}
+export function updateArticle(item,changes,targetId) {
+    const sourceId=state.activeList,source=state.lists[sourceId],target=state.lists[targetId];
+    if(!source?.items.includes(item)||!Object.hasOwn(state.lists,targetId)||!target)return false;
+    const text=String(changes.text??"").trim(),count=Number(changes.count);
+    if(!text||!Number.isFinite(count)||count<=0||!target.categories.includes(changes.category))return false;
+    const replacement={...item,text,count,unit:changes.unit,category:changes.category};
+    const oldSource=source.items,oldTarget=target.items,oldCategory=state.activeCategory;
+    if(source===target)source.items=oldSource.map(i=>i===item?replacement:i);
+    else {source.items=oldSource.filter(i=>i!==item);target.items=[...oldTarget,replacement];}
+    state.activeList=targetId;state.activeCategory=changes.category;
+    try{saveLists();}catch{source.items=oldSource;target.items=oldTarget;state.activeList=sourceId;state.activeCategory=oldCategory;return false;}
+    renderUI();return true;
 }

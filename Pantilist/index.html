@@ -46,42 +46,26 @@
       <progress id="shoppingProgress" max="1" value="0" aria-label="Einkaufsfortschritt"></progress>
       <details class="search-section"><summary>Liste durchsuchen</summary><input id="searchInput" type="search" placeholder="Artikel suchen…" aria-label="Liste durchsuchen"></details>
       <p id="shoppingEmpty" class="shopping-empty">Noch keine Artikel. Füge oben etwas hinzu.</p>
+      <div id="shoppingUndo" class="shopping-undo" hidden><span id="shoppingUndoText" role="status"></span><button id="shoppingUndoBtn" type="button">Rückgängig</button></div>
       <ul id="list"></ul>
       <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
       <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
     </section>
-    <div class="app-build-bar"><span id="appBuild">Shopping 02 · Build 007</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+    <div class="app-build-bar"><span id="appBuild">Shopping 03 · Build 008</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
   </main>
 
-  <div id="itemActionBackdrop" class="item-action-backdrop" hidden></div>
-  <div id="itemActionPanel" class="item-action-panel" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="item-action-handle"></div>
-    <div class="item-action-header">
-      <h3 id="itemActionTitle">Artikel</h3>
-      <button id="itemActionClose" class="item-action-close" type="button" aria-label="Panel schließen">✕</button>
-    </div>
-
-    <div class="item-action-body">
-      <div class="item-action-count-row">
-        <button class="item-action-step" type="button" data-step="minus">−</button>
-        <input id="itemActionCount" class="item-action-count" type="number" inputmode="decimal" min="0.01" step="any" value="1" aria-label="Artikelmenge" />
-        <button class="item-action-step" type="button" data-step="plus">+</button>
-      </div>
-
-      <label class="item-action-field">
-        <span>Einheit</span>
-        <select id="itemActionUnit"></select>
-      </label>
-
-      <label class="item-action-field">
-        <span>In andere Liste verschieben</span>
-        <select id="itemActionList"></select>
-      </label>
-
-      <button id="itemActionMoveBtn" class="item-action-move-btn" type="button">Verschieben</button>
-    </div>
-  </div>
-
+  <dialog id="itemActionPanel" class="shopping-dialog" aria-labelledby="itemActionTitle">
+    <form id="itemActionForm">
+      <div class="item-action-header"><h3 id="itemActionTitle">Artikel bearbeiten</h3><button id="itemActionClose" type="button" aria-label="Abbrechen">✕</button></div>
+      <label class="item-action-field">Artikelname<input id="itemActionName" required maxlength="250"></label>
+      <label class="item-action-field">Menge<input id="itemActionCount" type="number" inputmode="decimal" min="0.000001" step="any" required></label>
+      <label class="item-action-field">Einheit<select id="itemActionUnit"></select></label>
+      <label class="item-action-field">Einkaufsliste<select id="itemActionList"></select></label>
+      <label class="item-action-field">Kategorie<select id="itemActionCategory"></select></label>
+      <p id="itemActionError" role="alert" hidden></p>
+      <div class="shopping-dialog-actions"><button id="itemActionDelete" type="button">Artikel löschen</button><button id="itemActionSave" type="submit">Speichern</button></div>
+    </form>
+  </dialog>
 
   <!-- SETTINGS PANEL -->
   <div id="settingsPanel" class="settings-panel">

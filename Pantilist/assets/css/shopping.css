@@ -69,3 +69,15 @@ body.shopping-ui [hidden]{display:none!important}
 .shopping-ui .shopping-history summary {min-height:44px;padding:12px 0;color:var(--shop-muted);font-size:.83rem;cursor:pointer;}
 .shopping-ui #shoppingHistory {display:grid;gap:5px;font-size:.85rem;}
 .shopping-ui #clearHistoryBtn {margin-top:6px;background:var(--shop-soft);color:var(--shop-text);min-height:44px;}
+
+/* Shopping 03: keyboard-accessible native modal, undo, touch order controls. */
+.shopping-ui .shopping-dialog{width:min(100% - 24px,480px);max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:18px;border:1px solid var(--shop-border);border-radius:16px;background:var(--shop-surface);color:var(--shop-text);box-shadow:0 12px 50px #0005;}
+.shopping-ui .shopping-dialog::backdrop{background:#0007;}
+.shopping-ui .shopping-dialog form{display:grid;gap:12px;}
+.shopping-ui .shopping-dialog input,.shopping-ui .shopping-dialog select{width:100%;min-height:44px;background:var(--shop-bg);color:var(--shop-text);border:1px solid var(--shop-border);border-radius:9px;padding:8px;}
+.shopping-ui .shopping-dialog button,.shopping-ui .shopping-undo button,.shopping-ui .cat-order-actions button{min-height:44px;background:var(--shop-soft);color:var(--shop-text);}
+.shopping-ui .shopping-dialog #itemActionSave{background:var(--shop-accent);color:#fff;}
+.shopping-ui .shopping-dialog-actions{display:flex;gap:8px;flex-wrap:wrap;}.shopping-ui .shopping-dialog-actions button{flex:1 1 125px;}
+.shopping-ui .shopping-undo{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--shop-soft);padding:4px 8px;border-radius:8px;margin:6px 0;font-size:.85rem;}
+.shopping-ui #settingsPanel .cat-editor-item{display:flex;flex-wrap:wrap!important;gap:6px;}.shopping-ui #settingsPanel .cat-text{flex:1 1 80px!important;white-space:normal!important;overflow-wrap:anywhere;}
+.shopping-ui .cat-order-actions{display:flex;gap:4px;}.shopping-ui .cat-order-actions button{width:44px;min-width:44px;padding:0;}.shopping-ui .cat-order-actions button:disabled{opacity:.35;}

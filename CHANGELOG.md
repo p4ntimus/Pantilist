@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased – Shopping, Build 007
+## Unreleased – Shopping, Build 008
+
+- Artikelbearbeitung im App-Dialog mit Speichern/Abbrechen, Name, Menge, Einheit, Kategorie und Listenwechsel.
+- Einzelne und erledigte Artikel löschen und letzte Löschung je Liste während der Sitzung rückgängig machen; spätere Ergänzungen bleiben erhalten.
+- Kategorie-Reihenfolge per Touch-Pfeilen und Drag-and-drop, mit sofortiger Aktualisierung.
+
+## Shopping, Build 007
 
 - Lokale Einkaufshistorie aus abgeschlossenen und entfernten Artikeln, Vorschläge aus Historie/Favoriten/Liste, explizite Mengen- und Einheitenerkennung.
 - Kategorieüberschriften, Erledigt-Gruppe und filterabhängige Gruppensichtbarkeit. Historie optional löschbar, keine Cloud.
