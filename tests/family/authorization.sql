@@ -73,5 +73,18 @@ do $$begin
  begin perform public.family_create_household('anonymous');raise exception 'anonymous RPC allowed';exception when insufficient_privilege then null;end;
  begin perform 1 from public.households;raise exception 'anonymous data read allowed';exception when insufficient_privilege then null;end;
 end$$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+select set_config('request.jwt.claims','{"is_anonymous":true}',true);
+do $begin
+ if (select count(*) from public.households)<>0 then raise exception 'anonymous Auth user sees household';end if;
+ begin perform public.family_create_household('anonymous auth');raise exception 'anonymous Auth user created household';exception when insufficient_privilege then null;end;
+ begin perform family_private.family_create_household('anonymous direct');raise exception 'anonymous Auth user called private function';exception when insufficient_privilege then null;end;
+end$;
+reset role;
+do $begin
+ if exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname like 'family_%' and p.prosecdef) then raise exception 'privileged public function remains';end if;
+end$;
 rollback;
 \echo 'Family authorization scenarios passed (household isolation, invitations, roles, departure, anonymous access).'
