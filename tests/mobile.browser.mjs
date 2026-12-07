@@ -1,0 +1,155 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { resolve, extname, sep } from "node:path";
+import { chromium } from "playwright";
+
+const root = resolve("Pantilist");
+const types = {".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json",".png":"image/png"};
+let nextBuild = false;
+const server = createServer(async (req,res) => {
+    try {
+        const pathname = decodeURIComponent(new URL(req.url,"http://localhost").pathname);
+        const file = resolve(root, "." + (pathname === "/" ? "/index.html" : pathname));
+        if (!file.startsWith(root+sep)) {res.writeHead(403).end();return;}
+        let data = await readFile(file);
+        // Controlled second release on the SAME origin, to test the real update lifecycle.
+        if (nextBuild && pathname === "/service-worker.js") data = data.toString().replace('const CACHE_VERSION = "v8"','const CACHE_VERSION = "browser-test-next"');
+        if (nextBuild && (pathname === "/" || pathname === "/index.html")) data = data.toString().replace(/Foundation 04 · Build 004/g,"Browser test next build");
+        res.writeHead(200,{"Content-Type":types[extname(file)]||"application/octet-stream","Cache-Control":"no-store"}).end(data);
+    } catch {res.writeHead(404).end();}
+});
+await new Promise(r=>server.listen(0,"127.0.0.1",r));
+const url = "http://127.0.0.1:"+server.address().port+"/";
+const browser = await chromium.launch({headless:true});
+const key = "pantilist_lists_v2";
+const mobile = {viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:"de-DE"};
+const stored = page => page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+const active = async page => {const s=await stored(page);return s.lists[s.activeList];};
+async function fresh(fn) {
+    const context=await browser.newContext(mobile);
+    const page=await context.newPage();
+    const errors=[];
+    page.on("pageerror",e=>errors.push(String(e)));
+    page.setDefaultTimeout(10000);
+    try {
+        await page.goto(url);
+        await page.locator("#listSelect option").first().waitFor({state:"attached"});
+        await fn(page,context);
+        assert.deepEqual(errors,[]);
+    } finally {await context.close();}
+}
+async function dialogClick(page,selector,answer) {
+    const seen=page.waitForEvent("dialog");
+    const clicking=page.locator(selector).click();
+    const dialog=await seen;
+    const message=dialog.message();
+    if(answer===false) await dialog.dismiss(); else await dialog.accept(typeof answer==="string"?answer:undefined);
+    await clicking;
+    return message;
+}
+async function add(page,text) {
+    await page.locator("#itemInput").fill(text);
+    await page.locator(".add-btn").click();
+    assert.equal(await page.locator("#itemInput").inputValue(),"");
+}
+async function controlled(page) {
+    await page.evaluate(()=>navigator.serviceWorker.ready);
+    await page.reload();
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+}
+try {
+    await test("mobile: create, rename, reuse name, cancel deletion, delete, protect last list",async()=>fresh(async page=>{
+        assert.match(await page.locator("#appBuild").innerText(),/Build 004/);
+        assert.match(await dialogClick(page,"#addListBtn","Standardliste"),/existiert bereits/);
+        await dialogClick(page,"#addListBtn","Testliste");
+        await add(page,"Kakao");
+        const original=(await stored(page)).activeList;
+        await page.locator(".settings-btn").click();
+        await dialogClick(page,"#renameListBtn","Wocheneinkauf");
+        assert.equal((await stored(page)).activeList,original);
+        assert.equal((await active(page)).name,"Wocheneinkauf");
+        assert.equal((await active(page)).items[0].text,"Kakao");
+        await page.locator(".close-btn").click();
+        await dialogClick(page,"#addListBtn","Testliste");
+        assert.notEqual((await stored(page)).activeList,original);
+        await page.locator(".settings-btn").click();
+        await dialogClick(page,"#deleteListBtn",false);
+        assert.equal(Object.keys((await stored(page)).lists).length,3);
+        await dialogClick(page,"#deleteListBtn",true);
+        assert.equal(Object.keys((await stored(page)).lists).length,2);
+        // Remove the initial standard list; keep the renamed list and its item.
+        await page.locator(".close-btn").click();
+        await page.locator("#listSelect").selectOption("default");
+        await page.locator(".settings-btn").click();
+        await dialogClick(page,"#deleteListBtn",true);
+        assert.equal((await active(page)).items[0].text,"Kakao");
+        assert.match(await dialogClick(page,"#deleteListBtn",true),/Mindestens eine Einkaufsliste/);
+        await page.locator(".close-btn").click();
+        await page.reload();
+        assert.equal((await active(page)).name,"Wocheneinkauf");
+        assert.equal((await active(page)).items[0].text,"Kakao");
+    }));
+    await test("mobile: category deletion transfers items and favorites, last category protected",async()=>fresh(async page=>{
+        await dialogClick(page,"#addListBtn","Kategorien");
+        await page.locator(".settings-btn").click();
+        assert.match(await dialogClick(page,".cat-delete",true),/Mindestens eine Kategorie/);
+        await page.locator("#catInput").fill("Getränke");
+        await page.locator("#catAddBtn").click();
+        await page.locator("#favInput").fill("Wasser");
+        await page.locator("#favCategorySelect").selectOption("getränke");
+        await page.locator("#favAddBtn").click();
+        await page.locator(".close-btn").click();
+        await add(page,"Saft");
+        await page.locator(".settings-btn").click();
+        await page.locator(".cat-editor-item").filter({hasText:"Getränke"}).locator(".cat-delete").click();
+        const list=await active(page);
+        assert.deepEqual(list.categories,["allgemein"]);
+        assert.equal(list.items[0].category,"allgemein");
+        assert.equal(list.favorites.allgemein[0].category,"allgemein");
+        await page.locator(".close-btn").click();
+        await page.locator("#favoritesMain button").filter({hasText:"Wasser"}).click();
+        assert.ok((await active(page)).items.some(i=>i.text==="Wasser"));
+    }));
+    await test("mobile: actual Chromium offline navigation, add item, close and reopen, persistence",async()=>fresh(async (page,context)=>{
+        await add(page,"Online Brot");
+        await controlled(page);
+        await context.setOffline(true);
+        await page.reload();
+        await page.locator(".item-text").filter({hasText:"Online Brot"}).waitFor();
+        await add(page,"Offline Milch");
+        await page.close();
+        const reopened=await context.newPage();
+        await reopened.goto(url);
+        await reopened.locator(".item-text").filter({hasText:"Offline Milch"}).waitFor();
+        assert.ok((await active(reopened)).items.some(i=>i.text==="Offline Milch"));
+        await context.setOffline(false);
+        await reopened.reload();
+        await reopened.locator(".item-text").filter({hasText:"Offline Milch"}).waitFor();
+    }));
+    await test("mobile: literal HTML input stays text",async()=>fresh(async page=>{
+        const text='<img src=x onerror="window.injected=true">';
+        await add(page,text);
+        assert.equal(await page.locator(".item-text").innerText(),text);
+        assert.equal(await page.locator("#list img").count(),0);
+        assert.equal(await page.evaluate(()=>window.injected),undefined);
+    }));
+    await test("mobile: real service worker update, preserved data on same origin",async()=>{
+        nextBuild=false;
+        try {await fresh(async page=>{
+            await add(page,"Update Brot");
+            await controlled(page);
+            nextBuild=true;
+            await page.locator("#updateAppBtn").click();
+            await page.waitForFunction(()=>document.querySelector("#updateAppBtn").textContent==="Update installieren",{},{timeout:20000});
+            await dialogClick(page,"#updateAppBtn",true);
+            await page.locator("#appBuild").filter({hasText:"Browser test next build"}).waitFor({timeout:20000});
+            await page.locator(".item-text").filter({hasText:"Update Brot"}).waitFor();
+            assert.ok((await active(page)).items.some(i=>i.text==="Update Brot"));
+        });} finally {nextBuild=false;}
+    });
+} finally {
+    await browser.close();
+    await new Promise(r=>server.close(r));
+}
