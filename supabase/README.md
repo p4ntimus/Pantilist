@@ -1,6 +1,6 @@
 # Pantilist Family 01 – Datenbankgrundlage
 
-**Entwicklungsstand:** SQL und isolierte PostgreSQL-CI, kein verbundenes Supabase-Projekt, kein Login-UI und keine echten Familienkonten. Bestehende PWA und lokale Daten bleiben unverändert.
+**Aktueller Entwicklungsstand (07.12.2026):** Pantilist-Dev in Frankfurt eingerichtet, Datenbankmigrationen und Berechtigungsprüfungen erfolgreich, Family-Oberfläche Build 011 vorbereitet. Cloud-Anmeldung bleibt deaktiviert; SMTP und E-Mail-Vorlagen sind der nächste Freigabeschritt. Keine echten Familienkonten. Produktive PWA und lokale Daten bleiben unverändert.
 
 ## Modell und Zugriff
 
@@ -17,7 +17,7 @@ CI startet PostgreSQL 16, installiert eine minimale Auth-Testumgebung, spielt di
 
 ## Folgeschritte
 
-Supabase Free, Frankfurt als Entwicklungsoption. Konkretes Projekt erst nach Einrichtung/Autorisierung; keine kostenpflichtige Buchung. Vor realem Betrieb Datenschutz/AVV, Auth-E-Mail, Ratenlimits, Logging, Löschung und Kosten prüfen. Anschließend Login/Haushalts-UI, sichere Einladungsannahme, gemeinsame Listen und atomare Einkaufsanfragen, Offline-Outbox und Push. Einzelnutzung bleibt ohne Konto möglich.
+Supabase Free, Frankfurt als eingerichtete Entwicklungsumgebung. Keine kostenpflichtige Buchung. Vor realem Betrieb Datenschutz/AVV, Auth-E-Mail, Ratenlimits, Logging, Löschung und Kosten prüfen. Anschließend Login/Haushalts-UI, sichere Einladungsannahme, gemeinsame Listen und atomare Einkaufsanfragen, Offline-Outbox und Push. Einzelnutzung bleibt ohne Konto möglich.
 
 ## Family-Oberfläche, Build 011
 
@@ -34,8 +34,16 @@ Die öffentlich erreichbaren sechs RPCs sind SECURITY INVOKER. Privilegierte Imp
 ### Auth-Checkliste vor Aktivierung
 
 1. Im Supabase-Dashboard Authentication > Sign In / Providers: E-Mail-Anmeldung und E-Mail-Bestätigung aktivieren/prüfen, anonyme Anmeldung deaktiviert lassen. OTP-Länge auf sechs Stellen prüfen; Ablaufziel 10 Minuten, Wiederholungsintervall mindestens 60 Sekunden. Keine Änderungen ohne tatsächliche Prüfung der verfügbaren Einstellungen.
-2. Authentication > Emails: Vorlagen für Magic Link und Confirm signup auf einen einmaligen Code umstellen (z. B. <p>Dein Pantilist-Anmeldecode lautet: {{ .Token }}</p>). Keine Bestätigung über unkontrollierte Redirect-URLs. Site URL und zulässige Redirects auf tatsächliche Entwicklungsadressen begrenzen.
+2. Zuerst eigenen SMTP-Dienst einrichten (siehe aktueller Blocker unten). Danach Authentication > Emails: Vorlagen für Magic Link und Confirm signup auf einen einmaligen Code umstellen (z. B. <p>Dein Pantilist-Anmeldecode lautet: {{ .Token }}</p>). Keine Bestätigung über unkontrollierte Redirect-URLs. Site URL und zulässige Redirects auf tatsächliche Entwicklungsadressen begrenzen.
 3. Standard-SMTP ist für autorisierte Teamadressen und Entwicklungszwecke beschränkt. Für öffentliche Registrierung separaten SMTP-Dienst mit verifizierter Absenderdomain und Datenschutzprüfung einrichten; kein kostenpflichtiger Dienst ohne Freigabe. Auth-Konfiguration ist über die vorhandenen Projekt- und Datenbank-Tools nicht änderbar.
 4. Erst danach Entwicklungs-Frontend konfigurieren (ausschließlich Projekt-URL und Publishable Key), echten OTP-Versand, Anmeldung, Logout, zwei Konten, Einladung und direkte REST-Zugriffe testen. Keine private oder produktive Liste übertragen. Kein Secret/Service-Role-Key im Repository. Keine öffentliche Freigabe bis Rate-Limits, Datenschutz, Account-Löschung und Session-Konzept geklärt sind.
 
 Offizielle Dokumentation: https://supabase.com/docs/guides/auth/auth-email-passwordless ; https://supabase.com/docs/guides/auth/auth-smtp ; https://supabase.com/docs/guides/database/postgres/row-level-security .
+
+## Auth-Stand und SMTP-Blocker (07.12.2026)
+
+- Der Projektleiter hat die besprochenen E-Mail-Provider-Einstellungen laut eigener Rückmeldung gespeichert: Email provider, Secure email change, Secure password change und Magic Links/Email OTP aktiviert; Mindestpasswortlänge 12, OTP-Länge 6, OTP-Ablauf 600 Sekunden. Require current password when updating und Prevent use of leaked passwords bleiben aus. Password requirements unverändert. Die gespeicherten Werte wurden nicht unabhängig ausgelesen. Globale Registrierung, E-Mail-Bestätigung, anonyme Anmeldung, Rate-Limits, Redirects und Data-API-Schemas noch gesondert prüfen.
+- Confirm signup: Betreff und HTML-Vorlage für deutsche Code-Mail besprochen, aber Änderungen im Dashboard nicht möglich. Kein Template gespeichert; Magic Link ebenfalls noch nicht umgestellt. Ursache laut offiziellem Changelog: seit 03.06.2026 können neue Free-Projekte mit Standard-SMTP Auth-E-Mail-Vorlagen nicht bearbeiten. Mit eigenem SMTP bleibt die Anpassung möglich. Quelle: https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier .
+- Nächste Priorität: Brevo und Resend anhand aktueller Gratis-Kontingente, Absender-/Domain-Anforderungen, SMTP-Kompatibilität, Datenschutz/AVV, Missbrauchsschutz, Zustellbarkeit und eventueller Domainkosten vergleichen. Kein Anbieter entschieden, keine Registrierung oder Buchung, keine SMTP-Zugangsdaten hinterlegt. Kostenpflichtige Leistungen nur mit ausdrücklicher Freigabe.
+- Danach: geeignete Absenderidentität verifizieren, SMTP ausschließlich in Supabase-Dashboard konfigurieren (Zugangsdaten niemals ins Repo), Confirm signup/Magic Link mit {{ .Token }} und 10-Minuten-Hinweis speichern, Versand und Code-Verifikation prüfen. Erst nach geprüften Auth-/Data-API-Einstellungen Family-Frontend im Entwicklungsbranch mit Publishable Key aktivieren und echte Zwei-Konten-/REST-Tests durchführen. Hauptversion unverändert; Family 02 Einkaufsanfragen folgt nach Freigabe von Family 01.
+- Letzter abgeschlossener Funktionsstand: 44/44 JS, 18/18 Chromium, 62/62 insgesamt und separate Datenbanktests bestanden (Runs 47885868344 und 47885868616). Kein neuer Anwendungscode in diesem Dokumentationsschritt. Kein End-to-End-Mailtest; keine dauerhaften Testkonten. Supabase Free und lokale Nutzung bleiben bestehen.
