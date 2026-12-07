@@ -92,7 +92,7 @@ function initUpdates() {
 }
 
 //
- // START
+// START
 //
 window.addEventListener("DOMContentLoaded", () => {
     initUpdates();
@@ -152,15 +152,19 @@ window.addEventListener("DOMContentLoaded", () => {
             if (!name) return;
 
             const normalizedName = normalizeName(name);
-            const id = normalizedName.replace(/\s+/g, "_");
+            const baseId = normalizedName.replace(/\s+/g, "_");
             const duplicateName = nameExists(name);
 
-            // Bestehende Listen und reservierte Objektschlüssel schützen.
-            if (id in state.lists || duplicateName) {
+            // Namen prüfen; IDs bleiben beim Umbenennen erhalten.
+            if (baseId in Object.prototype || duplicateName) {
                 alert("Eine Liste mit diesem Namen existiert bereits oder der Name ist reserviert.");
                 return;
             }
 
+            let id = baseId;
+            for (let suffix = 2; Object.hasOwn(state.lists, id); suffix++) {
+                id = baseId + "_" + suffix;
+            }
             state.lists[id] = {
                 name,
                 categories: ["allgemein"],

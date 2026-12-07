@@ -75,7 +75,7 @@ function workerHarness() {
     const cache = {addAll:async requests=>precached.push(...requests.map(r=>r.url)),match:async key=>cacheHits.get(key)};
     runInNewContext(worker,{
         self:{registration:{scope},addEventListener:(type,fn)=>{handlers[type]=fn;}},
-        caches:{open:async()=>cache,keys:async()=>["unrelated","pantilist-v4","pantilist-"+scope+"-v6","pantilist-"+scope+"-v7"],delete:async key=>deleted.push(key)},
+        caches:{open:async()=>cache,keys:async()=>["unrelated","pantilist-v4","pantilist-"+scope+"-v7","pantilist-"+scope+"-v8"],delete:async key=>deleted.push(key)},
         URL,Request,Response,fetch:async req=>{requested.push(req.url);throw Error("offline");}
     });
     return {scope,handlers,precached,deleted,requested,cacheHits};
@@ -98,7 +98,7 @@ test("activation deletes only old caches belonging to this app scope", async () 
     w.handlers.activate({waitUntil:p=>{pending=p;}});
     await pending;
     assert.equal(w.deleted.length,1);
-    assert.equal(w.deleted[0],"pantilist-"+w.scope+"-v6");
+    assert.equal(w.deleted[0],"pantilist-"+w.scope+"-v7");
 });
 
 test("offline navigation returns cached HTML, other requests remain untouched", async () => {
@@ -206,4 +206,51 @@ test("explicit update activation blocks while another app tab is open", async ()
 
 test("build marker is visible in the app shell", () => {
     assert.match(html,/id="appBuild">Foundation 04 · Build 004/);
+});
+
+test("old display name may be reused after renaming without overwriting stable ID", () => {
+    const lists={einkauf:{name:"Wocheneinkauf",categories:["essen"],items:[{text:"Brot"}]}};
+    const app=boot({name:"Einkauf",lists});
+    app.elements.get("addListBtn").onclick();
+    assert.equal(app.state.lists.einkauf.name,"Wocheneinkauf");
+    assert.equal(app.state.lists.einkauf.items[0].text,"Brot");
+    assert.equal(app.state.lists.einkauf_2.name,"Einkauf");
+    assert.equal(app.state.activeList,"einkauf_2");
+    assert.equal(app.saves,1);
+});
+
+test("update UI displays waiting version, requests activation and reloads only when requested", async () => {
+    const buttons={updateAppBtn:{hidden:true,disabled:false},updateStatus:{}};
+    const events={};
+    const messages=[];
+    let reloads=0, checks=0;
+    const registration={
+        waiting:{postMessage:msg=>messages.push(msg.type)},
+        addEventListener:(type,fn)=>{events[type]=fn;},
+        update:async()=>{checks++;}
+    };
+    const source=main.slice(0,main.indexOf('window.addEventListener("DOMContentLoaded"'));
+    runInNewContext(source+"\ninitUpdates();", {
+        navigator:{serviceWorker:{controller:{},register:async()=>registration,addEventListener:(type,fn)=>{events[type]=fn;}}},
+        document:{getElementById:id=>buttons[id]},
+        window:{addEventListener:(type,fn)=>{events[type]=fn;},location:{reload:()=>{reloads++;}}},
+        confirm:()=>true,console
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.equal(buttons.updateAppBtn.hidden,false);
+    assert.equal(buttons.updateAppBtn.textContent,"Update installieren");
+    events.controllerchange();
+    assert.equal(reloads,0);
+    await buttons.updateAppBtn.onclick();
+    assert.deepEqual(messages,["ACTIVATE_UPDATE"]);
+    events.message({data:{type:"UPDATE_BLOCKED"}});
+    assert.equal(buttons.updateAppBtn.disabled,false);
+    events.controllerchange();
+    assert.equal(reloads,0);
+    await buttons.updateAppBtn.onclick();
+    events.controllerchange();
+    assert.equal(reloads,1);
+    events.focus();
+    assert.equal(checks,1);
 });
