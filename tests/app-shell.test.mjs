@@ -6,6 +6,8 @@ import { runInNewContext } from "node:vm";
 const main = readFileSync("Pantilist/assets/js/main.js", "utf8").replace(/^import[\s\S]*?;\r?\n/gm, "");
 const worker = readFileSync("Pantilist/service-worker.js", "utf8");
 const html = readFileSync("Pantilist/index.html", "utf8");
+const cacheVersion = worker.match(/const CACHE_VERSION = "([^"]+)";/)[1];
+const oldCacheVersion = "browser-test-old";
 
 function boot({loaded = true, name = " Einkauf ", lists = null, activeList = "einkauf", confirmed = true, saveError = false} = {}) {
     const elements = new Map();
@@ -75,7 +77,7 @@ function workerHarness() {
     const cache = {addAll:async requests=>precached.push(...requests.map(r=>r.url)),match:async key=>cacheHits.get(key)};
     runInNewContext(worker,{
         self:{registration:{scope},addEventListener:(type,fn)=>{handlers[type]=fn;}},
-        caches:{open:async()=>cache,keys:async()=>["unrelated","pantilist-v4","pantilist-"+scope+"-v7","pantilist-"+scope+"-v8"],delete:async key=>deleted.push(key)},
+        caches:{open:async()=>cache,keys:async()=>["unrelated","pantilist-v4","pantilist-"+scope+"-"+oldCacheVersion,"pantilist-"+scope+"-"+cacheVersion],delete:async key=>deleted.push(key)},
         URL,Request,Response,fetch:async req=>{requested.push(req.url);throw Error("offline");}
     });
     return {scope,handlers,precached,deleted,requested,cacheHits};
@@ -98,7 +100,7 @@ test("activation deletes only old caches belonging to this app scope", async () 
     w.handlers.activate({waitUntil:p=>{pending=p;}});
     await pending;
     assert.equal(w.deleted.length,1);
-    assert.equal(w.deleted[0],"pantilist-"+w.scope+"-v7");
+    assert.equal(w.deleted[0],"pantilist-"+w.scope+"-"+oldCacheVersion);
 });
 
 test("offline navigation returns cached HTML, other requests remain untouched", async () => {
@@ -205,7 +207,7 @@ test("explicit update activation blocks while another app tab is open", async ()
 });
 
 test("build marker is visible in the app shell", () => {
-    assert.match(html,/id="appBuild">Foundation 04 · Build 004/);
+    assert.match(html,/id="appBuild">[^<]+ · Build \d{3,}/);
 });
 
 test("old display name may be reused after renaming without overwriting stable ID", () => {

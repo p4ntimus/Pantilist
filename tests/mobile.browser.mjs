@@ -6,6 +6,10 @@ import { resolve, extname, sep } from "node:path";
 import { chromium } from "playwright";
 
 const root = resolve("Pantilist");
+const releaseHtml = await readFile(resolve(root,"index.html"),"utf8");
+const releaseWorker = await readFile(resolve(root,"service-worker.js"),"utf8");
+const buildLabel = releaseHtml.match(/id="appBuild">([^<]+)</)[1];
+const versionDeclaration = releaseWorker.match(/const CACHE_VERSION = "[^"]+";/)[0];
 const types = {".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json",".png":"image/png"};
 let nextBuild = false;
 const server = createServer(async (req,res) => {
@@ -15,8 +19,8 @@ const server = createServer(async (req,res) => {
         if (!file.startsWith(root+sep)) {res.writeHead(403).end();return;}
         let data = await readFile(file);
         // Controlled second release on the SAME origin, to test the real update lifecycle.
-        if (nextBuild && pathname === "/service-worker.js") data = data.toString().replace('const CACHE_VERSION = "v8"','const CACHE_VERSION = "browser-test-next"');
-        if (nextBuild && (pathname === "/" || pathname === "/index.html")) data = data.toString().replace(/Foundation 04 · Build 004/g,"Browser test next build");
+        if (nextBuild && pathname === "/service-worker.js") data = data.toString().replace(versionDeclaration,'const CACHE_VERSION = "browser-test-next"');
+        if (nextBuild && (pathname === "/" || pathname === "/index.html")) data = data.toString().replace(buildLabel,"Browser test next build");
         res.writeHead(200,{"Content-Type":types[extname(file)]||"application/octet-stream","Cache-Control":"no-store"}).end(data);
     } catch {res.writeHead(404).end();}
 });
@@ -61,7 +65,7 @@ async function controlled(page) {
 }
 try {
     await test("mobile: create, rename, reuse name, cancel deletion, delete, protect last list",async()=>fresh(async page=>{
-        assert.match(await page.locator("#appBuild").innerText(),/Build 004/);
+        assert.equal(await page.locator("#appBuild").innerText(),buildLabel);
         const dialogs=[];
         const handle = async dialog => {
             dialogs.push(dialog.message());
@@ -139,6 +143,27 @@ try {
         await reopened.reload();
         await reopened.locator(".item-text").filter({hasText:"Offline Milch"}).waitFor();
     }));
+    await test("mobile: legacy v5 lists migrate and survive reload",async()=>{
+        const context=await browser.newContext(mobile);
+        try {
+            const page=await context.newPage();
+            await page.addInitScript(()=>{
+                if(!localStorage.getItem("pantilist_lists_v2") && !localStorage.getItem("shoppingLists_v5")){
+                    localStorage.setItem("shoppingLists_v5",JSON.stringify({haushalt:[{text:"Altbestand",count:2,done:false}]}));
+                    localStorage.setItem("shoppingCategories_v5",JSON.stringify([]));
+                    localStorage.setItem("shoppingFavorites_v5",JSON.stringify(["Alt-Favorit"]));
+                }
+            });
+            await page.goto(url);
+            await page.locator(".item-text").filter({hasText:"Altbestand"}).waitFor();
+            assert.equal((await active(page)).items[0].count,2);
+            assert.equal((await active(page)).favorites.haushalt[0].text,"Alt-Favorit");
+            assert.ok(await page.evaluate(()=>localStorage.getItem("shoppingLists_v5")));
+            await page.reload();
+            await page.locator(".item-text").filter({hasText:"Altbestand"}).waitFor();
+            assert.equal((await active(page)).items.length,1);
+        } finally {await context.close();}
+    });
     await test("mobile: literal HTML input stays text",async()=>fresh(async page=>{
         const text='<img src=x onerror="window.injected=true">';
         await add(page,text);
@@ -154,6 +179,13 @@ try {
             nextBuild=true;
             await page.locator("#updateAppBtn").click();
             await page.waitForFunction(()=>document.querySelector("#updateAppBtn").textContent==="Update installieren",{},{timeout:20000});
+            const other = await page.context().newPage();
+            await other.goto(url);
+            await other.locator("#listSelect option").first().waitFor({state:"attached"});
+            await dialogClick(page,"#updateAppBtn",true);
+            await page.waitForFunction(()=>document.querySelector("#updateStatus").textContent.includes("anderen Pantilist-Tabs"));
+            assert.equal(await page.locator("#appBuild").innerText(),buildLabel);
+            await other.close();
             await dialogClick(page,"#updateAppBtn",true);
             await page.locator("#appBuild").filter({hasText:"Browser test next build"}).waitFor({timeout:20000});
             await page.locator(".item-text").filter({hasText:"Update Brot"}).waitFor();
