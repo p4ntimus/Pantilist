@@ -29,6 +29,17 @@ const els = {
     itemActionMoveBtn: null
 };
 
+// Benutzereingaben dürfen weder HTML noch Attribute ausführen.
+export function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+}
+
+export function safeColor(value) {
+    return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : "#ffd966";
+}
+
 let activeItemAction = null;
 
 function cacheEls() {
@@ -142,7 +153,7 @@ function renderItemActionPanel() {
 
     if (els.itemActionList) {
         els.itemActionList.innerHTML = Object.entries(state.lists)
-            .map(([id, list]) => `<option value="${id}" ${id === state.activeList ? "selected" : ""}>${list.name}</option>`)
+            .map(([id, list]) => `<option value="${escapeHTML(id)}" ${id === state.activeList ? "selected" : ""}>${escapeHTML(list.name)}</option>`)
             .join("");
     }
 
@@ -234,8 +245,8 @@ export function renderListSelector() {
 
     els.listSelect.innerHTML = Object.entries(state.lists)
         .map(([id, list]) => `
-            <option value="${id}" ${id === state.activeList ? "selected" : ""}>
-                ${list.name}
+            <option value="${escapeHTML(id)}" ${id === state.activeList ? "selected" : ""}>
+                ${escapeHTML(list.name)}
             </option>
         `)
         .join("");
@@ -259,9 +270,9 @@ export function renderCategoryTabs() {
 
         const m = meta[cat] || {};
         const emoji = m.emoji || "";
-        const color = m.color || "#ffd966";
+        const color = safeColor(m.color);
 
-        btn.innerHTML = emoji ? `${emoji} ${capitalize(cat)}` : capitalize(cat);
+        btn.textContent = emoji ? `${emoji} ${capitalize(cat)}` : capitalize(cat);
 
         btn.style.backgroundColor = color;
 
@@ -300,7 +311,7 @@ export function renderList() {
             const doneClass = item.done ? "done" : "";
 
             const meta = metaAll[item.category] || {};
-            const color = meta.color || "#ffd966";
+            const color = safeColor(meta.color);
             const emoji = meta.emoji || "";
             const style = `style="border-left: 10px solid ${color}; --item-bg: ${color}ee; background: ${color}ee;"`;
             
@@ -314,8 +325,8 @@ export function renderList() {
                 <li class="${doneClass}" data-index="${index}" ${style.trim()}>
                     <div class="item-row">
                         <div class="item-main">
-                            ${emoji ? `<span class="item-emoji">${emoji}</span>` : ""}
-                            <span class="item-text">${displayText}</span>
+                            ${emoji ? `<span class="item-emoji">${escapeHTML(emoji)}</span>` : ""}
+                            <span class="item-text">${escapeHTML(displayText)}</span>
                         </div>
                         <button class="item-action-btn" type="button" data-index="${index}" aria-label="Artikelaktionen öffnen">
                             <span class="item-action-btn__box">⋯</span>
@@ -369,13 +380,13 @@ export function renderFavoritesMain() {
     });
 
     const meta = list.categoryMeta?.[state.activeCategory] || {};
-    const favColor = meta.color || "#ffd966";
+    const favColor = safeColor(meta.color);
 
     container.innerHTML = favs
         .map(f => `
             <button>
-                ${meta.emoji ? `<span class="fav-icon">${meta.emoji}</span>` : ""}
-                ${f.text}
+                ${meta.emoji ? `<span class="fav-icon">${escapeHTML(meta.emoji)}</span>` : ""}
+                ${escapeHTML(f.text)}
             </button>
         `)
         .join("");
@@ -404,14 +415,14 @@ export function renderFavoritesEditor() {
     });
 
     const meta = list.categoryMeta?.[state.activeCategory] || {};
-    const favColor = meta.color || "#ffd966";
+    const favColor = safeColor(meta.color);
 
     container.innerHTML = favs
         .map((f, index) => `
             <div class="fav-editor-item" draggable="true" data-index="${index}">
                 <span class="fav-drag-handle">☰</span>
-                ${meta.emoji ? `<span class="fav-icon">${meta.emoji}</span>` : ""}
-                <span class="fav-text">${f.text}</span>
+                ${meta.emoji ? `<span class="fav-icon">${escapeHTML(meta.emoji)}</span>` : ""}
+                <span class="fav-text">${escapeHTML(f.text)}</span>
                 <button class="fav-delete">
                     <svg viewBox="0 0 24 24" class="trash-icon" fill="none" stroke="currentColor">
                         <path d="M3 6h18" stroke-width="2" stroke-linecap="round"/>
@@ -437,7 +448,7 @@ export function renderFavoritesEditor() {
     const favSelect = document.getElementById("favCategorySelect");
     if (favSelect) {
         favSelect.innerHTML = list.categories
-            .map(cat => `<option value="${cat}">${cat}</option>`)
+            .map(cat => `<option value="${escapeHTML(cat)}">${escapeHTML(cat)}</option>`)
             .join("");
     }
 }
@@ -456,7 +467,7 @@ export function renderCategoryEditor() {
     container.innerHTML = categories
         .map((cat, index) => {
             const m = meta[cat] || {};
-            const color = m.color || "#ffd966";
+            const color = safeColor(m.color);
             const emoji = m.emoji || "📦";
 
             return `
@@ -464,9 +475,9 @@ export function renderCategoryEditor() {
                     <span class="cat-drag-handle">☰</span>
 
                     <input type="color" class="cat-color-input" value="${color}">
-                    <input type="text" class="cat-emoji-input" value="${emoji}" maxlength="4">
+                    <input type="text" class="cat-emoji-input" value="${escapeHTML(emoji)}" maxlength="4">
 
-                    <span class="cat-text">${capitalize(cat)}</span>
+                    <span class="cat-text">${escapeHTML(capitalize(cat))}</span>
 
                     <button class="cat-delete">
                         <svg viewBox="0 0 24 24" class="trash-icon" fill="none" stroke="currentColor">
