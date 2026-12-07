@@ -1,77 +1,72 @@
-/* ============================================================
-   SERVICE WORKER – Version 4 (Stable, No-Stale-Bugs)
-============================================================ */
-
-const CACHE_VERSION = "v4";
-const CACHE_NAME = `pantilist-${CACHE_VERSION}`;
-
+// Bei jeder Veröffentlichung mit geänderten App-Dateien die Version erhöhen.
+const CACHE_VERSION = "v9";
+const CACHE_PREFIX = "pantilist-" + self.registration.scope + "-";
+const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const ASSETS = [
-  "./",
-  "./index.html",
-  "./assets/css/layout.css",
-  "./assets/css/settings.css",
-
-  // Themes
-  "./assets/css/themes/theme-default.css",
-  "./assets/css/themes/theme-forest.css",
-  "./assets/css/themes/theme-diablo.css",
-  "./assets/css/themes/theme-blackfantasy.css",
-  "./assets/css/themes/theme-unicorn.css",
-  "./assets/css/themes/theme-coreblue.css",
-
-  // JS
-  "./assets/js/main.js",
-  "./assets/js/ui.js",
-  "./assets/js/list.js",
-  "./assets/js/settings.js",
-  "./assets/js/storage.js",
-  "./assets/js/state.js",
-  "./assets/js/categories.js",
-
-  // Icons
-  "./assets/img/icon-192.png",
-  "./assets/img/icon-512.png"
+    "./index.html",
+    "./manifest.json",
+    "./assets/css/style.css",
+    "./assets/css/themes/theme-default.css",
+    "./assets/css/themes/theme-forest.css",
+    "./assets/css/themes/theme-diablo.css",
+    "./assets/css/themes/theme-blackfantasy.css",
+    "./assets/css/themes/theme-unicorn.css",
+    "./assets/css/themes/theme-coreblue.css",
+    "./assets/js/main.js",
+    "./assets/js/ui.js",
+    "./assets/js/list.js",
+    "./assets/js/settings.js",
+    "./assets/js/storage.js",
+    "./assets/js/state.js",
+    "./assets/js/categories.js",
+    "./assets/js/favorites.js",
+    "./assets/js/dragdrop.js",
+    "./assets/img/icon-192.png",
+    "./assets/img/icon-512.png"
 ];
+const assetURLs = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
+const root = new URL("./", self.registration.scope);
+const index = new URL("index.html", root);
 
-/* ============================================================
-   INSTALL – Cache neu aufbauen
-============================================================ */
 self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
-  );
-  self.skipWaiting(); // sofort aktiv
+    event.waitUntil(caches.open(CACHE_NAME).then(cache =>
+        cache.addAll([...assetURLs].map(url => new Request(url, {cache: "reload"})))
+    ));
+    // Nicht sofort übernehmen: offene Tabs sollen keine gemischten App-Versionen laden.
 });
 
-/* ============================================================
-   ACTIVATE – Alte Caches löschen
-============================================================ */
 self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(key => key !== CACHE_NAME)
-          .map(key => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim(); // sofort übernehmen
+    event.waitUntil(caches.keys().then(keys => Promise.all(keys
+        .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+        .map(key => caches.delete(key)))));
 });
 
-/* ============================================================
-   FETCH – Immer zuerst Netzwerk, dann Cache
-   → verhindert alte Versionen
-============================================================ */
+// Ein bewusst ausgelöstes Update darf keine anderen geöffneten App-Tabs unterbrechen.
+self.addEventListener("message", event => {
+    if (event.data?.type !== "ACTIVATE_UPDATE" || !event.source?.id) return;
+    event.waitUntil((async () => {
+        const clients = await self.clients.matchAll({type:"window", includeUncontrolled:true});
+        const appClients = clients.filter(client => client.url.startsWith(self.registration.scope));
+        if (appClients.some(client => client.id !== event.source.id)) {
+            event.source.postMessage({type:"UPDATE_BLOCKED"});
+            return;
+        }
+        await self.skipWaiting();
+    })());
+});
+
 self.addEventListener("fetch", event => {
-  event.respondWith(
-    fetch(event.request)
-      .then(response => {
-        // Antwort klonen und in Cache legen
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-        return response;
-      })
-      .catch(() => caches.match(event.request)) // Offline fallback
-  );
+    const request = event.request;
+    if (request.method !== "GET") return;
+    const url = new URL(request.url);
+    if (url.origin !== root.origin) return;
+    const isAppNavigation = request.mode === "navigate" &&
+        (url.pathname === root.pathname || url.pathname === index.pathname);
+    if (!isAppNavigation && !assetURLs.has(url.href)) return;
+    const cacheKey = isAppNavigation ? index.href : url.href;
+    // Nur bekannte, versionierte App-Dateien; keine API-Antworten oder Nutzerdaten cachen.
+    event.respondWith(caches.open(CACHE_NAME)
+        .then(cache => cache.match(cacheKey))
+        .then(response => response || fetch(request))
+        .catch(() => new Response("Offline: Datei nicht verfügbar.", {status: 503})));
 });

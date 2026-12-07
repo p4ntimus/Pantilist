@@ -43,6 +43,11 @@
       <span class="subtitle">Dein smarter Einkaufshelfer</span>
     </div>
   </header>
+  <div class="app-build-bar">
+    <span id="appBuild">Foundation 05 · Build 005</span>
+    <button id="updateAppBtn" type="button" hidden>Update prüfen</button>
+    <span id="updateStatus" role="status" aria-live="polite"></span>
+  </div>
     
       
     
@@ -118,6 +123,13 @@
   <div id="settingsPanel" class="settings-panel">
       <div class="settings-inner">
       <h2>Einstellungen</h2>
+      <h3>Aktive Einkaufsliste</h3>
+      <p>Die gewählte Liste umbenennen oder löschen.</p>
+      <div class="list-management-actions">
+        <button id="renameListBtn" type="button">Umbenennen</button>
+        <button id="deleteListBtn" type="button">Liste löschen</button>
+      </div>
+      <hr class="settings-separator">
 
     <div class="form-row">
       <label for="themeSelect">Theme</label>
