@@ -2,6 +2,7 @@ import { state } from "./state.js";
 import { saveLists } from "./storage.js";
 import { renderList, applyShoppingFilter, renderSuggestions, renderUI } from "./ui.js";
 import { parseArticle, rememberCompleted, normalizeText } from "./history.js";
+import { askConfirm } from "./dialogs.js";
 
 const undoByList = new WeakMap();
 
@@ -34,7 +35,7 @@ export function addItem(textOverride = null, options = {}) {
 //
 // EINTRÄGE LÖSCHEN (DONE, GLOBAL)
 //
-export function clearDone() {
+export async function clearDone() {
     const list = state.lists[state.activeList];
     const items = list.items || [];
 
@@ -42,7 +43,7 @@ export function clearDone() {
     if (doneCount === 0) return;
 
     if (doneCount > 3) {
-        const ok = confirm(`Es sind ${doneCount} erledigte Einträge. Wirklich löschen?`);
+        const ok = await askConfirm(`Es sind ${doneCount} erledigte Einträge. Wirklich löschen?`);
         if (!ok) return;
     }
 

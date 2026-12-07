@@ -81,3 +81,5 @@ body.shopping-ui [hidden]{display:none!important}
 .shopping-ui .shopping-undo{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--shop-soft);padding:4px 8px;border-radius:8px;margin:6px 0;font-size:.85rem;}
 .shopping-ui #settingsPanel .cat-editor-item{display:flex;flex-wrap:wrap!important;gap:6px;}.shopping-ui #settingsPanel .cat-text{flex:1 1 80px!important;white-space:normal!important;overflow-wrap:anywhere;}
 .shopping-ui .cat-order-actions{display:flex;gap:4px;}.shopping-ui .cat-order-actions button{width:44px;min-width:44px;padding:0;}.shopping-ui .cat-order-actions button:disabled{opacity:.35;}
+
+.shopping-ui #appDialog h3{margin:0;font-size:1.15rem;}.shopping-ui #appDialog p{margin:0;overflow-wrap:anywhere;}.shopping-ui #appDialog p:empty{display:none;}.shopping-ui #appDialogYes{background:var(--shop-accent);color:#fff;}

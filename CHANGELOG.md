@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased – Shopping, Build 008
+## Unreleased – Shopping, Build 009
+
+- App-eigene Eingabe-, Bestätigungs- und Meldungsdialoge, Fallback bei fehlender Dialog-Unterstützung.
+- Lokaler JSON-Export aller Listen inkl. Historie; validierter, additiver Import mit kollisionsfreien Kopien und Rollback bei Speicherfehler. Keine Überschreibung vorhandener Listen.
+
+## Shopping, Build 008
 
 - Artikelbearbeitung im App-Dialog mit Speichern/Abbrechen, Name, Menge, Einheit, Kategorie und Listenwechsel.
 - Einzelne und erledigte Artikel löschen und letzte Löschung je Liste während der Sitzung rückgängig machen; spätere Ergänzungen bleiben erhalten.

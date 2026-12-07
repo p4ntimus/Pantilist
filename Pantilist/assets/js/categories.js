@@ -1,3 +1,4 @@
+import { notify } from "./dialogs.js";
 import { state } from "./state.js";
 import { saveLists } from "./storage.js";
 import { 
@@ -40,14 +41,14 @@ export function saveNewCategory() {
     const text = input.value.trim().toLowerCase();
     if (!text) return;
     if (text in Object.prototype) {
-        alert("Dieser Kategoriename ist reserviert.");
+        notify("Dieser Kategoriename ist reserviert.");
         return;
     }
 
     const list = state.lists[state.activeList];
 
     if (list.categories.includes(text)) {
-        alert("Kategorie existiert bereits.");
+        notify("Kategorie existiert bereits.");
         return;
     }
 
@@ -87,7 +88,7 @@ export function deleteCategory(cat) {
 
     if (!list.categories.includes(cat)) return;
     if (list.categories.length <= 1) {
-        alert("Mindestens eine Kategorie muss erhalten bleiben.");
+        notify("Mindestens eine Kategorie muss erhalten bleiben.");
         return;
     }
 

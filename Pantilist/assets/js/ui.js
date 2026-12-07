@@ -1,5 +1,6 @@
 import { state } from "./state.js";
 import { saveLists } from "./storage.js";
+import { askConfirm } from "./dialogs.js";
 import { addItem, deleteArticle, updateArticle, getPendingUndo, undoDeletion } from "./list.js";
 import { suggestions, normalizeHistory, parseArticle } from "./history.js";
 import { saveNewCategory, deleteCategory } from "./categories.js";
@@ -66,9 +67,9 @@ function cacheEls() {
         els.itemInput.addEventListener("input",renderSuggestions);
     }
     const clearHistory=document.getElementById("clearHistoryBtn");
-    if(clearHistory) clearHistory.onclick=()=>{
+    if(clearHistory) clearHistory.onclick=async()=>{
         const list=state.lists[state.activeList];
-        if(!confirm("Einkaufshistorie dieser Liste löschen? Die aktuellen Artikel bleiben erhalten."))return;
+        if(!await askConfirm("Einkaufshistorie dieser Liste löschen? Die aktuellen Artikel bleiben erhalten."))return;
         const previous=list.history;list.history=[];
         try{saveLists();}catch{list.history=previous;return;}
         renderHistory();renderSuggestions();

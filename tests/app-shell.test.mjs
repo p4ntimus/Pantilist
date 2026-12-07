@@ -25,7 +25,7 @@ function boot({loaded = true, name = " Einkauf ", lists = null, activeList = "ei
         state, window:{addEventListener:(_,fn)=>{start=fn;}},
         navigator:{serviceWorker:{register: path=>{registrations.push(path);return Promise.resolve({addEventListener(){},update:async()=>{}});},addEventListener(){}}},
         document:{getElementById:element,querySelector:element,querySelectorAll:()=>[element("button")],createElement:()=>({setAttribute(){}})},
-        prompt:()=>name, confirm:()=>confirmed, alert:msg=>alerts.push(msg), console,
+        askName:async()=>name,askConfirm:async()=>confirmed,notify:msg=>alerts.push(msg),bindBackup:noop,console,
         loadData:()=>loaded, saveLists:()=>{if(saveError)throw Error("quota");saves++;}, renderUI:noop, renderListSelector:noop,
         addItem:(...args)=>adds.push(args),clearDone:noop,filterList:noop,saveNewFavorite:noop,saveNewCategory:noop,
         openSettings:noop,closeSettings:noop,applySavedSettings:noop,changeTheme:noop,changeSize:noop
@@ -34,32 +34,32 @@ function boot({loaded = true, name = " Einkauf ", lists = null, activeList = "ei
     return {state,elements,alerts,registrations,adds,get saves(){return saves;}};
 }
 
-test("duplicate list name is rejected without replacing its articles", () => {
+test("duplicate list name is rejected without replacing its articles", async () => {
     const app = boot();
-    app.elements.get("addListBtn").onclick();
+    await app.elements.get("addListBtn").onclick();
     assert.equal(app.state.lists.einkauf.items[0].text,"Brot");
     assert.equal(app.saves,0);
     assert.equal(app.alerts.length,1);
 });
 
-test("blank and reserved list names are rejected", () => {
+test("blank and reserved list names are rejected", async () => {
     for (const name of ["   ","__proto__","constructor"]) {
         const app = boot({name});
-        app.elements.get("addListBtn").onclick();
+        await app.elements.get("addListBtn").onclick();
         assert.equal(Object.keys(app.state.lists).length,1);
         assert.equal(app.saves,0);
     }
 });
 
-test("new name is trimmed and creates a separate list", () => {
+test("new name is trimmed and creates a separate list", async () => {
     const app = boot({name:"  Wochen Einkauf  "});
-    app.elements.get("addListBtn").onclick();
+    await app.elements.get("addListBtn").onclick();
     assert.equal(app.state.lists.wochen_einkauf.name,"Wochen Einkauf");
     assert.equal(app.state.lists.einkauf.items[0].text,"Brot");
     assert.equal(app.saves,1);
 });
 
-test("startup stops on unsafe data and service worker is registered", () => {
+test("startup stops on unsafe data and service worker is registered", async () => {
     const app = boot({loaded:false});
     assert.equal(app.elements.get("main").children.length,1);
     assert.equal(app.elements.get("button").disabled,true);
@@ -89,7 +89,7 @@ test("offline precache includes HTML dependencies and all active JS modules", as
     w.handlers.install({waitUntil:p=>{pending=p;}});
     await pending;
     const links=[...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(m=>m[1]);
-    for (const path of [...links,"assets/js/state.js","assets/js/storage.js","assets/js/ui.js","assets/js/list.js","assets/js/settings.js","assets/js/categories.js","assets/js/favorites.js","assets/js/dragdrop.js","index.html"]) {
+    for (const path of [...links,"assets/js/state.js","assets/js/storage.js","assets/js/ui.js","assets/js/list.js","assets/js/settings.js","assets/js/categories.js","assets/js/favorites.js","assets/js/dragdrop.js","assets/js/history.js","assets/js/dialogs.js","assets/js/backup.js","index.html"]) {
         assert.ok(w.precached.includes(w.scope+path),path);
     }
 });
@@ -118,11 +118,11 @@ test("offline navigation returns cached HTML, other requests remain untouched", 
     assert.equal(w.requested.length,0);
 });
 
-test("default list display name cannot be duplicated under a different ID", () => {
+test("default list display name cannot be duplicated under a different ID", async () => {
     const lists = {default:{name:"Standardliste",categories:["essen"],items:[{text:"Brot"}]}};
     for (const name of ["Standardliste", "  STANDARDLISTE  "]) {
         const app = boot({name,lists});
-        app.elements.get("addListBtn").onclick();
+        await app.elements.get("addListBtn").onclick();
         assert.equal(Object.keys(app.state.lists).length,1);
         assert.equal(app.state.lists.default.items[0].text,"Brot");
         assert.equal(app.saves,0);
@@ -130,48 +130,48 @@ test("default list display name cannot be duplicated under a different ID", () =
     }
 });
 
-test("plus button invokes the same manual input path as Enter", () => {
+test("plus button invokes the same manual input path as Enter", async () => {
     const app = boot();
     app.elements.get(".add-btn").onclick({target:{}});
     assert.equal(app.adds.length,1);
     assert.equal(app.adds[0].length,0);
 });
 
-test("renaming a list preserves its ID and articles", () => {
+test("renaming a list preserves its ID and articles", async () => {
     const app = boot({name:"  Wocheneinkauf  "});
-    app.elements.get("renameListBtn").onclick();
+    await app.elements.get("renameListBtn").onclick();
     assert.equal(app.state.lists.einkauf.name,"Wocheneinkauf");
     assert.equal(app.state.lists.einkauf.items[0].text,"Brot");
     assert.equal(app.state.activeList,"einkauf");
     assert.equal(app.saves,1);
 });
 
-test("rename rejects duplicate names and rolls back on failed save", () => {
+test("rename rejects duplicate names and rolls back on failed save", async () => {
     const lists={einkauf:{name:"Einkauf",categories:["essen"],items:[]},other:{name:"Andere Liste",categories:["essen"],items:[]}};
     const app=boot({name:" ANDERE   LISTE ",lists});
-    app.elements.get("renameListBtn").onclick();
+    await app.elements.get("renameListBtn").onclick();
     assert.equal(app.state.lists.einkauf.name,"Einkauf");
     assert.equal(app.saves,0);
     const failed=boot({name:"Neu",lists,saveError:true});
-    failed.elements.get("renameListBtn").onclick();
+    await failed.elements.get("renameListBtn").onclick();
     assert.equal(failed.state.lists.einkauf.name,"Einkauf");
 });
 
-test("last list cannot be deleted", () => {
+test("last list cannot be deleted", async () => {
     const app=boot();
-    app.elements.get("deleteListBtn").onclick();
+    await app.elements.get("deleteListBtn").onclick();
     assert.equal(Object.keys(app.state.lists).length,1);
     assert.equal(app.alerts.length,1);
     assert.equal(app.saves,0);
 });
 
-test("deletion requires confirmation and switches to remaining list", () => {
+test("deletion requires confirmation and switches to remaining list", async () => {
     const lists={einkauf:{name:"Einkauf",categories:["essen"],items:[]},other:{name:"Andere",categories:["trinken"],items:[{text:"Wasser"}]}};
     const cancelled=boot({lists,confirmed:false});
-    cancelled.elements.get("deleteListBtn").onclick();
+    await cancelled.elements.get("deleteListBtn").onclick();
     assert.equal(Object.keys(cancelled.state.lists).length,2);
     const app=boot({lists});
-    app.elements.get("deleteListBtn").onclick();
+    await app.elements.get("deleteListBtn").onclick();
     assert.equal(Object.keys(app.state.lists).length,1);
     assert.equal(app.state.activeList,"other");
     assert.equal(app.state.activeCategory,"trinken");
@@ -179,9 +179,9 @@ test("deletion requires confirmation and switches to remaining list", () => {
     assert.equal(app.saves,1);
 });
 
-test("failed deletion restores lists and active category", () => {
+test("failed deletion restores lists and active category", async () => {
     const app=boot({lists:{einkauf:{name:"Einkauf",categories:["essen"],items:[]},other:{name:"Andere",categories:["trinken"],items:[]}},saveError:true});
-    app.elements.get("deleteListBtn").onclick();
+    await app.elements.get("deleteListBtn").onclick();
     assert.equal(Object.keys(app.state.lists).length,2);
     assert.equal(app.state.activeList,"einkauf");
     assert.equal(app.state.activeCategory,"essen");
@@ -206,14 +206,14 @@ test("explicit update activation blocks while another app tab is open", async ()
     assert.equal(activated,1);
 });
 
-test("build marker is visible in the app shell", () => {
+test("build marker is visible in the app shell", async () => {
     assert.match(html,/id="appBuild">[^<]+ · Build \d{3,}/);
 });
 
-test("old display name may be reused after renaming without overwriting stable ID", () => {
+test("old display name may be reused after renaming without overwriting stable ID", async () => {
     const lists={einkauf:{name:"Wocheneinkauf",categories:["essen"],items:[{text:"Brot"}]}};
     const app=boot({name:"Einkauf",lists});
-    app.elements.get("addListBtn").onclick();
+    await app.elements.get("addListBtn").onclick();
     assert.equal(app.state.lists.einkauf.name,"Wocheneinkauf");
     assert.equal(app.state.lists.einkauf.items[0].text,"Brot");
     assert.equal(app.state.lists.einkauf_2.name,"Einkauf");
@@ -236,7 +236,7 @@ test("update UI displays waiting version, requests activation and reloads only w
         navigator:{serviceWorker:{controller:{},register:async()=>registration,addEventListener:(type,fn)=>{events[type]=fn;}}},
         document:{getElementById:id=>buttons[id]},
         window:{addEventListener:(type,fn)=>{events[type]=fn;},location:{reload:()=>{reloads++;}}},
-        confirm:()=>true,console
+        askConfirm:async()=>true,console
     });
     await Promise.resolve();
     await Promise.resolve();

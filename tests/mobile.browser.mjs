@@ -45,12 +45,13 @@ async function fresh(fn) {
     } finally {await context.close();}
 }
 async function dialogClick(page,selector,answer) {
-    const seen=page.waitForEvent("dialog");
-    const clicking=page.locator(selector).click();
-    const dialog=await seen;
-    const message=dialog.message();
-    if(answer===false) await dialog.dismiss(); else await dialog.accept(typeof answer==="string"?answer:undefined);
-    await clicking;
+    await page.locator(selector).click();
+    const modal=page.locator("#appDialog");
+    await modal.waitFor({state:"visible"});
+    const message=await page.locator("#appDialogMessage").innerText();
+    if(typeof answer==="string")await page.locator("#appDialogInput").fill(answer);
+    await page.locator(answer===false?"#appDialogNo":"#appDialogYes").click();
+    await modal.waitFor({state:"hidden"});
     return message;
 }
 async function add(page,text) {
@@ -66,18 +67,13 @@ async function controlled(page) {
 try {
     await test("mobile: create, rename, reuse name, cancel deletion, delete, protect last list",async()=>fresh(async page=>{
         assert.equal(await page.locator("#appBuild").innerText(),buildLabel);
-        const dialogs=[];
-        const handle = async dialog => {
-            dialogs.push(dialog.message());
-            if (dialog.type()==="prompt") await dialog.accept("Standardliste");
-            else await dialog.accept();
-        };
-        page.on("dialog",handle);
         await page.locator("#addListBtn").click();
-        await page.waitForFunction(()=>document.querySelector("#listSelect").options.length===1);
-        assert.equal(dialogs.length,2);
-        assert.match(dialogs[1],/existiert bereits/);
-        page.off("dialog",handle);
+        await page.locator("#appDialogInput").fill("Standardliste");
+        await page.locator("#appDialogYes").click();
+        await page.waitForFunction(()=>document.querySelector("#appDialog").open&&document.querySelector("#appDialogMessage").textContent.includes("existiert bereits"));
+        await page.locator("#appDialogYes").click();
+        await page.locator("#appDialog").waitFor({state:"hidden"});
+        assert.equal(await page.locator("#listSelect option").count(),1);
         await dialogClick(page,"#addListBtn","Testliste");
         await add(page,"Kakao");
         const original=(await stored(page)).activeList;
@@ -283,6 +279,43 @@ try {
         assert.equal(data.lists.default.items.length,0);
         assert.equal(data.lists.zweite.items[0].category,"allgemein");
         assert.equal(data.lists.zweite.items[0].text,"Brot");
+    }));
+    await test("mobile: export backup, import copies and reject invalid files offline",async()=>fresh(async(page,context)=>{
+        await add(page,"2 x Brot");
+        await page.locator(".item-check").click();
+        await page.locator(".clear-done").click();
+        await add(page,"1,5 l Milch");
+        await controlled(page);await context.setOffline(true);
+        await page.locator(".settings-btn").click();
+        const downloadPromise=page.waitForEvent("download");
+        await page.locator("#exportBackupBtn").click();
+        const download=await downloadPromise;
+        assert.match(download.suggestedFilename(),/^Pantilist-Sicherung-.*\.json$/);
+        const raw=await readFile(await download.path(),"utf8"),backup=JSON.parse(raw);
+        assert.equal(backup.data.lists.default.history[0].text,"Brot");
+        assert.equal(backup.data.lists.default.items[0].count,1.5);
+        const file=page.locator("#backupFile");
+        await file.setInputFiles({name:"backup.json",mimeType:"application/json",buffer:Buffer.from(raw)});
+        await page.locator("#appDialog").waitFor({state:"visible"});
+        await page.locator("#appDialogNo").click();
+        await page.locator("#appDialog").waitFor({state:"hidden"});
+        assert.equal(Object.keys((await stored(page)).lists).length,1);
+        await file.setInputFiles({name:"backup.json",mimeType:"application/json",buffer:Buffer.from(raw)});
+        await page.locator("#appDialog").waitFor({state:"visible"});
+        await page.locator("#appDialogYes").click();
+        await page.waitForFunction(()=>document.querySelector("#appDialog").open&&document.querySelector("#appDialogMessage").textContent.includes("Listen importiert"));
+        await page.locator("#appDialogYes").click();await page.locator("#appDialog").waitFor({state:"hidden"});
+        const data=await stored(page);
+        assert.equal(Object.keys(data.lists).length,2);
+        assert.equal(data.lists.default.items[0].text,"Milch");
+        assert.equal(data.lists[data.activeList].name,"Standardliste (Import)");
+        assert.equal(data.lists[data.activeList].history[0].text,"Brot");
+        await file.setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from("{}")});
+        await page.waitForFunction(()=>document.querySelector("#appDialog").open&&document.querySelector("#appDialogMessage").textContent.includes("Import nicht möglich"));
+        await page.locator("#appDialogYes").click();await page.locator("#appDialog").waitFor({state:"hidden"});
+        assert.deepEqual(await stored(page),data);
+        await page.locator(".close-btn").click();
+        await page.reload();assert.equal(Object.keys((await stored(page)).lists).length,2);
     }));
     await test("mobile: literal HTML input stays text",async()=>fresh(async page=>{
         const text='<img src=x onerror="window.injected=true">';

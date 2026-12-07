@@ -51,7 +51,7 @@
       <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
       <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
     </section>
-    <div class="app-build-bar"><span id="appBuild">Shopping 03 · Build 008</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+    <div class="app-build-bar"><span id="appBuild">Shopping 04 · Build 009</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
   </main>
 
   <dialog id="itemActionPanel" class="shopping-dialog" aria-labelledby="itemActionTitle">
@@ -67,6 +67,13 @@
     </form>
   </dialog>
 
+  <dialog id="appDialog" class="shopping-dialog" aria-labelledby="appDialogTitle" aria-describedby="appDialogMessage">
+    <form id="appDialogForm">
+      <h3 id="appDialogTitle"></h3><p id="appDialogMessage"></p>
+      <label id="appDialogField" class="item-action-field" hidden>Listenname<input id="appDialogInput" maxlength="250"></label>
+      <div class="shopping-dialog-actions"><button id="appDialogNo" type="button">Abbrechen</button><button id="appDialogYes" type="submit">Bestätigen</button></div>
+    </form>
+  </dialog>
   <!-- SETTINGS PANEL -->
   <div id="settingsPanel" class="settings-panel">
       <div class="settings-inner">
@@ -121,6 +128,11 @@
         <button id="favAddBtn">Hinzufügen</button>
     </div>
 
+    <hr class="settings-separator">
+    <h3>Datensicherung</h3>
+    <p>Alle Listen, Artikel, Kategorien, Favoriten und die Historie als JSON-Datei sichern oder importieren. Der Import ergänzt Listen, er überschreibt keine vorhandenen. Die Datei enthält private Einkaufsdaten.</p>
+    <div class="list-management-actions"><button id="exportBackupBtn" type="button">Sicherung exportieren</button><button id="importBackupBtn" type="button">Sicherung importieren</button></div>
+    <input id="backupFile" type="file" accept=".json,application/json" hidden>
     <button class="close-btn">Schließen</button>
       </div>
   </div>

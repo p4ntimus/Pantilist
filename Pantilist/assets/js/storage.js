@@ -1,5 +1,6 @@
 import { state } from "./state.js";
 import { normalizeHistory } from "./history.js";
+import { notify } from "./dialogs.js";
 
 const STORAGE_KEY = "pantilist_lists_v2";
 const BACKUP_KEY = "pantilist_lists_v2_backup_before_migration";
@@ -176,7 +177,7 @@ export function saveLists() {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch (error) {
-        if (typeof alert === "function") alert("Speichern fehlgeschlagen. Die Änderung ist nicht dauerhaft gespeichert.");
+        notify("Speichern fehlgeschlagen. Die Änderung ist nicht dauerhaft gespeichert.");
         throw error;
     }
 }
@@ -187,4 +188,46 @@ export function saveTheme() {
 
 export function saveSize() {
     localStorage.setItem(SIZE_KEY, state.size);
+}
+
+const BACKUP_FORMAT="pantilist-backup";
+export function exportBackup(){
+    if(!writable)throw Error("Daten nicht sicher geladen.");
+    return JSON.stringify({format:BACKUP_FORMAT,version:1,exportedAt:new Date().toISOString(),
+        data:{lists:state.lists,activeList:state.activeList,activeCategory:state.activeCategory}},null,2);
+}
+function decodeBackup(raw){
+    requireData(typeof raw==="string"&&raw.length<=5*1024*1024,"Sicherung ist zu groß.");
+    const value=JSON.parse(raw);
+    requireData(isRecord(value)&&value.format===BACKUP_FORMAT&&value.version===1,"Unbekanntes Sicherungsformat.");
+    const data=value.data;
+    requireData(isRecord(data)&&isRecord(data.lists)&&Object.keys(data.lists).length>0,"Sicherung enthält keine Listen.");
+    for(const entry of Object.values(data.lists)){
+        requireData(isRecord(entry)&&typeof entry.name==="string"&&entry.name.trim()&&Array.isArray(entry.categories)&&entry.categories.length&&Array.isArray(entry.items)&&isRecord(entry.favorites)&&isRecord(entry.categoryMeta),"Unvollständige Liste in Sicherung.");
+        for(const item of entry.items)requireData(isRecord(item)&&typeof item.text==="string"&&item.text.trim()&&Number.isFinite(item.count)&&item.count>0&&entry.categories.includes(item.category)&&typeof item.unit==="string"&&typeof item.done==="boolean","Ungültiger Artikel in Sicherung.");
+        if(entry.history!==undefined)requireData(Array.isArray(entry.history),"Ungültige Historie.");
+    }
+    return normalizeData(data);
+}
+export function inspectBackup(raw){
+    const data=decodeBackup(raw),lists=Object.values(data.lists);
+    return {lists:lists.length,items:lists.reduce((n,list)=>n+list.items.length,0)};
+}
+export function importBackup(raw){
+    if(!writable)throw Error("Daten nicht sicher geladen.");
+    const data=decodeBackup(raw),previous={lists:state.lists,activeList:state.activeList,activeCategory:state.activeCategory};
+    const combined={...state.lists};
+    const keyOf=name=>name.trim().replace(/\s+/g," ").toLocaleLowerCase("de-DE");
+    const names=new Set(Object.values(combined).map(list=>keyOf(list.name)));
+    let first=null;
+    for(const [originalId,list] of Object.entries(data.lists)){
+        let id=originalId;
+        for(let i=2;Object.hasOwn(combined,id);i++)id=originalId+"_import_"+i;
+        let name=list.name;
+        for(let i=1;names.has(keyOf(name));i++)name=list.name+" (Import"+(i===1?"":" "+i)+")";
+        names.add(keyOf(name));combined[id]={...list,name};if(first===null)first=id;
+    }
+    state.lists=combined;state.activeList=first;state.activeCategory=combined[first].categories[0];
+    try{saveLists();}catch(error){Object.assign(state,previous);throw error;}
+    return Object.keys(data.lists).length;
 }
