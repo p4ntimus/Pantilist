@@ -80,10 +80,16 @@ window.addEventListener("DOMContentLoaded", () => {
 
     if (addListBtn) {
         addListBtn.onclick = () => {
-            const name = prompt("Name der neuen Liste?");
+            const name = prompt("Name der neuen Liste?")?.trim();
             if (!name) return;
 
             const id = name.toLowerCase().replace(/\s+/g, "_");
+
+            // Bestehende Listen und reservierte Objektschlüssel schützen.
+            if (id in state.lists) {
+                alert("Eine Liste mit diesem Namen existiert bereits oder der Name ist reserviert.");
+                return;
+            }
 
             state.lists[id] = {
                 name,
