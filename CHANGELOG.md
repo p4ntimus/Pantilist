@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased – Shopping, Build 010
+## Unreleased – Family, Build 011
+
+- Separater optionaler Familienbereich, E-Mail-Code-Anmeldung und Haushalts-/Einladungs-API vorbereitet. Standardmäßig deaktiviert (kein Supabase-Projekt konfiguriert). Keine Übertragung lokaler Einkaufslisten.
+
+## Shopping, Build 010 – 07.12.2026
 
 - Recovery-Ansicht nach fehlgeschlagenem Start: Originaldaten exportieren und validierte Sicherung explizit wiederherstellen, Original zusätzlich archivieren.
 - Schutz vor veraltetem Speicherstand: Schreibprüfung, Storage-Event/Fokus-Prüfung, Sperrhinweis mit Neuladen. Kein atomarer Mehrtab- oder Cloud-Sync.

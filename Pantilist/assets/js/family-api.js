@@ -1,0 +1,62 @@
+// Small isolated transport for the development prototype. No local shopping-data access.
+// Session token is held only in this module instance; no refresh/persistence yet.
+export function createFamilyApi(config,fetcher=globalThis.fetch){
+    const base=String(config?.url||"").replace(/\/$/,""),key=String(config?.publishableKey||"");
+    const configured=/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(base)&&/^sb_publishable_[A-Za-z0-9_-]+$/.test(key);
+    let session=null;
+    const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const getSession=()=>{if(session&&session.expiresAt<=Date.now())session=null;return session?{userId:session.userId,expiresAt:session.expiresAt}:null;};
+    async function request(path,{method="GET",body,auth=true,token=null}={}){
+        if(!configured)throw Error("Familienserver ist noch nicht eingerichtet.");
+        if(auth&&!getSession()&&!token)throw Error("Bitte erneut anmelden.");
+        const headers={apikey:key,Accept:"application/json"};
+        if(auth)headers.Authorization="Bearer "+(token||session.accessToken);
+        if(body!==undefined)headers["Content-Type"]="application/json";
+        let result;
+        try{result=await fetcher(base+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(15000)});}
+        catch{throw Error("Familienserver nicht erreichbar. Bitte Verbindung prüfen.");}
+        if(!result.ok){
+            if(auth&&result.status===401&&!token){session=null;throw Error("Sitzung abgelaufen. Bitte erneut anmelden.");}
+            if(result.status===429)throw Error("Zu viele Anfragen. Bitte später erneut versuchen.");
+            if(result.status===403)throw Error("Keine Berechtigung für diese Aktion.");
+            throw Error("Aktion nicht möglich. Prüfe deine Eingaben oder versuche es erneut.");
+        }
+        if(result.status===204)return null;
+        const text=await result.text();
+        return text?JSON.parse(text):null;
+    }
+    function id(value){if(!uuid.test(value))throw Error("Ungültige Kennung.");return value;}
+    const rpc=(name,body)=>request("/rest/v1/rpc/"+name,{method:"POST",body});
+    return {
+        configured,getSession,
+        async sendCode(email){
+            email=String(email).trim();
+            if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)throw Error("Bitte gültige E-Mail-Adresse eingeben.");
+            await request("/auth/v1/otp",{method:"POST",body:{email,create_user:true},auth:false});
+        },
+        async verifyCode(email,token){
+            if(!/^\d{6}$/.test(token))throw Error("Bitte sechsstelligen E-Mail-Code eingeben.");
+            session=null;
+            const data=await request("/auth/v1/verify",{method:"POST",body:{email,token,type:"email"},auth:false});
+            if(typeof data?.access_token!=="string"||!uuid.test(data?.user?.id)||!Number.isFinite(data.expires_in)||data.expires_in<=0)throw Error("Anmeldung konnte nicht bestätigt werden.");
+            session={accessToken:data.access_token,userId:data.user.id,expiresAt:Date.now()+data.expires_in*1000};
+            return getSession();
+        },
+        async signOut(){
+            const token=session?.accessToken;session=null;
+            if(token)await request("/auth/v1/logout?scope=local",{method:"POST",token});
+        },
+        async households(){
+            const user=getSession();if(!user)throw Error("Bitte erneut anmelden.");
+            const rows=await request("/rest/v1/household_members?select=household_id,role,households(id,name)&user_id=eq."+id(user.userId));
+            return rows.map(row=>({id:id(row.household_id),name:String(row.households.name),role:row.role}));
+        },
+        members:household=>request("/rest/v1/household_members?select=user_id,role&household_id=eq."+id(household)+"&order=joined_at.asc"),
+        createHousehold:name=>rpc("family_create_household",{p_name:String(name).trim()}),
+        createInvitation:household=>rpc("family_create_invitation",{p_household:id(household)}),
+        acceptInvitation:token=>{if(!/^[0-9a-f]{64}$/.test(token))throw Error("Ungültiger Einladungscode.");return rpc("family_accept_invitation",{p_token:token});},
+        revokeInvitation:(household,invitation)=>rpc("family_revoke_invitation",{p_household:id(household),p_invitation:id(invitation)}),
+        setRole:(household,user,role)=>rpc("family_set_member_role",{p_household:id(household),p_user:id(user),p_role:role}),
+        removeMember:(household,user)=>rpc("family_remove_member",{p_household:id(household),p_user:id(user)})
+    };
+}

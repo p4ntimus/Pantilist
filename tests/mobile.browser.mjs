@@ -352,6 +352,16 @@ try {
         assert.equal(await page.evaluate(()=>localStorage.getItem("pantilist_recovery_original_v1")),"{broken");
         assert.equal((await active(page)).items.length,1);
     }));
+    await test("mobile: unconfigured family remains optional and local shopping stays offline",async()=>fresh(async(page,context)=>{
+        await add(page,"Privater Einkauf");
+        await controlled(page);await context.setOffline(true);
+        await page.locator("#familyOpen").click();
+        await page.locator("#familyUnavailable").waitFor();
+        assert.equal(await page.locator("#familyEmailForm").isVisible(),false);
+        await page.locator("#familyClose").click();
+        await add(page,"Offline Brot");
+        assert.equal((await active(page)).items.length,2);
+    }));
     await test("mobile: literal HTML input stays text",async()=>fresh(async page=>{
         const text='<img src=x onerror="window.injected=true">';
         await add(page,text);

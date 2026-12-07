@@ -31,7 +31,7 @@
 <body class="size-normal shopping-ui" data-theme="default">
 
   <header class="app-header card">
-    <div class="shopping-brand"><h1>Pantilist</h1><button class="settings-btn icon-btn" aria-label="Einstellungen">⚙</button></div>
+    <div class="shopping-brand"><h1>Pantilist</h1><div class="family-header-actions"><button id="familyOpen" type="button" aria-label="Familienbereich">Familie</button><button class="settings-btn icon-btn" aria-label="Einstellungen">⚙</button></div></div>
     <div class="header-left"><select id="listSelect" class="list-select" aria-label="Liste auswählen"></select><button id="addListBtn" class="add-list-btn" aria-label="Neue Liste hinzufügen">+</button></div>
   </header>
   <main>
@@ -51,7 +51,7 @@
       <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
       <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
     </section>
-    <div class="app-build-bar"><span id="appBuild">Shopping 05 · Build 010</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+    <div class="app-build-bar"><span id="appBuild">Family 01 · Build 011</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
   </main>
 
   <dialog id="itemActionPanel" class="shopping-dialog" aria-labelledby="itemActionTitle">
@@ -86,6 +86,28 @@
     </div>
     <p id="recoveryStatus" role="alert"></p>
     <button id="recoveryReload" type="button">App neu laden</button>
+  </dialog>
+  <dialog id="familyPanel" class="shopping-dialog" aria-labelledby="familyTitle">
+    <div class="item-action-header"><h3 id="familyTitle">Pantilist Family</h3><button id="familyClose" type="button" aria-label="Familienbereich schließen">✕</button></div>
+    <p>Deine lokalen Einkaufslisten bleiben privat und ohne Anmeldung nutzbar. Es werden noch keine Einkaufslisten geteilt.</p>
+    <p id="familyUnavailable" hidden>Familienbereich in Entwicklung. Der Familienserver ist noch nicht eingerichtet. Du kannst Pantilist wie gewohnt lokal nutzen.</p>
+    <section id="familyAuth" hidden>
+      <h4>Anmelden oder Konto erstellen</h4>
+      <form id="familyEmailForm"><label>E-Mail-Adresse<input id="familyEmail" type="email" autocomplete="email" required maxlength="254"></label><button type="submit">Anmeldecode anfordern</button></form>
+      <form id="familyVerifyForm" hidden><label>E-Mail-Code<input id="familyOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button type="submit">Anmelden</button></form>
+    </section>
+    <section id="familyAccount" hidden>
+      <div class="family-toolbar"><button id="familyRefresh" type="button">Aktualisieren</button><button id="familyLogout" type="button">Abmelden</button></div>
+      <form id="familyCreateForm"><label>Eigenen Haushalt gründen<input id="familyName" maxlength="100" required placeholder="Unser Haushalt"></label><button type="submit">Haushalt erstellen</button></form>
+      <form id="familyJoinForm"><label>Haushalt beitreten<input id="familyJoinCode" maxlength="64" required autocomplete="off" placeholder="Einladungscode"></label><button type="submit">Einladung annehmen</button></form>
+      <div id="familyHouseholdChoice" hidden><label>Meine Haushalte<select id="familyHouseholds"></select></label></div>
+      <div id="familySelected" hidden><h4 id="familyCurrent"></h4><div id="familyMembers"></div>
+        <div id="familyAdmin" hidden><button id="familyInvite" type="button">Einladung erstellen</button>
+          <div id="familyInviteResult" hidden><label>Privater Einladungscode<input id="familyInviteCode" readonly autocomplete="off"></label><button id="familyRevoke" type="button">Einladung widerrufen</button></div>
+        </div><button id="familyLeave" type="button">Haushalt verlassen</button>
+      </div>
+    </section>
+    <p id="familyStatus" role="status" aria-live="polite"></p>
   </dialog>
   <!-- SETTINGS PANEL -->
   <div id="settingsPanel" class="settings-panel">

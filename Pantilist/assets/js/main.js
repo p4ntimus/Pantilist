@@ -3,6 +3,7 @@ import { state } from "./state.js";
 import { askName, askConfirm, notify } from "./dialogs.js";
 import { bindBackup } from "./backup.js";
 import { bindRecovery, watchStorage } from "./recovery.js";
+import { bindFamily } from "./family-ui.js";
 
 import { renderUI, renderListSelector } from "./ui.js";
 import { addItem, clearDone, filterList } from "./list.js";
@@ -283,4 +284,5 @@ window.addEventListener("DOMContentLoaded", () => {
     // --- Liste ---
     document.querySelector(".clear-done").onclick = clearDone;
     bindBackup();
+    bindFamily();
 });

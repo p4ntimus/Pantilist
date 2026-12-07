@@ -1,0 +1,45 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createFamilyApi} from "../Pantilist/assets/js/family-api.js";
+const user="00000000-0000-4000-8000-000000000001",house="00000000-0000-4000-8000-000000000002";
+const config={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};
+test("unconfigured or privileged keys never make requests",async()=>{
+ for(const c of [{url:"",publishableKey:""},{...config,publishableKey:"sb_secret_test"},{...config,url:"https://evil.example"}]){
+  const api=createFamilyApi(c,()=>{throw Error("network must not be used");});assert.equal(api.configured,false);
+  await assert.rejects(api.sendCode("test@example.com"),/nicht eingerichtet/);
+ }
+});
+test("OTP and user JWT contract, household RPC and local sign-out",async()=>{
+ const calls=[];const api=createFamilyApi(config,async(url,options)=>{
+  calls.push({url,options});
+  let data=null;
+  if(url.endsWith("/verify"))data={access_token:"user-test-jwt",expires_in:3600,user:{id:user}};
+  if(url.includes("household_members?"))data=[{household_id:house,role:"admin",households:{id:house,name:"Familie A"}}];
+  if(url.endsWith("/family_create_household"))data=house;
+  return new Response(JSON.stringify(data),{status:200});
+ });
+ await assert.rejects(api.households(),/anmelden/);
+ await api.sendCode("test@example.com");
+ assert.deepEqual(JSON.parse(calls[0].options.body),{email:"test@example.com",create_user:true});
+ assert.equal(calls[0].options.headers.Authorization,undefined);
+ await api.verifyCode("test@example.com","123456");
+ assert.equal(api.getSession().userId,user);
+ assert.equal(await api.createHousehold(" Familie A "),house);
+ assert.deepEqual(JSON.parse(calls[2].options.body),{p_name:"Familie A"});
+ assert.equal(calls[2].options.headers.Authorization,"Bearer user-test-jwt");
+ assert.equal(calls[2].options.headers.apikey,config.publishableKey);
+ assert.equal(calls[2].options.cache,"no-store");
+ assert.deepEqual(await api.households(),[{id:house,name:"Familie A",role:"admin"}]);
+ await assert.rejects(async()=>api.acceptInvitation("invalid"),/Ungültiger/);
+ await api.signOut();assert.equal(api.getSession(),null);
+ await assert.rejects(api.households(),/anmelden/);
+});
+test("server authorization failure and expired session fail closed",async()=>{
+ let status=200;
+ const api=createFamilyApi(config,async(url)=>url.endsWith("/verify")?
+   new Response(JSON.stringify({access_token:"jwt",expires_in:3600,user:{id:user}})):
+   new Response("{}",{status}));
+ await api.verifyCode("test@example.com","123456");
+ status=403;await assert.rejects(api.createHousehold("A"),/Berechtigung/);
+ status=401;await assert.rejects(api.households(),/abgelaufen/);assert.equal(api.getSession(),null);
+});

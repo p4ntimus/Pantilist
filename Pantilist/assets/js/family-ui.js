@@ -1,0 +1,82 @@
+import { familyConfig } from "./family-config.js";
+import { createFamilyApi } from "./family-api.js";
+import { askConfirm } from "./dialogs.js";
+
+export function bindFamily(){
+    const el=id=>document.getElementById(id);
+    const panel=el("familyPanel"),open=el("familyOpen");
+    if(!panel||!open)return;
+    const api=createFamilyApi(familyConfig);
+    let pendingEmail="",selected="",households=[],invitation=null,busy=false,timer=null;
+    const status=message=>el("familyStatus").textContent=message;
+    const show=(id,visible)=>el(id).hidden=!visible;
+    function clearInvite(){invitation=null;el("familyInviteCode").value="";show("familyInviteResult",false);}
+    function view(){
+        const user=api.getSession();
+        show("familyUnavailable",!api.configured);
+        show("familyAuth",api.configured&&!user);
+        show("familyAccount",api.configured&&!!user);
+        show("familyVerifyForm",!!pendingEmail&&!user);
+        if(!user){households=[];selected="";el("familyHouseholds").replaceChildren();el("familyMembers").replaceChildren();show("familySelected",false);clearInvite();}
+        clearTimeout(timer);
+        if(user)timer=setTimeout(()=>{if(!api.getSession()){view();status("Sitzung abgelaufen. Bitte erneut anmelden.");}},Math.min(2147483647,Math.max(1,user.expiresAt-Date.now()+30)));
+    }
+    async function run(fn){
+        if(busy)return;
+        busy=true;status("");panel.setAttribute("aria-busy","true");
+        try{await fn();}catch(error){status(error.message||"Aktion nicht möglich.");}
+        finally{busy=false;panel.removeAttribute("aria-busy");view();}
+    }
+    const button=(label,action)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=action;return b;};
+    async function refresh(preferred=selected){
+        clearInvite();el("familyMembers").replaceChildren();show("familySelected",false);
+        households=await api.households();
+        const select=el("familyHouseholds");select.replaceChildren();
+        for(const h of households){const option=document.createElement("option");option.value=h.id;option.textContent=h.name+" · "+(h.role==="admin"?"Admin":"Mitglied");select.appendChild(option);}
+        selected=households.some(h=>h.id===preferred)?preferred:(households[0]?.id||"");select.value=selected;
+        show("familyHouseholdChoice",!!selected);
+        if(selected)await refreshMembers();
+    }
+    async function refreshMembers(){
+        clearInvite();show("familySelected",false);el("familyMembers").replaceChildren();
+        const household=households.find(h=>h.id===selected),user=api.getSession();
+        if(!household||!user)return;
+        const members=await api.members(selected);
+        const own=members.find(m=>m.user_id===user.userId);
+        if(!own){await refresh("");return;}
+        household.role=own.role;
+        show("familySelected",true);show("familyAdmin",own.role==="admin");
+        el("familyCurrent").textContent=household.name;
+        const list=el("familyMembers");
+        for(const member of members){
+            const row=document.createElement("div");row.className="family-member";
+            const name=document.createElement("span");name.textContent=(member.user_id===user.userId?"Du":"Mitglied "+member.user_id.slice(0,8))+" · "+(member.role==="admin"?"Admin":"Mitglied");
+            row.append(name);
+            if(own.role==="admin"&&member.user_id!==user.userId){
+                row.append(button(member.role==="admin"?"Zum Mitglied":"Zum Admin",()=>run(async()=>{
+                    if(!await askConfirm("Rolle dieses Mitglieds ändern?"))return;
+                    await api.setRole(selected,member.user_id,member.role==="admin"?"member":"admin");await refresh();
+                })),button("Entfernen",()=>run(async()=>{
+                    if(!await askConfirm("Dieses Mitglied aus dem Haushalt entfernen?"))return;
+                    await api.removeMember(selected,member.user_id);await refresh();
+                })));
+            }
+            list.append(row);
+        }
+    }
+    function form(id,fn){el(id).onsubmit=event=>{event.preventDefault();run(fn);};}
+    open.onclick=()=>{if(!panel.showModal){status("Familienbereich benötigt einen aktuellen Browser.");return;}panel.showModal();view();if(api.getSession())run(()=>refresh());};
+    el("familyClose").onclick=()=>panel.close();
+    panel.addEventListener("close",()=>{clearInvite();pendingEmail="";el("familyEmail").value="";el("familyOtp").value="";el("familyJoinCode").value="";status("");});
+    form("familyEmailForm",async()=>{const email=el("familyEmail").value.trim();await api.sendCode(email);pendingEmail=email;status("Falls die Anfrage angenommen wurde, findest du den Anmeldecode in deiner E-Mail.");});
+    form("familyVerifyForm",async()=>{await api.verifyCode(pendingEmail,el("familyOtp").value.trim());pendingEmail="";el("familyOtp").value="";el("familyEmail").value="";view();await refresh();});
+    el("familyLogout").onclick=()=>run(async()=>{clearInvite();try{await api.signOut();status("Abgemeldet.");}catch{status("Lokal abgemeldet; Server-Abmeldung konnte nicht bestätigt werden.");}finally{view();}});
+    el("familyRefresh").onclick=()=>run(()=>refresh());
+    form("familyCreateForm",async()=>{const name=el("familyName").value.trim();if(!name)throw Error("Bitte Haushaltsnamen eingeben.");const id=await api.createHousehold(name);el("familyName").value="";await refresh(id);status("Haushalt erstellt.");});
+    form("familyJoinForm",async()=>{const token=el("familyJoinCode").value.trim();el("familyJoinCode").value="";const id=await api.acceptInvitation(token);await refresh(id);status("Haushalt beigetreten.");});
+    el("familyHouseholds").onchange=()=>run(async()=>{selected=el("familyHouseholds").value;await refreshMembers();});
+    el("familyInvite").onclick=()=>run(async()=>{clearInvite();const rows=await api.createInvitation(selected);invitation=rows[0];el("familyInviteCode").value=invitation.token;show("familyInviteResult",true);status("Einmaliger Code, 48 Stunden gültig. Nur privat weitergeben.");});
+    el("familyRevoke").onclick=()=>run(async()=>{if(!invitation)return;await api.revokeInvitation(selected,invitation.invitation_id);clearInvite();status("Einladung widerrufen.");});
+    el("familyLeave").onclick=()=>run(async()=>{if(!await askConfirm("Diesen Haushalt verlassen?"))return;await api.removeMember(selected,api.getSession().userId);await refresh("");status("Haushalt verlassen.");});
+    view();
+}
