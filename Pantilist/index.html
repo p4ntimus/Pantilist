@@ -51,7 +51,7 @@
       <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
       <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
     </section>
-    <div class="app-build-bar"><span id="appBuild">Family 01 · Build 011</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+    <div class="app-build-bar"><span id="appBuild">Family 01 · Build 012</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
   </main>
 
   <dialog id="itemActionPanel" class="shopping-dialog" aria-labelledby="itemActionTitle">
@@ -90,9 +90,10 @@
   <dialog id="familyPanel" class="shopping-dialog" aria-labelledby="familyTitle">
     <div class="item-action-header"><h3 id="familyTitle">Pantilist Family</h3><button id="familyClose" type="button" aria-label="Familienbereich schließen">✕</button></div>
     <p>Deine lokalen Einkaufslisten bleiben privat und ohne Anmeldung nutzbar. Es werden noch keine Einkaufslisten geteilt.</p>
-    <p id="familyUnavailable" hidden>Familienbereich in Entwicklung. Der Familienserver ist noch nicht eingerichtet. Du kannst Pantilist wie gewohnt lokal nutzen.</p>
+    <p id="familyUnavailable" hidden>Familienbereich in Entwicklung. Diese Version ist nicht für die Cloud-Anmeldung freigeschaltet. Du kannst Pantilist wie gewohnt lokal nutzen.</p>
     <section id="familyAuth" hidden>
       <h4>Anmelden oder Konto erstellen</h4>
+      <p>Geschlossener Entwicklungsversuch: Der Test-Maildienst liefert nur an die bei Resend registrierte Testadresse. Keine anderen E-Mail-Adressen verwenden. Noch keine produktive Familienanmeldung.</p>
       <form id="familyEmailForm"><label>E-Mail-Adresse<input id="familyEmail" type="email" autocomplete="email" required maxlength="254"></label><button type="submit">Anmeldecode anfordern</button></form>
       <form id="familyVerifyForm" hidden><label>E-Mail-Code<input id="familyOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button type="submit">Anmelden</button></form>
     </section>

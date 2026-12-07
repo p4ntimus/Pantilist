@@ -43,3 +43,11 @@ test("server authorization failure and expired session fail closed",async()=>{
  status=403;await assert.rejects(api.createHousehold("A"),/Berechtigung/);
  status=401;await assert.rejects(api.households(),/abgelaufen/);assert.equal(api.getSession(),null);
 });
+
+import {getFamilyConfig,developmentHost} from "../Pantilist/assets/js/family-config.js";
+test("real cloud configuration is restricted to the designated preview host",()=>{
+ assert.equal(createFamilyApi(getFamilyConfig(developmentHost)).configured,true);
+ for(const host of ["pantilist.vercel.app","localhost","127.0.0.1","","unrelated.vercel.app",developmentHost+".example"]){
+  assert.equal(createFamilyApi(getFamilyConfig(host)).configured,false);
+ }
+});
