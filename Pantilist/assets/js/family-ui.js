@@ -30,6 +30,7 @@ export function bindFamily(){
     const button=(label,action)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=action;return b;};
     async function refresh(preferred=selected){
         clearInvite();el("familyMembers").replaceChildren();show("familySelected",false);
+        show("familyHouseholdChoice",false);el("familyHouseholds").replaceChildren();
         households=await api.households();
         const select=el("familyHouseholds");select.replaceChildren();
         for(const h of households){const option=document.createElement("option");option.value=h.id;option.textContent=h.name+" · "+(h.role==="admin"?"Admin":"Mitglied");select.appendChild(option);}
@@ -43,7 +44,7 @@ export function bindFamily(){
         if(!household||!user)return;
         const members=await api.members(selected);
         const own=members.find(m=>m.user_id===user.userId);
-        if(!own){await refresh("");return;}
+        if(!own){show("familySelected",false);throw Error("Mitgliedschaft nicht mehr verfügbar. Bitte aktualisieren.");}
         household.role=own.role;
         show("familySelected",true);show("familyAdmin",own.role==="admin");
         el("familyCurrent").textContent=household.name;

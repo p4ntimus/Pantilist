@@ -362,6 +362,54 @@ try {
         await add(page,"Offline Brot");
         assert.equal((await active(page)).items.length,2);
     }));
+    await test("mobile: configured family UI contract with simulated API, multiple households and sign-out",async()=>{
+        const context=await browser.newContext({...mobile,serviceWorkers:"block"});
+        const page=await context.newPage();
+        const errors=[];page.on("pageerror",e=>errors.push(String(e)));
+        const user="00000000-0000-4000-8000-000000000001",home="00000000-0000-4000-8000-000000000002",other="00000000-0000-4000-8000-000000000003",invite="00000000-0000-4000-8000-000000000004";
+        const code="a".repeat(64),rows=[];
+        const calls=[];
+        await page.route("**/assets/js/family-config.js",r=>r.fulfill({contentType:"text/javascript",body:'export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};'}));
+        await page.route("https://test-project.supabase.co/**",async r=>{
+            const req=r.request(),url=new URL(req.url()),path=url.pathname,headers={"access-control-allow-origin":"*","access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"apikey,authorization,content-type"};
+            if(req.method()==="OPTIONS")return r.fulfill({status:204,headers});
+            calls.push({path,body:req.postDataJSON(),auth:req.headers().authorization});
+            let data=null;
+            if(path.endsWith("/verify"))data={user:{id:user},access_token:"test-only-jwt",expires_in:3600};
+            else if(path.endsWith("/family_create_household")){rows.push({household_id:home,role:"admin",households:{id:home,name:"Unser Haushalt"}});data=home;}
+            else if(path.endsWith("/family_accept_invitation")){rows.push({household_id:other,role:"member",households:{id:other,name:"Zweiter Haushalt"}});data=other;}
+            else if(path.endsWith("/family_create_invitation"))data=[{invitation_id:invite,token:code,expires_at:"2099-01-01T00:00:00Z"}];
+            else if(path.endsWith("/household_members")){
+                if(url.searchParams.has("user_id"))data=rows;
+                else data=[{user_id:user,role:rows.find(x=>"eq."+x.household_id===url.searchParams.get("household_id"))?.role||"member"}];
+            }
+            await r.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify(data)});
+        });
+        try{
+            await page.goto(url);await page.locator("#listSelect option").first().waitFor({state:"attached"});
+            await add(page,"Privates Brot");const before=await stored(page);
+            await page.locator("#familyOpen").click();
+            await page.locator("#familyEmail").fill("test@example.com");await page.locator("#familyEmailForm button").click();
+            await page.locator("#familyOtp").fill("123456");await page.locator("#familyVerifyForm button").click();
+            await page.locator("#familyName").fill("Unser Haushalt");await page.locator("#familyCreateForm button").click();
+            await page.locator("#familyCurrent").filter({hasText:"Unser Haushalt"}).waitFor();
+            await page.locator("#familyInvite").click();await page.locator("#familyInviteCode").waitFor();
+            assert.equal(await page.locator("#familyInviteCode").inputValue(),code);
+            await page.locator("#familyRevoke").click();await page.locator("#familyInviteResult").waitFor({state:"hidden"});
+            await page.locator("#familyJoinCode").fill(code);await page.locator("#familyJoinForm button").click();
+            await page.locator("#familyCurrent").filter({hasText:"Zweiter Haushalt"}).waitFor();
+            assert.equal(await page.locator("#familyHouseholds option").count(),2);
+            assert.equal(await page.locator("#familyAdmin").isVisible(),false);
+            await page.locator("#familyHouseholds").selectOption(home);
+            await page.locator("#familyInvite").waitFor();
+            await page.locator("#familyLogout").click();await page.locator("#familyEmail").waitFor();
+            assert.equal(await page.locator("#familyAccount").isVisible(),false);
+            assert.deepEqual(await stored(page),before);
+            assert.ok(calls.filter(c=>c.path.startsWith("/rest/")).every(c=>c.auth==="Bearer test-only-jwt"));
+            assert.equal(await page.evaluate(()=>JSON.stringify(localStorage).includes("test-only-jwt")),false);
+            assert.deepEqual(errors,[]);
+        }finally{await context.close();}
+    });
     await test("mobile: literal HTML input stays text",async()=>fresh(async page=>{
         const text='<img src=x onerror="window.injected=true">';
         await add(page,text);
