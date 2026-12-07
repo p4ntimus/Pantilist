@@ -14,10 +14,14 @@ function openDialog({title,message="",name=null,confirmLabel="Bestätigen",cance
     field.hidden=name===null;input.required=name!==null;input.value=name??"";
     no.hidden=!cancel;yes.textContent=confirmLabel;
     return new Promise(resolve=>{
-        let result=name!==null?null:false;
-        form.onsubmit=event=>{event.preventDefault();result=name!==null?input.value:true;dialog.close();};
-        no.onclick=()=>dialog.close();
-        dialog.addEventListener("close",()=>{form.onsubmit=null;no.onclick=null;resolve(result);},{once:true});
+        const cancelled=name!==null?null:false;
+        const finish=result=>{
+            form.onsubmit=null;no.onclick=null;dialog.oncancel=null;
+            dialog.close();resolve(result);
+        };
+        form.onsubmit=event=>{event.preventDefault();finish(name!==null?input.value:true);};
+        no.onclick=()=>finish(cancelled);
+        dialog.oncancel=event=>{event.preventDefault();finish(cancelled);};
         dialog.showModal();
         (name!==null?input:cancel?no:yes).focus();
     });
