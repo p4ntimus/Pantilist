@@ -121,6 +121,8 @@ export function deleteCategory(cat) {
         delete list.categoryMeta[cat];
     }
 
+    if(Array.isArray(list.history)) list.history=list.history.map(item=>item.category===cat?{...item,category:fallback}:item);
+
     // Kategorie entfernen
     list.categories = list.categories.filter(c => c !== cat);
 

@@ -1,4 +1,5 @@
 import { state } from "./state.js";
+import { normalizeHistory } from "./history.js";
 
 const STORAGE_KEY = "pantilist_lists_v2";
 const BACKUP_KEY = "pantilist_lists_v2_backup_before_migration";
@@ -80,7 +81,8 @@ function normalizeList(list) {
         };
     }
     return {...list, name: typeof list.name === "string" && list.name.trim() ? list.name : "Unbenannte Liste",
-        categories, items: normalizedItems, favorites: normalizedFavorites, categoryMeta};
+        categories, items: normalizedItems, favorites: normalizedFavorites, categoryMeta,
+        ...(list.history === undefined ? {} : {history:normalizeHistory(list.history,categories)})};
 }
 
 function normalizeData(data) {

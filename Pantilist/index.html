@@ -37,6 +37,7 @@
   <main>
     <section class="input-section card" aria-label="Artikel hinzufügen">
       <div class="input-row"><input id="itemInput" type="text" placeholder="Was brauchst du?" aria-label="Artikel eingeben" autocomplete="off"><button class="add-btn" aria-label="Artikel hinzufügen">+</button></div>
+      <div id="articleSuggestions" class="article-suggestions" aria-label="Artikelvorschläge" hidden></div>
       <div class="category-tabs"><span class="shopping-label">Kategorie für neue Artikel</span><div id="categoryTabs" class="tabs-container"></div></div>
       <div class="favorites-section"><span class="shopping-label">Favoriten</span><div id="favoritesMain" class="favorites-buttons"></div></div>
     </section>
@@ -47,8 +48,9 @@
       <p id="shoppingEmpty" class="shopping-empty">Noch keine Artikel. Füge oben etwas hinzu.</p>
       <ul id="list"></ul>
       <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
+      <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
     </section>
-    <div class="app-build-bar"><span id="appBuild">Shopping 01 · Build 006</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+    <div class="app-build-bar"><span id="appBuild">Shopping 02 · Build 007</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
   </main>
 
   <div id="itemActionBackdrop" class="item-action-backdrop" hidden></div>
@@ -62,7 +64,7 @@
     <div class="item-action-body">
       <div class="item-action-count-row">
         <button class="item-action-step" type="button" data-step="minus">−</button>
-        <input id="itemActionCount" class="item-action-count" type="number" inputmode="numeric" min="1" step="1" value="1" aria-label="Artikelmenge" />
+        <input id="itemActionCount" class="item-action-count" type="number" inputmode="decimal" min="0.01" step="any" value="1" aria-label="Artikelmenge" />
         <button class="item-action-step" type="button" data-step="plus">+</button>
       </div>
 

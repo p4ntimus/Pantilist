@@ -1,47 +1,32 @@
 import { state } from "./state.js";
 import { saveLists } from "./storage.js";
-import { renderList, applyShoppingFilter } from "./ui.js";
+import { renderList, applyShoppingFilter, renderSuggestions } from "./ui.js";
+import { parseArticle, rememberCompleted, normalizeText } from "./history.js";
 
 //
 // ITEM HINZUFÜGEN (mit Stacking, GLOBAL)
 //
-export function addItem(textOverride = null) {
+export function addItem(textOverride = null, options = {}) {
     const input = document.getElementById("itemInput");
     const manualInput = typeof textOverride !== "string";
-    const rawText = manualInput ? input?.value : textOverride;
-
-    const text = String(rawText ?? input?.value ?? "").trim();
-    if (!text) return;
-
+    const raw = String(manualInput ? input?.value ?? "" : textOverride).trim();
+    if (!raw) return;
+    const parsed = manualInput ? parseArticle(raw) : {text:raw,count:options.count || 1,unit:options.unit || "Stück"};
     const list = state.lists[state.activeList];
-    const cat = state.activeCategory;
-
-    if (!Array.isArray(list.items)) list.items = [];
-
-    // Stacking: gleiche Items in derselben Kategorie zusammenfassen
-    const existing = list.items.find(
-        i => i.category === cat && (i.unit || "Stück") === "Stück" && i.text.toLowerCase() === text.toLowerCase()
-    );
-
-    if (existing) {
-        existing.count = (existing.done ? 0 : (existing.count || 1)) + 1;
+    const cat = list.categories.includes(options.category) ? options.category : state.activeCategory;
+    const previous = list.items;
+    list.items = (previous || []).map(item=>({...item}));
+    const existing = list.items.find(i=>i.category===cat && (i.unit||"Stück")===parsed.unit && normalizeText(i.text)===normalizeText(parsed.text));
+    if(existing) {
+        existing.count = Math.round(((existing.done?0:existing.count||1)+parsed.count)*1000000)/1000000;
         existing.done = false;
-        // Kategorie NICHT ändern – bleibt wie erstes Auftreten
-    } else {
-        list.items.push({
-            text,
-            done: false,
-            count: 1,
-            category: cat,
-            unit: "Stück"
-        });
-    }
-
+    } else list.items.push({...parsed,done:false,category:cat});
     sortCurrentList();
-    saveLists();
+    try { saveLists(); } catch {list.items=previous;return false;}
+    if ((manualInput || options.clearInput) && input) input.value="";
     renderList();
-
-    if (manualInput && input) input.value = "";
+    renderSuggestions();
+    return true;
 }
 
 //
@@ -59,10 +44,12 @@ export function clearDone() {
         if (!ok) return;
     }
 
+    const previousHistory = list.history;
+    list.history = rememberCompleted(list,items);
     list.items = items.filter(i => !i.done);
-
-    saveLists();
+    try {saveLists();} catch {list.items=items;list.history=previousHistory;return;}
     renderList();
+    renderSuggestions();
 }
 
 //

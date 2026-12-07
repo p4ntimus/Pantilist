@@ -1,6 +1,6 @@
 import { state } from "./state.js";
 import { saveLists } from "./storage.js";
-import { renderCategoryEditor, renderFavoritesEditor } from "./ui.js";
+import { renderUI, renderFavoritesEditor, renderFavoritesMain } from "./ui.js";
 
 //
 // DRAG & DROP – KATEGORIEN (innerhalb der aktiven Liste)
@@ -54,7 +54,7 @@ export function onCatDrop(e) {
     dragCatIndex = null;
 
     saveLists();
-    renderCategoryEditor();
+    renderUI();
 }
 
 //
@@ -92,4 +92,5 @@ export function onFavDrop(e) {
 
     saveLists();
     renderFavoritesEditor();
+    renderFavoritesMain();
 }

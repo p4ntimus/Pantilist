@@ -1,5 +1,7 @@
 import { state } from "./state.js";
 import { saveLists } from "./storage.js";
+import { addItem } from "./list.js";
+import { suggestions, normalizeHistory, parseArticle } from "./history.js";
 import { saveNewCategory, deleteCategory } from "./categories.js";
 import { saveNewFavorite, deleteFavorite, addFavoriteToInput } from "./favorites.js";
 import { 
@@ -18,6 +20,8 @@ const els = {
     shoppingCount: null,
     shoppingProgress: null,
     shoppingEmpty: null,
+    articleSuggestions: null,
+    shoppingHistory: null,
     favoritesEditor: null,
     categoryEditor: null,
     settingsPanel: null,
@@ -54,6 +58,20 @@ function cacheEls() {
     els.shoppingCount = document.getElementById("shoppingCount");
     els.shoppingProgress = document.getElementById("shoppingProgress");
     els.shoppingEmpty = document.getElementById("shoppingEmpty");
+    els.articleSuggestions = document.getElementById("articleSuggestions");
+    els.shoppingHistory = document.getElementById("shoppingHistory");
+    if (els.itemInput && !els.itemInput.dataset.suggestionsBound) {
+        els.itemInput.dataset.suggestionsBound="true";
+        els.itemInput.addEventListener("input",renderSuggestions);
+    }
+    const clearHistory=document.getElementById("clearHistoryBtn");
+    if(clearHistory) clearHistory.onclick=()=>{
+        const list=state.lists[state.activeList];
+        if(!confirm("Einkaufshistorie dieser Liste löschen? Die aktuellen Artikel bleiben erhalten."))return;
+        const previous=list.history;list.history=[];
+        try{saveLists();}catch{list.history=previous;return;}
+        renderHistory();renderSuggestions();
+    };
     els.favoritesEditor = document.getElementById("favoritesEditor");
     els.categoryEditor = document.getElementById("categoryEditor");
     els.settingsPanel = document.getElementById("settingsPanel");
@@ -82,8 +100,8 @@ function setupItemActionPanel() {
     const commitItemCount = () => {
         if (!activeItemAction?.item) return;
 
-        const parsed = parseInt(els.itemActionCount.value, 10);
-        const nextValue = Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
+        const parsed = Number(els.itemActionCount.value);
+        const nextValue = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
 
         activeItemAction.item.count = nextValue;
         els.itemActionCount.value = String(nextValue);
@@ -94,8 +112,8 @@ function setupItemActionPanel() {
     els.itemActionCount?.addEventListener("input", () => {
         if (!activeItemAction?.item) return;
 
-        const parsed = parseInt(els.itemActionCount.value, 10);
-        if (Number.isFinite(parsed) && parsed >= 1) {
+        const parsed = Number(els.itemActionCount.value);
+        if (Number.isFinite(parsed) && parsed > 0) {
             activeItemAction.item.count = parsed;
             saveLists();
             renderList();
@@ -185,7 +203,7 @@ function changeActiveItemCount(delta) {
     if (!activeItemAction?.item) return;
 
     const item = activeItemAction.item;
-    item.count = Math.max(1, (Number(item.count) || 1) + delta);
+    item.count = Math.max(0.01, Math.round(((Number(item.count) || 1) + delta)*1000000)/1000000);
     saveLists();
     renderList();
     if (els.itemActionCount) els.itemActionCount.value = String(item.count || 1);
@@ -241,6 +259,7 @@ export function renderUI() {
     renderFavoritesEditor();
     renderCategoryEditor();
     renderList();
+    renderSuggestions();
 }
 
 //
@@ -314,11 +333,15 @@ export function renderList() {
     const ordered = items.map((item,index)=>({item,index})).sort((a,b)=>
         Number(a.item.done)-Number(b.item.done) || list.categories.indexOf(a.item.category)-list.categories.indexOf(b.item.category) ||
         a.item.text.localeCompare(b.item.text,"de",{sensitivity:"base"}));
+    let previousGroup = null;
     listEl.innerHTML = ordered.map(({item,index}) => {
+        const group = item.done ? "done" : "category:" + item.category;
+        const heading = group !== previousGroup ? `<li class="shopping-group" role="presentation">${escapeHTML(item.done ? "Erledigt" : capitalize(item.category))}</li>` : "";
+        previousGroup = group;
         const color = safeColor(list.categoryMeta?.[item.category]?.color);
         const unit = item.unit || "Stück";
         const quantity = item.count > 1 || unit !== "Stück" ? item.count + " " + unit : "";
-        return `<li class="${item.done ? "done" : ""}" data-index="${index}" style="--category-color:${color}">
+        return `${heading}<li class="${item.done ? "done" : ""}" data-index="${index}" style="--category-color:${color}">
             <div class="item-row"><button class="item-check" type="button" role="checkbox" aria-checked="${item.done === true}" aria-label="${escapeHTML(item.text)}">
                 <span class="check-mark" aria-hidden="true">${item.done ? "✓" : ""}</span>
                 <span class="item-main"><span class="item-text">${escapeHTML(item.text)}</span><span class="item-category">${escapeHTML(capitalize(item.category))}</span></span>
@@ -338,6 +361,43 @@ export function renderList() {
         li.querySelector(".item-action-btn").onclick = () => openItemActionPanel(item,index);
     });
     applyShoppingFilter();
+    renderHistory();
+}
+
+export function renderSuggestions() {
+    const container=els.articleSuggestions;
+    if(!container)return;
+    const raw=els.itemInput?.value||"";
+    const matches=suggestions(state.lists[state.activeList],raw);
+    container.replaceChildren();
+    container.hidden=matches.length===0;
+    const parsed=parseArticle(raw);
+    for(const item of matches){
+        const button=document.createElement("button");button.type="button";button.className="article-suggestion";
+        const text=document.createElement("span");text.textContent=item.text;
+        const detail=document.createElement("small");
+        const hasQuantity=parsed.text!==raw.trim();
+        const count=hasQuantity?parsed.count:item.count, unit=hasQuantity?parsed.unit:item.unit;
+        detail.textContent=capitalize(item.category)+" · "+count+" "+unit+" · "+item.source;
+        button.append(text,detail);
+        button.onclick=()=>addItem(item.text,{category:item.category,count,unit,clearInput:true});
+        container.appendChild(button);
+    }
+}
+
+function renderHistory(){
+    const container=els.shoppingHistory;
+    if(!container)return;
+    const list=state.lists[state.activeList];
+    const records=normalizeHistory(list.history,list.categories);
+    container.replaceChildren();
+    if(!records.length){const p=document.createElement("p");p.textContent="Erledigte und entfernte Artikel erscheinen hier.";container.appendChild(p);}
+    for(const item of records.slice(0,12)){
+        const button=document.createElement("button");button.type="button";button.className="history-item";
+        button.textContent=item.text+" · "+item.count+" "+item.unit+" · "+capitalize(item.category)+" +";
+        button.onclick=()=>addItem(item.text,{category:item.category,count:item.count,unit:item.unit});container.appendChild(button);
+    }
+    const clear=document.getElementById("clearHistoryBtn");if(clear)clear.hidden=!records.length;
 }
 
 export function applyShoppingFilter() {
@@ -348,6 +408,11 @@ export function applyShoppingFilter() {
     for (const row of rows) {
         row.hidden = !row.textContent.toLocaleLowerCase("de-DE").includes(query);
         if (!row.hidden) visible++;
+    }
+    for(const heading of els.list.querySelectorAll(".shopping-group")){
+        let next=heading.nextElementSibling, any=false;
+        while(next && !next.classList.contains("shopping-group")){if(!next.hidden)any=true;next=next.nextElementSibling;}
+        heading.hidden=!any;
     }
     if (els.shoppingEmpty) {
         els.shoppingEmpty.hidden = visible > 0;
@@ -390,6 +455,7 @@ export function renderFavoritesMain() {
         btn.style.backgroundColor = favColor;
         btn.onclick = () => addFavoriteToInput(favs[i]);
     });
+    renderSuggestions();
 }
 
 //

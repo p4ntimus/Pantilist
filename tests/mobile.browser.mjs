@@ -179,9 +179,9 @@ try {
         assert.equal(await page.locator("#list li").last().getAttribute("class"),"done");
         await page.locator(".search-section summary").click();
         await page.locator("#searchInput").fill("Milch");
-        assert.equal(await page.locator("#list li:visible").count(),1);
+        assert.equal(await page.locator("#list li[data-index]:visible").count(),1);
         await add(page,"Apfel");
-        assert.equal(await page.locator("#list li:visible").count(),1);
+        assert.equal(await page.locator("#list li[data-index]:visible").count(),1);
         await page.locator("#searchInput").fill("");
         await page.locator(".clear-done").click();
         assert.equal(await page.locator("#shoppingCount").innerText(),"0 von 2 erledigt");
@@ -199,6 +199,33 @@ try {
             const left=await page.locator("#listSelect").boundingBox(), right=await page.locator("#addListBtn").boundingBox();
             assert.ok(left.x+left.width<=right.x+1,"header overlap");
         }
+    }));
+    await test("mobile: quantity parsing, grouped items and local history suggestions",async()=>fresh(async (page,context)=>{
+        await page.locator("#categoryTabs button").filter({hasText:"Essen"}).click();
+        await add(page,"500 g Gouda");
+        await add(page,"2 x Brot");
+        await page.locator("#categoryTabs button").filter({hasText:"Trinken"}).click();
+        await add(page,"1,5 l Milch");
+        assert.deepEqual((await active(page)).items.map(i=>[i.text,i.count,i.unit]),[["Brot",2,"Stück"],["Gouda",500,"g"],["Milch",1.5,"l"]]);
+        assert.deepEqual(await page.locator(".shopping-group").allTextContents(),["Essen","Trinken"]);
+        await page.locator(".item-check").filter({hasText:"Milch"}).click();
+        await page.locator(".clear-done").click();
+        assert.equal((await active(page)).history[0].text,"Milch");
+        await controlled(page);
+        await context.setOffline(true);
+        await page.reload();
+        await page.locator("#itemInput").fill("Mil");
+        const suggestion=page.locator(".article-suggestion").filter({hasText:"Milch"});
+        await suggestion.waitFor();
+        assert.match(await suggestion.innerText(),/Historie/);
+        await suggestion.click();
+        assert.equal(await page.locator("#itemInput").inputValue(),"");
+        assert.ok((await active(page)).items.some(i=>i.text==="Milch"&&i.count===1.5&&i.unit==="l"&&i.category==="trinken"));
+        await page.locator(".shopping-history summary").click();
+        await page.locator(".history-item").filter({hasText:"Milch"}).waitFor();
+        await dialogClick(page,"#clearHistoryBtn",true);
+        assert.equal((await active(page)).history.length,0);
+        assert.ok((await active(page)).items.some(i=>i.text==="Milch"));
     }));
     await test("mobile: literal HTML input stays text",async()=>fresh(async page=>{
         const text='<img src=x onerror="window.injected=true">';

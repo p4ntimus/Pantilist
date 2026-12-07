@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased – Shopping, Build 006
+## Unreleased – Shopping, Build 007
+
+- Lokale Einkaufshistorie aus abgeschlossenen und entfernten Artikeln, Vorschläge aus Historie/Favoriten/Liste, explizite Mengen- und Einheitenerkennung.
+- Kategorieüberschriften, Erledigt-Gruppe und filterabhängige Gruppensichtbarkeit. Historie optional löschbar, keine Cloud.
+
+## Shopping, Build 006
 
 - Kompakte mobile Hauptansicht, Eingabe im Mittelpunkt, Fortschritt und Abhakflächen.
 - Artikel nach offen/erledigt und Kategorien sortiert dargestellt; Suche bleibt beim Rendern aktiv, leere Favoriten ausgeblendet, keine Werbeplatzhalter.
