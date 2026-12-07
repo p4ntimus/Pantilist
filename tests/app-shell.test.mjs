@@ -25,7 +25,7 @@ function boot({loaded = true, name = " Einkauf ", lists = null, activeList = "ei
         state, window:{addEventListener:(_,fn)=>{start=fn;}},
         navigator:{serviceWorker:{register: path=>{registrations.push(path);return Promise.resolve({addEventListener(){},update:async()=>{}});},addEventListener(){}}},
         document:{getElementById:element,querySelector:element,querySelectorAll:()=>[element("button")],createElement:()=>({setAttribute(){}})},
-        askName:async()=>name,askConfirm:async()=>confirmed,notify:msg=>alerts.push(msg),bindBackup:noop,console,
+        askName:async()=>name,askConfirm:async()=>confirmed,notify:msg=>alerts.push(msg),bindBackup:noop,bindRecovery:noop,watchStorage:noop,console,
         loadData:()=>loaded, saveLists:()=>{if(saveError)throw Error("quota");saves++;}, renderUI:noop, renderListSelector:noop,
         addItem:(...args)=>adds.push(args),clearDone:noop,filterList:noop,saveNewFavorite:noop,saveNewCategory:noop,
         openSettings:noop,closeSettings:noop,applySavedSettings:noop,changeTheme:noop,changeSize:noop
@@ -89,7 +89,7 @@ test("offline precache includes HTML dependencies and all active JS modules", as
     w.handlers.install({waitUntil:p=>{pending=p;}});
     await pending;
     const links=[...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(m=>m[1]);
-    for (const path of [...links,"assets/js/state.js","assets/js/storage.js","assets/js/ui.js","assets/js/list.js","assets/js/settings.js","assets/js/categories.js","assets/js/favorites.js","assets/js/dragdrop.js","assets/js/history.js","assets/js/dialogs.js","assets/js/backup.js","index.html"]) {
+    for (const path of [...links,"assets/js/state.js","assets/js/storage.js","assets/js/ui.js","assets/js/list.js","assets/js/settings.js","assets/js/categories.js","assets/js/favorites.js","assets/js/dragdrop.js","assets/js/history.js","assets/js/dialogs.js","assets/js/backup.js","assets/js/recovery.js","index.html"]) {
         assert.ok(w.precached.includes(w.scope+path),path);
     }
 });

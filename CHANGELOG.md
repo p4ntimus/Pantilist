@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased – Shopping, Build 009
+## Unreleased – Shopping, Build 010
+
+- Recovery-Ansicht nach fehlgeschlagenem Start: Originaldaten exportieren und validierte Sicherung explizit wiederherstellen, Original zusätzlich archivieren.
+- Schutz vor veraltetem Speicherstand: Schreibprüfung, Storage-Event/Fokus-Prüfung, Sperrhinweis mit Neuladen. Kein atomarer Mehrtab- oder Cloud-Sync.
+
+## Shopping, Build 009
 
 - App-eigene Eingabe-, Bestätigungs- und Meldungsdialoge, Fallback bei fehlender Dialog-Unterstützung.
 - Lokaler JSON-Export aller Listen inkl. Historie; validierter, additiver Import mit kollisionsfreien Kopien und Rollback bei Speicherfehler. Keine Überschreibung vorhandener Listen.

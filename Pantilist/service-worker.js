@@ -1,5 +1,5 @@
 // Bei jeder Veröffentlichung mit geänderten App-Dateien die Version erhöhen.
-const CACHE_VERSION = "v14";
+const CACHE_VERSION = "v15";
 const CACHE_PREFIX = "pantilist-" + self.registration.scope + "-";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const ASSETS = [
@@ -19,6 +19,7 @@ const ASSETS = [
     "./assets/js/history.js",
     "./assets/js/dialogs.js",
     "./assets/js/backup.js",
+    "./assets/js/recovery.js",
     "./assets/js/settings.js",
     "./assets/js/storage.js",
     "./assets/js/state.js",

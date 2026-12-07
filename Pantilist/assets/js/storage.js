@@ -11,6 +11,22 @@ const isRecord = value => value !== null && typeof value === "object" && !Array.
 const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 const safeKey = key => typeof key === "string" && key.trim() !== "" && !(key in Object.prototype);
 let writable = false;
+let loadedRaw = null;
+let recoveryRaw = null;
+let recoveryAllowed = false;
+let conflictHandler = null;
+
+export function onStorageConflict(handler){conflictHandler=handler;}
+export function checkStorageFresh(){
+    if(!writable)return false;
+    let current;
+    try{current=localStorage.getItem(STORAGE_KEY);}catch{current=undefined;}
+    if(current===loadedRaw)return true;
+    writable=false;recoveryAllowed=false;
+    conflictHandler?.();
+    return false;
+}
+
 
 function requireData(condition, message) {
     if (!condition) throw new Error(message);
@@ -113,8 +129,10 @@ function readLegacy() {
 // Bei Lesefehlern keine Standarddaten über bestehende Daten schreiben.
 export function loadData() {
     writable = false;
+    recoveryAllowed=false;
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
+        loadedRaw=raw;recoveryRaw=raw;recoveryAllowed=true;
         const source = raw === null ? readLegacy() : JSON.parse(raw);
         if (source === null && raw === null) {
             initializeDefaults();
@@ -128,6 +146,7 @@ export function loadData() {
         }
         writable = true;
         saveLists();
+        recoveryAllowed=false;
     } catch (error) {
         writable = false;
         console.error("Einkaufslisten konnten nicht sicher geladen werden.", error);
@@ -172,10 +191,12 @@ function initializeDefaults() {
 }
 
 export function saveLists() {
-    if (!writable) throw new Error("Speicherung gesperrt: Daten nicht sicher geladen.");
+    if (!checkStorageFresh()) throw new Error("Speicherung gesperrt: Daten nicht aktuell oder nicht sicher geladen.");
     const data = {lists: state.lists, activeList: state.activeList, activeCategory: state.activeCategory};
     try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        const next=JSON.stringify(data);
+        if(next!==loadedRaw)localStorage.setItem(STORAGE_KEY,next);
+        loadedRaw=next;
     } catch (error) {
         notify("Speichern fehlgeschlagen. Die Änderung ist nicht dauerhaft gespeichert.");
         throw error;
@@ -192,7 +213,7 @@ export function saveSize() {
 
 const BACKUP_FORMAT="pantilist-backup";
 export function exportBackup(){
-    if(!writable)throw Error("Daten nicht sicher geladen.");
+    if(!checkStorageFresh())throw Error("Daten nicht aktuell oder nicht sicher geladen.");
     return JSON.stringify({format:BACKUP_FORMAT,version:1,exportedAt:new Date().toISOString(),
         data:{lists:state.lists,activeList:state.activeList,activeCategory:state.activeCategory}},null,2);
 }
@@ -229,5 +250,31 @@ export function importBackup(raw){
     }
     state.lists=combined;state.activeList=first;state.activeCategory=combined[first].categories[0];
     try{saveLists();}catch(error){Object.assign(state,previous);throw error;}
+    return Object.keys(data.lists).length;
+}
+
+/* Raw recovery is a diagnostic export, not a regular import file. */
+export function exportRecoveryRaw(){
+    const keys=[STORAGE_KEY,BACKUP_KEY,...LEGACY_KEYS];
+    const raw=Object.fromEntries(keys.map(key=>[key,localStorage.getItem(key)]));
+    for(let i=0;i<localStorage.length;i++){
+        const key=localStorage.key(i);
+        if(key?.startsWith("pantilist_recovery_original_v1"))raw[key]=localStorage.getItem(key);
+    }
+    return JSON.stringify({format:"pantilist-recovery-raw",version:1,exportedAt:new Date().toISOString(),raw},null,2);
+}
+export function restoreRecoveryBackup(raw){
+    if(writable||!recoveryAllowed)throw Error("Wiederherstellung nur nach fehlgeschlagenem Start möglich.");
+    const data=decodeBackup(raw);
+    if(localStorage.getItem(STORAGE_KEY)!==recoveryRaw)throw Error("Daten wurden inzwischen geändert. Bitte neu laden.");
+    if(recoveryRaw!==null){
+        const base="pantilist_recovery_original_v1";
+        let key=base;
+        for(let i=2;localStorage.getItem(key)!==null&&localStorage.getItem(key)!==recoveryRaw;i++)key=base+"_"+i;
+        if(localStorage.getItem(key)!==recoveryRaw)localStorage.setItem(key,recoveryRaw);
+    }
+    if(localStorage.getItem(STORAGE_KEY)!==recoveryRaw)throw Error("Daten wurden inzwischen geändert. Bitte neu laden.");
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+    recoveryAllowed=false;
     return Object.keys(data.lists).length;
 }

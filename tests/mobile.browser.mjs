@@ -317,6 +317,41 @@ try {
         await page.locator(".close-btn").click();
         await page.reload();assert.equal(Object.keys((await stored(page)).lists).length,2);
     }));
+    await test("mobile: other tab changes lock stale window and reload preserves new items",async()=>fresh(async(page,context)=>{
+        await add(page,"Brot");
+        const other=await context.newPage();await other.goto(url);
+        await other.locator("#listSelect option").first().waitFor({state:"attached"});
+        await add(other,"Milch");
+        await page.locator("#recoveryPanel").waitFor({state:"visible"});
+        assert.match(await page.locator("#recoveryTitle").innerText(),/anderem Fenster/);
+        assert.equal(await page.locator("main").evaluate(el=>el.inert),true);
+        assert.equal(await page.locator("#recoveryOptions").isVisible(),false);
+        await page.locator("#recoveryReload").click();
+        await page.locator(".item-text").filter({hasText:"Milch"}).waitFor();
+        assert.equal((await active(page)).items.length,2);
+        await other.close();
+    }));
+    await test("mobile: damaged local data can be exported and restored from validated backup",async()=>fresh(async(page)=>{
+        await add(page,"Rettung Brot");
+        const data=await stored(page);
+        const raw=JSON.stringify({format:"pantilist-backup",version:1,data});
+        await page.evaluate(k=>localStorage.setItem(k,"{broken"),key);
+        await page.reload();
+        await page.locator("#recoveryPanel").waitFor({state:"visible"});
+        assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),"{broken");
+        const dl=page.waitForEvent("download");await page.locator("#recoveryExport").click();
+        const download=await dl,bundle=JSON.parse(await readFile(await download.path(),"utf8"));
+        assert.equal(bundle.raw[key],"{broken");
+        await page.locator("#recoveryFile").setInputFiles({name:"bad.json",mimeType:"application/json",buffer:Buffer.from("{}")});
+        await page.waitForFunction(()=>document.querySelector("#recoveryStatus").textContent.includes("Ungültige Sicherung"));
+        assert.equal(await page.locator("#recoveryRestore").isDisabled(),true);
+        await page.locator("#recoveryFile").setInputFiles({name:"backup.json",mimeType:"application/json",buffer:Buffer.from(raw)});
+        await page.waitForFunction(()=>!document.querySelector("#recoveryRestore").disabled);
+        await page.locator("#recoveryRestore").click();
+        await page.locator(".item-text").filter({hasText:"Rettung Brot"}).waitFor();
+        assert.equal(await page.evaluate(()=>localStorage.getItem("pantilist_recovery_original_v1")),"{broken");
+        assert.equal((await active(page)).items.length,1);
+    }));
     await test("mobile: literal HTML input stays text",async()=>fresh(async page=>{
         const text='<img src=x onerror="window.injected=true">';
         await add(page,text);

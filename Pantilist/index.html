@@ -51,7 +51,7 @@
       <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
       <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
     </section>
-    <div class="app-build-bar"><span id="appBuild">Shopping 04 · Build 009</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+    <div class="app-build-bar"><span id="appBuild">Shopping 05 · Build 010</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
   </main>
 
   <dialog id="itemActionPanel" class="shopping-dialog" aria-labelledby="itemActionTitle">
@@ -73,6 +73,19 @@
       <label id="appDialogField" class="item-action-field" hidden>Listenname<input id="appDialogInput" maxlength="250"></label>
       <div class="shopping-dialog-actions"><button id="appDialogNo" type="button">Abbrechen</button><button id="appDialogYes" type="submit">Bestätigen</button></div>
     </form>
+  </dialog>
+  <dialog id="recoveryPanel" class="shopping-dialog" aria-labelledby="recoveryTitle" aria-describedby="recoveryMessage">
+    <h3 id="recoveryTitle"></h3><p id="recoveryMessage"></p>
+    <div id="recoveryOptions" hidden>
+      <p>Die Originaldaten werden nicht automatisch gelöscht. Sichere sie zuerst als Rohdaten-Datei. Diese Datei dient der Fehleranalyse, nicht dem normalen Import.</p>
+      <button id="recoveryExport" type="button">Originaldaten sichern</button>
+      <label class="item-action-field">Vorhandene Pantilist-Sicherung auswählen<input id="recoveryFile" type="file" accept=".json,application/json"></label>
+      <p id="recoverySummary" role="status"></p>
+      <button id="recoveryRestore" type="button" disabled>Sicherung wiederherstellen und neu laden</button>
+      <p>Die Wiederherstellung ersetzt den nicht lesbaren aktiven Datenstand erst nach deiner Bestätigung. Das Original wird lokal zusätzlich archiviert. Bei Platzmangel wird abgebrochen.</p>
+    </div>
+    <p id="recoveryStatus" role="alert"></p>
+    <button id="recoveryReload" type="button">App neu laden</button>
   </dialog>
   <!-- SETTINGS PANEL -->
   <div id="settingsPanel" class="settings-panel">

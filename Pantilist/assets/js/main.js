@@ -2,6 +2,7 @@ import { loadData, saveLists } from "./storage.js";
 import { state } from "./state.js";
 import { askName, askConfirm, notify } from "./dialogs.js";
 import { bindBackup } from "./backup.js";
+import { bindRecovery, watchStorage } from "./recovery.js";
 
 import { renderUI, renderListSelector } from "./ui.js";
 import { addItem, clearDone, filterList } from "./list.js";
@@ -112,8 +113,10 @@ window.addEventListener("DOMContentLoaded", () => {
         document.querySelectorAll("button, input, select").forEach(element => {
             element.disabled = true;
         });
+        bindRecovery();
         return;
     }
+    watchStorage();
 
     //
     // 2. UI aufbauen
@@ -139,12 +142,13 @@ window.addEventListener("DOMContentLoaded", () => {
 
             if (!state.lists[id]) return;
 
+            const previousList=state.activeList,previousCategory=state.activeCategory;
             state.activeList = id;
 
             const list = state.lists[id];
             state.activeCategory = list.categories[0];
 
-            saveLists();
+            try{saveLists();}catch{state.activeList=previousList;state.activeCategory=previousCategory;listSelect.value=previousList;return;}
             renderUI();
         };
     }

@@ -83,3 +83,5 @@ body.shopping-ui [hidden]{display:none!important}
 .shopping-ui .cat-order-actions{display:flex;gap:4px;}.shopping-ui .cat-order-actions button{width:44px;min-width:44px;padding:0;}.shopping-ui .cat-order-actions button:disabled{opacity:.35;}
 
 .shopping-ui #appDialog h3{margin:0;font-size:1.15rem;}.shopping-ui #appDialog p{margin:0;overflow-wrap:anywhere;}.shopping-ui #appDialog p:empty{display:none;}.shopping-ui #appDialogYes{background:var(--shop-accent);color:#fff;}
+
+.shopping-ui #recoveryPanel h3{margin:0 0 12px;}.shopping-ui #recoveryPanel p{font-size:.9rem;overflow-wrap:anywhere;}.shopping-ui #recoveryOptions button,.shopping-ui #recoveryReload{width:100%;margin:6px 0;}.shopping-ui #recoveryRestore:not(:disabled),.shopping-ui #recoveryReload{background:var(--shop-accent);color:#fff;}.shopping-ui .recovery-fallback{position:fixed;inset:12px;z-index:20000;}
