@@ -98,10 +98,13 @@ window.addEventListener("DOMContentLoaded", () => {
             const name = prompt("Name der neuen Liste?")?.trim();
             if (!name) return;
 
-            const id = name.toLowerCase().replace(/\s+/g, "_");
+            const normalizeName = value => value.trim().replace(/\s+/g, " ").toLocaleLowerCase("de-DE");
+            const normalizedName = normalizeName(name);
+            const id = normalizedName.replace(/\s+/g, "_");
+            const duplicateName = Object.values(state.lists).some(list => normalizeName(list.name) === normalizedName);
 
             // Bestehende Listen und reservierte Objektschlüssel schützen.
-            if (id in state.lists) {
+            if (id in state.lists || duplicateName) {
                 alert("Eine Liste mit diesem Namen existiert bereits oder der Name ist reserviert.");
                 return;
             }
@@ -146,7 +149,7 @@ window.addEventListener("DOMContentLoaded", () => {
     
     // --- Favoriten ---
     const addBtn = document.querySelector(".add-btn");
-    if (addBtn) addBtn.onclick = addItem;
+    if (addBtn) addBtn.onclick = () => addItem();
     const favInput = document.getElementById("favInput");
     const favCategorySelect = document.getElementById("favCategorySelect");
 
