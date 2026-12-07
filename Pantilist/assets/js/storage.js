@@ -1,206 +1,146 @@
 import { state } from "./state.js";
 
 const STORAGE_KEY = "pantilist_lists_v2";
+const BACKUP_KEY = "pantilist_lists_v2_backup_before_migration";
 const THEME_KEY = "shoppingTheme";
 const SIZE_KEY = "shoppingSize";
+const LEGACY_KEYS = ["shoppingLists_v5", "shoppingCategories_v5", "shoppingFavorites_v5"];
+const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+const safeKey = key => typeof key === "string" && key.trim() !== "" && !(key in Object.prototype);
+let writable = false;
 
-//
-// ZUFALLS-PASTELLFARBE (HEX)
-//
-function randomPastelColor() {
-    const hue = Math.floor(Math.random() * 360);
-    const saturation = 80;
-    const lightness = 85;
+function requireData(condition, message) {
+    if (!condition) throw new Error(message);
+}
 
-    const a = saturation * Math.min(lightness, 100 - lightness) / 10000;
-    const f = n => {
-        const k = (n + hue / 30) % 12;
-        const color = lightness/100 - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
-        return Math.round(255 * color);
+function normalizeItem(item, category) {
+    const value = typeof item === "string" ? { text: item } : item;
+    requireData(isRecord(value), "Ungültiger Artikel");
+    return {
+        ...value,
+        text: typeof value.text === "string" && value.text.trim() ? value.text : "Unbenannt",
+        count: Number.isFinite(Number(value.count)) && Number(value.count) > 0 ? Number(value.count) : 1,
+        done: value.done === true,
+        category,
+        unit: typeof value.unit === "string" && value.unit.trim() ? value.unit : "Stück"
     };
-
-    const r = f(0);
-    const g = f(8);
-    const b = f(4);
-
-    return "#" + [r, g, b]
-        .map(x => x.toString(16).padStart(2, "0"))
-        .join("");
 }
 
-//
-// MIGRATION – ALTE DATEN REPARIEREN
-//
-function migrateData() {
-    Object.values(state.lists).forEach(list => {
-
-        // Kategorien sicherstellen
-        if (!Array.isArray(list.categories)) list.categories = [];
-
-        // categoryMeta sicherstellen
-        if (!list.categoryMeta) list.categoryMeta = {};
-
-        list.categories.forEach(cat => {
-
-            // Meta anlegen falls fehlt
-            if (!list.categoryMeta[cat]) {
-                list.categoryMeta[cat] = {
-                    color: randomPastelColor(),
-                    emoji: "📦"
-                };
-            }
-
-            // HSL → HEX reparieren
-            const col = list.categoryMeta[cat].color;
-            if (col && col.startsWith("hsl")) {
-                list.categoryMeta[cat].color = randomPastelColor();
-            }
+function normalizeList(list) {
+    requireData(isRecord(list), "Ungültige Liste");
+    const categories = [];
+    function addCategory(cat) {
+        requireData(safeKey(cat), "Ungültiger Kategoriename");
+        if (!categories.includes(cat)) categories.push(cat);
+        return cat;
+    }
+    if (list.categories !== undefined) {
+        requireData(Array.isArray(list.categories), "Ungültige Kategorien");
+        list.categories.forEach(addCategory);
+    }
+    const items = list.items ?? [];
+    const favorites = list.favorites ?? {};
+    const meta = list.categoryMeta ?? {};
+    requireData(Array.isArray(items) || isRecord(items), "Ungültige Artikeldaten");
+    requireData(isRecord(favorites) && isRecord(meta), "Ungültige Favoriten oder Metadaten");
+    if (isRecord(items)) Object.keys(items).forEach(addCategory);
+    Object.keys(favorites).forEach(addCategory);
+    Object.keys(meta).forEach(addCategory);
+    if (Array.isArray(items)) {
+        items.forEach(item => {
+            if (isRecord(item) && typeof item.category === "string" && item.category.trim()) addCategory(item.category);
         });
-
-        // Items reparieren (altes Format: pro Kategorie)
-        if (!list.items) list.items = {};
-        list.categories.forEach(cat => {
-            if (!Array.isArray(list.items[cat])) list.items[cat] = [];
-
-            list.items[cat] = list.items[cat]
-                .filter(i => i)
-                .map(i => {
-                    if (typeof i === "string") {
-                        return { text: i, count: 1, done: false, unit: "Stück" };
-                    }
-                    if (!i.text) i.text = "Unbenannt";
-                    if (!i.count) i.count = 1;
-                    if (typeof i.done !== "boolean") i.done = false;
-                    if (!i.unit) i.unit = "Stück";
-                    return i;
-                });
+    }
+    if (!categories.length) addCategory("sonstiges");
+    const normalizedItems = [];
+    if (Array.isArray(items)) {
+        items.forEach(item => normalizedItems.push(normalizeItem(item, isRecord(item) && categories.includes(item.category) ? item.category : categories[0])));
+    } else {
+        for (const [cat, entries] of Object.entries(items)) {
+            requireData(Array.isArray(entries), "Ungültige Artikelliste");
+            entries.forEach(item => normalizedItems.push(normalizeItem(item, cat)));
+        }
+    }
+    const normalizedFavorites = {};
+    const categoryMeta = {};
+    for (const cat of categories) {
+        const entries = own(favorites, cat) ? favorites[cat] : [];
+        requireData(Array.isArray(entries), "Ungültige Favoritenliste");
+        normalizedFavorites[cat] = entries.map(f => {
+            const value = typeof f === "string" ? { text: f } : f;
+            requireData(isRecord(value), "Ungültiger Favorit");
+            return {...value, text: typeof value.text === "string" && value.text.trim() ? value.text : "Unbenannt", category: cat};
         });
-
-        // Favoriten reparieren
-        if (!list.favorites) list.favorites = {};
-        list.categories.forEach(cat => {
-            if (!Array.isArray(list.favorites[cat])) list.favorites[cat] = [];
-
-            list.favorites[cat] = list.favorites[cat]
-                .filter(f => f)
-                .map(f => {
-                    if (typeof f === "string") {
-                        return { text: f, category: cat };
-                    }
-                    if (!f.text) f.text = "Unbenannt";
-                    if (!f.category) f.category = cat;
-                    return f;
-                });
-        });
-    });
+        const m = own(meta, cat) ? meta[cat] : {};
+        requireData(isRecord(m), "Ungültige Kategorie-Metadaten");
+        categoryMeta[cat] = {...m,
+            color: typeof m.color === "string" && /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : "#ffd966",
+            emoji: typeof m.emoji === "string" ? m.emoji : "📦"
+        };
+    }
+    return {...list, name: typeof list.name === "string" && list.name.trim() ? list.name : "Unbenannte Liste",
+        categories, items: normalizedItems, favorites: normalizedFavorites, categoryMeta};
 }
 
-//
-// MIGRATION 2 – ITEMS GLOBAL MACHEN
-//
-function migrateToGlobalItems() {
-    Object.values(state.lists).forEach(list => {
-        // Wenn items bereits ein Array ist → nichts tun
-        if (Array.isArray(list.items)) return;
-
-        const globalItems = [];
-
-        // Altes Format: items = { cat: [ ... ] }
-        Object.entries(list.items || {}).forEach(([cat, arr]) => {
-            if (!Array.isArray(arr)) return;
-
-            arr.forEach(i => {
-                globalItems.push({
-                    text: i.text || "Unbenannt",
-                    count: i.count || 1,
-                    done: typeof i.done === "boolean" ? i.done : false,
-                    category: cat,
-                    unit: i.unit || "Stück"
-                });
-            });
-        });
-
-        list.items = globalItems;
-    });
+function normalizeData(data) {
+    requireData(isRecord(data) && isRecord(data.lists) && Object.keys(data.lists).length > 0, "Ungültige Einkaufslistendaten");
+    const lists = {};
+    for (const [id, list] of Object.entries(data.lists)) {
+        requireData(safeKey(id), "Ungültige Listen-ID");
+        lists[id] = normalizeList(list);
+    }
+    const activeList = typeof data.activeList === "string" && own(lists, data.activeList) ? data.activeList : Object.keys(lists)[0];
+    const categories = lists[activeList].categories;
+    const activeCategory = categories.includes(data.activeCategory) ? data.activeCategory : categories[0];
+    return {lists, activeList, activeCategory};
 }
 
-//
-// ⭐ MIGRATION 3 – ALLE ITEMS MIT FEHLENDER KATEGORIE REPARIEREN
-//
-function fixMissingCategories() {
-    Object.values(state.lists).forEach(list => {
-        const fallbackCat = list.categories?.[0] || "sonstiges";
-
-        list.items = (list.items || []).map(i => ({
-            ...i,
-            category: i.category || fallbackCat,
-            unit: i.unit || "Stück"
-        }));
-    });
+function readLegacy() {
+    const [listsRaw, categoriesRaw, favoritesRaw] = LEGACY_KEYS.map(key => localStorage.getItem(key));
+    if ([listsRaw, categoriesRaw, favoritesRaw].every(value => value === null)) return null;
+    const items = listsRaw === null ? {} : JSON.parse(listsRaw);
+    const custom = categoriesRaw === null ? [] : JSON.parse(categoriesRaw);
+    const favorites = favoritesRaw === null ? [] : JSON.parse(favoritesRaw);
+    requireData(isRecord(items) && Array.isArray(custom) && Array.isArray(favorites), "Ungültige ältere Daten");
+    const categories = [...new Set(["haushalt", "drogerie", "sonstiges", ...custom])];
+    return {lists: {default: {name: "Standardliste", categories, items, favorites: {haushalt: favorites}}}, activeList: "default", activeCategory: "haushalt"};
 }
 
-//
-// DATEN LADEN
-//
+// Bei Lesefehlern keine Standarddaten über bestehende Daten schreiben.
 export function loadData() {
+    writable = false;
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
-
-        if (!raw) {
-            console.warn("Keine Daten gefunden → Standardwerte setzen.");
+        const source = raw === null ? readLegacy() : JSON.parse(raw);
+        if (source === null && raw === null) {
             initializeDefaults();
-            saveLists();
-            return;
-        }
-
-        const data = JSON.parse(raw);
-
-        if (data.lists && typeof data.lists === "object") {
-            state.lists = data.lists;
-            migrateData();           // alte Struktur reparieren
-            migrateToGlobalItems();  // globale Items herstellen
-            fixMissingCategories();  // ⭐ fehlende Kategorien reparieren
-        }
-
-        // aktive Liste
-        if (data.activeList && state.lists[data.activeList]) {
-            state.activeList = data.activeList;
         } else {
-            state.activeList = Object.keys(state.lists)[0];
+            const normalized = normalizeData(source);
+            Object.assign(state, normalized);
+            if (raw !== null && JSON.stringify(source) !== JSON.stringify(normalized)) {
+                if (localStorage.getItem(BACKUP_KEY) === null) localStorage.setItem(BACKUP_KEY, raw);
+            }
+            // Alte v5-Schlüssel bleiben als Sicherung erhalten.
         }
-
-        // aktive Kategorie
-        const list = state.lists[state.activeList];
-        if (data.activeCategory && list.categories.includes(data.activeCategory)) {
-            state.activeCategory = data.activeCategory;
-        } else {
-            state.activeCategory = list.categories[0];
-        }
-
-    } catch (err) {
-        console.error("Fehler beim Laden → Standardwerte setzen.", err);
-        initializeDefaults();
+        writable = true;
         saveLists();
+    } catch (error) {
+        writable = false;
+        console.error("Einkaufslisten konnten nicht sicher geladen werden.", error);
+        return false;
     }
-
-    // Geladene UI‑Settings (Theme / Size) aus localStorage wiederherstellen
     try {
-        const savedTheme = localStorage.getItem(THEME_KEY);
-        if (savedTheme) {
-            state.theme = savedTheme;
-        }
-        const savedSize = localStorage.getItem(SIZE_KEY);
-        if (savedSize) {
-            state.size = savedSize;
-        }
-    } catch (e) {
-        console.warn('Konnte Theme/Size aus localStorage nicht lesen', e);
+        const theme = localStorage.getItem(THEME_KEY);
+        const size = localStorage.getItem(SIZE_KEY);
+        if (["default", "forest", "diablo", "blackfantasy", "unicorn", "coreblue"].includes(theme)) state.theme = theme;
+        state.size = ["normal", "large", "xlarge"].includes(size) ? size : "normal";
+    } catch (error) {
+        console.warn("Einstellungen konnten nicht geladen werden.", error);
     }
+    return true;
 }
 
-//
-// STANDARDWERTE
-//
 function initializeDefaults() {
     state.lists = {
         default: {
@@ -215,11 +155,11 @@ function initializeDefaults() {
                 sonstiges: []
             },
             categoryMeta: {
-                haushalt:  { color: randomPastelColor(), emoji: "🧽" },
-                essen:     { color: randomPastelColor(), emoji: "🍎" },
-                trinken:   { color: randomPastelColor(), emoji: "🥤" },
-                drogerie:  { color: randomPastelColor(), emoji: "🧴" },
-                sonstiges: { color: randomPastelColor(), emoji: "📦" }
+                haushalt:  { color: "#e1e9fa", emoji: "🧽" },
+                essen:     { color: "#d9f4d8", emoji: "🍎" },
+                trinken:   { color: "#dceefc", emoji: "🥤" },
+                drogerie:  { color: "#f4d9ee", emoji: "🧴" },
+                sonstiges: { color: "#ffd966", emoji: "📦" }
             }
         }
     };
@@ -228,22 +168,17 @@ function initializeDefaults() {
     state.activeCategory = "haushalt";
 }
 
-//
-// SPEICHERN
-//
 export function saveLists() {
-    const data = {
-        lists: state.lists,
-        activeList: state.activeList,
-        activeCategory: state.activeCategory
-    };
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    if (!writable) throw new Error("Speicherung gesperrt: Daten nicht sicher geladen.");
+    const data = {lists: state.lists, activeList: state.activeList, activeCategory: state.activeCategory};
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (error) {
+        if (typeof alert === "function") alert("Speichern fehlgeschlagen. Die Änderung ist nicht dauerhaft gespeichert.");
+        throw error;
+    }
 }
 
-//
-// THEME & SIZE BLEIBEN SEPARAT
-//
 export function saveTheme() {
     localStorage.setItem(THEME_KEY, state.theme);
 }
