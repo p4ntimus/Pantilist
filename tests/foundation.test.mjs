@@ -4,6 +4,7 @@ import { state } from "../Pantilist/assets/js/state.js";
 import { loadData, saveLists } from "../Pantilist/assets/js/storage.js";
 import { deleteCategory, saveNewCategory } from "../Pantilist/assets/js/categories.js";
 import { escapeHTML, safeColor } from "../Pantilist/assets/js/ui.js";
+import { addItem } from "../Pantilist/assets/js/list.js";
 
 const key = "pantilist_lists_v2";
 const backup = key + "_backup_before_migration";
@@ -120,4 +121,28 @@ test("only six-digit hex colors can enter generated markup", () => {
     assert.equal(safeColor("#12aBcF"), "#12aBcF");
     assert.equal(safeColor('red" onclick="x'), "#ffd966");
     assert.equal(safeColor("url(example)"), "#ffd966");
+});
+
+test("manual article input clears after adding, including click event", () => {
+    setup();
+    assert.equal(loadData(), true);
+    const input = {value:"Kakao"};
+    globalThis.document = {getElementById: () => input};
+    addItem({target:{}});
+    assert.equal(input.value,"");
+    assert.equal(state.lists.default.items[0].text,"Kakao");
+    input.value = "Brot";
+    addItem();
+    assert.equal(input.value,"");
+    assert.equal(state.lists.default.items.length,2);
+});
+
+test("adding a favorite preserves unfinished manual text", () => {
+    setup();
+    assert.equal(loadData(), true);
+    const input = {value:"Entwurf"};
+    globalThis.document = {getElementById: () => input};
+    addItem("Milch");
+    assert.equal(input.value,"Entwurf");
+    assert.equal(state.lists.default.items[0].text,"Milch");
 });
