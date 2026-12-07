@@ -1,5 +1,8 @@
 import { loadData, saveLists } from "./storage.js";
 import { state } from "./state.js";
+import { askName, askConfirm, notify } from "./dialogs.js";
+import { bindBackup } from "./backup.js";
+import { bindRecovery, watchStorage } from "./recovery.js";
 
 import { renderUI, renderListSelector } from "./ui.js";
 import { addItem, clearDone, filterList } from "./list.js";
@@ -68,7 +71,8 @@ function initUpdates() {
         });
         button.onclick = async () => {
             if (registration.waiting && navigator.serviceWorker.controller) {
-                if (!confirm("Update installieren? Bereits gespeicherte Listen bleiben erhalten. Noch nicht hinzugefügte Eingaben können verloren gehen.")) return;
+                if (!await askConfirm("Update installieren? Bereits gespeicherte Listen bleiben erhalten. Noch nicht hinzugefügte Eingaben können verloren gehen.")) return;
+                if (!registration.waiting) return;
                 requested = true;
                 button.disabled = true;
                 status.textContent = "Update wird installiert …";
@@ -109,8 +113,10 @@ window.addEventListener("DOMContentLoaded", () => {
         document.querySelectorAll("button, input, select").forEach(element => {
             element.disabled = true;
         });
+        bindRecovery();
         return;
     }
+    watchStorage();
 
     //
     // 2. UI aufbauen
@@ -136,19 +142,20 @@ window.addEventListener("DOMContentLoaded", () => {
 
             if (!state.lists[id]) return;
 
+            const previousList=state.activeList,previousCategory=state.activeCategory;
             state.activeList = id;
 
             const list = state.lists[id];
             state.activeCategory = list.categories[0];
 
-            saveLists();
+            try{saveLists();}catch{state.activeList=previousList;state.activeCategory=previousCategory;listSelect.value=previousList;return;}
             renderUI();
         };
     }
 
     if (addListBtn) {
-        addListBtn.onclick = () => {
-            const name = prompt("Name der neuen Liste?")?.trim();
+        addListBtn.onclick = async () => {
+            const name = (await askName("Name der neuen Liste?"))?.trim();
             if (!name) return;
 
             const normalizedName = normalizeName(name);
@@ -157,7 +164,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
             // Namen prüfen; IDs bleiben beim Umbenennen erhalten.
             if (baseId in Object.prototype || duplicateName) {
-                alert("Eine Liste mit diesem Namen existiert bereits oder der Name ist reserviert.");
+                notify("Eine Liste mit diesem Namen existiert bereits oder der Name ist reserviert.");
                 return;
             }
 
@@ -165,6 +172,7 @@ window.addEventListener("DOMContentLoaded", () => {
             for (let suffix = 2; Object.hasOwn(state.lists, id); suffix++) {
                 id = baseId + "_" + suffix;
             }
+            const previousList=state.activeList,previousCategory=state.activeCategory;
             state.lists[id] = {
                 name,
                 categories: ["allgemein"],
@@ -181,19 +189,19 @@ window.addEventListener("DOMContentLoaded", () => {
             state.activeList = id;
             state.activeCategory = "allgemein";
 
-            saveLists();
+            try{saveLists();}catch{delete state.lists[id];state.activeList=previousList;state.activeCategory=previousCategory;return;}
             renderUI();
         };
     }
 
     // Listen-ID beim Umbenennen beibehalten, damit keine Referenzen verloren gehen.
     const renameListBtn = document.getElementById("renameListBtn");
-    if (renameListBtn) renameListBtn.onclick = () => {
+    if (renameListBtn) renameListBtn.onclick = async () => {
         const list = state.lists[state.activeList];
-        const name = prompt("Neuer Listenname?", list.name)?.trim();
+        const name = (await askName("Neuer Listenname?", list.name))?.trim();
         if (!name || name === list.name) return;
         if (nameExists(name, state.activeList)) {
-            alert("Eine Liste mit diesem Namen existiert bereits.");
+            notify("Eine Liste mit diesem Namen existiert bereits.");
             return;
         }
         const previousName = list.name;
@@ -203,15 +211,15 @@ window.addEventListener("DOMContentLoaded", () => {
     };
 
     const deleteListBtn = document.getElementById("deleteListBtn");
-    if (deleteListBtn) deleteListBtn.onclick = () => {
+    if (deleteListBtn) deleteListBtn.onclick = async () => {
         const ids = Object.keys(state.lists);
         if (ids.length <= 1) {
-            alert("Mindestens eine Einkaufsliste muss erhalten bleiben.");
+            notify("Mindestens eine Einkaufsliste muss erhalten bleiben.");
             return;
         }
         const id = state.activeList;
         const list = state.lists[id];
-        if (!confirm('Liste "' + list.name + '" mit allen Artikeln und Favoriten endgültig löschen?')) return;
+        if (!await askConfirm('Liste "' + list.name + '" mit allen Artikeln, Favoriten und Historie endgültig löschen?')) return;
         const previousLists = state.lists;
         const previousCategory = state.activeCategory;
         state.lists = Object.fromEntries(Object.entries(previousLists).filter(([key]) => key !== id));
@@ -274,4 +282,5 @@ window.addEventListener("DOMContentLoaded", () => {
 
     // --- Liste ---
     document.querySelector(".clear-done").onclick = clearDone;
+    bindBackup();
 });

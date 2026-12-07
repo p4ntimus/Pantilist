@@ -25,100 +25,68 @@
   <link id="theme-unicorn" rel="stylesheet" href="assets/css/themes/theme-unicorn.css" disabled>
   <link id="theme-coreblue" rel="stylesheet" href="assets/css/themes/theme-coreblue.css" disabled>
 
+  <link rel="stylesheet" href="assets/css/shopping.css">
 </head>
 
-<body class="size-normal">
+<body class="size-normal shopping-ui" data-theme="default">
 
-  <!-- HEADER -->
   <header class="app-header card">
-    <div class="header-left">
-      <select id="listSelect" class="list-select" aria-label="Liste auswählen"></select>
-      <button id="addListBtn" class="add-list-btn" aria-label="Neue Liste hinzufügen">+</button>
-    </div>
-    <div class="header-right">
-      <div class="title-row">
-        <h1>Pantilist</h1>
-        <button class="settings-btn icon-btn" aria-label="Einstellungen">⚙️</button>
-      </div>
-      <span class="subtitle">Dein smarter Einkaufshelfer</span>
-    </div>
+    <div class="shopping-brand"><h1>Pantilist</h1><button class="settings-btn icon-btn" aria-label="Einstellungen">⚙</button></div>
+    <div class="header-left"><select id="listSelect" class="list-select" aria-label="Liste auswählen"></select><button id="addListBtn" class="add-list-btn" aria-label="Neue Liste hinzufügen">+</button></div>
   </header>
-  <div class="app-build-bar">
-    <span id="appBuild">Foundation 05 · Build 005</span>
-    <button id="updateAppBtn" type="button" hidden>Update prüfen</button>
-    <span id="updateStatus" role="status" aria-live="polite"></span>
-  </div>
-    
-      
-    
-    
-
-
   <main>
-
-    <!-- KATEGORIEN (TABS) -->
-    <section class="category-tabs card">
-        <div id="categoryTabs" class="tabs-container"></div>
+    <section class="input-section card" aria-label="Artikel hinzufügen">
+      <div class="input-row"><input id="itemInput" type="text" placeholder="Was brauchst du?" aria-label="Artikel eingeben" autocomplete="off"><button class="add-btn" aria-label="Artikel hinzufügen">+</button></div>
+      <div id="articleSuggestions" class="article-suggestions" aria-label="Artikelvorschläge" hidden></div>
+      <div class="category-tabs"><span class="shopping-label">Kategorie für neue Artikel</span><div id="categoryTabs" class="tabs-container"></div></div>
+      <div class="favorites-section"><span class="shopping-label">Favoriten</span><div id="favoritesMain" class="favorites-buttons"></div></div>
     </section>
-
-    <!-- FAVORITEN -->
-    <section class="favorites-section card">
-      <span class="favorites-label">Favoriten</span>
-      <div id="favoritesMain" class="favorites-buttons"></div>
-    </section>
-
-    <!-- EINGABE -->
-    <section class="input-section card">
-      <div class="input-row">
-        <input id="itemInput" placeholder="Artikel eingeben…">
-        <button class="add-btn">+</button>
-      </div>
-    </section>
-
-    <!-- SUCHE -->
-    <section class="search-section card">
-      <input id="searchInput" placeholder="Liste durchsuchen…">
-    </section>
-
-    <!-- LISTE -->
-    <section class="list-section card">
+    <section class="list-section card" aria-label="Einkaufsliste">
+      <div class="shopping-list-head"><h2>Einkauf</h2><span id="shoppingCount" role="status">0 von 0 erledigt</span></div>
+      <progress id="shoppingProgress" max="1" value="0" aria-label="Einkaufsfortschritt"></progress>
+      <details class="search-section"><summary>Liste durchsuchen</summary><input id="searchInput" type="search" placeholder="Artikel suchen…" aria-label="Liste durchsuchen"></details>
+      <p id="shoppingEmpty" class="shopping-empty">Noch keine Artikel. Füge oben etwas hinzu.</p>
+      <div id="shoppingUndo" class="shopping-undo" hidden><span id="shoppingUndoText" role="status"></span><button id="shoppingUndoBtn" type="button">Rückgängig</button></div>
       <ul id="list"></ul>
+      <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
+      <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
     </section>
-
+    <div class="app-build-bar"><span id="appBuild">Shopping 05 · Build 010</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
   </main>
 
-  <div id="itemActionBackdrop" class="item-action-backdrop" hidden></div>
-  <div id="itemActionPanel" class="item-action-panel" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="item-action-handle"></div>
-    <div class="item-action-header">
-      <h3 id="itemActionTitle">Artikel</h3>
-      <button id="itemActionClose" class="item-action-close" type="button" aria-label="Panel schließen">✕</button>
+  <dialog id="itemActionPanel" class="shopping-dialog" aria-labelledby="itemActionTitle">
+    <form id="itemActionForm">
+      <div class="item-action-header"><h3 id="itemActionTitle">Artikel bearbeiten</h3><button id="itemActionClose" type="button" aria-label="Abbrechen">✕</button></div>
+      <label class="item-action-field">Artikelname<input id="itemActionName" required maxlength="250"></label>
+      <label class="item-action-field">Menge<input id="itemActionCount" type="number" inputmode="decimal" min="0.000001" step="any" required></label>
+      <label class="item-action-field">Einheit<select id="itemActionUnit"></select></label>
+      <label class="item-action-field">Einkaufsliste<select id="itemActionList"></select></label>
+      <label class="item-action-field">Kategorie<select id="itemActionCategory"></select></label>
+      <p id="itemActionError" role="alert" hidden></p>
+      <div class="shopping-dialog-actions"><button id="itemActionDelete" type="button">Artikel löschen</button><button id="itemActionSave" type="submit">Speichern</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="appDialog" class="shopping-dialog" aria-labelledby="appDialogTitle" aria-describedby="appDialogMessage">
+    <form id="appDialogForm">
+      <h3 id="appDialogTitle"></h3><p id="appDialogMessage"></p>
+      <label id="appDialogField" class="item-action-field" hidden>Listenname<input id="appDialogInput" maxlength="250"></label>
+      <div class="shopping-dialog-actions"><button id="appDialogNo" type="button">Abbrechen</button><button id="appDialogYes" type="submit">Bestätigen</button></div>
+    </form>
+  </dialog>
+  <dialog id="recoveryPanel" class="shopping-dialog" aria-labelledby="recoveryTitle" aria-describedby="recoveryMessage">
+    <h3 id="recoveryTitle"></h3><p id="recoveryMessage"></p>
+    <div id="recoveryOptions" hidden>
+      <p>Die Originaldaten werden nicht automatisch gelöscht. Sichere sie zuerst als Rohdaten-Datei. Diese Datei dient der Fehleranalyse, nicht dem normalen Import.</p>
+      <button id="recoveryExport" type="button">Originaldaten sichern</button>
+      <label class="item-action-field">Vorhandene Pantilist-Sicherung auswählen<input id="recoveryFile" type="file" accept=".json,application/json"></label>
+      <p id="recoverySummary" role="status"></p>
+      <button id="recoveryRestore" type="button" disabled>Sicherung wiederherstellen und neu laden</button>
+      <p>Die Wiederherstellung ersetzt den nicht lesbaren aktiven Datenstand erst nach deiner Bestätigung. Das Original wird lokal zusätzlich archiviert. Bei Platzmangel wird abgebrochen.</p>
     </div>
-
-    <div class="item-action-body">
-      <div class="item-action-count-row">
-        <button class="item-action-step" type="button" data-step="minus">−</button>
-        <input id="itemActionCount" class="item-action-count" type="number" inputmode="numeric" min="1" step="1" value="1" aria-label="Artikelmenge" />
-        <button class="item-action-step" type="button" data-step="plus">+</button>
-      </div>
-
-      <label class="item-action-field">
-        <span>Einheit</span>
-        <select id="itemActionUnit"></select>
-      </label>
-
-      <label class="item-action-field">
-        <span>In andere Liste verschieben</span>
-        <select id="itemActionList"></select>
-      </label>
-
-      <button id="itemActionMoveBtn" class="item-action-move-btn" type="button">Verschieben</button>
-    </div>
-  </div>
-
-  <!-- FLOATING DELETE BUTTON -->
-  <button class="clear-done">Erledigte löschen</button>
-
+    <p id="recoveryStatus" role="alert"></p>
+    <button id="recoveryReload" type="button">App neu laden</button>
+  </dialog>
   <!-- SETTINGS PANEL -->
   <div id="settingsPanel" class="settings-panel">
       <div class="settings-inner">
@@ -173,6 +141,11 @@
         <button id="favAddBtn">Hinzufügen</button>
     </div>
 
+    <hr class="settings-separator">
+    <h3>Datensicherung</h3>
+    <p>Alle Listen, Artikel, Kategorien, Favoriten und die Historie als JSON-Datei sichern oder importieren. Der Import ergänzt Listen, er überschreibt keine vorhandenen. Die Datei enthält private Einkaufsdaten.</p>
+    <div class="list-management-actions"><button id="exportBackupBtn" type="button">Sicherung exportieren</button><button id="importBackupBtn" type="button">Sicherung importieren</button></div>
+    <input id="backupFile" type="file" accept=".json,application/json" hidden>
     <button class="close-btn">Schließen</button>
       </div>
   </div>

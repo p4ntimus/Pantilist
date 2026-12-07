@@ -1,4 +1,6 @@
 import { state } from "./state.js";
+import { normalizeHistory } from "./history.js";
+import { notify } from "./dialogs.js";
 
 const STORAGE_KEY = "pantilist_lists_v2";
 const BACKUP_KEY = "pantilist_lists_v2_backup_before_migration";
@@ -9,6 +11,22 @@ const isRecord = value => value !== null && typeof value === "object" && !Array.
 const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 const safeKey = key => typeof key === "string" && key.trim() !== "" && !(key in Object.prototype);
 let writable = false;
+let loadedRaw = null;
+let recoveryRaw = null;
+let recoveryAllowed = false;
+let conflictHandler = null;
+
+export function onStorageConflict(handler){conflictHandler=handler;}
+export function checkStorageFresh(){
+    if(!writable)return false;
+    let current;
+    try{current=localStorage.getItem(STORAGE_KEY);}catch{current=undefined;}
+    if(current===loadedRaw)return true;
+    writable=false;recoveryAllowed=false;
+    conflictHandler?.();
+    return false;
+}
+
 
 function requireData(condition, message) {
     if (!condition) throw new Error(message);
@@ -80,7 +98,8 @@ function normalizeList(list) {
         };
     }
     return {...list, name: typeof list.name === "string" && list.name.trim() ? list.name : "Unbenannte Liste",
-        categories, items: normalizedItems, favorites: normalizedFavorites, categoryMeta};
+        categories, items: normalizedItems, favorites: normalizedFavorites, categoryMeta,
+        ...(list.history === undefined ? {} : {history:normalizeHistory(list.history,categories)})};
 }
 
 function normalizeData(data) {
@@ -110,8 +129,10 @@ function readLegacy() {
 // Bei Lesefehlern keine Standarddaten über bestehende Daten schreiben.
 export function loadData() {
     writable = false;
+    recoveryAllowed=false;
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
+        loadedRaw=raw;recoveryRaw=raw;recoveryAllowed=true;
         const source = raw === null ? readLegacy() : JSON.parse(raw);
         if (source === null && raw === null) {
             initializeDefaults();
@@ -125,6 +146,7 @@ export function loadData() {
         }
         writable = true;
         saveLists();
+        recoveryAllowed=false;
     } catch (error) {
         writable = false;
         console.error("Einkaufslisten konnten nicht sicher geladen werden.", error);
@@ -169,12 +191,14 @@ function initializeDefaults() {
 }
 
 export function saveLists() {
-    if (!writable) throw new Error("Speicherung gesperrt: Daten nicht sicher geladen.");
+    if (!checkStorageFresh()) throw new Error("Speicherung gesperrt: Daten nicht aktuell oder nicht sicher geladen.");
     const data = {lists: state.lists, activeList: state.activeList, activeCategory: state.activeCategory};
     try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        const next=JSON.stringify(data);
+        if(next!==loadedRaw)localStorage.setItem(STORAGE_KEY,next);
+        loadedRaw=next;
     } catch (error) {
-        if (typeof alert === "function") alert("Speichern fehlgeschlagen. Die Änderung ist nicht dauerhaft gespeichert.");
+        notify("Speichern fehlgeschlagen. Die Änderung ist nicht dauerhaft gespeichert.");
         throw error;
     }
 }
@@ -185,4 +209,72 @@ export function saveTheme() {
 
 export function saveSize() {
     localStorage.setItem(SIZE_KEY, state.size);
+}
+
+const BACKUP_FORMAT="pantilist-backup";
+export function exportBackup(){
+    if(!checkStorageFresh())throw Error("Daten nicht aktuell oder nicht sicher geladen.");
+    return JSON.stringify({format:BACKUP_FORMAT,version:1,exportedAt:new Date().toISOString(),
+        data:{lists:state.lists,activeList:state.activeList,activeCategory:state.activeCategory}},null,2);
+}
+function decodeBackup(raw){
+    requireData(typeof raw==="string"&&raw.length<=5*1024*1024,"Sicherung ist zu groß.");
+    const value=JSON.parse(raw);
+    requireData(isRecord(value)&&value.format===BACKUP_FORMAT&&value.version===1,"Unbekanntes Sicherungsformat.");
+    const data=value.data;
+    requireData(isRecord(data)&&isRecord(data.lists)&&Object.keys(data.lists).length>0,"Sicherung enthält keine Listen.");
+    for(const entry of Object.values(data.lists)){
+        requireData(isRecord(entry)&&typeof entry.name==="string"&&entry.name.trim()&&Array.isArray(entry.categories)&&entry.categories.length&&Array.isArray(entry.items)&&isRecord(entry.favorites)&&isRecord(entry.categoryMeta),"Unvollständige Liste in Sicherung.");
+        for(const item of entry.items)requireData(isRecord(item)&&typeof item.text==="string"&&item.text.trim()&&Number.isFinite(item.count)&&item.count>0&&entry.categories.includes(item.category)&&typeof item.unit==="string"&&typeof item.done==="boolean","Ungültiger Artikel in Sicherung.");
+        if(entry.history!==undefined)requireData(Array.isArray(entry.history),"Ungültige Historie.");
+    }
+    return normalizeData(data);
+}
+export function inspectBackup(raw){
+    const data=decodeBackup(raw),lists=Object.values(data.lists);
+    return {lists:lists.length,items:lists.reduce((n,list)=>n+list.items.length,0)};
+}
+export function importBackup(raw){
+    if(!writable)throw Error("Daten nicht sicher geladen.");
+    const data=decodeBackup(raw),previous={lists:state.lists,activeList:state.activeList,activeCategory:state.activeCategory};
+    const combined={...state.lists};
+    const keyOf=name=>name.trim().replace(/\s+/g," ").toLocaleLowerCase("de-DE");
+    const names=new Set(Object.values(combined).map(list=>keyOf(list.name)));
+    let first=null;
+    for(const [originalId,list] of Object.entries(data.lists)){
+        let id=originalId;
+        for(let i=2;Object.hasOwn(combined,id);i++)id=originalId+"_import_"+i;
+        let name=list.name;
+        for(let i=1;names.has(keyOf(name));i++)name=list.name+" (Import"+(i===1?"":" "+i)+")";
+        names.add(keyOf(name));combined[id]={...list,name};if(first===null)first=id;
+    }
+    state.lists=combined;state.activeList=first;state.activeCategory=combined[first].categories[0];
+    try{saveLists();}catch(error){Object.assign(state,previous);throw error;}
+    return Object.keys(data.lists).length;
+}
+
+/* Raw recovery is a diagnostic export, not a regular import file. */
+export function exportRecoveryRaw(){
+    const keys=[STORAGE_KEY,BACKUP_KEY,...LEGACY_KEYS];
+    const raw=Object.fromEntries(keys.map(key=>[key,localStorage.getItem(key)]));
+    for(let i=0;i<localStorage.length;i++){
+        const key=localStorage.key(i);
+        if(key?.startsWith("pantilist_recovery_original_v1"))raw[key]=localStorage.getItem(key);
+    }
+    return JSON.stringify({format:"pantilist-recovery-raw",version:1,exportedAt:new Date().toISOString(),raw},null,2);
+}
+export function restoreRecoveryBackup(raw){
+    if(writable||!recoveryAllowed)throw Error("Wiederherstellung nur nach fehlgeschlagenem Start möglich.");
+    const data=decodeBackup(raw);
+    if(localStorage.getItem(STORAGE_KEY)!==recoveryRaw)throw Error("Daten wurden inzwischen geändert. Bitte neu laden.");
+    if(recoveryRaw!==null){
+        const base="pantilist_recovery_original_v1";
+        let key=base;
+        for(let i=2;localStorage.getItem(key)!==null&&localStorage.getItem(key)!==recoveryRaw;i++)key=base+"_"+i;
+        if(localStorage.getItem(key)!==recoveryRaw)localStorage.setItem(key,recoveryRaw);
+    }
+    if(localStorage.getItem(STORAGE_KEY)!==recoveryRaw)throw Error("Daten wurden inzwischen geändert. Bitte neu laden.");
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+    recoveryAllowed=false;
+    return Object.keys(data.lists).length;
 }

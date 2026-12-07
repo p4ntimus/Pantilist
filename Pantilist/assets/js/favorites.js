@@ -1,3 +1,4 @@
+import { notify } from "./dialogs.js";
 import { state } from "./state.js";
 import { saveLists } from "./storage.js";
 import { renderFavoritesMain, renderFavoritesEditor } from "./ui.js";
@@ -22,7 +23,7 @@ export function saveNewFavorite(categoryOverride = null) {
     );
 
     if (exists) {
-        alert("Favorit existiert bereits.");
+        notify("Favorit existiert bereits.");
         return;
     }
 

@@ -1,11 +1,12 @@
 // Bei jeder Veröffentlichung mit geänderten App-Dateien die Version erhöhen.
-const CACHE_VERSION = "v9";
+const CACHE_VERSION = "v15";
 const CACHE_PREFIX = "pantilist-" + self.registration.scope + "-";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const ASSETS = [
     "./index.html",
     "./manifest.json",
     "./assets/css/style.css",
+    "./assets/css/shopping.css",
     "./assets/css/themes/theme-default.css",
     "./assets/css/themes/theme-forest.css",
     "./assets/css/themes/theme-diablo.css",
@@ -15,6 +16,10 @@ const ASSETS = [
     "./assets/js/main.js",
     "./assets/js/ui.js",
     "./assets/js/list.js",
+    "./assets/js/history.js",
+    "./assets/js/dialogs.js",
+    "./assets/js/backup.js",
+    "./assets/js/recovery.js",
     "./assets/js/settings.js",
     "./assets/js/storage.js",
     "./assets/js/state.js",

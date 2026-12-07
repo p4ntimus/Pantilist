@@ -45,12 +45,13 @@ async function fresh(fn) {
     } finally {await context.close();}
 }
 async function dialogClick(page,selector,answer) {
-    const seen=page.waitForEvent("dialog");
-    const clicking=page.locator(selector).click();
-    const dialog=await seen;
-    const message=dialog.message();
-    if(answer===false) await dialog.dismiss(); else await dialog.accept(typeof answer==="string"?answer:undefined);
-    await clicking;
+    await page.locator(selector).click();
+    const modal=page.locator("#appDialog");
+    await modal.waitFor({state:"visible"});
+    const message=await page.locator("#appDialogMessage").innerText();
+    if(typeof answer==="string")await page.locator("#appDialogInput").fill(answer);
+    await page.locator(answer===false?"#appDialogNo":"#appDialogYes").click();
+    await modal.waitFor({state:"hidden"});
     return message;
 }
 async function add(page,text) {
@@ -66,18 +67,13 @@ async function controlled(page) {
 try {
     await test("mobile: create, rename, reuse name, cancel deletion, delete, protect last list",async()=>fresh(async page=>{
         assert.equal(await page.locator("#appBuild").innerText(),buildLabel);
-        const dialogs=[];
-        const handle = async dialog => {
-            dialogs.push(dialog.message());
-            if (dialog.type()==="prompt") await dialog.accept("Standardliste");
-            else await dialog.accept();
-        };
-        page.on("dialog",handle);
         await page.locator("#addListBtn").click();
-        await page.waitForFunction(()=>document.querySelector("#listSelect").options.length===1);
-        assert.equal(dialogs.length,2);
-        assert.match(dialogs[1],/existiert bereits/);
-        page.off("dialog",handle);
+        await page.locator("#appDialogInput").fill("Standardliste");
+        await page.locator("#appDialogYes").click();
+        await page.waitForFunction(()=>document.querySelector("#appDialog").open&&document.querySelector("#appDialogMessage").textContent.includes("existiert bereits"));
+        await page.locator("#appDialogYes").click();
+        await page.locator("#appDialog").waitFor({state:"hidden"});
+        assert.equal(await page.locator("#listSelect option").count(),1);
         await dialogClick(page,"#addListBtn","Testliste");
         await add(page,"Kakao");
         const original=(await stored(page)).activeList;
@@ -164,6 +160,198 @@ try {
             assert.equal((await active(page)).items.length,1);
         } finally {await context.close();}
     });
+    await test("mobile: compact shopping screen, progress, search and completed items",async()=>fresh(async page=>{
+        await add(page,"Brot");
+        await add(page,"Milch");
+        assert.equal(await page.locator("#shoppingCount").innerText(),"0 von 2 erledigt");
+        assert.equal(await page.locator(".favorites-section").isVisible(),false);
+        assert.equal(await page.locator(".clear-done").isVisible(),false);
+        const item=page.locator(".item-check").filter({hasText:"Brot"});
+        const box=await item.boundingBox();
+        assert.ok(box.y+box.height<520,"first article must be visible early on mobile");
+        assert.ok(box.height>=44);
+        await item.click();
+        assert.equal(await page.locator("#shoppingCount").innerText(),"1 von 2 erledigt");
+        assert.equal(await page.locator("#list li").last().getAttribute("class"),"done");
+        await page.locator(".search-section summary").click();
+        await page.locator("#searchInput").fill("Milch");
+        assert.equal(await page.locator("#list li[data-index]:visible").count(),1);
+        await add(page,"Apfel");
+        assert.equal(await page.locator("#list li[data-index]:visible").count(),1);
+        await page.locator("#searchInput").fill("");
+        await page.locator(".clear-done").click();
+        assert.equal(await page.locator("#shoppingCount").innerText(),"0 von 2 erledigt");
+        assert.equal(await page.locator(".ad-inline").count(),0);
+    }));
+    await test("mobile: themes and header fit at 320px width",async()=>fresh(async page=>{
+        await page.setViewportSize({width:320,height:700});
+        await add(page,"Ein sehr langer Artikelname für den kleinen Bildschirm");
+        for(const theme of ["default","forest","diablo","blackfantasy","unicorn","coreblue"]){
+            await page.locator(".settings-btn").click();
+            await page.locator("#themeSelect").selectOption(theme);
+            await page.locator(".close-btn").click();
+            assert.equal(await page.locator("body").getAttribute("data-theme"),theme);
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"horizontal overflow in "+theme);
+            const left=await page.locator("#listSelect").boundingBox(), right=await page.locator("#addListBtn").boundingBox();
+            assert.ok(left.x+left.width<=right.x+1,"header overlap");
+        }
+    }));
+    await test("mobile: quantity parsing, grouped items and local history suggestions",async()=>fresh(async (page,context)=>{
+        await page.locator("#categoryTabs button").filter({hasText:"Essen"}).click();
+        await add(page,"500 g Gouda");
+        await add(page,"2 x Brot");
+        await page.locator("#categoryTabs button").filter({hasText:"Trinken"}).click();
+        await add(page,"1,5 l Milch");
+        assert.deepEqual((await active(page)).items.map(i=>[i.text,i.count,i.unit]),[["Brot",2,"Stück"],["Gouda",500,"g"],["Milch",1.5,"l"]]);
+        assert.deepEqual(await page.locator(".shopping-group").allTextContents(),["Essen","Trinken"]);
+        await page.locator(".item-check").filter({hasText:"Milch"}).click();
+        await page.locator(".clear-done").click();
+        assert.equal((await active(page)).history[0].text,"Milch");
+        await controlled(page);
+        await context.setOffline(true);
+        await page.reload();
+        await page.locator("#itemInput").fill("Mil");
+        const suggestion=page.locator(".article-suggestion").filter({hasText:"Milch"});
+        await suggestion.waitFor();
+        assert.match(await suggestion.innerText(),/Historie/);
+        await suggestion.click();
+        assert.equal(await page.locator("#itemInput").inputValue(),"");
+        assert.ok((await active(page)).items.some(i=>i.text==="Milch"&&i.count===1.5&&i.unit==="l"&&i.category==="trinken"));
+        await page.locator(".shopping-history summary").click();
+        await page.locator(".history-item").filter({hasText:"Milch"}).waitFor();
+        await dialogClick(page,"#clearHistoryBtn",true);
+        assert.equal((await active(page)).history.length,0);
+        assert.ok((await active(page)).items.some(i=>i.text==="Milch"));
+    }));
+    await test("mobile: edit name, amount, unit, category and cancel changes",async()=>fresh(async page=>{
+        await add(page,"Brot");
+        await page.locator(".item-action-btn").click();
+        await page.locator("#itemActionName").fill("Roggenbrot");
+        await page.locator("#itemActionCount").fill("1.5");
+        await page.locator("#itemActionUnit").selectOption("kg");
+        await page.locator("#itemActionCategory").selectOption("essen");
+        await page.locator("#itemActionSave").click();
+        assert.equal(await page.locator("#itemActionPanel").isVisible(),false);
+        assert.deepEqual((await active(page)).items[0],{text:"Roggenbrot",count:1.5,unit:"kg",done:false,category:"essen"});
+        await page.locator(".item-action-btn").click();
+        await page.locator("#itemActionName").fill("Nicht speichern");
+        await page.locator("#itemActionClose").click();
+        assert.equal((await active(page)).items[0].text,"Roggenbrot");
+        await page.reload();
+        assert.equal((await active(page)).items[0].count,1.5);
+    }));
+    await test("mobile: delete and undo single and completed articles without overwriting later additions",async()=>fresh(async page=>{
+        await add(page,"Brot");await add(page,"Milch");
+        await page.locator("#list li[data-index]").filter({hasText:"Brot"}).locator(".item-action-btn").click();
+        await page.locator("#itemActionDelete").click();
+        assert.equal((await active(page)).items.length,1);
+        await add(page,"Apfel");
+        await page.locator("#shoppingUndoBtn").click();
+        assert.equal((await active(page)).items.length,3);
+        assert.ok((await active(page)).items.some(i=>i.text==="Apfel"));
+        await page.locator(".item-check").filter({hasText:"Brot"}).click();
+        await page.locator(".clear-done").click();
+        assert.equal((await active(page)).history[0].text,"Brot");
+        await page.locator("#shoppingUndoBtn").click();
+        assert.ok((await active(page)).items.some(i=>i.text==="Brot"&&i.done));
+        assert.equal(((await active(page)).history||[]).length,0);
+        assert.equal(await page.locator("#shoppingUndo").isVisible(),false);
+    }));
+    await test("mobile: reorder categories with touch buttons and persist",async()=>fresh(async page=>{
+        await page.locator("#categoryTabs button").filter({hasText:"Essen"}).click();await add(page,"Brot");
+        await page.locator("#categoryTabs button").filter({hasText:"Trinken"}).click();await add(page,"Milch");
+        await page.locator(".settings-btn").click();
+        await page.locator(".cat-editor-item").filter({hasText:"Trinken"}).locator(".cat-up").tap();
+        await page.locator(".close-btn").click();
+        assert.deepEqual(await page.locator(".shopping-group").allTextContents(),["Trinken","Essen"]);
+        await page.reload();
+        assert.deepEqual(await page.locator(".shopping-group").allTextContents(),["Trinken","Essen"]);
+    }));
+    await test("mobile: move edited item to another list",async()=>fresh(async page=>{
+        await add(page,"Brot");
+        await dialogClick(page,"#addListBtn","Zweite");
+        await page.locator("#listSelect").selectOption("default");
+        await page.locator(".item-action-btn").click();
+        await page.locator("#itemActionList").selectOption("zweite");
+        await page.locator("#itemActionSave").click();
+        const data=await stored(page);
+        assert.equal(data.activeList,"zweite");
+        assert.equal(data.lists.default.items.length,0);
+        assert.equal(data.lists.zweite.items[0].category,"allgemein");
+        assert.equal(data.lists.zweite.items[0].text,"Brot");
+    }));
+    await test("mobile: export backup, import copies and reject invalid files offline",async()=>fresh(async(page,context)=>{
+        await add(page,"2 x Brot");
+        await page.locator(".item-check").click();
+        await page.locator(".clear-done").click();
+        await add(page,"1,5 l Milch");
+        await controlled(page);await context.setOffline(true);
+        await page.locator(".settings-btn").click();
+        const downloadPromise=page.waitForEvent("download");
+        await page.locator("#exportBackupBtn").click();
+        const download=await downloadPromise;
+        assert.match(download.suggestedFilename(),/^Pantilist-Sicherung-.*\.json$/);
+        const raw=await readFile(await download.path(),"utf8"),backup=JSON.parse(raw);
+        assert.equal(backup.data.lists.default.history[0].text,"Brot");
+        assert.equal(backup.data.lists.default.items[0].count,1.5);
+        const file=page.locator("#backupFile");
+        await file.setInputFiles({name:"backup.json",mimeType:"application/json",buffer:Buffer.from(raw)});
+        await page.locator("#appDialog").waitFor({state:"visible"});
+        await page.locator("#appDialogNo").click();
+        await page.locator("#appDialog").waitFor({state:"hidden"});
+        assert.equal(Object.keys((await stored(page)).lists).length,1);
+        await file.setInputFiles({name:"backup.json",mimeType:"application/json",buffer:Buffer.from(raw)});
+        await page.locator("#appDialog").waitFor({state:"visible"});
+        await page.locator("#appDialogYes").click();
+        await page.waitForFunction(()=>document.querySelector("#appDialog").open&&document.querySelector("#appDialogMessage").textContent.includes("Listen importiert"));
+        await page.locator("#appDialogYes").click();await page.locator("#appDialog").waitFor({state:"hidden"});
+        const data=await stored(page);
+        assert.equal(Object.keys(data.lists).length,2);
+        assert.equal(data.lists.default.items[0].text,"Milch");
+        assert.equal(data.lists[data.activeList].name,"Standardliste (Import)");
+        assert.equal(data.lists[data.activeList].history[0].text,"Brot");
+        await file.setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from("{}")});
+        await page.waitForFunction(()=>document.querySelector("#appDialog").open&&document.querySelector("#appDialogMessage").textContent.includes("Import nicht möglich"));
+        await page.locator("#appDialogYes").click();await page.locator("#appDialog").waitFor({state:"hidden"});
+        assert.deepEqual(await stored(page),data);
+        await page.locator(".close-btn").click();
+        await page.reload();assert.equal(Object.keys((await stored(page)).lists).length,2);
+    }));
+    await test("mobile: other tab changes lock stale window and reload preserves new items",async()=>fresh(async(page,context)=>{
+        await add(page,"Brot");
+        const other=await context.newPage();await other.goto(url);
+        await other.locator("#listSelect option").first().waitFor({state:"attached"});
+        await add(other,"Milch");
+        await page.locator("#recoveryPanel").waitFor({state:"visible"});
+        assert.match(await page.locator("#recoveryTitle").innerText(),/anderem Fenster/);
+        assert.equal(await page.locator("main").evaluate(el=>el.inert),true);
+        assert.equal(await page.locator("#recoveryOptions").isVisible(),false);
+        await page.locator("#recoveryReload").click();
+        await page.locator(".item-text").filter({hasText:"Milch"}).waitFor();
+        assert.equal((await active(page)).items.length,2);
+        await other.close();
+    }));
+    await test("mobile: damaged local data can be exported and restored from validated backup",async()=>fresh(async(page)=>{
+        await add(page,"Rettung Brot");
+        const data=await stored(page);
+        const raw=JSON.stringify({format:"pantilist-backup",version:1,data});
+        await page.evaluate(k=>localStorage.setItem(k,"{broken"),key);
+        await page.reload();
+        await page.locator("#recoveryPanel").waitFor({state:"visible"});
+        assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),"{broken");
+        const dl=page.waitForEvent("download");await page.locator("#recoveryExport").click();
+        const download=await dl,bundle=JSON.parse(await readFile(await download.path(),"utf8"));
+        assert.equal(bundle.raw[key],"{broken");
+        await page.locator("#recoveryFile").setInputFiles({name:"bad.json",mimeType:"application/json",buffer:Buffer.from("{}")});
+        await page.waitForFunction(()=>document.querySelector("#recoveryStatus").textContent.includes("Ungültige Sicherung"));
+        assert.equal(await page.locator("#recoveryRestore").isDisabled(),true);
+        await page.locator("#recoveryFile").setInputFiles({name:"backup.json",mimeType:"application/json",buffer:Buffer.from(raw)});
+        await page.waitForFunction(()=>!document.querySelector("#recoveryRestore").disabled);
+        await page.locator("#recoveryRestore").click();
+        await page.locator(".item-text").filter({hasText:"Rettung Brot"}).waitFor();
+        assert.equal(await page.evaluate(()=>localStorage.getItem("pantilist_recovery_original_v1")),"{broken");
+        assert.equal((await active(page)).items.length,1);
+    }));
     await test("mobile: literal HTML input stays text",async()=>fresh(async page=>{
         const text='<img src=x onerror="window.injected=true">';
         await add(page,text);
