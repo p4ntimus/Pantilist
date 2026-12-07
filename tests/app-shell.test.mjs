@@ -7,7 +7,7 @@ const main = readFileSync("Pantilist/assets/js/main.js", "utf8").replace(/^impor
 const worker = readFileSync("Pantilist/service-worker.js", "utf8");
 const html = readFileSync("Pantilist/index.html", "utf8");
 
-function boot({loaded = true, name = " Einkauf ", lists = null} = {}) {
+function boot({loaded = true, name = " Einkauf ", lists = null, activeList = "einkauf", confirmed = true, saveError = false} = {}) {
     const elements = new Map();
     const element = key => {
         if (!elements.has(key)) elements.set(key, {addEventListener(){},replaceChildren(...children){this.children=children;},setAttribute(){}});
@@ -15,16 +15,16 @@ function boot({loaded = true, name = " Einkauf ", lists = null} = {}) {
     };
     const alerts = [];
     const registrations = [];
-    const state = {lists:lists || {einkauf:{name:"Einkauf",categories:["essen"],items:[{text:"Brot"}]}},activeList:"einkauf",activeCategory:"essen"};
+    const state = {lists:lists || {einkauf:{name:"Einkauf",categories:["essen"],items:[{text:"Brot"}]}},activeList,activeCategory:"essen"};
     let start, saves = 0;
     let adds = [];
     const noop = () => {};
     runInNewContext(main, {
         state, window:{addEventListener:(_,fn)=>{start=fn;}},
-        navigator:{serviceWorker:{register: path=>{registrations.push(path);return Promise.resolve();}}},
+        navigator:{serviceWorker:{register: path=>{registrations.push(path);return Promise.resolve({addEventListener(){},update:async()=>{}});},addEventListener(){}}},
         document:{getElementById:element,querySelector:element,querySelectorAll:()=>[element("button")],createElement:()=>({setAttribute(){}})},
-        prompt:()=>name, alert:msg=>alerts.push(msg), console,
-        loadData:()=>loaded, saveLists:()=>saves++, renderUI:noop, renderListSelector:noop,
+        prompt:()=>name, confirm:()=>confirmed, alert:msg=>alerts.push(msg), console,
+        loadData:()=>loaded, saveLists:()=>{if(saveError)throw Error("quota");saves++;}, renderUI:noop, renderListSelector:noop,
         addItem:(...args)=>adds.push(args),clearDone:noop,filterList:noop,saveNewFavorite:noop,saveNewCategory:noop,
         openSettings:noop,closeSettings:noop,applySavedSettings:noop,changeTheme:noop,changeSize:noop
     });
@@ -75,7 +75,7 @@ function workerHarness() {
     const cache = {addAll:async requests=>precached.push(...requests.map(r=>r.url)),match:async key=>cacheHits.get(key)};
     runInNewContext(worker,{
         self:{registration:{scope},addEventListener:(type,fn)=>{handlers[type]=fn;}},
-        caches:{open:async()=>cache,keys:async()=>["unrelated","pantilist-v4","pantilist-"+scope+"-v5","pantilist-"+scope+"-v6"],delete:async key=>deleted.push(key)},
+        caches:{open:async()=>cache,keys:async()=>["unrelated","pantilist-v4","pantilist-"+scope+"-v6","pantilist-"+scope+"-v7"],delete:async key=>deleted.push(key)},
         URL,Request,Response,fetch:async req=>{requested.push(req.url);throw Error("offline");}
     });
     return {scope,handlers,precached,deleted,requested,cacheHits};
@@ -98,7 +98,7 @@ test("activation deletes only old caches belonging to this app scope", async () 
     w.handlers.activate({waitUntil:p=>{pending=p;}});
     await pending;
     assert.equal(w.deleted.length,1);
-    assert.equal(w.deleted[0],"pantilist-"+w.scope+"-v5");
+    assert.equal(w.deleted[0],"pantilist-"+w.scope+"-v6");
 });
 
 test("offline navigation returns cached HTML, other requests remain untouched", async () => {
@@ -133,4 +133,77 @@ test("plus button invokes the same manual input path as Enter", () => {
     app.elements.get(".add-btn").onclick({target:{}});
     assert.equal(app.adds.length,1);
     assert.equal(app.adds[0].length,0);
+});
+
+test("renaming a list preserves its ID and articles", () => {
+    const app = boot({name:"  Wocheneinkauf  "});
+    app.elements.get("renameListBtn").onclick();
+    assert.equal(app.state.lists.einkauf.name,"Wocheneinkauf");
+    assert.equal(app.state.lists.einkauf.items[0].text,"Brot");
+    assert.equal(app.state.activeList,"einkauf");
+    assert.equal(app.saves,1);
+});
+
+test("rename rejects duplicate names and rolls back on failed save", () => {
+    const lists={einkauf:{name:"Einkauf",categories:["essen"],items:[]},other:{name:"Andere Liste",categories:["essen"],items:[]}};
+    const app=boot({name:" ANDERE   LISTE ",lists});
+    app.elements.get("renameListBtn").onclick();
+    assert.equal(app.state.lists.einkauf.name,"Einkauf");
+    assert.equal(app.saves,0);
+    const failed=boot({name:"Neu",lists,saveError:true});
+    failed.elements.get("renameListBtn").onclick();
+    assert.equal(failed.state.lists.einkauf.name,"Einkauf");
+});
+
+test("last list cannot be deleted", () => {
+    const app=boot();
+    app.elements.get("deleteListBtn").onclick();
+    assert.equal(Object.keys(app.state.lists).length,1);
+    assert.equal(app.alerts.length,1);
+    assert.equal(app.saves,0);
+});
+
+test("deletion requires confirmation and switches to remaining list", () => {
+    const lists={einkauf:{name:"Einkauf",categories:["essen"],items:[]},other:{name:"Andere",categories:["trinken"],items:[{text:"Wasser"}]}};
+    const cancelled=boot({lists,confirmed:false});
+    cancelled.elements.get("deleteListBtn").onclick();
+    assert.equal(Object.keys(cancelled.state.lists).length,2);
+    const app=boot({lists});
+    app.elements.get("deleteListBtn").onclick();
+    assert.equal(Object.keys(app.state.lists).length,1);
+    assert.equal(app.state.activeList,"other");
+    assert.equal(app.state.activeCategory,"trinken");
+    assert.equal(app.state.lists.other.items[0].text,"Wasser");
+    assert.equal(app.saves,1);
+});
+
+test("failed deletion restores lists and active category", () => {
+    const app=boot({lists:{einkauf:{name:"Einkauf",categories:["essen"],items:[]},other:{name:"Andere",categories:["trinken"],items:[]}},saveError:true});
+    app.elements.get("deleteListBtn").onclick();
+    assert.equal(Object.keys(app.state.lists).length,2);
+    assert.equal(app.state.activeList,"einkauf");
+    assert.equal(app.state.activeCategory,"essen");
+});
+
+test("explicit update activation blocks while another app tab is open", async () => {
+    let handler, activated=0, blocked=0, pending;
+    const scope="https://example.test/Pantilist/";
+    const source={id:"one",postMessage:msg=>{assert.equal(msg.type,"UPDATE_BLOCKED");blocked++;}};
+    let clients=[{id:"one",url:scope},{id:"two",url:scope}];
+    runInNewContext(worker,{
+        self:{registration:{scope},addEventListener:(type,fn)=>{if(type==="message")handler=fn;},
+            clients:{matchAll:async()=>clients},skipWaiting:async()=>{activated++;}}, URL,Request,Response
+    });
+    handler({data:{type:"ACTIVATE_UPDATE"},source,waitUntil:p=>{pending=p;}});
+    await pending;
+    assert.equal(blocked,1);
+    assert.equal(activated,0);
+    clients=[{id:"one",url:scope}];
+    handler({data:{type:"ACTIVATE_UPDATE"},source,waitUntil:p=>{pending=p;}});
+    await pending;
+    assert.equal(activated,1);
+});
+
+test("build marker is visible in the app shell", () => {
+    assert.match(html,/id="appBuild">Foundation 04 · Build 004/);
 });

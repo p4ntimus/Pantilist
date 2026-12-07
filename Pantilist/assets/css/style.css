@@ -1090,3 +1090,12 @@ body.no-scroll {
         padding: 0;
     }
 }
+
+/* Foundation: kompakte Versionsanzeige und Listenverwaltung */
+.app-build-bar { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding: 2px 16px 8px; font-size:12px; color:inherit; }
+.app-build-bar button { min-height:44px; padding: 4px 12px; font-size:12px; }
+.app-build-bar button[hidden] { display:none; }
+#updateStatus:empty { display:none; }
+#updateStatus { flex-basis:100%; overflow-wrap:anywhere; }
+.list-management-actions { display:flex; flex-wrap:wrap; gap:8px; margin: 8px 0 16px; }
+.list-management-actions button { min-height:44px; flex:1 1 125px; }

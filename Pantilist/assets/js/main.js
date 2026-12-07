@@ -34,15 +34,68 @@ function randomPastelColor() {
         .join("");
 }
 
+const normalizeName = value => value.trim().replace(/\s+/g, " ").toLocaleLowerCase("de-DE");
+const nameExists = (name, exceptId = null) => Object.entries(state.lists)
+    .some(([id, list]) => id !== exceptId && normalizeName(list.name) === normalizeName(name));
+
+function initUpdates() {
+    if (!("serviceWorker" in navigator)) return;
+    const button = document.getElementById("updateAppBtn");
+    const status = document.getElementById("updateStatus");
+    let requested = false;
+    navigator.serviceWorker.register("./service-worker.js", {updateViaCache:"none"}).then(registration => {
+        if (!button || !status) return;
+        button.hidden = false;
+        const showWaiting = () => {
+            if (registration.waiting && navigator.serviceWorker.controller) {
+                button.textContent = "Update installieren";
+                status.textContent = "Eine neue Version ist verfügbar.";
+            }
+        };
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+            if (requested) window.location.reload();
+        });
+        navigator.serviceWorker.addEventListener("message", event => {
+            if (event.data?.type === "UPDATE_BLOCKED") {
+                requested = false;
+                button.disabled = false;
+                status.textContent = "Bitte alle anderen Pantilist-Tabs schließen und erneut versuchen.";
+            }
+        });
+        registration.addEventListener("updatefound", () => {
+            const worker = registration.installing;
+            worker?.addEventListener("statechange", showWaiting);
+        });
+        button.onclick = async () => {
+            if (registration.waiting && navigator.serviceWorker.controller) {
+                if (!confirm("Update installieren? Bereits gespeicherte Listen bleiben erhalten. Noch nicht hinzugefügte Eingaben können verloren gehen.")) return;
+                requested = true;
+                button.disabled = true;
+                status.textContent = "Update wird installiert …";
+                registration.waiting.postMessage({type:"ACTIVATE_UPDATE"});
+                return;
+            }
+            button.disabled = true;
+            status.textContent = "Suche nach Updates …";
+            try {
+                await registration.update();
+                status.textContent = registration.waiting || registration.installing ? "Update wird vorbereitet …" : "Keine neue Version gefunden.";
+                showWaiting();
+            } catch {
+                status.textContent = "Updateprüfung nicht möglich. Bitte Internetverbindung prüfen.";
+            } finally { button.disabled = false; }
+        };
+        showWaiting();
+        const check = () => registration.update().catch(() => {});
+        window.addEventListener("focus", check);
+    }).catch(error => console.warn("Offline-Funktion konnte nicht aktiviert werden.", error));
+}
+
 //
-// START
+ // START
 //
 window.addEventListener("DOMContentLoaded", () => {
-    if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./service-worker.js").catch(error => {
-            console.warn("Offline-Funktion konnte nicht aktiviert werden.", error);
-        });
-    }
+    initUpdates();
 
 
     //
@@ -98,10 +151,9 @@ window.addEventListener("DOMContentLoaded", () => {
             const name = prompt("Name der neuen Liste?")?.trim();
             if (!name) return;
 
-            const normalizeName = value => value.trim().replace(/\s+/g, " ").toLocaleLowerCase("de-DE");
             const normalizedName = normalizeName(name);
             const id = normalizedName.replace(/\s+/g, "_");
-            const duplicateName = Object.values(state.lists).some(list => normalizeName(list.name) === normalizedName);
+            const duplicateName = nameExists(name);
 
             // Bestehende Listen und reservierte Objektschlüssel schützen.
             if (id in state.lists || duplicateName) {
@@ -129,6 +181,46 @@ window.addEventListener("DOMContentLoaded", () => {
             renderUI();
         };
     }
+
+    // Listen-ID beim Umbenennen beibehalten, damit keine Referenzen verloren gehen.
+    const renameListBtn = document.getElementById("renameListBtn");
+    if (renameListBtn) renameListBtn.onclick = () => {
+        const list = state.lists[state.activeList];
+        const name = prompt("Neuer Listenname?", list.name)?.trim();
+        if (!name || name === list.name) return;
+        if (nameExists(name, state.activeList)) {
+            alert("Eine Liste mit diesem Namen existiert bereits.");
+            return;
+        }
+        const previousName = list.name;
+        list.name = name;
+        try { saveLists(); } catch { list.name = previousName; return; }
+        renderUI();
+    };
+
+    const deleteListBtn = document.getElementById("deleteListBtn");
+    if (deleteListBtn) deleteListBtn.onclick = () => {
+        const ids = Object.keys(state.lists);
+        if (ids.length <= 1) {
+            alert("Mindestens eine Einkaufsliste muss erhalten bleiben.");
+            return;
+        }
+        const id = state.activeList;
+        const list = state.lists[id];
+        if (!confirm('Liste "' + list.name + '" mit allen Artikeln und Favoriten endgültig löschen?')) return;
+        const previousLists = state.lists;
+        const previousCategory = state.activeCategory;
+        state.lists = Object.fromEntries(Object.entries(previousLists).filter(([key]) => key !== id));
+        state.activeList = ids.find(key => key !== id);
+        state.activeCategory = state.lists[state.activeList].categories[0];
+        try { saveLists(); } catch {
+            state.lists = previousLists;
+            state.activeList = id;
+            state.activeCategory = previousCategory;
+            return;
+        }
+        renderUI();
+    };
 
     // --- Settings Button ---
     const settingsBtn   = document.querySelector(".settings-btn");

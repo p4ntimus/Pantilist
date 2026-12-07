@@ -1,5 +1,5 @@
 // Bei jeder Veröffentlichung mit geänderten App-Dateien die Version erhöhen.
-const CACHE_VERSION = "v6";
+const CACHE_VERSION = "v7";
 const CACHE_PREFIX = "pantilist-" + self.registration.scope + "-";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const ASSETS = [
@@ -39,6 +39,20 @@ self.addEventListener("activate", event => {
     event.waitUntil(caches.keys().then(keys => Promise.all(keys
         .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
         .map(key => caches.delete(key)))));
+});
+
+// Ein bewusst ausgelöstes Update darf keine anderen geöffneten App-Tabs unterbrechen.
+self.addEventListener("message", event => {
+    if (event.data?.type !== "ACTIVATE_UPDATE" || !event.source?.id) return;
+    event.waitUntil((async () => {
+        const clients = await self.clients.matchAll({type:"window", includeUncontrolled:true});
+        const appClients = clients.filter(client => client.url.startsWith(self.registration.scope));
+        if (appClients.some(client => client.id !== event.source.id)) {
+            event.source.postMessage({type:"UPDATE_BLOCKED"});
+            return;
+        }
+        await self.skipWaiting();
+    })());
 });
 
 self.addEventListener("fetch", event => {
