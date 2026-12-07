@@ -38,6 +38,12 @@ function randomPastelColor() {
 // START
 //
 window.addEventListener("DOMContentLoaded", () => {
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./service-worker.js").catch(error => {
+            console.warn("Offline-Funktion konnte nicht aktiviert werden.", error);
+        });
+    }
+
 
     //
     // 1. Daten laden + Migration
