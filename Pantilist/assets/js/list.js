@@ -7,9 +7,8 @@ import { renderList } from "./ui.js";
 //
 export function addItem(textOverride = null) {
     const input = document.getElementById("itemInput");
-    const rawText = typeof textOverride === "string"
-        ? textOverride
-        : (textOverride && typeof textOverride === "object" && "target" in textOverride ? input?.value : textOverride);
+    const manualInput = typeof textOverride !== "string";
+    const rawText = manualInput ? input?.value : textOverride;
 
     const text = String(rawText ?? input?.value ?? "").trim();
     if (!text) return;
@@ -41,7 +40,7 @@ export function addItem(textOverride = null) {
     saveLists();
     renderList();
 
-    if (!textOverride) input.value = "";
+    if (manualInput && input) input.value = "";
 }
 
 //
