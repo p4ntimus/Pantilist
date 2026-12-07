@@ -82,6 +82,10 @@ export function deleteCategory(cat) {
     const list = state.lists[state.activeList];
 
     if (!list.categories.includes(cat)) return;
+    if (list.categories.length <= 1) {
+        alert("Mindestens eine Kategorie muss erhalten bleiben.");
+        return;
+    }
 
     // Fallback-Kategorie bestimmen
     const fallback = list.categories[0] === cat
@@ -101,7 +105,10 @@ export function deleteCategory(cat) {
     if (!list.favorites) list.favorites = {};
     if (!Array.isArray(list.favorites[fallback])) list.favorites[fallback] = [];
     if (Array.isArray(list.favorites[cat])) {
-        list.favorites[fallback].push(...list.favorites[cat]);
+        list.favorites[fallback].push(...list.favorites[cat].map(favorite => ({
+            ...favorite,
+            category: fallback
+        })));
         delete list.favorites[cat];
     }
 
