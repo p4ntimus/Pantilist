@@ -39,6 +39,10 @@ export function saveNewCategory() {
     const input = document.getElementById("catInput");
     const text = input.value.trim().toLowerCase();
     if (!text) return;
+    if (text in Object.prototype) {
+        alert("Dieser Kategoriename ist reserviert.");
+        return;
+    }
 
     const list = state.lists[state.activeList];
 
