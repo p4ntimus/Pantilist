@@ -28,6 +28,6 @@ jobs:
           DB_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           set -euo pipefail
-          for file in tests/family/auth-shim.sql supabase/migrations/*.sql supabase/drafts/family_purchase_requests.sql tests/family/authorization.sql tests/family/requests.sql; do
+          for file in tests/family/auth-shim.sql supabase/migrations/*.sql tests/family/authorization.sql tests/family/requests.sql; do
             docker exec -i "$DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d pantilist_test < "$file"
           done

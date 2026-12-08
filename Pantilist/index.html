@@ -51,7 +51,7 @@
       <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
       <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
     </section>
-    <div class="app-build-bar"><span id="appBuild">Family 01 · Build 012</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+    <div class="app-build-bar"><span id="appBuild">Family 02 · Build 013</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
   </main>
 
   <dialog id="itemActionPanel" class="shopping-dialog" aria-labelledby="itemActionTitle">
@@ -89,7 +89,7 @@
   </dialog>
   <dialog id="familyPanel" class="shopping-dialog" aria-labelledby="familyTitle">
     <div class="item-action-header"><h3 id="familyTitle">Pantilist Family</h3><button id="familyClose" type="button" aria-label="Familienbereich schließen">✕</button></div>
-    <p>Deine lokalen Einkaufslisten bleiben privat und ohne Anmeldung nutzbar. Es werden noch keine Einkaufslisten geteilt.</p>
+    <p>Deine lokalen Einkaufslisten bleiben privat und ohne Anmeldung nutzbar. Gemeinsame Listen werden separat im Familienbereich angelegt.</p>
     <p id="familyUnavailable" hidden>Familienbereich in Entwicklung. Diese Version ist nicht für die Cloud-Anmeldung freigeschaltet. Du kannst Pantilist wie gewohnt lokal nutzen.</p>
     <section id="familyAuth" hidden>
       <h4>Anmelden oder Konto erstellen</h4>
@@ -106,6 +106,34 @@
         <div id="familyAdmin" hidden><button id="familyInvite" type="button">Einladung erstellen</button>
           <div id="familyInviteResult" hidden><label>Privater Einladungscode<input id="familyInviteCode" readonly autocomplete="off"></label><button id="familyRevoke" type="button">Einladung widerrufen</button></div>
         </div><button id="familyLeave" type="button">Haushalt verlassen</button>
+        <section id="familyShopping" hidden>
+          <h4>Gemeinsame Einkaufslisten</h4>
+          <p>Nur für diesen Haushalt. Private Listen werden nicht übertragen.</p>
+          <form id="familyListCreateForm" hidden>
+            <label>Neue gemeinsame Liste<input id="familyListName" maxlength="100" required placeholder="Wocheneinkauf"></label>
+            <button type="submit">Liste erstellen</button>
+          </form>
+          <p id="familyShoppingEmpty" hidden>Noch keine gemeinsame Liste. Ein Administrator kann eine anlegen.</p>
+          <div id="familyShoppingContent" hidden>
+            <label>Einkaufsliste<select id="familyListSelect"></select></label>
+            <form id="familyRequestForm">
+              <h4>Einkaufswunsch einreichen</h4>
+              <label>Artikel<input id="familyRequestName" maxlength="200" required placeholder="Schokolade"></label>
+              <div class="family-quantity-row">
+                <label>Menge<input id="familyRequestQuantity" type="number" min="0.001" max="999999" step="0.001" value="1" required></label>
+                <label>Einheit (optional)<input id="familyRequestUnit" maxlength="30" placeholder="Packung"></label>
+              </div>
+              <button type="submit">Anfrage senden</button>
+            </form>
+            <h4>Einkaufsanfragen</h4>
+            <p id="familyRequestsHint"></p>
+            <div id="familyRequests"></div>
+            <h4>Genehmigte Artikel</h4>
+            <div id="familyListItems"></div>
+            <p id="familyShoppingLimit" hidden>Es werden die ersten 100 Einträge je Bereich angezeigt. Weitere Seiten folgen in einer späteren Version.</p>
+          </div>
+          <p id="familyShoppingStatus" role="status" aria-live="polite"></p>
+        </section>
       </div>
     </section>
     <p id="familyStatus" role="status" aria-live="polite"></p>

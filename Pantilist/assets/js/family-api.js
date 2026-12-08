@@ -57,6 +57,12 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
         acceptInvitation:token=>{if(!/^[0-9a-f]{64}$/.test(token))throw Error("Ungültiger Einladungscode.");return rpc("family_accept_invitation",{p_token:token});},
         revokeInvitation:(household,invitation)=>rpc("family_revoke_invitation",{p_household:id(household),p_invitation:id(invitation)}),
         setRole:(household,user,role)=>rpc("family_set_member_role",{p_household:id(household),p_user:id(user),p_role:role}),
-        removeMember:(household,user)=>rpc("family_remove_member",{p_household:id(household),p_user:id(user)})
+        removeMember:(household,user)=>rpc("family_remove_member",{p_household:id(household),p_user:id(user)}),
+        lists:household=>request("/rest/v1/family_lists?select=id,name&household_id=eq."+id(household)+"&order=created_at.asc,id.asc&limit=101"),
+        requests:(household,list)=>request("/rest/v1/family_requests?select=id,name,quantity,unit,status,requested_by&household_id=eq."+id(household)+"&list_id=eq."+id(list)+"&order=created_at.desc,id.asc&limit=101"),
+        items:(household,list)=>request("/rest/v1/family_list_items?select=id,name,quantity,unit,completed&household_id=eq."+id(household)+"&list_id=eq."+id(list)+"&order=created_at.asc,id.asc&limit=101"),
+        createList:(household,name)=>rpc("family_create_list",{p_household:id(household),p_name:String(name).trim()}),
+        submitRequest:(household,list,requestId,name,quantity,unit)=>rpc("family_submit_request",{p_household:id(household),p_list:id(list),p_request:id(requestId),p_name:String(name).trim(),p_quantity:quantity,p_unit:String(unit).trim()}),
+        decideRequest:(household,requestId,decision)=>rpc("family_decide_request",{p_household:id(household),p_request:id(requestId),p_decision:decision})
     };
 }

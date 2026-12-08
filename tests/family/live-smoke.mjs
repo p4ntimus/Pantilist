@@ -11,7 +11,7 @@ assert.equal(auth.external?.email,true,"Email sign-in disabled");
 assert.equal(auth.disable_signup,false,"Signup is disabled");
 if(Object.hasOwn(auth.external||{},"anonymous_users"))assert.equal(auth.external.anonymous_users,false,"Anonymous sign-in enabled");
 console.log("Auth: email provider enabled, signup enabled; anonymous provider checked when reported.");
-for(const table of ["households","household_members","household_invitations"]){
+for(const table of ["households","household_members","household_invitations","family_lists","family_requests","family_list_items"]){
  const r=await req("/rest/v1/"+table+"?select="+(table==="household_members"?"household_id":"id")+"&limit=1");
  assert.ok([401,403].includes(r.status),table+": anonymous access not explicitly denied (HTTP "+r.status+")");
  console.log(table+": anonymous read denied (HTTP "+r.status+")");

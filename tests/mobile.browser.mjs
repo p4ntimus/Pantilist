@@ -368,6 +368,8 @@ try {
         const errors=[];page.on("pageerror",e=>errors.push(String(e)));
         const user="00000000-0000-4000-8000-000000000001",home="00000000-0000-4000-8000-000000000002",other="00000000-0000-4000-8000-000000000003",invite="00000000-0000-4000-8000-000000000004";
         const code="a".repeat(64),rows=[];
+        const sharedList="00000000-0000-4000-8000-000000000005",otherList="00000000-0000-4000-8000-000000000006";
+        const lists=[],requests=[],items=[];let lostResponse=true;
         const calls=[];
         await page.route("**/assets/js/family-config.js",r=>r.fulfill({contentType:"text/javascript",body:'export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};'}));
         await page.route("https://test-project.supabase.co/**",async r=>{
@@ -379,6 +381,22 @@ try {
             else if(path.endsWith("/family_create_household")){rows.push({household_id:home,role:"admin",households:{id:home,name:"Unser Haushalt"}});data=home;}
             else if(path.endsWith("/family_accept_invitation")){rows.push({household_id:other,role:"member",households:{id:other,name:"Zweiter Haushalt"}});data=other;}
             else if(path.endsWith("/family_create_invitation"))data=[{invitation_id:invite,token:code,expires_at:"2099-01-01T00:00:00Z"}];
+            else if(path.endsWith("/family_create_list")){
+                const b=req.postDataJSON();lists.push({id:sharedList,name:b.p_name,household_id:b.p_household});data=sharedList;
+            }else if(path.endsWith("/family_submit_request")){
+                const b=req.postDataJSON();
+                if(!requests.some(x=>x.id===b.p_request))requests.push({id:b.p_request,household_id:b.p_household,list_id:b.p_list,name:b.p_name,quantity:b.p_quantity,unit:b.p_unit,status:"open",requested_by:user});
+                if(lostResponse){lostResponse=false;return r.fulfill({status:503,headers,body:"{}"});}
+                data=b.p_request;
+            }else if(path.endsWith("/family_decide_request")){
+                const b=req.postDataJSON(),row=requests.find(x=>x.id===b.p_request);
+                row.status=b.p_decision;if(row.status==="approved"&&!items.some(x=>x.id===row.id))items.push({...row});
+                data=row.status==="approved"?row.id:null;
+            }else if(path.endsWith("/family_lists")){
+                const h=url.searchParams.get("household_id");
+                data=h==="eq."+other?[{id:otherList,name:"Andere Liste"}]:lists.filter(x=>"eq."+x.household_id===h);
+            }else if(path.endsWith("/family_requests"))data=requests.filter(x=>"eq."+x.household_id===url.searchParams.get("household_id")&&"eq."+x.list_id===url.searchParams.get("list_id"));
+            else if(path.endsWith("/family_list_items"))data=items.filter(x=>"eq."+x.household_id===url.searchParams.get("household_id")&&"eq."+x.list_id===url.searchParams.get("list_id"));
             else if(path.endsWith("/household_members")){
                 if(url.searchParams.has("user_id"))data=rows;
                 else data=[{user_id:user,role:rows.find(x=>"eq."+x.household_id===url.searchParams.get("household_id"))?.role||"member"}];
@@ -393,6 +411,30 @@ try {
             await page.locator("#familyOtp").fill("123456");await page.locator("#familyVerifyForm button").click();
             await page.locator("#familyName").fill("Unser Haushalt");await page.locator("#familyCreateForm button").click();
             await page.locator("#familyCurrent").filter({hasText:"Unser Haushalt"}).waitFor();
+            await page.locator("#familyListName").fill("Wocheneinkauf");await page.locator("#familyListCreateForm button").click();
+            await page.locator("#familyRequestName").fill("Schokolade");
+            await page.locator("#familyRequestQuantity").fill("2");
+            await page.locator("#familyRequestUnit").fill("Packung");
+            await page.locator("#familyRequestForm button").click();
+            await page.locator("#familyShoppingStatus").filter({hasText:"Versand nicht bestätigt"}).waitFor();
+            await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            await page.locator("#familyRequestForm button").click();
+            const request=page.locator(".family-request-card").filter({hasText:"Schokolade"});
+            await request.filter({hasText:"Offen"}).waitFor();
+            assert.equal(requests.length,1);
+            const submissions=calls.filter(c=>c.path.endsWith("/family_submit_request"));
+            assert.equal(submissions.length,2);assert.equal(submissions[0].body.p_request,submissions[1].body.p_request);
+            await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            await request.getByRole("button",{name:"Verschieben"}).click();
+            await page.locator("#appDialogYes").click();
+            await request.filter({hasText:"Verschoben"}).waitFor();
+            assert.equal(items.length,0);
+            await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            await request.getByRole("button",{name:"Genehmigen"}).click();
+            await page.locator("#appDialogYes").click();
+            await page.locator("#familyListItems").filter({hasText:"2 Packung Schokolade"}).waitFor();
+            assert.equal(items.length,1);
+            await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
             await page.locator("#familyInvite").click();await page.locator("#familyInviteCode").waitFor();
             assert.equal(await page.locator("#familyInviteCode").inputValue(),code);
             await page.locator("#familyRevoke").click();await page.locator("#familyInviteResult").waitFor({state:"hidden"});
@@ -400,6 +442,10 @@ try {
             await page.locator("#familyCurrent").filter({hasText:"Zweiter Haushalt"}).waitFor();
             assert.equal(await page.locator("#familyHouseholds option").count(),2);
             assert.equal(await page.locator("#familyAdmin").isVisible(),false);
+            assert.equal(await page.locator("#familyListCreateForm").isVisible(),false);
+            assert.equal(await page.locator("#familyListSelect").inputValue(),otherList);
+            assert.equal(await page.locator(".family-request-card").count(),0);
+            assert.equal(await page.locator(".family-approved-item").count(),0);
             await page.locator("#familyHouseholds").selectOption(home);
             await page.locator("#familyInvite").waitFor();
             await page.locator("#familyLogout").click();await page.locator("#familyEmail").waitFor();
