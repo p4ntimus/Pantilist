@@ -56,3 +56,15 @@ test("VAPID rejects mismatched key pair and invalid contact",async()=>{
  await assert.rejects(validateVapid({...privateJwk,d:wrong.d},contact));
  await assert.rejects(validateVapid(privateJwk,"http://localhost"));
 });
+
+test("WNS dispatch uses restricted endpoint, raw headers and no redirects",async()=>{
+ const endpoint="https://wns2-db5p.notify.windows.com/w/?token=synthetic%2Ftest%3D";
+ const x=setup({rows:[{...row,endpoint}]});await x.run();
+ assert.equal(x.sends[0].url,endpoint);
+ const headers=new Headers(x.sends[0].options.headers);
+ assert.equal(headers.get("x-wns-type"),"wns/raw");
+ assert.equal(headers.get("content-type"),"application/octet-stream");
+ assert.equal(headers.get("topic"),null);assert.equal(x.sends[0].options.redirect,"error");
+ const y=setup({rows:[{...row,endpoint}],http:400});await y.run();assert.equal(y.calls.at(-1).body.p_result,"retry");
+ for(const bad of ["https://wns2-db5p.notify.windows.com.evil.example/w/?token=x","https://wns2-db5p.notify.windows.com@evil.example/w/?token=x","https://wns2-db5p.notify.windows.com:444/w/?token=x","https://wns2-db5p.notify.windows.com/other?token=x",endpoint+"&foo=x",endpoint+"#fragment",endpoint+"%ZZ"]){const z=setup({rows:[{...row,endpoint:bad}]});await z.run();assert.equal(z.sends.length,0);}
+});

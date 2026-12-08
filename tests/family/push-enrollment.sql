@@ -32,6 +32,14 @@ end$$;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 select public.family_unregister_push_endpoint('https://fcm.googleapis.com/fcm/send/enroll-test');
+select public.family_register_push((select v::uuid from e where k='h'),'https://wns2-db5p.notify.windows.com/w/?token=synthetic%2Ftest%3D','B'||repeat('a',86),repeat('b',22));
+do $$declare bad text;begin
+ foreach bad in array array['https://wns2-db5p.notify.windows.com.evil.example/w/?token=x','https://wns2-db5p.notify.windows.com@evil.example/w/?token=x','https://wns2-db5p.notify.windows.com:444/w/?token=x','https://wns2-db5p.notify.windows.com/other?token=x','https://wns2-db5p.notify.windows.com/w/?token=x&other=y','https://wns2-db5p.notify.windows.com/w/?token=%ZZ'] loop
+  begin perform public.family_register_push((select v::uuid from e where k='h'),bad,'B'||repeat('a',86),repeat('b',22));raise exception 'unsafe WNS accepted';exception when invalid_parameter_value then null;end;
+ end loop;
+ if not (public.family_push_device_status((select v::uuid from e where k='h'),'https://wns2-db5p.notify.windows.com/w/?token=synthetic%2Ftest%3D')->>'registered')::boolean then raise exception 'WNS status failed';end if;
+end$$;
+select public.family_unregister_push_endpoint('https://wns2-db5p.notify.windows.com/w/?token=synthetic%2Ftest%3D');
 do $$begin
  if (public.family_push_device_status((select v::uuid from e where k='h'),'https://fcm.googleapis.com/fcm/send/enroll-test')->>'registered')::boolean then raise exception 'revocation failed';end if;
 end$$;

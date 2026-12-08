@@ -39,11 +39,18 @@ test("safe stage-specific errors never disclose provider endpoint or secret",()=
  const e=new Error("https://secret.example/private");e.name="AbortError";
  assert.match(pushFailure("subscribe",e),/Browser konnte kein Push-Abo erstellen.*AbortError/);
  assert.doesNotMatch(pushFailure("subscribe",e),/secret|https/);
- assert.match(pushFailure("provider",e),/nur FCM/);
+ assert.match(pushFailure("provider",e),/FCM und Microsoft WNS/);
 });
 test("registration progress and failure distinguish browser permission from server",async()=>{
  const x=setup({fail:true});const steps=[];
  await assert.rejects(x.device.enable(house,m=>steps.push(m)),/Familienserver hat die Geräteregistrierung nicht bestätigt/);
  assert.deepEqual(steps.map(m=>m.slice(0,3)),["1/4","2/4","3/4","4/4"]);
  const y=setup({permission:"denied"});await assert.rejects(y.device.enable(house),/Browser-Freigabe nicht erteilt/);
+});
+
+test("Edge WNS web push accepted but arbitrary endpoints, ports and paths rejected",()=>{
+ const value=endpoint=>({toJSON:()=>({endpoint,keys:{p256dh:"B"+"a".repeat(86),auth:"b".repeat(22)}})});
+ const wns="https://wns2-db5p.notify.windows.com/w/?token=synthetic%2Ftest%3D";
+ assert.equal(serializePush(value(wns)).endpoint,wns);
+ for(const bad of ["https://wns2-db5p.notify.windows.com.evil.example/w/?token=x","https://wns2-db5p.notify.windows.com@evil.example/w/?token=x","https://wns2-db5p.notify.windows.com:444/w/?token=x","https://wns2-db5p.notify.windows.com/other?token=x",wns+"&foo=x",wns+"#fragment",wns+"%ZZ",wns+"\n"]){assert.throws(()=>serializePush(value(bad)));}
 });

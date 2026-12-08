@@ -1,7 +1,9 @@
 // Server-only push dispatcher. Dependencies injected for deterministic tests.
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const endpointPattern=/^https:\/\/fcm\.googleapis\.com\/fcm\/send\/[A-Za-z0-9_:-]+$/;
-const validEndpoint=value=>typeof value==="string"&&value.length<=2048&&endpointPattern.test(value)&&!/[\r\n]/.test(value);
+const wnsPattern=/^https:\/\/wns2-[a-z0-9]{1,20}\.notify\.windows\.com\/w\/\?token=(?:[A-Za-z0-9._~+\/=-]|%[0-9A-Fa-f]{2})+$/;
+const pushProvider=value=>typeof value==="string"&&value.length<=2048&&!/[\r\n]/.test(value)?(endpointPattern.test(value)?"fcm":wnsPattern.test(value)?"wns":null):null;
+const validEndpoint=value=>!!pushProvider(value);
 const validRow=row=>row&&[row.subscription_id,row.event_id,row.lease_id].every(x=>typeof x==="string"&&uuid.test(x));
 const response=(status,body)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 const encoder=new TextEncoder();
@@ -61,10 +63,15 @@ export function createHandler({getConfig,rpc,buildRequest,fetcher=fetch}){
       else if(await rpc("family_push_validate",args)!==true){stats.skipped++;outcome="retry";}
       else{
        try{
-        const res=await fetcher(prepared.endpoint,{method:"POST",headers:prepared.headers,body:prepared.body,redirect:"error",credentials:"omit",cache:"no-store",signal:AbortSignal.timeout(8000)});
+        const headers=new Headers(prepared.headers);
+        if(pushProvider(row.endpoint)==="wns"){
+         headers.set("X-WNS-Type","wns/raw");headers.set("Content-Type","application/octet-stream");
+         headers.delete("Urgency");headers.delete("Topic");
+        }
+        const res=await fetcher(prepared.endpoint,{method:"POST",headers,body:prepared.body,redirect:"error",credentials:"omit",cache:"no-store",signal:AbortSignal.timeout(8000)});
         if(res.status>=200&&res.status<300)outcome="sent";
         else if(res.status===404||res.status===410)outcome="gone";
-        else if(res.status===400||res.status===413)outcome="invalid";
+        else if(res.status===413||(res.status===400&&pushProvider(row.endpoint)!=="wns"))outcome="invalid";
         else outcome="retry";
         try{await res.body?.cancel();}catch{/* outcome already known */}
        }catch{outcome="retry";}

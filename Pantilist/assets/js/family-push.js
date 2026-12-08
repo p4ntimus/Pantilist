@@ -1,5 +1,7 @@
 // Explicit consent, one browser subscription. Never persist endpoint or credentials in app storage.
 const endpointPattern=/^https:\/\/fcm\.googleapis\.com\/fcm\/send\/[A-Za-z0-9_:-]+$/;
+const wnsPattern=/^https:\/\/wns2-[a-z0-9]{1,20}\.notify\.windows\.com\/w\/\?token=(?:[A-Za-z0-9._~+\/=-]|%[0-9A-Fa-f]{2})+$/;
+const pushProvider=value=>typeof value==="string"&&value.length<=2048&&!/[\r\n]/.test(value)?(endpointPattern.test(value)?"fcm":wnsPattern.test(value)?"wns":null):null;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function decodePublicKey(key){
  if(typeof key!=="string"||!/^B[A-Za-z0-9_-]{86}$/.test(key))throw Error("Ungültiger öffentlicher Push-Schlüssel.");
@@ -9,7 +11,7 @@ export function decodePublicKey(key){
 }
 export function serializePush(subscription){
  const value=subscription.toJSON();
- if(typeof value.endpoint!=="string"||value.endpoint.length>2048||!endpointPattern.test(value.endpoint)||/[\r\n]/.test(value.endpoint)||!/^B[A-Za-z0-9_-]{86}$/.test(value.keys?.p256dh||"")||!/^[A-Za-z0-9_-]{22}$/.test(value.keys?.auth||""))throw Error("Dieser Push-Anbieter wird im Test noch nicht unterstützt.");
+ if(!pushProvider(value.endpoint)||!/^B[A-Za-z0-9_-]{86}$/.test(value.keys?.p256dh||"")||!/^[A-Za-z0-9_-]{22}$/.test(value.keys?.auth||""))throw Error("Dieser Push-Anbieter wird im Test noch nicht unterstützt.");
  return {endpoint:value.endpoint,keys:{p256dh:value.keys.p256dh,auth:value.keys.auth}};
 }
 // Only fixed labels and known DOMException names reach the UI; no subscription URLs or keys.
@@ -23,7 +25,7 @@ export function pushFailure(stage,error){
   disabled:"Geräteanmeldung ist serverseitig gesperrt",
   existing:"Dieses Browser-Abo gehört nicht zum gewählten Haushalt. Zuerst deaktivieren",
   subscribe:"Browser konnte kein Push-Abo erstellen. Push-Dienst, Browserprofil oder Netzwerk prüfen",
-  provider:"Push-Anbieter oder Abo-Format wird in dieser Testversion noch nicht unterstützt. Derzeit ist nur FCM freigegeben",
+  provider:"Push-Anbieter oder Abo-Format wird in dieser Testversion noch nicht unterstützt. Derzeit sind FCM und Microsoft WNS freigegeben",
   register:"Familienserver hat die Geräteregistrierung nicht bestätigt"
  }[stage]||"Geräteanmeldung fehlgeschlagen")+suffix+".";
 }
