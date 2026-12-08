@@ -11,7 +11,7 @@ do $$begin
  begin perform public.family_register_push((select v::uuid from f4 where k='h'),'https://fcm.googleapis.com/fcm/send/test-A','B'||repeat('a',86),repeat('b',22));raise exception 'disabled registration allowed';exception when sqlstate 'PT503' then null;end;
 end$$;
 reset role;
-update family_private.push_settings set enabled=true;
+update family_private.push_settings set enabled=true,enrollment_enabled=true;
 set local role authenticated;
 do $$declare h uuid:=(select v::uuid from f4 where k='h');begin
  begin perform public.family_register_push(h,'https://fcm.googleapis.com@evil.example/fcm/send/test-A','B'||repeat('a',86),repeat('b',22));raise exception 'unsafe endpoint accepted';exception when invalid_parameter_value then null;end;

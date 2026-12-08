@@ -13,7 +13,7 @@ do $$begin
  begin perform public.family_push_ack(null,null,null,'sent');raise exception 'client acknowledged';exception when insufficient_privilege then null;end;
 end$$;
 reset role;
-update family_private.push_settings set enabled=true;
+update family_private.push_settings set enabled=true,enrollment_enabled=true;
 set local role authenticated;
 insert into f5 values('sub',public.family_register_push((select v::uuid from f5 where k='h'),'https://fcm.googleapis.com/fcm/send/dispatch-test','B'||repeat('a',86),repeat('b',22))::text);
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
