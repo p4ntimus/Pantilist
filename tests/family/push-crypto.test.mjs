@@ -1,7 +1,9 @@
 // Real pinned Web Push library, synthetic keys, no HTTP requests.
 import test from "node:test";
 import assert from "node:assert/strict";
-import {buildPushHTTPRequest} from "@pushforge/builder";
+import {buildPushPayload} from "@block65/webcrypto-web-push";
+import {adaptBuilder} from "../../supabase/functions/family-push-dispatch/crypto-adapter.mjs";
+const buildPushHTTPRequest=adaptBuilder(buildPushPayload);
 import {validateVapid} from "../../supabase/functions/family-push-dispatch/dispatcher.mjs";
 test("real encryption builder creates encrypted Web Push request for synthetic subscription",async()=>{
  const sender=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);

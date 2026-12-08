@@ -39,5 +39,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --ignore-scripts --no-save --package-lock=false @pushforge/builder@2.0.5
+      - run: npm install --ignore-scripts --no-save --package-lock=false @block65/webcrypto-web-push@2.0.0
       - run: node --test tests/family/push-crypto.test.mjs

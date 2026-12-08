@@ -57,7 +57,7 @@ export function createHandler({getConfig,rpc,buildRequest,fetcher=fetch}){
      try{prepared=await buildRequest({privateJWK:jwk,subscription:{endpoint:row.endpoint,keys:{p256dh:row.p256dh,auth:row.auth_secret}},message:{payload:{kind:"family-request"},adminContact:cfg.contact,options:{ttl:300,urgency:"normal",topic:"pantilist-family-request"}}});}
      catch{outcome="invalid";}
      if(prepared){
-      if(prepared.endpoint!==row.endpoint||!validEndpoint(prepared.endpoint)){outcome="invalid";}
+      if(prepared.endpoint!==row.endpoint||!validEndpoint(prepared.endpoint)||new Headers(prepared.headers).get("content-encoding")!=="aes128gcm"||!/^vapid /i.test(new Headers(prepared.headers).get("authorization")||"")){outcome="invalid";}
       else if(await rpc("family_push_validate",args)!==true){stats.skipped++;outcome="retry";}
       else{
        try{

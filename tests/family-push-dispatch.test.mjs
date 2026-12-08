@@ -13,7 +13,7 @@ function setup({cfg={},rows=[row],validation=true,http=201,ack=true,prepare,netw
   if(name==="family_push_claim")return rows;
   if(name==="family_push_validate")return validation;
   return ack;
- },buildRequest:async options=>{builds.push(options);return prepare?prepare(options):{endpoint:options.subscription.endpoint,headers:{},body:new Uint8Array([1])};},
+ },buildRequest:async options=>{builds.push(options);return prepare?prepare(options):{endpoint:options.subscription.endpoint,headers:{"Content-Encoding":"aes128gcm",Authorization:"vapid test-only"},body:new Uint8Array([1])};},
  fetcher:async(url,options)=>{sends.push({url,options});if(networkError)throw Error("network");return new Response(null,{status:http});}});
  const run=(headers={"x-pantilist-dispatch":token},method="POST")=>handler(new Request("https://test.invalid/",{method,headers}));
  return {run,calls,sends,builds};
