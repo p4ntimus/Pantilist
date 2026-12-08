@@ -4,15 +4,17 @@ export function bindFamilyShopping({api,run,confirm}){
     const show=(id,visible)=>el(id).hidden=!visible;
     const message=text=>el("familyShoppingStatus").textContent=text;
     const pending=new Map(); // retry IDs are scoped to user and exact payload; memory only.
-    let household="",list="",role="",lists=[],listLimit=false;
+    let household="",list="",role="",lists=[],listLimit=false,requestSnapshot=null,itemSnapshot=null,listSnapshot=null;
+    const syncStatus=text=>{const target=el("familySyncState");if(target.textContent!==text)target.textContent=text;};
     const statusNames={open:"Offen",deferred:"Verschoben",approved:"Genehmigt",rejected:"Abgelehnt"};
     const decisions=[["approved","Genehmigen"],["deferred","Verschieben"],["rejected","Ablehnen"]];
     function clearRows(){
         el("familyRequests").replaceChildren();el("familyListItems").replaceChildren();
+        requestSnapshot=null;itemSnapshot=null;el("familyItemsProgress").textContent="";
         show("familyShoppingLimit",false);show("familyShoppingContent",false);
     }
     function clear(resetSession=false){
-        household="";list="";role="";lists=[];listLimit=false;
+        household="";list="";role="";lists=[];listLimit=false;listSnapshot=null;syncStatus("");
         show("familyShopping",false);show("familyListCreateForm",false);show("familyShoppingEmpty",false);
         el("familyListSelect").replaceChildren();el("familyListCreateForm").reset();el("familyRequestForm").reset();
         clearRows();message("");if(resetSession)pending.clear();
@@ -50,39 +52,78 @@ export function bindFamilyShopping({api,run,confirm}){
     }
     function renderItems(rows){
         const root=el("familyListItems");root.replaceChildren();
+        const visible=rows.slice(0,100);
+        el("familyItemsProgress").textContent=visible.filter(x=>x.completed).length+" von "+visible.length+" angezeigten Artikeln erledigt";
         if(!rows.length)empty(root,"Noch keine genehmigten Artikel.");
-        for(const row of rows.slice(0,100)){
-            const p=document.createElement("p");p.className="family-approved-item";p.textContent=label(row);root.append(p);
+        for(const row of visible.slice().sort((a,b)=>Number(a.completed)-Number(b.completed))){
+            const p=document.createElement("label");p.className="family-approved-item";
+            if(row.completed)p.classList.add("family-item-completed");
+            const check=document.createElement("input");check.type="checkbox";check.checked=!!row.completed;
+            const name=document.createElement("span");name.textContent=label(row);
+            check.onchange=()=>{
+                const desired=check.checked;check.checked=!!row.completed;
+                run(async()=>{
+                    if(!household||!list)return;
+                    message("");
+                    try{
+                        await api.setItemCompleted(household,list,row.id,desired,row.version);
+                        await refreshRows();
+                        message(desired?"Artikel abgehakt.":"Artikel wieder geöffnet.");
+                    }catch(error){
+                        try{await refreshRows();}catch{syncStatus("Abgleich nicht möglich – Stand möglicherweise veraltet.");}
+                        message(error.code==="conflict"?"Artikel wurde auf einem anderen Gerät geändert. Bitte aktuellen Stand prüfen.":"Änderung nicht bestätigt. Bitte aktuellen Stand prüfen.");
+                        throw error;
+                    }
+                });
+            };
+            p.append(check,name);root.append(p);
         }
     }
     async function refreshRows(){
-        clearRows();if(!list)return;
-        const [requests,items]=await Promise.all([api.requests(household,list),api.items(household,list)]);
+        if(!list){clearRows();return;}
+        const h=household,l=list,u=api.getSession()?.userId;
+        const [requests,items]=await Promise.all([api.requests(h,l),api.items(h,l)]);
+        if(!u||api.getSession()?.userId!==u||household!==h||list!==l)return;
         if(!Array.isArray(requests)||!Array.isArray(items))throw Error("Gemeinsame Liste konnte nicht geladen werden.");
-        renderRequests(requests);renderItems(items);
+        const rs=JSON.stringify(requests),is=JSON.stringify(items);
+        if(rs!==requestSnapshot){renderRequests(requests);requestSnapshot=rs;}
+        if(is!==itemSnapshot){renderItems(items);itemSnapshot=is;}
         el("familyRequestsHint").textContent=role==="admin"?"Alle sichtbaren Anfragen dieser Liste.":"Deine Anfragen an den Haushalt.";
         show("familyShoppingLimit",listLimit||requests.length>100||items.length>100);
-        show("familyShoppingContent",true);
+        show("familyShoppingContent",true);syncStatus("Mit Server abgeglichen · automatisch alle 30 Sekunden, solange geöffnet.");
+    }
+    async function syncLists(preferred=list){
+        const h=household,u=api.getSession()?.userId;
+        const rows=await api.lists(h);
+        if(!u||api.getSession()?.userId!==u||household!==h)return;
+        if(!Array.isArray(rows))throw Error("Gemeinsame Listen konnten nicht geladen werden.");
+        const old=list,nextSnapshot=JSON.stringify(rows);
+        listLimit=rows.length>100;lists=rows.slice(0,100);
+        if(nextSnapshot!==listSnapshot){
+            el("familyListSelect").replaceChildren();
+            for(const row of lists){const o=document.createElement("option");o.value=row.id;o.textContent=row.name;el("familyListSelect").append(o);}
+            listSnapshot=nextSnapshot;
+        }
+        list=lists.some(row=>row.id===preferred)?preferred:(lists[0]?.id||"");el("familyListSelect").value=list;
+        if(old!==list){el("familyRequestForm").reset();clearRows();}
+        show("familyListCreateForm",role==="admin");show("familyShoppingEmpty",!list);
+        if(list)await refreshRows();else syncStatus("Mit Server abgeglichen · noch keine gemeinsame Liste.");
     }
     async function load(h,ownRole,preferred=""){
-        clear();household=h;role=ownRole;show("familyShopping",true);
-        const rows=await api.lists(household);
-        if(!Array.isArray(rows))throw Error("Gemeinsame Listen konnten nicht geladen werden.");
-        listLimit=rows.length>100;lists=rows.slice(0,100);
-        for(const row of lists){const o=document.createElement("option");o.value=row.id;o.textContent=row.name;el("familyListSelect").append(o);}
-        list=lists.some(row=>row.id===preferred)?preferred:(lists[0]?.id||"");el("familyListSelect").value=list;
-        show("familyListCreateForm",role==="admin");show("familyShoppingEmpty",!list);
-        if(list)await refreshRows();
+        clear();household=h;role=ownRole;show("familyShopping",true);await syncLists(preferred);
     }
+    async function sync(){if(household&&api.getSession())await syncLists();}
+
     el("familyListCreateForm").onsubmit=e=>{e.preventDefault();run(async()=>{
         if(role!=="admin"||!household)return;
         const name=el("familyListName").value.trim();if(!name)throw Error("Bitte einen Listennamen eingeben.");
         const newId=await api.createList(household,name);
         await load(household,role,newId);message("Gemeinsame Liste erstellt.");
     });};
-    el("familyListSelect").onchange=()=>run(async()=>{
-        list=el("familyListSelect").value;el("familyRequestForm").reset();message("");await refreshRows();
-    });
+    el("familyListSelect").onchange=()=>{
+        const chosen=el("familyListSelect").value;el("familyListSelect").value=list;
+        run(async()=>{list=chosen;el("familyListSelect").value=list;el("familyRequestForm").reset();clearRows();message("");await refreshRows();});
+    };
     el("familyRequestForm").onsubmit=e=>{e.preventDefault();run(async()=>{
         const user=api.getSession(),name=el("familyRequestName").value.trim(),quantity=el("familyRequestQuantity").valueAsNumber,unit=el("familyRequestUnit").value.trim();
         if(!user||!household||!list||!name||!Number.isFinite(quantity)||quantity<0.001||quantity>999999)throw Error("Bitte Artikel und gültige Menge eingeben.");
@@ -98,5 +139,5 @@ export function bindFamilyShopping({api,run,confirm}){
         pending.delete(fingerprint);el("familyRequestForm").reset();message("Einkaufsanfrage gesendet.");
         await refreshRows();
     });};
-    return {clear,load,selection:()=>list};
+    return {clear,load,sync,syncStatus,selection:()=>list};
 }

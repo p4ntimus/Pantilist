@@ -51,3 +51,16 @@ test("real cloud configuration is restricted to the designated preview host",()=
   assert.equal(createFamilyApi(getFamilyConfig(host)).configured,false);
  }
 });
+
+test("versioned shared completion sends explicit state and refuses a stale conflict",async()=>{
+ const calls=[];let code=200;const api=createFamilyApi(config,async(url,options)=>{
+  if(url.endsWith("/verify"))return new Response(JSON.stringify({access_token:"jwt",expires_in:3600,user:{id:user}}));
+  calls.push({url,options});return new Response(code===200?"2":"{}",{status:code});
+ });
+ await api.verifyCode("test@example.com","123456");
+ assert.equal(await api.setItemCompleted(house,house,user,true,1),2);
+ assert.deepEqual(JSON.parse(calls[0].options.body),{p_household:house,p_list:house,p_item:user,p_completed:true,p_expected_version:1});
+ assert.equal(calls[0].options.headers.Authorization,"Bearer jwt");
+ assert.throws(()=>api.setItemCompleted(house,house,user,true,0),/Ungültiger/);
+ code=409;await assert.rejects(api.setItemCompleted(house,house,user,false,1),e=>e.code==="conflict");
+});

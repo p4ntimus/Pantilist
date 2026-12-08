@@ -51,7 +51,7 @@
       <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
       <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
     </section>
-    <div class="app-build-bar"><span id="appBuild">Family 02 · Build 013</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+    <div class="app-build-bar"><span id="appBuild">Family 03 · Build 014</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
   </main>
 
   <dialog id="itemActionPanel" class="shopping-dialog" aria-labelledby="itemActionTitle">
@@ -109,6 +109,7 @@
         <section id="familyShopping" hidden>
           <h4>Gemeinsame Einkaufslisten</h4>
           <p>Nur für diesen Haushalt. Private Listen werden nicht übertragen.</p>
+          <p id="familySyncState" role="status" aria-live="polite"></p>
           <form id="familyListCreateForm" hidden>
             <label>Neue gemeinsame Liste<input id="familyListName" maxlength="100" required placeholder="Wocheneinkauf"></label>
             <button type="submit">Liste erstellen</button>
@@ -128,7 +129,8 @@
             <h4>Einkaufsanfragen</h4>
             <p id="familyRequestsHint"></p>
             <div id="familyRequests"></div>
-            <h4>Genehmigte Artikel</h4>
+            <h4>Gemeinsame Einkaufsliste</h4>
+            <p id="familyItemsProgress"></p>
             <div id="familyListItems"></div>
             <p id="familyShoppingLimit" hidden>Es werden die ersten 100 Einträge je Bereich angezeigt. Weitere Seiten folgen in einer späteren Version.</p>
           </div>

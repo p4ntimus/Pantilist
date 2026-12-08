@@ -390,8 +390,13 @@ try {
                 data=b.p_request;
             }else if(path.endsWith("/family_decide_request")){
                 const b=req.postDataJSON(),row=requests.find(x=>x.id===b.p_request);
-                row.status=b.p_decision;if(row.status==="approved"&&!items.some(x=>x.id===row.id))items.push({...row});
+                row.status=b.p_decision;if(row.status==="approved"&&!items.some(x=>x.id===row.id))items.push({...row,completed:false,version:1});
                 data=row.status==="approved"?row.id:null;
+            }else if(path.endsWith("/family_set_item_completed")){
+                const b=req.postDataJSON(),row=items.find(x=>x.id===b.p_item);
+                if(row.completed!==b.p_completed&&row.version!==b.p_expected_version)return r.fulfill({status:409,headers,body:"{}"});
+                if(row.completed!==b.p_completed){row.completed=b.p_completed;row.version++;}
+                data=row.version;
             }else if(path.endsWith("/family_lists")){
                 const h=url.searchParams.get("household_id");
                 data=h==="eq."+other?[{id:otherList,name:"Andere Liste"}]:lists.filter(x=>"eq."+x.household_id===h);
@@ -435,6 +440,26 @@ try {
             await page.locator("#familyListItems").filter({hasText:"2 Packung Schokolade"}).waitFor();
             assert.equal(items.length,1);
             await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            const itemCheck=page.locator("#familyListItems input[type=checkbox]");
+            await itemCheck.click();
+            await page.waitForFunction(()=>document.querySelector("#familyListItems input")?.checked===true&&!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            assert.equal(items[0].version,2);
+            // Simulate remote write after we fetched version 2; local reopen is stale.
+            items[0].version=4;
+            await itemCheck.click();
+            await page.locator("#familyShoppingStatus").filter({hasText:"anderen Gerät geändert"}).waitFor();
+            await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            assert.equal(await itemCheck.isChecked(),true);
+            await itemCheck.click();
+            await page.waitForFunction(()=>document.querySelector("#familyListItems input")?.checked===false&&!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            assert.equal(items[0].version,5);
+            // Simulate second device completing the item, then browser online event.
+            // Auto-refresh must preserve the in-progress request draft.
+            await page.locator("#familyRequestName").fill("Noch nicht gesendet");
+            items[0].completed=true;items[0].version=6;
+            await page.evaluate(()=>window.dispatchEvent(new Event("online")));
+            await page.waitForFunction(()=>document.querySelector("#familyListItems input")?.checked===true&&!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            assert.equal(await page.locator("#familyRequestName").inputValue(),"Noch nicht gesendet");
             await page.locator("#familyInvite").click();await page.locator("#familyInviteCode").waitFor();
             assert.equal(await page.locator("#familyInviteCode").inputValue(),code);
             await page.locator("#familyRevoke").click();await page.locator("#familyInviteResult").waitFor({state:"hidden"});

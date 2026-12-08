@@ -19,6 +19,7 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
             if(auth&&result.status===401&&!token){session=null;throw Error("Sitzung abgelaufen. Bitte erneut anmelden.");}
             if(result.status===429)throw Error("Zu viele Anfragen. Bitte später erneut versuchen.");
             if(result.status===403)throw Error("Keine Berechtigung für diese Aktion.");
+            if(result.status===409&&path.endsWith("/family_set_item_completed")){const error=Error("Artikel wurde inzwischen geändert. Prüfe den aktuellen Stand.");error.code="conflict";throw error;}
             throw Error("Aktion nicht möglich. Prüfe deine Eingaben oder versuche es erneut.");
         }
         if(result.status===204)return null;
@@ -60,9 +61,13 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
         removeMember:(household,user)=>rpc("family_remove_member",{p_household:id(household),p_user:id(user)}),
         lists:household=>request("/rest/v1/family_lists?select=id,name&household_id=eq."+id(household)+"&order=created_at.asc,id.asc&limit=101"),
         requests:(household,list)=>request("/rest/v1/family_requests?select=id,name,quantity,unit,status,requested_by&household_id=eq."+id(household)+"&list_id=eq."+id(list)+"&order=created_at.desc,id.asc&limit=101"),
-        items:(household,list)=>request("/rest/v1/family_list_items?select=id,name,quantity,unit,completed&household_id=eq."+id(household)+"&list_id=eq."+id(list)+"&order=created_at.asc,id.asc&limit=101"),
+        items:(household,list)=>request("/rest/v1/family_list_items?select=id,name,quantity,unit,completed,version&household_id=eq."+id(household)+"&list_id=eq."+id(list)+"&order=created_at.asc,id.asc&limit=101"),
         createList:(household,name)=>rpc("family_create_list",{p_household:id(household),p_name:String(name).trim()}),
         submitRequest:(household,list,requestId,name,quantity,unit)=>rpc("family_submit_request",{p_household:id(household),p_list:id(list),p_request:id(requestId),p_name:String(name).trim(),p_quantity:quantity,p_unit:String(unit).trim()}),
-        decideRequest:(household,requestId,decision)=>rpc("family_decide_request",{p_household:id(household),p_request:id(requestId),p_decision:decision})
+        decideRequest:(household,requestId,decision)=>rpc("family_decide_request",{p_household:id(household),p_request:id(requestId),p_decision:decision}),
+        setItemCompleted:(household,list,item,completed,version)=>{
+            if(typeof completed!=="boolean"||!Number.isInteger(version)||version<1)throw Error("Ungültiger Artikelstatus.");
+            return rpc("family_set_item_completed",{p_household:id(household),p_list:id(list),p_item:id(item),p_completed:completed,p_expected_version:version});
+        }
     };
 }
