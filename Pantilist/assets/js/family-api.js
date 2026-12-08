@@ -14,11 +14,12 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
         if(body!==undefined)headers["Content-Type"]="application/json";
         let result;
         try{result=await fetcher(base+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(15000)});}
-        catch{throw Error("Familienserver nicht erreichbar. Bitte Verbindung prüfen.");}
+        catch{const error=Error("Familienserver nicht erreichbar. Bitte Verbindung prüfen.");error.code="network";throw error;}
         if(!result.ok){
             if(auth&&result.status===401&&!token){session=null;throw Error("Sitzung abgelaufen. Bitte erneut anmelden.");}
-            if(result.status===429)throw Error("Zu viele Anfragen. Bitte später erneut versuchen.");
-            if(result.status===403)throw Error("Keine Berechtigung für diese Aktion.");
+            if(result.status===429){const error=Error("Zu viele Anfragen. Bitte später erneut versuchen.");error.code="retry";throw error;}
+            if(result.status===403){const error=Error("Keine Berechtigung für diese Aktion.");error.code="forbidden";throw error;}
+            if(result.status>=500){const error=Error("Familienserver vorübergehend nicht verfügbar.");error.code="retry";throw error;}
             if(result.status===409&&path.endsWith("/family_set_item_completed")){const error=Error("Artikel wurde inzwischen geändert. Prüfe den aktuellen Stand.");error.code="conflict";throw error;}
             throw Error("Aktion nicht möglich. Prüfe deine Eingaben oder versuche es erneut.");
         }

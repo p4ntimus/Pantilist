@@ -460,6 +460,18 @@ try {
             await page.evaluate(()=>window.dispatchEvent(new Event("online")));
             await page.waitForFunction(()=>document.querySelector("#familyListItems input")?.checked===true&&!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
             assert.equal(await page.locator("#familyRequestName").inputValue(),"Noch nicht gesendet");
+            // Offline completion persists before any server call. Reconnect safely replays.
+            await context.setOffline(true);
+            await page.evaluate(()=>window.dispatchEvent(new Event("offline")));
+            await itemCheck.click();
+            await page.locator("#familyOutboxStatus").filter({hasText:"1 gespeicherte"}).waitFor();
+            assert.equal(await itemCheck.isChecked(),false);assert.equal(await itemCheck.isDisabled(),true);
+            assert.equal(items[0].completed,true);
+            assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("pantilist_family_outbox_v1:")).length),1);
+            await context.setOffline(false);await page.evaluate(()=>window.dispatchEvent(new Event("online")));
+            await page.waitForFunction(()=>document.querySelector("#familyListItems input")?.checked===false&&!document.querySelector("#familyListItems input")?.disabled&&!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            assert.equal(items[0].completed,false);assert.equal(items[0].version,7);
+            assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("pantilist_family_outbox_v1:")).length),0);
             await page.locator("#familyInvite").click();await page.locator("#familyInviteCode").waitFor();
             assert.equal(await page.locator("#familyInviteCode").inputValue(),code);
             await page.locator("#familyRevoke").click();await page.locator("#familyInviteResult").waitFor({state:"hidden"});

@@ -94,3 +94,5 @@ body.shopping-ui [hidden]{display:none!important}
 
 /* Family 03: shared checklist and non-persistent sync state. */
 .shopping-ui #familySyncState,.shopping-ui #familyItemsProgress{font-size:.82rem;color:var(--shop-muted);margin:0;}.shopping-ui #familyPanel .family-approved-item{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;}.shopping-ui #familyPanel .family-approved-item input[type=checkbox]{width:24px;min-height:24px;height:24px;flex:0 0 24px;accent-color:var(--shop-accent);}.shopping-ui .family-approved-item span{min-width:0;overflow-wrap:anywhere;}.shopping-ui .family-item-completed span{text-decoration:line-through;color:var(--shop-muted);}
+
+.shopping-ui #familyOutboxStatus{font-size:.85rem;color:var(--shop-muted);overflow-wrap:anywhere;}.shopping-ui #familyOutboxStatus:empty{display:none;}.shopping-ui .family-approved-item:has(input:disabled){opacity:.75;}

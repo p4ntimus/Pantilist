@@ -34,7 +34,7 @@ export function bindFamily(){
     }
     function automaticRefresh(force=false){
         if(!panel.open||document.hidden||busy||!api.getSession()||!selected)return;
-        if(!navigator.onLine){shopping.syncStatus("Offline – Stand möglicherweise veraltet.");return;}
+        if(!navigator.onLine){shopping.offlineStatus();return;}
         if(!force&&Date.now()-lastAutomatic<5000)return;
         lastAutomatic=Date.now();
         run(async()=>{
@@ -51,7 +51,7 @@ export function bindFamily(){
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)automaticRefresh();});
     window.addEventListener("focus",()=>automaticRefresh());
     window.addEventListener("online",()=>automaticRefresh(true));
-    window.addEventListener("offline",()=>{if(panel.open&&selected)shopping.syncStatus("Offline – Stand möglicherweise veraltet.");});
+    window.addEventListener("offline",()=>{if(panel.open&&selected)shopping.offlineStatus();});
     const button=(label,action)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=action;return b;};
     async function refresh(preferred=selected){
         const previous=selected,preferredList=shopping.selection();
@@ -93,13 +93,13 @@ export function bindFamily(){
         finally{el("familyCurrent").textContent=household.name;show("familySelected",true);}
     }
     function form(id,fn){el(id).onsubmit=event=>{event.preventDefault();run(fn);};}
-    open.onclick=()=>{if(!panel.showModal){status("Familienbereich benötigt einen aktuellen Browser.");return;}panel.showModal();view();startPolling();if(api.getSession())run(()=>refresh());};
+    open.onclick=()=>{if(!panel.showModal){status("Familienbereich benötigt einen aktuellen Browser.");return;}panel.showModal();view();startPolling();if(api.getSession()){if(!navigator.onLine&&selected&&shopping.selection())shopping.offlineStatus();else run(()=>refresh());}};
     el("familyClose").onclick=()=>panel.close();
     panel.addEventListener("close",()=>{stopPolling();clearInvite();pendingEmail="";el("familyEmail").value="";el("familyOtp").value="";el("familyJoinCode").value="";status("");});
     form("familyEmailForm",async()=>{const email=el("familyEmail").value.trim();await api.sendCode(email);pendingEmail=email;status("Falls die Anfrage angenommen wurde, findest du den Anmeldecode in deiner E-Mail.");});
     form("familyVerifyForm",async()=>{await api.verifyCode(pendingEmail,el("familyOtp").value.trim());pendingEmail="";el("familyOtp").value="";el("familyEmail").value="";view();await refresh();});
     el("familyLogout").onclick=()=>run(async()=>{clearInvite();try{await api.signOut();status("Abgemeldet.");}catch{status("Lokal abgemeldet; Server-Abmeldung konnte nicht bestätigt werden.");}finally{view();}});
-    el("familyRefresh").onclick=()=>run(()=>refresh());
+    el("familyRefresh").onclick=()=>run(()=>{if(!navigator.onLine&&shopping.selection()){shopping.offlineStatus();return;}return refresh();});
     form("familyCreateForm",async()=>{const name=el("familyName").value.trim();if(!name)throw Error("Bitte Haushaltsnamen eingeben.");const id=await api.createHousehold(name);el("familyName").value="";await refresh(id);status("Haushalt erstellt.");});
     form("familyJoinForm",async()=>{const token=el("familyJoinCode").value.trim();el("familyJoinCode").value="";const id=await api.acceptInvitation(token);await refresh(id);status("Haushalt beigetreten.");});
     el("familyHouseholds").onchange=()=>{const chosen=el("familyHouseholds").value;el("familyHouseholds").value=selected;run(async()=>{selected=chosen;el("familyHouseholds").value=selected;await refreshMembers();});};
