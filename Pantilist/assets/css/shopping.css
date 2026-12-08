@@ -99,3 +99,5 @@ body.shopping-ui [hidden]{display:none!important}
 
 /* Family 04: household-wide admin inbox. */
 .shopping-ui #familyInbox{padding:10px;border:1px solid var(--shop-border);border-radius:12px;background:var(--shop-soft);}.shopping-ui .family-inbox-tabs{display:flex;gap:6px;}.shopping-ui .family-inbox-tabs button{flex:1;}.shopping-ui #familyPanel .family-inbox-tabs button[aria-pressed=true]{background:var(--shop-accent);color:#fff;}.shopping-ui #familyInboxRows{display:grid;gap:8px;}.shopping-ui .family-inbox-card{display:grid;gap:6px;padding:10px;border:1px solid var(--shop-border);border-radius:10px;background:var(--shop-bg);overflow-wrap:anywhere;}.shopping-ui .family-inbox-card small,#familyInboxState,#familyInboxLimit{font-size:.82rem;color:var(--shop-muted);}.shopping-ui #familyInboxCount{font-weight:600;}.shopping-ui .family-inbox-card button:disabled{opacity:.55;}
+
+.shopping-ui #familyPush{padding:10px;border:1px solid var(--shop-border);border-radius:12px;}.shopping-ui #familyPushState{font-size:.85rem;color:var(--shop-muted);}.shopping-ui #familyPush button:disabled{opacity:.55;}

@@ -2,6 +2,7 @@ import { familyConfig } from "./family-config.js";
 import { createFamilyApi } from "./family-api.js";
 import { askConfirm } from "./dialogs.js";
 import { bindFamilyShopping } from "./family-shopping.js";
+import { bindFamilyPush } from "./family-push.js";
 
 export function bindFamily(){
     const el=id=>document.getElementById(id);
@@ -12,6 +13,7 @@ export function bindFamily(){
     const status=message=>el("familyStatus").textContent=message;
     const show=(id,visible)=>el(id).hidden=!visible;
     const shopping=bindFamilyShopping({api,run,confirm:askConfirm});
+    const push=bindFamilyPush({api,key:familyConfig.vapidPublicKey,run});
     function clearInvite(){invitation=null;el("familyInviteCode").value="";show("familyInviteResult",false);}
     function view(){
         const user=api.getSession();
@@ -19,7 +21,7 @@ export function bindFamily(){
         show("familyAuth",api.configured&&!user);
         show("familyAccount",api.configured&&!!user);
         show("familyVerifyForm",!!pendingEmail&&!user);
-        if(!user){households=[];selected="";el("familyHouseholds").replaceChildren();el("familyMembers").replaceChildren();show("familySelected",false);clearInvite();shopping.clear(true);}
+        if(!user){households=[];selected="";el("familyHouseholds").replaceChildren();el("familyMembers").replaceChildren();show("familySelected",false);clearInvite();shopping.clear(true);push.clear();}
         clearTimeout(timer);
         if(user)timer=setTimeout(()=>{if(!api.getSession()){view();status("Sitzung abgelaufen. Bitte erneut anmelden.");}},Math.min(2147483647,Math.max(1,user.expiresAt-Date.now()+30)));
     }
@@ -55,7 +57,7 @@ export function bindFamily(){
     const button=(label,action)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=action;return b;};
     async function refresh(preferred=selected){
         const previous=selected,preferredList=shopping.selection();
-        clearInvite();el("familyMembers").replaceChildren();show("familySelected",false);shopping.clear();
+        clearInvite();el("familyMembers").replaceChildren();show("familySelected",false);shopping.clear();push.clear();
         show("familyHouseholdChoice",false);el("familyHouseholds").replaceChildren();
         households=await api.households();
         const select=el("familyHouseholds");select.replaceChildren();
@@ -65,7 +67,7 @@ export function bindFamily(){
         if(selected)await refreshMembers(selected===previous?preferredList:"");
     }
     async function refreshMembers(preferredList=""){
-        clearInvite();show("familySelected",false);el("familyMembers").replaceChildren();shopping.clear();
+        clearInvite();show("familySelected",false);el("familyMembers").replaceChildren();shopping.clear();push.clear();
         const household=households.find(h=>h.id===selected),user=api.getSession();
         if(!household||!user)return;
         const members=await api.members(selected);
@@ -89,7 +91,7 @@ export function bindFamily(){
             }
             list.append(row);
         }
-        try{await shopping.load(selected,own.role,preferredList);}
+        try{await push.refresh(selected,own.role);await shopping.load(selected,own.role,preferredList);}
         finally{el("familyCurrent").textContent=household.name;show("familySelected",true);}
     }
     function form(id,fn){el(id).onsubmit=event=>{event.preventDefault();run(fn);};}
@@ -98,7 +100,7 @@ export function bindFamily(){
     panel.addEventListener("close",()=>{stopPolling();clearInvite();pendingEmail="";el("familyEmail").value="";el("familyOtp").value="";el("familyJoinCode").value="";status("");});
     form("familyEmailForm",async()=>{const email=el("familyEmail").value.trim();await api.sendCode(email);pendingEmail=email;status("Falls die Anfrage angenommen wurde, findest du den Anmeldecode in deiner E-Mail.");});
     form("familyVerifyForm",async()=>{await api.verifyCode(pendingEmail,el("familyOtp").value.trim());pendingEmail="";el("familyOtp").value="";el("familyEmail").value="";view();await refresh();});
-    el("familyLogout").onclick=()=>run(async()=>{clearInvite();try{await api.signOut();status("Abgemeldet.");}catch{status("Lokal abgemeldet; Server-Abmeldung konnte nicht bestätigt werden.");}finally{view();}});
+    el("familyLogout").onclick=()=>run(async()=>{clearInvite();let pushOK=true;try{const result=await push.disable();pushOK=result.local&&result.server;}catch{pushOK=false;}try{await api.signOut();status(pushOK?"Abgemeldet.":"Abgemeldet; Push-Abmeldung nicht vollständig bestätigt. Bitte Browser-Berechtigung entfernen.");}catch{status("Lokal abgemeldet; Server-Abmeldung konnte nicht bestätigt werden.");}finally{view();}});
     el("familyRefresh").onclick=()=>run(()=>{if(!navigator.onLine&&shopping.selection()){shopping.offlineStatus();return;}return refresh();});
     form("familyCreateForm",async()=>{const name=el("familyName").value.trim();if(!name)throw Error("Bitte Haushaltsnamen eingeben.");const id=await api.createHousehold(name);el("familyName").value="";await refresh(id);status("Haushalt erstellt.");});
     form("familyJoinForm",async()=>{const token=el("familyJoinCode").value.trim();el("familyJoinCode").value="";const id=await api.acceptInvitation(token);await refresh(id);status("Haushalt beigetreten.");});

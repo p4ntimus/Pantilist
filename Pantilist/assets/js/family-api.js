@@ -70,6 +70,9 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
         createList:(household,name)=>rpc("family_create_list",{p_household:id(household),p_name:String(name).trim()}),
         submitRequest:(household,list,requestId,name,quantity,unit)=>rpc("family_submit_request",{p_household:id(household),p_list:id(list),p_request:id(requestId),p_name:String(name).trim(),p_quantity:quantity,p_unit:String(unit).trim()}),
         decideRequest:(household,requestId,decision)=>rpc("family_decide_request",{p_household:id(household),p_request:id(requestId),p_decision:decision}),
+        pushDeviceStatus:(household,endpoint)=>rpc("family_push_device_status",{p_household:id(household),p_endpoint:endpoint||null}),
+        registerPush:(household,subscription)=>rpc("family_register_push",{p_household:id(household),p_endpoint:subscription.endpoint,p_p256dh:subscription.keys.p256dh,p_auth:subscription.keys.auth}),
+        unregisterPushEndpoint:endpoint=>rpc("family_unregister_push_endpoint",{p_endpoint:endpoint}),
         setItemCompleted:(household,list,item,completed,version)=>{
             if(typeof completed!=="boolean"||!Number.isInteger(version)||version<1)throw Error("Ungültiger Artikelstatus.");
             return rpc("family_set_item_completed",{p_household:id(household),p_list:id(list),p_item:id(item),p_completed:completed,p_expected_version:version});
