@@ -60,7 +60,7 @@ jobs:
           deno check --frozen index.ts
           git diff --exit-code -- deno.lock
       - name: Verify encrypted synthetic payload with frozen Deno dependencies
-        run: deno test --frozen --config deno.json ../../../tests/family/push-crypto.test.mjs
+        run: deno test --frozen --config deno.json ../../../tests/family/push-crypto.deno.mjs
       - name: Disabled dispatcher runtime smoke (synthetic secret only)
         run: |
           set -euo pipefail
