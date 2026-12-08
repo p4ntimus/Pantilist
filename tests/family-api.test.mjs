@@ -75,5 +75,5 @@ test("central inbox filters by household and actionable status, not selected lis
  assert.deepEqual(calls.map(c=>c.url.searchParams.get("status")),["eq.open","eq.deferred"]);
  assert.ok(calls.every(c=>c.url.searchParams.get("household_id")==="eq."+house&&!c.url.searchParams.has("list_id")&&c.options.headers.Authorization==="Bearer jwt"));
  assert.throws(()=>api.inbox(house,"approved"),/Ungültiger/);
- assert.throws(()=>api.inbox("invalid","open"),/Ungültiger/);
+ assert.throws(()=>api.inbox("invalid","open"),/Ungültige Kennung/);
 });
