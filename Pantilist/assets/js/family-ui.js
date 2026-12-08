@@ -26,13 +26,14 @@ export function bindFamily(){
         if(user)timer=setTimeout(()=>{if(!api.getSession()){view();status("Sitzung abgelaufen. Bitte erneut anmelden.");}},Math.min(2147483647,Math.max(1,user.expiresAt-Date.now()+30)));
     }
     async function run(fn,{automatic=false}={}){
-        if(busy){if(!automatic)status("Eine Aktion läuft bereits. Bitte erneut versuchen.");return;}
+        if(busy){if(!automatic)status("Eine Aktion läuft bereits. Bitte erneut versuchen.");return false;}
         busy=true;if(!automatic)status("");panel.setAttribute("aria-busy","true");
         try{await fn();}catch(error){
             if(automatic)shopping.syncStatus("Abgleich nicht möglich – Stand möglicherweise veraltet.");
             else status(error.message||"Aktion nicht möglich.");
         }
         finally{busy=false;panel.removeAttribute("aria-busy");view();}
+        return true;
     }
     function automaticRefresh(force=false){
         if(!panel.open||document.hidden||busy||!api.getSession()||!selected)return;

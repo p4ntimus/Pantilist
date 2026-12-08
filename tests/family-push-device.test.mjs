@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {decodePublicKey,serializePush,createPushDevice} from "../Pantilist/assets/js/family-push.js";
+import {decodePublicKey,serializePush,createPushDevice,pushFailure} from "../Pantilist/assets/js/family-push.js";
 import {getFamilyConfig,developmentHost} from "../Pantilist/assets/js/family-config.js";
 const key=getFamilyConfig(developmentHost).vapidPublicKey,house="00000000-0000-4000-8000-000000000001";
 const endpoint="https://fcm.googleapis.com/fcm/send/synthetic";
@@ -34,3 +34,16 @@ test("opt-out still unsubscribes locally if server cleanup fails",async()=>{
  const x=setup({existing:true,serverFail:true});assert.deepEqual(await x.device.disable(),{server:false,local:true});assert.deepEqual(x.calls,["revoke","unsubscribe"]);
 });
 test("unsupported endpoint rejected",()=>assert.throws(()=>serializePush({toJSON:()=>({endpoint:"https://evil.example/",keys:{p256dh:"B"+"a".repeat(86),auth:"b".repeat(22)}})})));
+
+test("safe stage-specific errors never disclose provider endpoint or secret",()=>{
+ const e=new Error("https://secret.example/private");e.name="AbortError";
+ assert.match(pushFailure("subscribe",e),/Browser konnte kein Push-Abo erstellen.*AbortError/);
+ assert.doesNotMatch(pushFailure("subscribe",e),/secret|https/);
+ assert.match(pushFailure("provider",e),/nur FCM/);
+});
+test("registration progress and failure distinguish browser permission from server",async()=>{
+ const x=setup({fail:true});const steps=[];
+ await assert.rejects(x.device.enable(house,m=>steps.push(m)),/Familienserver hat die Geräteregistrierung nicht bestätigt/);
+ assert.deepEqual(steps.map(m=>m.slice(0,3)),["1/4","2/4","3/4","4/4"]);
+ const y=setup({permission:"denied"});await assert.rejects(y.device.enable(house),/Browser-Freigabe nicht erteilt/);
+});

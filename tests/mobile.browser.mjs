@@ -521,6 +521,31 @@ try {
             assert.deepEqual(errors,[]);
         }finally{await context.close();}
     });
+    await test("mobile: push UI shows local progress and safe failure, including busy guard",async()=>fresh(async page=>{
+        await page.evaluate(async()=>{
+            const {bindFamilyPush}=await import("./assets/js/family-push.js");
+            const {getFamilyConfig,developmentHost}=await import("./assets/js/family-config.js");
+            const home="00000000-0000-4000-8000-000000000001";
+            let busy=true;
+            const key=getFamilyConfig(developmentHost).vapidPublicKey;
+            Object.defineProperty(globalThis,"Notification",{configurable:true,value:{permission:"granted"}});
+            Object.defineProperty(globalThis,"PushManager",{configurable:true,value:function(){}});
+            Object.defineProperty(navigator.serviceWorker,"getRegistration",{configurable:true,value:async()=>({active:true,pushManager:{getSubscription:async()=>null,subscribe:async()=>{throw new DOMException("secret endpoint","AbortError");}}})});
+            const api={getSession:()=>({userId:home}),pushDeviceStatus:async()=>({enrollment:true,registered:false})};
+            const p=bindFamilyPush({api,key,run:async fn=>{if(busy){busy=false;return false;}await fn();return true;}});
+            document.querySelector("#familyPanel").showModal();
+            document.querySelector("#familyAccount").hidden=false;
+            document.querySelector("#familySelected").hidden=false;
+            await p.refresh(home,"admin");
+        });
+        await page.locator("#familyPushEnable").click();
+        await page.locator("#familyPushFeedback").filter({hasText:"Automatischer Abgleich läuft"}).waitFor();
+        await page.locator("#familyPushEnable").click();
+        await page.locator("#familyPushFeedback").filter({hasText:"Browser konnte kein Push-Abo erstellen"}).waitFor();
+        assert.match(await page.locator("#familyPushFeedback").innerText(),/AbortError/);
+        assert.doesNotMatch(await page.locator("#familyPushFeedback").innerText(),/secret endpoint/);
+        assert.equal(await page.locator("#familyPushEnable").isEnabled(),true);
+    }));
     await test("mobile: literal HTML input stays text",async()=>fresh(async page=>{
         const text='<img src=x onerror="window.injected=true">';
         await add(page,text);

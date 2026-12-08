@@ -12,6 +12,21 @@ export function serializePush(subscription){
  if(typeof value.endpoint!=="string"||value.endpoint.length>2048||!endpointPattern.test(value.endpoint)||/[\r\n]/.test(value.endpoint)||!/^B[A-Za-z0-9_-]{86}$/.test(value.keys?.p256dh||"")||!/^[A-Za-z0-9_-]{22}$/.test(value.keys?.auth||""))throw Error("Dieser Push-Anbieter wird im Test noch nicht unterstützt.");
  return {endpoint:value.endpoint,keys:{p256dh:value.keys.p256dh,auth:value.keys.auth}};
 }
+// Only fixed labels and known DOMException names reach the UI; no subscription URLs or keys.
+export function pushFailure(stage,error){
+ const names=new Set(["NotAllowedError","AbortError","InvalidStateError","NotSupportedError","SecurityError","NetworkError","NotFoundError","TimeoutError"]);
+ const suffix=names.has(error?.name)?" ("+error.name+")":"";
+ return ({
+  permission:"Browser-Freigabe nicht erteilt. Prüfe das Benachrichtigungssymbol oder die Websiteberechtigung",
+  worker:"App-Hintergrunddienst nicht bereit. Aktualisiere Pantilist",
+  status:"Gerätestatus konnte nicht beim Familienserver geprüft werden",
+  disabled:"Geräteanmeldung ist serverseitig gesperrt",
+  existing:"Dieses Browser-Abo gehört nicht zum gewählten Haushalt. Zuerst deaktivieren",
+  subscribe:"Browser konnte kein Push-Abo erstellen. Push-Dienst, Browserprofil oder Netzwerk prüfen",
+  provider:"Push-Anbieter oder Abo-Format wird in dieser Testversion noch nicht unterstützt. Derzeit ist nur FCM freigegeben",
+  register:"Familienserver hat die Geräteregistrierung nicht bestätigt"
+ }[stage]||"Geräteanmeldung fehlgeschlagen")+suffix+".";
+}
 export function createPushDevice({api,key,notification,registration,supported}){
  let cached=null;
  async function current(){const r=await registration();if(!r?.active||!r.pushManager)throw Error("App noch nicht vollständig geladen. Bitte später erneut versuchen.");return {manager:r.pushManager,subscription:await r.pushManager.getSubscription()};}
@@ -22,20 +37,30 @@ export function createPushDevice({api,key,notification,registration,supported}){
   if(typeof result?.registered!=="boolean"||typeof result?.enrollment!=="boolean")throw Error("Gerätestatus nicht bestätigt.");
   return {available:true,...result,hasSubscription:!!subscription,permission:notification.permission};
  }
- async function enable(household){
+ async function enable(household,progress=()=>{}){
   if(!supported||!key||!api.getSession())throw Error("Push-Anmeldung nicht verfügbar.");
   const applicationServerKey=decodePublicKey(key);
   // Invoke directly during the explicit button gesture, before asynchronous network calls.
-  const permission=notification.permission==="granted"?"granted":await notification.requestPermission();
-  if(permission!=="granted")throw Error("Benachrichtigungsberechtigung nicht erteilt.");
-  const {manager,subscription:existing}=await current();
-  const before=await api.pushDeviceStatus(household,existing?.endpoint||null);
-  if(!before?.enrollment)throw Error("Geräteanmeldung ist serverseitig noch gesperrt.");
-  if(existing&&!before.registered)throw Error("Dieses Browser-Abo ist nicht diesem Haushalt zugeordnet. Bitte zuerst Benachrichtigungen deaktivieren.");
-  let sub=existing,created=false;
+  let permission;
+  progress("1/4 – Browser-Berechtigung wird geprüft.");
+  try{permission=notification.permission==="granted"?"granted":await notification.requestPermission();}
+  catch(error){throw Error(pushFailure("permission",error));}
+  if(permission!=="granted")throw Error(pushFailure("permission"));
+  progress("2/4 – App-Hintergrunddienst und Familienserver werden geprüft.");
+  let manager,existing,before;
+  try{({manager,subscription:existing}=await current());}
+  catch(error){throw Error(pushFailure("worker",error));}
+  try{before=await api.pushDeviceStatus(household,existing?.endpoint||null);}
+  catch(error){throw Error(pushFailure("status",error));}
+  if(!before?.enrollment)throw Error(pushFailure("disabled"));
+  if(existing&&!before.registered)throw Error(pushFailure("existing"));
+  let sub=existing,created=false,stage="subscribe";
   try{
+   progress("3/4 – Browser erstellt das Push-Abo. Das kann kurz dauern.");
    if(!sub){sub=await manager.subscribe({userVisibleOnly:true,applicationServerKey});created=true;}
+   stage="provider";
    const value=serializePush(sub);cached=value.endpoint;
+   stage="register";progress("4/4 – Gerät wird beim Familienserver registriert.");
    const id=await api.registerPush(household,value);
    if(typeof id!=="string"||!uuid.test(id))throw Error("Geräteanmeldung nicht bestätigt.");
    return true;
@@ -45,7 +70,7 @@ export function createPushDevice({api,key,notification,registration,supported}){
     try{await api.unregisterPushEndpoint(sub.endpoint);}catch{}
     try{await sub.unsubscribe();}catch{}
    }
-   throw error;
+   throw Error(pushFailure(stage,error));
   }
  }
  async function disable(){
@@ -65,7 +90,7 @@ export function bindFamilyPush({api,key,run}){
  const supported=!!(globalThis.isSecureContext&&globalThis.Notification&&navigator.serviceWorker&&globalThis.PushManager&&key);
  const device=createPushDevice({api,key,supported,notification:globalThis.Notification,registration:()=>navigator.serviceWorker.getRegistration()});
  let household="",generation=0,canEnable=false;
- function clear(){generation++;household="";canEnable=false;el("familyPush").hidden=true;el("familyPushState").textContent="";el("familyPushEnable").disabled=true;el("familyPushDisable").disabled=true;}
+ function clear(){generation++;household="";canEnable=false;el("familyPush").hidden=true;el("familyPushState").textContent="";el("familyPushFeedback").textContent="";el("familyPushEnable").disabled=true;el("familyPushDisable").disabled=true;}
  async function refresh(h,role){
   clear();if(role!=="admin"||!key)return;
   household=h;const g=generation;el("familyPush").hidden=false;
@@ -79,14 +104,25 @@ export function bindFamilyPush({api,key,run}){
    el("familyPushState").textContent=s.registered?"Gerät registriert. Versand im Entwicklungsversuch noch deaktiviert.":s.hasSubscription?"Browser-Abo vorhanden, nicht für diesen Haushalt bestätigt. Zuerst deaktivieren.":s.permission==="denied"?"Benachrichtigungen sind in den Browser-Einstellungen blockiert.":s.enrollment?"Gerät nicht registriert. Freiwillige Testanmeldung möglich.":"Geräteanmeldung noch nicht freigegeben.";
   }catch{if(g===generation){el("familyPushState").textContent="Gerätestatus nicht verfügbar. Bitte aktualisieren.";el("familyPushDisable").disabled=!supported;}}
  }
- el("familyPushEnable").onclick=()=>run(async()=>{
+ el("familyPushEnable").onclick=async()=>{
   if(!household||!canEnable)return;
-  const h=household;canEnable=false;el("familyPushEnable").disabled=true;
-  try{await device.enable(h);}finally{await refresh(h,"admin");}
- });
+  const feedback=message=>el("familyPushFeedback").textContent=message;
+  feedback("Registrierung wird gestartet …");
+  const started=await run(async()=>{
+   const h=household;canEnable=false;el("familyPushEnable").disabled=true;el("familyPushDisable").disabled=true;
+   let message="Gerät erfolgreich registriert. Versand bleibt deaktiviert.";
+   try{await device.enable(h,feedback);}
+   catch(error){message=error.message||"Geräteanmeldung fehlgeschlagen.";}
+   finally{await refresh(h,"admin");feedback(message);}
+  });
+  if(started===false)feedback("Automatischer Abgleich läuft. Bitte gleich erneut auf Registrieren klicken.");
+ };
  el("familyPushDisable").onclick=()=>run(async()=>{
-  const h=household;const result=await device.disable();await refresh(h,"admin");
-  if(!result.local||!result.server)throw Error("Abmeldung nicht vollständig bestätigt. Browser-Berechtigung entfernen und später erneut prüfen.");
+  const h=household;el("familyPushFeedback").textContent="Gerät wird abgemeldet …";
+  let message="Gerät abgemeldet.";
+  try{const result=await device.disable();if(!result.local||!result.server)message="Abmeldung nicht vollständig bestätigt. Browser-Berechtigung entfernen und später erneut prüfen.";}
+  catch{message="Abmeldung nicht bestätigt. Browser-Berechtigung entfernen und erneut prüfen.";}
+  await refresh(h,"admin");el("familyPushFeedback").textContent=message;
  });
  return {clear,refresh,disable:()=>device.disable()};
 }
