@@ -62,6 +62,10 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
         removeMember:(household,user)=>rpc("family_remove_member",{p_household:id(household),p_user:id(user)}),
         lists:household=>request("/rest/v1/family_lists?select=id,name&household_id=eq."+id(household)+"&order=created_at.asc,id.asc&limit=101"),
         requests:(household,list)=>request("/rest/v1/family_requests?select=id,name,quantity,unit,status,requested_by&household_id=eq."+id(household)+"&list_id=eq."+id(list)+"&order=created_at.desc,id.asc&limit=101"),
+        inbox:(household,status)=>{
+            if(!["open","deferred"].includes(status))throw Error("Ungültiger Anfragefilter.");
+            return request("/rest/v1/family_requests?select=id,list_id,name,quantity,unit,status,requested_by,family_lists(name)&household_id=eq."+id(household)+"&status=eq."+status+"&order=created_at.asc,id.asc&limit=101");
+        },
         items:(household,list)=>request("/rest/v1/family_list_items?select=id,name,quantity,unit,completed,version&household_id=eq."+id(household)+"&list_id=eq."+id(list)+"&order=created_at.asc,id.asc&limit=101"),
         createList:(household,name)=>rpc("family_create_list",{p_household:id(household),p_name:String(name).trim()}),
         submitRequest:(household,list,requestId,name,quantity,unit)=>rpc("family_submit_request",{p_household:id(household),p_list:id(list),p_request:id(requestId),p_name:String(name).trim(),p_quantity:quantity,p_unit:String(unit).trim()}),

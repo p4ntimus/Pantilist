@@ -1,5 +1,6 @@
 // Family 03b: separate cloud lists and a scoped durable mutation outbox.
 import {createFamilyOutbox} from "./family-outbox.js";
+import {bindFamilyInbox} from "./family-inbox.js";
 export function bindFamilyShopping({api,run,confirm}){
     const el=id=>document.getElementById(id);
     const show=(id,visible)=>el(id).hidden=!visible;
@@ -10,11 +11,12 @@ export function bindFamilyShopping({api,run,confirm}){
     function queued(){const user=api.getSession()?.userId;return user&&household&&list?outbox.entries(user,household,list):[];}
     function pendingNotice(){const user=api.getSession()?.userId;const n=user?outbox.countUser(user):0;el("familyOutboxStatus").textContent=n?n+" gespeicherte Änderung(en) warten auf Abgleich. Nur nach Anmeldung mit demselben Konto; öffne die betreffende Liste.":"";}
     function rerender(){renderItems(lastItems);itemSnapshot=null;pendingNotice();}
-    function offlineStatus(){syncStatus("Offline – zuletzt geladener Stand. Abhaken wird lokal vorgemerkt.");}
+    function offlineStatus(){syncStatus("Offline – zuletzt geladener Stand. Abhaken wird lokal vorgemerkt.");inbox.state("Offline – zuletzt geladener Stand.");}
     let household="",list="",role="",lists=[],listLimit=false,requestSnapshot=null,itemSnapshot=null,listSnapshot=null;
     const syncStatus=text=>{const target=el("familySyncState");if(target.textContent!==text)target.textContent=text;};
     const statusNames={open:"Offen",deferred:"Verschoben",approved:"Genehmigt",rejected:"Abgelehnt"};
     const decisions=[["approved","Genehmigen"],["deferred","Verschieben"],["rejected","Ablehnen"]];
+    const inbox=bindFamilyInbox({api,run,confirm,afterDecision:async()=>{await inbox.refresh();await refreshRows();message("Entscheidung gespeichert.");}});
     function clearRows(){
         el("familyRequests").replaceChildren();el("familyListItems").replaceChildren();
         requestSnapshot=null;itemSnapshot=null;lastItems=[];el("familyItemsProgress").textContent="";
@@ -24,7 +26,7 @@ export function bindFamilyShopping({api,run,confirm}){
         household="";list="";role="";lists=[];listLimit=false;listSnapshot=null;syncStatus("");
         show("familyShopping",false);show("familyListCreateForm",false);show("familyShoppingEmpty",false);
         el("familyListSelect").replaceChildren();el("familyListCreateForm").reset();el("familyRequestForm").reset();
-        clearRows();message("");el("familyOutboxStatus").textContent="";if(resetSession)pending.clear();
+        clearRows();inbox.clear();message("");el("familyOutboxStatus").textContent="";if(resetSession)pending.clear();
     }
     function label(row){
         return String(row.quantity)+" "+(row.unit?row.unit+" ":"")+row.name;
@@ -49,7 +51,7 @@ export function bindFamilyShopping({api,run,confirm}){
                         if(!await confirm(title+" – "+label(row)+"?"))return;
                         await api.decideRequest(household,row.id,decision);
                         message("Anfrage "+statusNames[decision].toLowerCase()+".");
-                        await refreshRows();
+                        await inbox.refresh();await refreshRows();
                     });
                     actions.append(b);
                 }
@@ -138,9 +140,9 @@ export function bindFamilyShopping({api,run,confirm}){
         if(list){if(queued().length)await flush();await refreshRows();}else{pendingNotice();syncStatus("Mit Server abgeglichen · noch keine gemeinsame Liste.");}
     }
     async function load(h,ownRole,preferred=""){
-        clear();household=h;role=ownRole;show("familyShopping",true);await syncLists(preferred);
+        clear();household=h;role=ownRole;show("familyShopping",true);await syncLists(preferred);await inbox.load(h,ownRole);
     }
-    async function sync(){if(household&&api.getSession())await syncLists();}
+    async function sync(){if(household&&api.getSession()){await inbox.refresh();await syncLists();}}
 
     el("familyListCreateForm").onsubmit=e=>{e.preventDefault();run(async()=>{
         if(role!=="admin"||!household)return;
@@ -167,7 +169,7 @@ export function bindFamilyShopping({api,run,confirm}){
         try{await api.submitRequest(household,list,id,name,quantity,unit);}
         catch(error){message("Versand nicht bestätigt. Mit unveränderten Angaben erneut versuchen.");throw error;}
         pending.delete(fingerprint);el("familyRequestForm").reset();message("Einkaufsanfrage gesendet.");
-        await refreshRows();
+        await inbox.refresh();await refreshRows();
     });};
     window.addEventListener("storage",event=>{if(event.key?.startsWith("pantilist_family_outbox_v1:")&&household&&list&&api.getSession()){try{rerender();}catch{message("Offline-Speicher konnte nicht gelesen werden.");}}});
     return {clear,load,sync,syncStatus,offlineStatus,selection:()=>list};

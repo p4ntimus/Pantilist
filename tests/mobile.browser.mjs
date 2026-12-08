@@ -400,7 +400,10 @@ try {
             }else if(path.endsWith("/family_lists")){
                 const h=url.searchParams.get("household_id");
                 data=h==="eq."+other?[{id:otherList,name:"Andere Liste"}]:lists.filter(x=>"eq."+x.household_id===h);
-            }else if(path.endsWith("/family_requests"))data=requests.filter(x=>"eq."+x.household_id===url.searchParams.get("household_id")&&"eq."+x.list_id===url.searchParams.get("list_id"));
+            }else if(path.endsWith("/family_requests")){
+                const l=url.searchParams.get("list_id"),status=url.searchParams.get("status");
+                data=requests.filter(x=>"eq."+x.household_id===url.searchParams.get("household_id")&&(!l||"eq."+x.list_id===l)&&(!status||"eq."+x.status===status)).map(x=>({...x,family_lists:{name:lists.find(l=>l.id===x.list_id)?.name||"Andere Liste"}}));
+            }
             else if(path.endsWith("/family_list_items"))data=items.filter(x=>"eq."+x.household_id===url.searchParams.get("household_id")&&"eq."+x.list_id===url.searchParams.get("list_id"));
             else if(path.endsWith("/household_members")){
                 if(url.searchParams.has("user_id"))data=rows;
@@ -427,18 +430,24 @@ try {
             const request=page.locator(".family-request-card").filter({hasText:"Schokolade"});
             await request.filter({hasText:"Offen"}).waitFor();
             assert.equal(requests.length,1);
+            await page.locator("#familyInboxCount").filter({hasText:"1 offen"}).waitFor();
+            assert.equal(await page.locator(".family-inbox-card").filter({hasText:"Wocheneinkauf"}).count(),1);
             const submissions=calls.filter(c=>c.path.endsWith("/family_submit_request"));
             assert.equal(submissions.length,2);assert.equal(submissions[0].body.p_request,submissions[1].body.p_request);
             await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
             await request.getByRole("button",{name:"Verschieben"}).click();
             await page.locator("#appDialogYes").click();
             await request.filter({hasText:"Verschoben"}).waitFor();
+            await page.locator("#familyInboxCount").filter({hasText:"0 offen · 1 verschoben"}).waitFor();
+            await page.locator("#familyInboxDeferred").click();
+            await page.locator(".family-inbox-card").filter({hasText:"Schokolade"}).waitFor();
             assert.equal(items.length,0);
             await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
-            await request.getByRole("button",{name:"Genehmigen"}).click();
+            await page.locator(".family-inbox-card").filter({hasText:"Schokolade"}).getByRole("button",{name:"Genehmigen"}).click();
             await page.locator("#appDialogYes").click();
             await page.locator("#familyListItems").filter({hasText:"2 Packung Schokolade"}).waitFor();
             assert.equal(items.length,1);
+            await page.locator("#familyInboxCount").filter({hasText:"0 offen · 0 verschoben"}).waitFor();
             await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
             const itemCheck=page.locator("#familyListItems input[type=checkbox]");
             await itemCheck.click();
@@ -472,6 +481,23 @@ try {
             await page.waitForFunction(()=>document.querySelector("#familyListItems input")?.checked===false&&!document.querySelector("#familyListItems input")?.disabled&&!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
             assert.equal(items[0].completed,false);assert.equal(items[0].version,7);
             assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("pantilist_family_outbox_v1:")).length),0);
+            // Another list in the same household: central inbox sees the request without switching lists.
+            const extraList="00000000-0000-4000-8000-000000000007";
+            lists.push({id:extraList,name:"Drogerie",household_id:home});
+            requests.push({id:"00000000-0000-4000-8000-000000000008",household_id:home,list_id:extraList,name:"Seife",quantity:1,unit:"",status:"open",requested_by:user});
+            await page.evaluate(()=>window.dispatchEvent(new Event("online")));
+            await page.locator("#familyInboxCount").filter({hasText:"1 offen · 0 verschoben"}).waitFor();
+            await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            await page.locator("#familyInboxOpen").click();
+            const extra=page.locator(".family-inbox-card").filter({hasText:"Seife"});
+            await extra.filter({hasText:"Drogerie"}).waitFor();
+            assert.equal(await page.locator("#familyListSelect").inputValue(),sharedList);
+            assert.equal(await page.locator(".family-request-card").filter({hasText:"Seife"}).count(),0);
+            await extra.getByRole("button",{name:"Ablehnen"}).click();await page.locator("#appDialogYes").click();
+            await page.locator("#familyInboxCount").filter({hasText:"0 offen · 0 verschoben"}).waitFor();
+            await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            assert.equal(requests.find(x=>x.list_id===extraList).status,"rejected");
+            assert.equal(items.length,1);
             await page.locator("#familyInvite").click();await page.locator("#familyInviteCode").waitFor();
             assert.equal(await page.locator("#familyInviteCode").inputValue(),code);
             await page.locator("#familyRevoke").click();await page.locator("#familyInviteResult").waitFor({state:"hidden"});
@@ -480,6 +506,8 @@ try {
             assert.equal(await page.locator("#familyHouseholds option").count(),2);
             assert.equal(await page.locator("#familyAdmin").isVisible(),false);
             assert.equal(await page.locator("#familyListCreateForm").isVisible(),false);
+            assert.equal(await page.locator("#familyInbox").isVisible(),false);
+            assert.equal(await page.locator(".family-inbox-card").count(),0);
             assert.equal(await page.locator("#familyListSelect").inputValue(),otherList);
             assert.equal(await page.locator(".family-request-card").count(),0);
             assert.equal(await page.locator(".family-approved-item").count(),0);

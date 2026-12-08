@@ -64,3 +64,16 @@ test("versioned shared completion sends explicit state and refuses a stale confl
  assert.throws(()=>api.setItemCompleted(house,house,user,true,0),/Ungültiger/);
  code=409;await assert.rejects(api.setItemCompleted(house,house,user,false,1),e=>e.code==="conflict");
 });
+
+test("central inbox filters by household and actionable status, not selected list",async()=>{
+ const calls=[];const api=createFamilyApi(config,async(url,options)=>{
+  if(url.endsWith("/verify"))return new Response(JSON.stringify({access_token:"jwt",expires_in:3600,user:{id:user}}));
+  calls.push({url:new URL(url),options});return new Response("[]");
+ });
+ await api.verifyCode("test@example.com","123456");
+ await api.inbox(house,"open");await api.inbox(house,"deferred");
+ assert.deepEqual(calls.map(c=>c.url.searchParams.get("status")),["eq.open","eq.deferred"]);
+ assert.ok(calls.every(c=>c.url.searchParams.get("household_id")==="eq."+house&&!c.url.searchParams.has("list_id")&&c.options.headers.Authorization==="Bearer jwt"));
+ assert.throws(()=>api.inbox(house,"approved"),/Ungültiger/);
+ assert.throws(()=>api.inbox("invalid","open"),/Ungültiger/);
+});
