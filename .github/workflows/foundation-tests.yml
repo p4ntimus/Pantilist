@@ -77,3 +77,14 @@ jobs:
           test "$(curl -sS -X POST -H "x-pantilist-dispatch: $TOKEN" -o /tmp/pantilist-response -w '%{http_code}' http://127.0.0.1:8000/)" = 503
           grep -q dispatch_disabled /tmp/pantilist-response
           echo "Deno runtime smoke passed: 405 / 403 / 503, no outbound permissions."
+
+  push-edge-smoke:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/family-foundation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/family/push-edge-smoke.mjs
