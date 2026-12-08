@@ -1,6 +1,8 @@
-# Pantilist Family 01 – Datenbankgrundlage
+# Pantilist Family – Datenbank und Cloud-Entwicklung
 
-**Aktueller Entwicklungsstand (07.12.2026):** Pantilist-Dev in Frankfurt eingerichtet, Datenbankmigrationen und Berechtigungsprüfungen erfolgreich, Family-Oberfläche Build 011 vorbereitet. Cloud-Anmeldung bleibt deaktiviert; SMTP und E-Mail-Vorlagen sind der nächste Freigabeschritt. Keine echten Familienkonten. Produktive PWA und lokale Daten bleiben unverändert.
+**Aktueller Entwicklungsstand (08.12.2026):** Pantilist-Dev in Frankfurt, Family Build 017 / SW v23. Sechs Migrationen in GitHub und Cloud abgeglichen. Echte OTP-Anmeldung, Haushaltsanlage und Wiederanmeldung mit einem Konto bestätigt. Aktueller Datenbestand: 1 bestätigter Benutzer, 1 Haushalt, 1 Mitgliedschaft, 0 gemeinsame Listen/Anfragen/Artikel, 0 Push-Abonnements/-Aufträge, Versand deaktiviert. Keine Edge Functions eingerichtet. Letzter geprüfter Quellstand 9abc82d576312d0763acad67c1a3fd7fbf3e06bd: 69/69 App-Tests, PostgreSQL-CI und anonymer Cloud-API-Smoke erfolgreich. Keine kritischen Befunde im Security-Check; bekannte Passwortschutz-Warnung sowie drei beabsichtigte RLS-ohne-Policy-Hinweise. Keine umfassende Sicherheitsprüfung. Reale Zwei-Konten-/Mobiltests, verifizierte Absenderdomain, Push-Versanddienst/Schlüssel/Opt-in, Datenschutz, Kontolöschung und Release-Gates offen. Main bleibt Shopping Build 010; kein produktiver Family-Betrieb.
+
+Die nachfolgenden Entwicklungsabschnitte dokumentieren historische Zwischenstände; die jeweils neueren Einträge und diese Statusübersicht sind maßgeblich.
 
 ## Modell und Zugriff
 
@@ -78,3 +80,5 @@ Build 017 / SW v23: vorbereiteter Service-Worker-Empfang ausschließlich am HTTP
 
 ## Family 04b – Dispatch-Abgleich (08.12.2026)
 Vorhandener Commit 6a173163aeefc33a46a83a3d7e977ee2767354a3: CI 48023469845 und 48023469887 erfolgreich. Cloud-Migration 20261208085203_family_push_dispatch bereits vorhanden; Dateiname abgeglichen, keine erneute Anwendung. Service-role-only Claim/Validate/Ack, maximal zehn Events, 90s Lease, 60s Geräte-Cooldown, maximal drei Versuche je Event, TTL 1h, Schutz neuer Events vor altem Ack. Kein Versandworker oder Schlüssel durch diesen Abgleich eingerichtet.
+
+**Testabschluss Dispatch-Abgleich:** CI 48024236904 (51/51 JS, 18/18 Chromium, Live-Smoke) und 48024237041 (alle fünf SQL-Szenarien) erfolgreich. Kein Versand aktiviert.

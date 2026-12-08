@@ -1,8 +1,34 @@
 # Changelog
 
+## Unreleased – Family, Build 017 – 08.12.2026
+
+- Push-Grundlage: private Abonnements, generische Gerätewarteschlange, serverseitige Claim-/Validate-/Ack-Logik mit Versandlimits und Ablauf; nur Service-Rolle darf Versandaufträge bearbeiten.
+- Service Worker zeigt ausschließlich generische Push-Ereignisse auf der Entwicklungsadresse. Geräteanmeldung und Versand bleiben deaktiviert; keine echte Push-Zustellung.
+- Stand nach Migrationsabgleich: 69/69 App-Tests, DB-CI und anonymer Cloud-API-Smoke erfolgreich (9abc82d). Kein neuer App-Build durch den reinen Dokumentations-/Migrationsabgleich.
+
+## Unreleased – Family, Build 016
+
+- Haushaltsweites Admin-Anfragezentrum mit offenen/verschobenen Anfragen, direkter Entscheidung und Aufgabenanzahl. Kein Push oder Ungelesen-Status.
+
+## Unreleased – Family, Build 015
+
+- Persistente, konten-/haushalts-/listenbezogene Offline-Outbox für bereits geladene gemeinsame Artikel. Replay bei Verbindung, Konfliktschutz; kein vollständiger Offline-Neustart.
+
+## Unreleased – Family, Build 014
+
+- Gemeinsame Artikel abhaken/wieder öffnen, Fortschritt, Versionskonflikte und automatischer 30-Sekunden-Vordergrundabgleich.
+
+## Unreleased – Family, Build 013
+
+- Separate gemeinsame Listen und Einkaufsanfragen, Admin-Genehmigung/-Verschiebung/-Ablehnung. Atomare Anlage genau eines genehmigten Artikels; keine lokalen Listen übertragen.
+
+## Unreleased – Family, Build 012
+
+- Cloud-Anmeldung ausschließlich am Family-Preview-Host aktiviert. Resend-Testabsender und zwei E-Mail-Code-Vorlagen. Echter Login, Haushaltsgründung und Wiederanmeldung mit einem Konto bestätigt. Zweites Konto/Domain weiterhin offen.
+
 ## Unreleased – Family, Build 011
 
-- Separater optionaler Familienbereich, E-Mail-Code-Anmeldung und Haushalts-/Einladungs-API vorbereitet. Standardmäßig deaktiviert (kein Supabase-Projekt konfiguriert). Keine Übertragung lokaler Einkaufslisten.
+- Separater optionaler Familienbereich, E-Mail-Code-Anmeldung und Haushalts-/Einladungs-API vorbereitet. Zu diesem historischen Stand deaktiviert. Keine Übertragung lokaler Einkaufslisten.
 
 ## Shopping, Build 010 – 07.12.2026
 

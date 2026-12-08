@@ -30,4 +30,14 @@ Auf Linux können zusätzliche Chromium-Systembibliotheken nötig sein (`npx pla
 
 Buildkennung in `Pantilist/index.html`, Cache-Version in `Pantilist/service-worker.js`. Beide bei Änderungen am App-Shell gemeinsam erhöhen. Versionswechsel im Browser testen; keine Browserdaten zur Aktualisierung löschen. Preview-Deployments dienen der Prüfung, `main` ist der Produktionsbranch. Merge erst nach Freigabe.
 
-Pantilist bleibt auch künftig ohne Familienkonto als lokale Einkaufsliste nutzbar. Familienanfragen, Synchronisation, Preisvergleich und Budget sind geplante Funktionen, nicht Teil dieser Entwicklungsversion.
+## Aktueller Stand – 08.12.2026
+
+- Produktion: Shopping 05 · Build 010, SW v15, main (https://pantilist.vercel.app). Lokale Listen bleiben ohne Konto nutzbar.
+- Entwicklung: Family 04 · Build 017, SW v23, Branch feature/family-foundation, Draft-PR #3 (https://github.com/p4ntimus/Pantilist/pull/3). Preview: https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app .
+- Family: echter E-Mail-Code-Login, Haushaltsgründung und Wiederanmeldung mit einem Konto bestätigt. Gemeinsame Listen, Anfrage-/Genehmigungslogik, Administrator-Anfragezentrum, Checkliste, versionsgeprüfte Änderungen, 30-Sekunden-Vordergrundabgleich und persistente Offline-Artikelwarteschlange implementiert und automatisiert geprüft. Keine automatische Übertragung privater Listen. Kein vollständig offlinefähiger Neustart, keine dauerhafte Anmeldung.
+- Push: private Abonnements, Queue, Claim/Validate/Ack mit Lease, Cooldown, TTL und begrenzten Wiederholungen, generischer Service-Worker-Empfang vorbereitet. Versand und Geräteanmeldung deaktiviert; keine Edge Function, kein Cron, keine VAPID-Konfiguration oder echte Zustellung bestätigt.
+- Geprüfter Quellstand 9abc82d576312d0763acad67c1a3fd7fbf3e06bd: 51 JS + 18 Chromium = 69/69, PostgreSQL-CI und anonymer Cloud-API-Smoke erfolgreich. Sechs Cloud-Migrationsversionen entsprechen GitHub. Kein vollständiges Sicherheitsaudit oder realer Mehrgeräte-/Mehrkontentest.
+- Offen vor Family-Freigabe: sicherer Push-Sender und Opt-in/Opt-out, verifizierte Mail-Absenderdomain für weitere Empfänger, reale Zwei-Konten-/Mobiltests, Datenschutz/AVV, Kontolöschung, Auth-/Session-Härtung, Rollen/Sync/Offline-Fehlerpfade, Usability und Betriebsgrenzen. Erst nach Freigabe auf main.
+- Budget, Smart (Preisvergleich/Barcode/Kassenbon) und Home (Vorräte/Mahlzeiten) bleiben geplante Meilensteine.
+
+Datenbankdetails: [supabase/README.md](supabase/README.md). [Entwicklerhandbuch und Roadmap](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit).
