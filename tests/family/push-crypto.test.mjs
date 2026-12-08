@@ -1,5 +1,6 @@
 // Real pinned Web Push library, synthetic keys, no HTTP requests.
 import test from "node:test";
+import {Buffer} from "node:buffer";
 import assert from "node:assert/strict";
 import {buildPushPayload} from "@block65/webcrypto-web-push";
 import {adaptBuilder} from "../../supabase/functions/family-push-dispatch/crypto-adapter.mjs";

@@ -53,14 +53,14 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.5.6
-      - name: Resolve lockfile and check Deno types
+      - name: Verify frozen dependency graph and Deno types
         run: |
           deno --version
-          deno cache index.ts
-          echo PANTILIST_LOCK_BEGIN
-          cat deno.lock
-          echo PANTILIST_LOCK_END
+          deno cache --frozen index.ts
           deno check --frozen index.ts
+          git diff --exit-code -- deno.lock
+      - name: Verify encrypted synthetic payload with frozen Deno dependencies
+        run: deno test --frozen --config deno.json ../../../tests/family/push-crypto.test.mjs
       - name: Disabled dispatcher runtime smoke (synthetic secret only)
         run: |
           set -euo pipefail
