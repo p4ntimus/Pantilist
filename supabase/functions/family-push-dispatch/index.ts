@@ -1,5 +1,5 @@
 // Deploy only to Pantilist-Dev. Default disabled; no secrets in source.
-import { buildPushPayload } from "npm:@block65/webcrypto-web-push@2.0.0";
+import { buildPushPayload } from "@block65/webcrypto-web-push";
 import { adaptBuilder } from "./crypto-adapter.mjs";
 import { createHandler, createRpc } from "./dispatcher.mjs";
 const env=(key:string)=>Deno.env.get(key)||"";
