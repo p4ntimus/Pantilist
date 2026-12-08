@@ -1,5 +1,5 @@
 // Bei jeder Veröffentlichung mit geänderten App-Dateien die Version erhöhen.
-const CACHE_VERSION = "v22";
+const CACHE_VERSION = "v23";
 const CACHE_PREFIX = "pantilist-" + self.registration.scope + "-";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const ASSETS = [
@@ -80,4 +80,33 @@ self.addEventListener("fetch", event => {
         .then(cache => cache.match(cacheKey))
         .then(response => response || fetch(request))
         .catch(() => new Response("Offline: Datei nicht verfügbar.", {status: 503})));
+});
+
+// Family 04b: receive only a fixed generic event, only on the development host.
+// Never display user-provided text, household IDs, article names or payload URLs.
+const pushPreview = root.protocol==="https:"&&root.hostname==="pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app";
+const pushTag="pantilist-family-request";
+self.addEventListener("push",event=>{
+    if(!pushPreview)return;
+    let payload;
+    try{payload=event.data?.json();}catch{return;}
+    if(payload?.kind!=="family-request")return;
+    event.waitUntil(self.registration.showNotification("Pantilist",{
+        body:"Neue Einkaufsanfrage. Öffne Pantilist, um deine Anfragen zu prüfen.",
+        icon:new URL("assets/img/icon-192.png",root).href,
+        tag:pushTag
+    }));
+});
+self.addEventListener("notificationclick",event=>{
+    if(!pushPreview||event.notification.tag!==pushTag)return;
+    event.notification.close();
+    event.waitUntil((async()=>{
+        const windows=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+        const app=windows.find(c=>{
+            try{const u=new URL(c.url);return u.origin===root.origin&&(u.pathname===root.pathname||u.pathname===index.pathname);}
+            catch{return false;}
+        });
+        if(app&&typeof app.focus==="function")await app.focus();
+        else await self.clients.openWindow(root.href);
+    })());
 });
