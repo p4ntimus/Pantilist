@@ -17,6 +17,13 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
         try{result=await fetcher(base+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(15000)});}
         catch{const error=Error("Familienserver nicht erreichbar. Bitte Verbindung prüfen.");error.code="network";throw error;}
         if(!result.ok){
+            if (path === "/auth/v1/verify" && [400, 403].includes(result.status)) {
+                const details = await result.json().catch(() => null);
+                if (details?.error_code === "otp_expired" || details?.code === "otp_expired") {
+                    throw Error("Der Anmeldecode ist ungültig oder abgelaufen. Verwende den Code aus der neuesten E-Mail oder fordere einen neuen an.");
+                }
+                throw Error("Anmeldung fehlgeschlagen. Prüfe die E-Mail-Adresse und den sechsstelligen Code.");
+            }
             if (auth && result.status === 401 && !token) {
                 if (session.token() === accessToken) session.clear();
                 throw Error("Sitzung abgelaufen. Bitte erneut anmelden.");

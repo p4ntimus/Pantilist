@@ -105,7 +105,13 @@ export function bindFamily(){
     open.onclick=()=>{if(!panel.showModal){status("Familienbereich benötigt einen aktuellen Browser.");return;}panel.showModal();view();startPolling();if(api.getSession()){if(!navigator.onLine&&selected&&shopping.selection())shopping.offlineStatus();else run(()=>refresh());}};
     el("familyClose").onclick=()=>panel.close();
     panel.addEventListener("close",()=>{stopPolling();clearInvite();pendingEmail="";el("familyRemember").checked=false;el("familyEmail").value="";el("familyOtp").value="";el("familyJoinCode").value="";status("");});
-    form("familyEmailForm",async()=>{const email=el("familyEmail").value.trim();await api.sendCode(email);pendingEmail=email;status("Falls die Anfrage angenommen wurde, findest du den Anmeldecode in deiner E-Mail.");});
+    form("familyEmailForm", async () => {
+        const email = el("familyEmail").value.trim();
+        await api.sendCode(email);
+        pendingEmail = email;
+        el("familyOtp").value = "";
+        status("Verwende den sechsstelligen Code aus der neuesten E-Mail.");
+    });
     form("familyVerifyForm",async()=>{await api.verifyCode(pendingEmail,el("familyOtp").value.trim(),el("familyRemember").checked);el("familyRemember").checked=false;pendingEmail="";el("familyOtp").value="";el("familyEmail").value="";view();await refresh();});
     el("familyLogout").onclick=()=>run(async()=>{clearInvite();let pushOK=true;try{const result=await push.disable();pushOK=result.local&&result.server;}catch{pushOK=false;}try{await api.signOut();status(pushOK?"Abgemeldet.":"Abgemeldet; Push-Abmeldung nicht vollständig bestätigt. Bitte Browser-Berechtigung entfernen.");}catch{status("Lokal abgemeldet; Server-Abmeldung konnte nicht bestätigt werden.");}finally{view();}});
     el("familyRefresh").onclick=()=>run(()=>{if(!navigator.onLine&&shopping.selection()){shopping.offlineStatus();return;}return refresh();});

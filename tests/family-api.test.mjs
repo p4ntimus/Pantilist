@@ -122,3 +122,18 @@ test("remembered login rotates once on concurrent requests and handles a rejecte
     await assert.rejects(rejected.access(), /expired/);
     assert.deepEqual(env.localStorage.values(), []);
 });
+
+test("expired email code allows a fresh login and keeps permission errors distinct", async () => {
+    let expired = true;
+    const api = createFamilyApi(config, async url => {
+        if (!url.endsWith("/verify")) return new Response("{}", {status:403});
+        if (expired) return Response.json({error_code:"otp_expired"}, {status:403});
+        return Response.json(credentials);
+    });
+    await assert.rejects(api.verifyCode("test@example.com", "123456"), /ungültig oder abgelaufen/);
+    assert.equal(api.getSession(), null);
+    expired = false;
+    await api.verifyCode("test@example.com", "654321");
+    assert.equal(api.getSession().userId, user);
+    await assert.rejects(api.households(), /Keine Berechtigung/);
+});
