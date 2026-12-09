@@ -1,5 +1,5 @@
 // Bei jeder Veröffentlichung mit geänderten App-Dateien die Version erhöhen.
-const CACHE_VERSION = "v26";
+const CACHE_VERSION = "v27";
 const CACHE_PREFIX = "pantilist-" + self.registration.scope + "-";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const ASSETS = [
@@ -22,6 +22,7 @@ const ASSETS = [
     "./assets/js/recovery.js",
     "./assets/js/family-config.js",
     "./assets/js/family-api.js",
+    "./assets/js/family-session.js",
     "./assets/js/family-ui.js",
     "./assets/js/family-shopping.js",
     "./assets/js/family-outbox.js",

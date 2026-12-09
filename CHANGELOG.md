@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased – Family, Build 021 – 09.12.2026
+
+- Sitzung im Tab wiederherstellen und auf Wunsch im Browserprofil verlängern.
+- Erster bestätigter WNS-Empfang mit Build 020. Pausierte Zeitsteuerung für Pantilist-Dev vorbereitet.
+
 ## Unreleased – Family, Build 017 – 08.12.2026
 
 - Push-Grundlage: private Abonnements, generische Gerätewarteschlange, serverseitige Claim-/Validate-/Ack-Logik mit Versandlimits und Ablauf; nur Service-Rolle darf Versandaufträge bearbeiten.

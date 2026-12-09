@@ -23,7 +23,7 @@ export function bindFamily(){
         show("familyVerifyForm",!!pendingEmail&&!user);
         if(!user){households=[];selected="";el("familyHouseholds").replaceChildren();el("familyMembers").replaceChildren();show("familySelected",false);clearInvite();shopping.clear(true);push.clear();}
         clearTimeout(timer);
-        if(user)timer=setTimeout(()=>{if(!api.getSession()){view();status("Sitzung abgelaufen. Bitte erneut anmelden.");}},Math.min(2147483647,Math.max(1,user.expiresAt-Date.now()+30)));
+        if(user && user.expiresAt > Date.now())timer=setTimeout(()=>{if(!api.getSession()){view();status("Sitzung abgelaufen. Bitte erneut anmelden.");}},Math.min(2147483647,Math.max(1,user.expiresAt-Date.now()+30)));
     }
     async function run(fn,{automatic=false}={}){
         if(busy){if(!automatic)status("Eine Aktion läuft bereits. Bitte erneut versuchen.");return false;}
@@ -52,6 +52,12 @@ export function bindFamily(){
     }
     function stopPolling(){clearInterval(pollTimer);pollTimer=null;lastAutomatic=0;}
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)automaticRefresh();});
+    window.addEventListener("storage", event => {
+        if (api.onStorageChange(event)) {
+            view();
+            status("Anmeldung in einem anderen Tab geändert.");
+        }
+    });
     window.addEventListener("focus",()=>automaticRefresh());
     window.addEventListener("online",()=>automaticRefresh(true));
     window.addEventListener("offline",()=>{if(panel.open&&selected)shopping.offlineStatus();});
@@ -98,9 +104,9 @@ export function bindFamily(){
     function form(id,fn){el(id).onsubmit=event=>{event.preventDefault();run(fn);};}
     open.onclick=()=>{if(!panel.showModal){status("Familienbereich benötigt einen aktuellen Browser.");return;}panel.showModal();view();startPolling();if(api.getSession()){if(!navigator.onLine&&selected&&shopping.selection())shopping.offlineStatus();else run(()=>refresh());}};
     el("familyClose").onclick=()=>panel.close();
-    panel.addEventListener("close",()=>{stopPolling();clearInvite();pendingEmail="";el("familyEmail").value="";el("familyOtp").value="";el("familyJoinCode").value="";status("");});
+    panel.addEventListener("close",()=>{stopPolling();clearInvite();pendingEmail="";el("familyRemember").checked=false;el("familyEmail").value="";el("familyOtp").value="";el("familyJoinCode").value="";status("");});
     form("familyEmailForm",async()=>{const email=el("familyEmail").value.trim();await api.sendCode(email);pendingEmail=email;status("Falls die Anfrage angenommen wurde, findest du den Anmeldecode in deiner E-Mail.");});
-    form("familyVerifyForm",async()=>{await api.verifyCode(pendingEmail,el("familyOtp").value.trim());pendingEmail="";el("familyOtp").value="";el("familyEmail").value="";view();await refresh();});
+    form("familyVerifyForm",async()=>{await api.verifyCode(pendingEmail,el("familyOtp").value.trim(),el("familyRemember").checked);el("familyRemember").checked=false;pendingEmail="";el("familyOtp").value="";el("familyEmail").value="";view();await refresh();});
     el("familyLogout").onclick=()=>run(async()=>{clearInvite();let pushOK=true;try{const result=await push.disable();pushOK=result.local&&result.server;}catch{pushOK=false;}try{await api.signOut();status(pushOK?"Abgemeldet.":"Abgemeldet; Push-Abmeldung nicht vollständig bestätigt. Bitte Browser-Berechtigung entfernen.");}catch{status("Lokal abgemeldet; Server-Abmeldung konnte nicht bestätigt werden.");}finally{view();}});
     el("familyRefresh").onclick=()=>run(()=>{if(!navigator.onLine&&shopping.selection()){shopping.offlineStatus();return;}return refresh();});
     form("familyCreateForm",async()=>{const name=el("familyName").value.trim();if(!name)throw Error("Bitte Haushaltsnamen eingeben.");const id=await api.createHousehold(name);el("familyName").value="";await refresh(id);status("Haushalt erstellt.");});

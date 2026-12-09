@@ -51,7 +51,7 @@
       <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
       <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
     </section>
-    <div class="app-build-bar"><span id="appBuild">Family 04 · Build 020</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+    <div class="app-build-bar"><span id="appBuild">Family 04 · Build 021</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
   </main>
 
   <dialog id="itemActionPanel" class="shopping-dialog" aria-labelledby="itemActionTitle">
@@ -95,7 +95,7 @@
       <h4>Anmelden oder Konto erstellen</h4>
       <p>Geschlossener Entwicklungsversuch: Der Test-Maildienst liefert nur an die bei Resend registrierte Testadresse. Keine anderen E-Mail-Adressen verwenden. Noch keine produktive Familienanmeldung.</p>
       <form id="familyEmailForm"><label>E-Mail-Adresse<input id="familyEmail" type="email" autocomplete="email" required maxlength="254"></label><button type="submit">Anmeldecode anfordern</button></form>
-      <form id="familyVerifyForm" hidden><label>E-Mail-Code<input id="familyOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button type="submit">Anmelden</button></form>
+      <form id="familyVerifyForm" hidden><label>E-Mail-Code<input id="familyOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><label><input id="familyRemember" type="checkbox"> Auf diesem Gerät angemeldet bleiben</label><small>Nur auf einem privaten Gerät auswählen. Sonst gilt die Anmeldung für diesen Tab bis zum Ablauf der Sitzung.</small><button type="submit">Anmelden</button></form>
     </section>
     <section id="familyAccount" hidden>
       <div class="family-toolbar"><button id="familyRefresh" type="button">Aktualisieren</button><button id="familyLogout" type="button">Abmelden</button></div>

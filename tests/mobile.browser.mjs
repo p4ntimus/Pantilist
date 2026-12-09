@@ -417,6 +417,9 @@ try {
             await page.locator("#familyOpen").click();
             await page.locator("#familyEmail").fill("test@example.com");await page.locator("#familyEmailForm button").click();
             await page.locator("#familyOtp").fill("123456");await page.locator("#familyVerifyForm button").click();
+            await page.locator("#familyName").waitFor();
+            await page.reload();
+            await page.locator("#familyOpen").click();
             await page.locator("#familyName").fill("Unser Haushalt");await page.locator("#familyCreateForm button").click();
             await page.locator("#familyCurrent").filter({hasText:"Unser Haushalt"}).waitFor();
             await page.locator("#familyListName").fill("Wocheneinkauf");await page.locator("#familyListCreateForm button").click();

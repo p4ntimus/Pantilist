@@ -77,3 +77,48 @@ test("central inbox filters by household and actionable status, not selected lis
  assert.throws(()=>api.inbox(house,"approved"),/Ungültiger/);
  assert.throws(()=>api.inbox("invalid","open"),/Ungültige Kennung/);
 });
+
+import {familySession} from "../Pantilist/assets/js/family-session.js";
+
+function browserStorage() {
+    const data = new Map();
+    return {
+        getItem: key => data.get(key) ?? null,
+        setItem: (key, value) => data.set(key, value),
+        removeItem: key => data.delete(key),
+        values: () => [...data.values()]
+    };
+}
+const credentials = {access_token:"access-example", refresh_token:"refresh-example", expires_in:3600, user:{id:user}};
+
+test("tab login survives reload, excludes refresh data and clears on logout", async () => {
+    const env = {sessionStorage:browserStorage(), localStorage:browserStorage()};
+    familySession(config.url, null, env).save(credentials, false);
+    assert.deepEqual(env.localStorage.values(), []);
+    assert.equal(env.sessionStorage.values()[0].includes("refresh-example"), false);
+    const restored = familySession(config.url, null, env);
+    assert.equal(await restored.access(), credentials.access_token);
+    restored.clear();
+    assert.equal(familySession(config.url, null, env).info(), null);
+});
+
+test("remembered login rotates once on concurrent requests and handles a rejected refresh", async () => {
+    const env = {localStorage:browserStorage()};
+    let calls = 0;
+    async function renew(path, options) {
+        calls++;
+        assert.equal(path, "/auth/v1/token?grant_type=refresh_token");
+        assert.equal(options.body.refresh_token, credentials.refresh_token);
+        return {...credentials, access_token:"renewed", refresh_token:"rotated"};
+    }
+    const original = familySession(config.url, renew, env);
+    original.save({...credentials, expires_in:1}, true);
+    const restored = familySession(config.url, renew, env);
+    assert.deepEqual(await Promise.all([restored.access(),restored.access()]), ["renewed","renewed"]);
+    assert.equal(calls, 1);
+    assert.equal(await familySession(config.url, renew, env).access(), "renewed");
+    restored.save({...credentials, expires_in:1}, true);
+    const rejected = familySession(config.url, async()=>{throw Object.assign(Error("expired"),{code:"expired"});}, env);
+    await assert.rejects(rejected.access(), /expired/);
+    assert.deepEqual(env.localStorage.values(), []);
+});

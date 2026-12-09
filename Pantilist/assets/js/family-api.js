@@ -1,22 +1,31 @@
 // Small isolated transport for the development prototype. No local shopping-data access.
-// Session token is held only in this module instance; no refresh/persistence yet.
+import { familySession } from "./family-session.js";
 export function createFamilyApi(config,fetcher=globalThis.fetch){
     const base=String(config?.url||"").replace(/\/$/,""),key=String(config?.publishableKey||"");
     const configured=/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(base)&&/^sb_publishable_[A-Za-z0-9_-]+$/.test(key);
-    let session=null;
+    const session = familySession(configured ? base : "", request);
     const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    const getSession=()=>{if(session&&session.expiresAt<=Date.now())session=null;return session?{userId:session.userId,expiresAt:session.expiresAt}:null;};
+    const getSession = session.info;
     async function request(path,{method="GET",body,auth=true,token=null}={}){
         if(!configured)throw Error("Familienserver ist noch nicht eingerichtet.");
         if(auth&&!getSession()&&!token)throw Error("Bitte erneut anmelden.");
         const headers={apikey:key,Accept:"application/json"};
-        if(auth)headers.Authorization="Bearer "+(token||session.accessToken);
+        const accessToken = auth ? token || await session.access() : null;
+        if(auth)headers.Authorization="Bearer "+accessToken;
         if(body!==undefined)headers["Content-Type"]="application/json";
         let result;
         try{result=await fetcher(base+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(15000)});}
         catch{const error=Error("Familienserver nicht erreichbar. Bitte Verbindung prüfen.");error.code="network";throw error;}
         if(!result.ok){
-            if(auth&&result.status===401&&!token){session=null;throw Error("Sitzung abgelaufen. Bitte erneut anmelden.");}
+            if (auth && result.status === 401 && !token) {
+                if (session.token() === accessToken) session.clear();
+                throw Error("Sitzung abgelaufen. Bitte erneut anmelden.");
+            }
+            if (path.startsWith("/auth/v1/token?") && [400, 401, 403].includes(result.status)) {
+                const error = Error("Sitzung abgelaufen. Bitte erneut anmelden.");
+                error.code = "expired";
+                throw error;
+            }
             if(result.status===429){const error=Error("Zu viele Anfragen. Bitte später erneut versuchen.");error.code="retry";throw error;}
             if(result.status===403){const error=Error("Keine Berechtigung für diese Aktion.");error.code="forbidden";throw error;}
             if(result.status>=500){const error=Error("Familienserver vorübergehend nicht verfügbar.");error.code="retry";throw error;}
@@ -30,22 +39,22 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
     function id(value){if(!uuid.test(value))throw Error("Ungültige Kennung.");return value;}
     const rpc=(name,body)=>request("/rest/v1/rpc/"+name,{method:"POST",body});
     return {
-        configured,getSession,
+        configured,getSession,onStorageChange:session.onStorageChange,
         async sendCode(email){
             email=String(email).trim();
             if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)throw Error("Bitte gültige E-Mail-Adresse eingeben.");
             await request("/auth/v1/otp",{method:"POST",body:{email,create_user:true},auth:false});
         },
-        async verifyCode(email,token){
+        async verifyCode(email,token,remember=false){
             if(!/^\d{6}$/.test(token))throw Error("Bitte sechsstelligen E-Mail-Code eingeben.");
-            session=null;
+            session.clear();
             const data=await request("/auth/v1/verify",{method:"POST",body:{email,token,type:"email"},auth:false});
-            if(typeof data?.access_token!=="string"||!uuid.test(data?.user?.id)||!Number.isFinite(data.expires_in)||data.expires_in<=0)throw Error("Anmeldung konnte nicht bestätigt werden.");
-            session={accessToken:data.access_token,userId:data.user.id,expiresAt:Date.now()+data.expires_in*1000};
+            session.save(data, remember);
             return getSession();
         },
         async signOut(){
-            const token=session?.accessToken;session=null;
+            const token = session.token();
+            session.clear();
             if(token)await request("/auth/v1/logout?scope=local",{method:"POST",token});
         },
         async households(){

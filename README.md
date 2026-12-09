@@ -30,7 +30,13 @@ Auf Linux können zusätzliche Chromium-Systembibliotheken nötig sein (`npx pla
 
 Buildkennung in `Pantilist/index.html`, Cache-Version in `Pantilist/service-worker.js`. Beide bei Änderungen am App-Shell gemeinsam erhöhen. Versionswechsel im Browser testen; keine Browserdaten zur Aktualisierung löschen. Preview-Deployments dienen der Prüfung, `main` ist der Produktionsbranch. Merge erst nach Freigabe.
 
-## Aktueller Stand – 08.12.2026
+## Entwicklungsstand vom 09.12.2026
+
+Family 04 · Build 021 · SW v27. Die Anmeldung übersteht ein Neuladen im selben Tab bis zum Ablauf der Sitzung. „Auf diesem Gerät angemeldet bleiben“ speichert auf Wunsch auch die erneuerbare Sitzung im Browserprofil. Abmelden entfernt die gespeicherte Sitzung. Nur auf privaten Geräten auswählen.
+
+Build 020 hat am 09.12. eine manuelle Nachricht über WNS an Edge unter Windows zugestellt. Für Pantilist-Dev installiert `supabase/ops/install-dev-push.sql` einen pausierten Minutenjob. Er prüft Versandschalter und Warteschlange vor jedem Aufruf. Der private Dispatch-Token muss separat unter `PANTILIST_DISPATCH_TOKEN` in Supabase Vault hinterlegt werden. Erst nach Prüfung des Vault-Eintrags und des leeren Probelaufs den Job und den Datenbankschalter freigeben. Die Edge Function behält ihre eigene Freigabe und prüft vor dem Versand nochmals die Berechtigung. Der Test mit zwei Konten steht aus.
+
+## Historischer Stand – 08.12.2026
 
 - Produktion: Shopping 05 · Build 010, SW v15, main (https://pantilist.vercel.app). Lokale Listen bleiben ohne Konto nutzbar.
 - Entwicklung: Family 04 · Build 017, SW v23, Branch feature/family-foundation, Draft-PR #3 (https://github.com/p4ntimus/Pantilist/pull/3). Preview: https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app .
