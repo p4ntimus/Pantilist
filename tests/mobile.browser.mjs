@@ -377,7 +377,7 @@ try {
             if(req.method()==="OPTIONS")return r.fulfill({status:204,headers});
             calls.push({path,body:req.postDataJSON(),auth:req.headers().authorization});
             let data=null;
-            if(path.endsWith("/verify"))data={user:{id:user},access_token:"test-only-jwt",expires_in:3600};
+            if(path.endsWith("/verify"))data={user:{id:user},access_token:"test-only-jwt",refresh_token:"test-only-refresh",expires_in:3600};
             else if(path.endsWith("/family_create_household")){rows.push({household_id:home,role:"admin",households:{id:home,name:"Unser Haushalt"}});data=home;}
             else if(path.endsWith("/family_accept_invitation")){rows.push({household_id:other,role:"member",households:{id:other,name:"Zweiter Haushalt"}});data=other;}
             else if(path.endsWith("/family_create_invitation"))data=[{invitation_id:invite,token:code,expires_at:"2099-01-01T00:00:00Z"}];
@@ -521,6 +521,30 @@ try {
             assert.deepEqual(await stored(page),before);
             assert.ok(calls.filter(c=>c.path.startsWith("/rest/")).every(c=>c.auth==="Bearer test-only-jwt"));
             assert.equal(await page.evaluate(()=>JSON.stringify(localStorage).includes("test-only-jwt")),false);
+            await page.locator("#familyEmail").fill("test@example.com");
+            await page.locator("#familyEmailForm button").click();
+            await page.locator("#familyOtp").fill("123456");
+            await page.locator("#familyRemember").check();
+            await page.locator("#familyVerifyForm button").click();
+            await page.locator("#familyAccount").waitFor();
+            await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            const reopened = await context.newPage();
+            await reopened.route("**/assets/js/family-config.js", route => route.fulfill({
+                contentType:"text/javascript",
+                body:'export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};'
+            }));
+            await reopened.route("https://test-project.supabase.co/**", route => route.fulfill({
+                contentType:"application/json",
+                headers:{"access-control-allow-origin":"*","access-control-allow-headers":"apikey,authorization,content-type"},
+                body:"[]"
+            }));
+            await reopened.goto(url);
+            await reopened.locator("#familyOpen").click();
+            await reopened.locator("#familyAccount").waitFor();
+            await page.locator("#familyLogout").click();
+            await reopened.locator("#familyEmail").waitFor();
+            assert.equal(await reopened.evaluate(()=>JSON.stringify(localStorage).includes("test-only-refresh")),false);
+            await reopened.close();
             assert.deepEqual(errors,[]);
         }finally{await context.close();}
     });

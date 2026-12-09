@@ -1,14 +1,15 @@
 -- Pantilist-Dev only. Run as postgres. This script never enables delivery.
 create extension if not exists pg_cron;
-create extension if not exists http with schema extensions;
+create schema if not exists pantilist_http;
+revoke all on schema pantilist_http from public, anon, authenticated, service_role;
+create extension if not exists http with schema pantilist_http;
+revoke execute on all functions in schema pantilist_http from public, anon, authenticated, service_role;
 
 create or replace function family_private.dispatch_due_push()
 returns text
 language plpgsql
 security invoker
 set search_path = ''
-set http.curlopt_timeout_ms = '25000'
-set http.curlopt_connecttimeout_ms = '4000'
 as $function$
 declare
     dispatch_token text;
@@ -33,16 +34,16 @@ begin
         raise exception 'Pantilist dispatch configuration unavailable';
     end if;
     begin
-        select r.status into response_status from extensions.http((
+        select r.status into response_status from pantilist_http.http((
             'POST',
             'https://qnmehyuqbiaeyayyplcp.supabase.co/functions/v1/family-push-dispatch',
             array[
-                extensions.http_header('apikey', 'sb_publishable_12-sA_XuH7kOD8Id5LUozA_q0AYZRtA'),
-                extensions.http_header('x-pantilist-dispatch', dispatch_token)
+                pantilist_http.http_header('apikey', 'sb_publishable_12-sA_XuH7kOD8Id5LUozA_q0AYZRtA'),
+                pantilist_http.http_header('x-pantilist-dispatch', dispatch_token)
             ],
             'application/json',
             '{}'
-        )::extensions.http_request) as r;
+        )::pantilist_http.http_request) as r;
     exception when others then
         raise exception 'Pantilist dispatch request failed';
     end;
