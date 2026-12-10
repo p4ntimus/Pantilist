@@ -522,9 +522,14 @@ try {
             assert.ok(calls.filter(c=>c.path.startsWith("/rest/")).every(c=>c.auth==="Bearer test-only-jwt"));
             assert.equal(await page.evaluate(()=>JSON.stringify(localStorage).includes("test-only-jwt")),false);
             await page.locator("#familyEmail").fill("test@example.com");
+            const remember = page.locator("#familyRemember");
+            assert.equal(await remember.isVisible(), true);
+            assert.equal(await remember.isChecked(), false);
+            assert.equal(await page.locator("#familyVerifyForm").isVisible(), false);
+            await page.locator("label.family-remember span").click();
             await page.locator("#familyEmailForm button").click();
             await page.locator("#familyOtp").fill("123456");
-            await page.locator("#familyRemember").check();
+            assert.equal(await remember.isChecked(), true);
             await page.locator("#familyVerifyForm button").click();
             await page.locator("#familyAccount").waitFor();
             await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
