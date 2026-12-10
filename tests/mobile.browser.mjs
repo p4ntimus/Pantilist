@@ -189,6 +189,17 @@ try {
     }));
     await test("mobile: themes and header fit at 320px width",async()=>fresh(async page=>{
         await page.setViewportSize({width:320,height:700});
+        const logo = page.locator("#brandLogo");
+        assert.equal(await logo.getAttribute("data-logo"), "original");
+        const size = await logo.boundingBox();
+        await page.locator(".settings-btn").click();
+        await page.locator("#brandChoice").selectOption("bag");
+        await page.reload();
+        await page.waitForSelector('#brandLogo[data-logo="bag"]');
+        assert.equal((await logo.boundingBox()).width, size.width);
+        await page.locator(".settings-btn").click();
+        await page.locator("#brandChoice").selectOption("original");
+        await page.locator(".close-btn").click();
         await add(page,"Ein sehr langer Artikelname für den kleinen Bildschirm");
         for(const theme of ["default","forest","diablo","blackfantasy","unicorn","coreblue"]){
             await page.locator(".settings-btn").click();

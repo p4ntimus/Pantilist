@@ -31,7 +31,7 @@
 <body class="size-normal shopping-ui" data-theme="default">
 
   <header class="app-header card">
-    <div class="shopping-brand"><h1>Pantilist</h1><div class="family-header-actions"><button id="familyOpen" type="button" aria-label="Familienbereich">Familie</button><button class="settings-btn icon-btn" aria-label="Einstellungen">⚙</button></div></div>
+    <div class="shopping-brand"><h1><span id="brandLogo" aria-hidden="true"></span>Pantilist</h1><div class="family-header-actions"><button id="familyOpen" type="button" aria-label="Familienbereich">Familie</button><button class="settings-btn icon-btn" aria-label="Einstellungen">⚙</button></div></div>
     <div class="header-left"><select id="listSelect" class="list-select" aria-label="Liste auswählen"></select><button id="addListBtn" class="add-list-btn" aria-label="Neue Liste hinzufügen">+</button></div>
   </header>
   <main>
@@ -50,7 +50,7 @@
       <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
       <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
     </section>
-    <div class="app-build-bar"><span id="appBuild">Family 04 · Build 024</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+    <div class="app-build-bar"><span id="appBuild">Family 04 · Build 025</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
   </main>
 
   <dialog id="itemActionPanel" class="shopping-dialog" aria-labelledby="itemActionTitle">
@@ -182,6 +182,13 @@
       </div>
       <hr class="settings-separator">
 
+    <div class="form-row">
+      <label for="brandChoice">Logo in der Kopfzeile</label>
+      <select id="brandChoice">
+        <option value="original">Pantilist – Original</option>
+        <option value="bag">Tasche mit Häkchen</option>
+      </select>
+    </div>
     <div class="form-row">
       <label for="themeSelect">Theme</label>
       <select id="themeSelect">

@@ -101,6 +101,21 @@ function initUpdates() {
 //
 window.addEventListener("DOMContentLoaded", () => {
     initUpdates();
+    const logo = document.getElementById("brandLogo");
+    const choice = document.getElementById("brandChoice");
+    const logoKey = "pantilist_header_logo";
+    try {
+        if (localStorage.getItem(logoKey) === "bag") choice.value = "bag";
+    } catch { /* Use the original logo when storage is unavailable. */ }
+    logo.dataset.logo = choice.value;
+    choice.addEventListener("change", () => {
+        logo.dataset.logo = choice.value;
+        try {
+            localStorage.setItem(logoKey, choice.value);
+        } catch {
+            notify("Die Logoauswahl gilt nur bis zum Neuladen.");
+        }
+    });
 
 
     //

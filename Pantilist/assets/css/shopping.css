@@ -130,3 +130,42 @@ body.shopping-ui [hidden]{display:none!important}
     padding: 0;
     accent-color: var(--shop-accent);
 }
+
+.shopping-ui .shopping-brand h1 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+#brandLogo {
+    position: relative;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: url("../img/icon-192.png") 50% 23% / 160% auto no-repeat;
+}
+#brandLogo[data-logo="bag"] {
+    background: none;
+    color: var(--shop-accent);
+}
+#brandLogo[data-logo="bag"]::before {
+    content: "";
+    position: absolute;
+    inset: 0 8px 12px;
+    border: 3px solid currentColor;
+    border-radius: 9px;
+}
+#brandLogo[data-logo="bag"]::after {
+    content: "✓";
+    position: absolute;
+    inset: 8px 2px 0;
+    background: var(--shop-accent);
+    border-radius: 3px;
+    color: var(--shop-surface);
+    font: bold 18px/22px system-ui, sans-serif;
+    text-align: center;
+}
+@media (max-width: 360px) {
+    .shopping-ui .shopping-brand h1 { font-size: 1.12rem; gap: 4px; }
+    .shopping-ui .shopping-brand { gap: 4px; }
+}
