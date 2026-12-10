@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased – Family, Build 023 – 10.12.2026
+
+- „Auf diesem Gerät angemeldet bleiben“ ist direkt unter der E-Mail-Adresse sichtbar. Die ganze Zeile lässt sich antippen.
+- Praxistest in Edge bestanden. Nach dem Browserneustart öffnete sich der Haushalt ohne neuen E-Mail-Code.
+
+## Unreleased – Family, Build 022 – 09.12.2026
+
+- Ungültige oder abgelaufene Anmeldecodes erhalten eine eigene Meldung. Bei erneuter Anforderung leert die App das Codefeld.
+
 ## Unreleased – Family, Build 021 – 09.12.2026
 
 - Sitzung im Tab wiederherstellen und auf Wunsch im Browserprofil verlängern.

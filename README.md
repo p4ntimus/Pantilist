@@ -30,11 +30,15 @@ Auf Linux können zusätzliche Chromium-Systembibliotheken nötig sein (`npx pla
 
 Buildkennung in `Pantilist/index.html`, Cache-Version in `Pantilist/service-worker.js`. Beide bei Änderungen am App-Shell gemeinsam erhöhen. Versionswechsel im Browser testen; keine Browserdaten zur Aktualisierung löschen. Preview-Deployments dienen der Prüfung, `main` ist der Produktionsbranch. Merge erst nach Freigabe.
 
-## Entwicklungsstand vom 09.12.2026
+## Entwicklungsstand vom 10.12.2026
 
-Family 04 · Build 021 · SW v27. Die Anmeldung übersteht ein Neuladen im selben Tab bis zum Ablauf der Sitzung. „Auf diesem Gerät angemeldet bleiben“ speichert auf Wunsch auch die erneuerbare Sitzung im Browserprofil. Abmelden entfernt die gespeicherte Sitzung. Nur auf privaten Geräten auswählen.
+[Family 04 · Build 023 · SW v29](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
 
-Build 020 hat am 09.12. eine manuelle Nachricht über WNS an Edge unter Windows zugestellt. Für Pantilist-Dev installiert `supabase/ops/install-dev-push.sql` einen pausierten Minutenjob (Cloud-Migration 20261209184508). Das Skript benötigt die Supabase-Erweiterungen pg_cron und http und wird separat von den PostgreSQL-Standardtests ausgeführt. Er prüft Versandschalter und Warteschlange vor jedem Aufruf. Der private Dispatch-Token muss separat unter `PANTILIST_DISPATCH_TOKEN` in Supabase Vault hinterlegt werden. Erst nach Prüfung des Vault-Eintrags und des leeren Probelaufs den Job und den Datenbankschalter freigeben. Die Edge Function behält ihre eigene Freigabe und prüft vor dem Versand nochmals die Berechtigung. Der Test mit zwei Konten steht aus.
+Nach Auswahl der Option unter der E-Mail-Adresse blieb der Haushalt im Praxistest nach vollständigem Neustart von Microsoft Edge ohne neuen Code erreichbar. Die Erneuerung nach Ablauf des Zugangstokens ist noch im Alltag zu prüfen.
+
+Die Anmeldung übersteht ein Neuladen im selben Tab bis zum Ablauf der Sitzung. „Auf diesem Gerät angemeldet bleiben“ speichert auf Wunsch auch die erneuerbare Sitzung im Browserprofil. Abmelden entfernt die gespeicherte Sitzung. Nur auf privaten Geräten auswählen.
+
+Build 020 hat am 09.12. eine manuelle Nachricht über WNS an Edge unter Windows zugestellt. In Pantilist-Dev ist der Minutenjob installiert und pausiert. Die Datenbank sperrt den Versand. Am 10.12. war ein Gerät registriert und die Warteschlange leer. Zur Einrichtung installiert `supabase/ops/install-dev-push.sql` einen pausierten Minutenjob (Cloud-Migration 20261209184508). Das Skript benötigt die Supabase-Erweiterungen pg_cron und http und wird separat von den PostgreSQL-Standardtests ausgeführt. Er prüft Versandschalter und Warteschlange vor jedem Aufruf. Der private Dispatch-Token muss separat unter `PANTILIST_DISPATCH_TOKEN` in Supabase Vault hinterlegt werden. Erst nach Prüfung des Vault-Eintrags und des leeren Probelaufs den Job und den Datenbankschalter freigeben. Die Edge Function behält ihre eigene Freigabe und prüft vor dem Versand nochmals die Berechtigung. Der Test mit zwei Konten steht aus.
 
 ## Historischer Stand – 08.12.2026
 
