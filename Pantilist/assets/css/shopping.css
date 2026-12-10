@@ -19,10 +19,21 @@ body.shopping-ui [hidden]{display:none!important}
 .shopping-ui .input-row input,.shopping-ui #searchInput{min-width:0;min-height:44px;height:44px;background:var(--shop-bg);color:var(--shop-text);border:1px solid var(--shop-border);border-radius:10px;font-size:1rem}
 .shopping-ui .input-row input::placeholder,.shopping-ui #searchInput::placeholder{color:var(--shop-muted)}
 .shopping-label{display:block;font-size:.75rem;color:var(--shop-muted);font-weight:600;margin:8px 0 2px}
-.shopping-ui .tabs-container,.shopping-ui .favorites-buttons{gap:5px!important;padding:2px!important}
-.shopping-ui .tabs-container button,.shopping-ui .favorites-buttons button{font-size:.82rem;min-height:44px;margin:0 2px;padding:6px 10px;border-radius:9px;color:#222!important;box-shadow:none}
+.shopping-ui .tabs-container{gap:5px!important;padding:2px!important}
+.shopping-ui .tabs-container button{font-size:.82rem;min-height:44px;margin:0 2px;padding:6px 10px;border-radius:9px;color:#222!important;box-shadow:none}
 .shopping-ui .tabs-container button[aria-pressed="true"]{outline:2px solid #222;outline-offset:-2px}
-.shopping-ui .favorites-section{gap:0}
+/* Keep the exact category color at the edge and preserve theme contrast for text. */
+.shopping-ui #list li[data-index] {
+    box-sizing: border-box;
+    border-inline-start: 5px solid var(--category-color);
+    border-radius: 8px;
+    padding-inline: 5px;
+    margin-block: 3px;
+    background: color-mix(in srgb, var(--category-color) 22%, var(--shop-surface)) !important;
+}
+.shopping-ui #list li.done[data-index] {
+    background: color-mix(in srgb, var(--category-color) 10%, var(--shop-surface)) !important;
+}
 .shopping-list-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .shopping-list-head h2{margin:0;font-size:1.12rem}
 #shoppingCount{font-size:.78rem;color:var(--shop-muted);text-align:right}

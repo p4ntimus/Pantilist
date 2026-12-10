@@ -120,7 +120,11 @@ try {
         assert.equal(list.items[0].category,"allgemein");
         assert.equal(list.favorites.allgemein[0].category,"allgemein");
         await page.locator(".close-btn").click();
-        await page.locator("#favoritesMain button").filter({hasText:"Wasser"}).click();
+        assert.equal(await page.locator("#favoritesMain").count(), 0);
+        await page.locator("#itemInput").fill("Wass");
+        await page.locator("#articleSuggestions button").filter({hasText:"Wasser"}).click();
+        const row = page.locator("#list li[data-index]").filter({hasText:"Wasser"}).first();
+        assert.equal(await row.evaluate(el => getComputedStyle(el).borderInlineStartWidth), "5px");
         assert.ok((await active(page)).items.some(i=>i.text==="Wasser"));
     }));
     await test("mobile: actual Chromium offline navigation, add item, close and reopen, persistence",async()=>fresh(async (page,context)=>{

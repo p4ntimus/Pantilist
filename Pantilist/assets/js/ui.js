@@ -4,7 +4,7 @@ import { askConfirm } from "./dialogs.js";
 import { addItem, deleteArticle, updateArticle, getPendingUndo, undoDeletion } from "./list.js";
 import { suggestions, normalizeHistory, parseArticle } from "./history.js";
 import { saveNewCategory, deleteCategory } from "./categories.js";
-import { saveNewFavorite, deleteFavorite, addFavoriteToInput } from "./favorites.js";
+import { saveNewFavorite, deleteFavorite } from "./favorites.js";
 import { 
     onCatDragStart, onCatDragOver, onCatDrop, moveCategory,
     onFavDragStart, onFavDragOver, onFavDrop
@@ -17,7 +17,6 @@ const els = {
     categoryTabs: null,
     itemInput: null,
     searchInput: null,
-    favoritesMain: null,
     shoppingCount: null,
     shoppingProgress: null,
     shoppingEmpty: null,
@@ -56,7 +55,6 @@ function cacheEls() {
     els.categoryTabs = document.getElementById("categoryTabs");
     els.itemInput = document.getElementById("itemInput");
     els.searchInput = document.getElementById("searchInput");
-    els.favoritesMain = document.getElementById("favoritesMain");
     els.shoppingCount = document.getElementById("shoppingCount");
     els.shoppingProgress = document.getElementById("shoppingProgress");
     els.shoppingEmpty = document.getElementById("shoppingEmpty");
@@ -151,7 +149,6 @@ export function renderUI() {
     cacheEls();
     renderListSelector();
     renderCategoryTabs();
-    renderFavoritesMain();
     renderFavoritesEditor();
     renderCategoryEditor();
     renderList();
@@ -319,44 +316,6 @@ export function applyShoppingFilter() {
 }
 
 //
-// FAVORITEN (MAIN)
-//
-export function renderFavoritesMain() {
-    const container = els.favoritesMain;
-    if (!container) return;
-
-    const list = state.lists[state.activeList];
-    let favs = list.favorites[state.activeCategory] || [];
-
-    // ⭐ Reparatur alter Favoriten
-    favs = favs.map(f => {
-        if (typeof f === "string") return { text: f, category: state.activeCategory };
-        if (!f.text) f.text = "Unbenannt";
-        return f;
-    });
-
-    const section = container.closest(".favorites-section");
-    if (section) section.hidden = favs.length === 0;
-    const meta = list.categoryMeta?.[state.activeCategory] || {};
-    const favColor = safeColor(meta.color);
-
-    container.innerHTML = favs
-        .map(f => `
-            <button>
-                ${meta.emoji ? `<span class="fav-icon">${escapeHTML(meta.emoji)}</span>` : ""}
-                ${escapeHTML(f.text)}
-            </button>
-        `)
-        .join("");
-
-    container.querySelectorAll("button").forEach((btn, i) => {
-        btn.style.backgroundColor = favColor;
-        btn.onclick = () => addFavoriteToInput(favs[i]);
-    });
-    renderSuggestions();
-}
-
-//
 // FAVORITEN EDITOR
 //
 export function renderFavoritesEditor() {
@@ -466,7 +425,7 @@ export function renderCategoryEditor() {
             saveLists();
             renderCategoryTabs();
             renderList();
-            renderFavoritesMain();
+            renderSuggestions();
         });
 
         const emojiInput = row.querySelector(".cat-emoji-input");
@@ -475,7 +434,7 @@ export function renderCategoryEditor() {
             saveLists();
             renderCategoryTabs();
             renderList();
-            renderFavoritesMain();
+            renderSuggestions();
         });
 
         row.querySelector(".cat-up").onclick=()=>moveCategory(index,index-1);

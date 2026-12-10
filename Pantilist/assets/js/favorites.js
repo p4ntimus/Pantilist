@@ -1,8 +1,7 @@
 import { notify } from "./dialogs.js";
 import { state } from "./state.js";
 import { saveLists } from "./storage.js";
-import { renderFavoritesMain, renderFavoritesEditor } from "./ui.js";
-import { addItem } from "./list.js";
+import { renderSuggestions, renderFavoritesEditor } from "./ui.js";
 
 //
 // FAVORIT HINZUFÜGEN
@@ -37,7 +36,7 @@ export function saveNewFavorite(categoryOverride = null) {
 
     input.value = "";
 
-    renderFavoritesMain();
+    renderSuggestions();
     renderFavoritesEditor();
 }
 
@@ -53,19 +52,6 @@ export function deleteFavorite(index) {
     list.favorites[cat].splice(index, 1);
 
     saveLists();
-    renderFavoritesMain();
+    renderSuggestions();
     renderFavoritesEditor();
-}
-
-//
-// FAVORIT DIREKT IN DIE LISTE ÜBERNEHMEN
-//
-export function addFavoriteToInput(fav) {
-    if (!fav || !fav.text) return;
-
-    // ⭐ Kategorie setzen, damit das Item farbig wird
-    state.activeCategory = fav.category;
-
-    // ⭐ Jetzt Item mit richtiger Kategorie hinzufügen
-    addItem(fav.text);
 }
