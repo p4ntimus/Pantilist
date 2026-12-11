@@ -288,6 +288,9 @@ body.shopping-ui [hidden]{display:none!important}
     color: var(--shop-muted);
     margin-block: 0 12px;
 }
+.shopping-ui #addItemPanel .category-tabs {
+    margin-block-start: 8px;
+}
 .shopping-ui #addItemPanel .add-btn {
     width: 100%;
     margin-block-start: 10px;

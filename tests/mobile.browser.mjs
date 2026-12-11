@@ -221,7 +221,12 @@ try {
     await test("mobile: quantity parsing, grouped items and local history suggestions",async()=>fresh(async (page,context)=>{
         assert.equal(await page.locator("#addItemPanel").isVisible(),false);
         await openComposer(page);
-        assert.equal(await page.locator("#itemInput").evaluate(el=>el === document.activeElement),true);
+        const input = page.locator("#itemInput");
+        assert.equal(await input.evaluate(el=>el === document.activeElement),true);
+        const inputBox = await input.boundingBox();
+        const categoryBox = await page.locator('#categoryTabs button[aria-pressed="true"]').boundingBox();
+        assert.ok(categoryBox.y - inputBox.y - inputBox.height >= 8,
+            "The input focus ring needs clearance above the category buttons");
         await page.locator("#categoryTabs button").filter({hasText:"Essen"}).click();
         await page.locator("#itemInput").fill("500 g Gouda");
         await page.locator("#itemInput").press("Enter");
