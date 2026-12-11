@@ -54,10 +54,15 @@ async function dialogClick(page,selector,answer) {
     await modal.waitFor({state:"hidden"});
     return message;
 }
+async function openComposer(page) {
+    if (!await page.locator("#addItemPanel").isVisible()) await page.locator("#openAddItem").click();
+}
 async function add(page,text) {
+    await openComposer(page);
     await page.locator("#itemInput").fill(text);
     await page.locator(".add-btn").click();
     assert.equal(await page.locator("#itemInput").inputValue(),"");
+    await page.locator("#closeAddItem").click();
 }
 async function controlled(page) {
     await page.evaluate(()=>navigator.serviceWorker.ready);
@@ -121,8 +126,10 @@ try {
         assert.equal(list.favorites.allgemein[0].category,"allgemein");
         await page.locator(".close-btn").click();
         assert.equal(await page.locator("#favoritesMain").count(), 0);
+        await openComposer(page);
         await page.locator("#itemInput").fill("Wass");
         await page.locator("#articleSuggestions button").filter({hasText:"Wasser"}).click();
+        await page.locator("#closeAddItem").click();
         const row = page.locator("#list li[data-index]").filter({hasText:"Wasser"}).first();
         assert.equal(await row.evaluate(el => getComputedStyle(el).borderInlineStartWidth), "5px");
         assert.ok((await active(page)).items.some(i=>i.text==="Wasser"));
@@ -212,9 +219,16 @@ try {
         }
     }));
     await test("mobile: quantity parsing, grouped items and local history suggestions",async()=>fresh(async (page,context)=>{
+        assert.equal(await page.locator("#addItemPanel").isVisible(),false);
+        await openComposer(page);
+        assert.equal(await page.locator("#itemInput").evaluate(el=>el === document.activeElement),true);
         await page.locator("#categoryTabs button").filter({hasText:"Essen"}).click();
-        await add(page,"500 g Gouda");
+        await page.locator("#itemInput").fill("500 g Gouda");
+        await page.locator("#itemInput").press("Enter");
+        assert.equal(await page.locator("#addItemPanel").isVisible(),true);
         await add(page,"2 x Brot");
+        assert.equal(await page.locator("#openAddItem").evaluate(el=>el === document.activeElement),true);
+        await openComposer(page);
         await page.locator("#categoryTabs button").filter({hasText:"Trinken"}).click();
         await add(page,"1,5 l Milch");
         assert.deepEqual((await active(page)).items.map(i=>[i.text,i.count,i.unit]),[["Brot",2,"Stück"],["Gouda",500,"g"],["Milch",1.5,"l"]]);
@@ -225,6 +239,7 @@ try {
         await controlled(page);
         await context.setOffline(true);
         await page.reload();
+        await openComposer(page);
         await page.locator("#itemInput").fill("Mil");
         const suggestion=page.locator(".article-suggestion").filter({hasText:"Milch"});
         await suggestion.waitFor();
@@ -232,6 +247,7 @@ try {
         await suggestion.click();
         assert.equal(await page.locator("#itemInput").inputValue(),"");
         assert.ok((await active(page)).items.some(i=>i.text==="Milch"&&i.count===1.5&&i.unit==="l"&&i.category==="trinken"));
+        await page.locator("#closeAddItem").click();
         await page.locator(".shopping-history summary").click();
         await page.locator(".history-item").filter({hasText:"Milch"}).waitFor();
         await dialogClick(page,"#clearHistoryBtn",true);
@@ -273,7 +289,9 @@ try {
         assert.equal(await page.locator("#shoppingUndo").isVisible(),false);
     }));
     await test("mobile: reorder categories with touch buttons and persist",async()=>fresh(async page=>{
+        await openComposer(page);
         await page.locator("#categoryTabs button").filter({hasText:"Essen"}).click();await add(page,"Brot");
+        await openComposer(page);
         await page.locator("#categoryTabs button").filter({hasText:"Trinken"}).click();await add(page,"Milch");
         await page.locator(".settings-btn").click();
         await page.locator(".cat-editor-item").filter({hasText:"Trinken"}).locator(".cat-up").tap();

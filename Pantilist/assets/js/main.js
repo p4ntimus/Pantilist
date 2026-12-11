@@ -264,8 +264,17 @@ window.addEventListener("DOMContentLoaded", () => {
 
     // --- Items ---
     const itemInput = document.getElementById("itemInput");
+    const addPanel = document.getElementById("addItemPanel");
+    const openAddItem = document.getElementById("openAddItem");
+    openAddItem.addEventListener("click", () => {
+        const list = state.lists[state.activeList];
+        document.getElementById("addItemListName").textContent = list.name;
+        addPanel.showModal();
+        itemInput.focus();
+    });
+    document.getElementById("closeAddItem").addEventListener("click", () => addPanel.close());
     itemInput.addEventListener("keydown", e => {
-        if (e.key === "Enter") addItem();
+        if (e.key === "Enter" && !e.isComposing) addItem();
     });
 
     

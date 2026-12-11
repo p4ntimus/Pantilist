@@ -216,3 +216,80 @@ body.shopping-ui [hidden]{display:none!important}
     transform: rotate(45deg);
     background: currentColor;
 }
+
+.shopping-ui main {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+}
+.shopping-ui .shopping-nav {
+    position: fixed;
+    z-index: 4;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: min(100%, 760px);
+    margin-inline: auto;
+    padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+    background: var(--shop-surface);
+    border-top: 1px solid var(--shop-border);
+}
+.shopping-ui .shopping-nav :is(a, button) {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 2px;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 52px;
+    margin: 0;
+    padding: 2px;
+    border: 0;
+    background: transparent;
+    color: var(--shop-text);
+    font: inherit;
+    font-size: .73rem;
+    text-decoration: none;
+    box-shadow: none;
+}
+.shopping-ui .shopping-nav span {
+    font-size: 1.3rem;
+    line-height: 1;
+}
+.shopping-ui .shopping-nav a[aria-current] {
+    color: var(--shop-accent);
+    font-weight: 700;
+}
+.shopping-ui #openAddItem span {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--shop-accent);
+    color: #fff;
+    font-size: 1.65rem;
+}
+.shopping-ui #addItemPanel {
+    box-sizing: border-box;
+    width: min(100%, 540px);
+    max-height: 85dvh;
+    margin: auto auto 0;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    border-radius: 18px 18px 0 0;
+}
+.shopping-ui #addItemTitle {
+    margin: 0;
+    font-size: 1.15rem;
+}
+.shopping-ui #addItemListName {
+    color: var(--shop-muted);
+    margin-block: 0 12px;
+}
+.shopping-ui #addItemPanel .add-btn {
+    width: 100%;
+    margin-block-start: 10px;
+    padding-inline: 10px;
+    background: var(--shop-accent);
+    color: #fff;
+}

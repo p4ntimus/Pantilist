@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Pantilist</title>
 
   <!-- PWA -->
@@ -31,16 +31,11 @@
 <body class="size-normal shopping-ui" data-theme="default">
 
   <header class="app-header card">
-    <div class="shopping-brand"><h1><span id="brandLogo" aria-hidden="true"></span>Pantilist</h1><div class="family-header-actions"><button id="familyOpen" type="button" aria-label="Familienbereich">Familie</button><button class="settings-btn icon-btn" aria-label="Einstellungen">⚙</button></div></div>
+    <div class="shopping-brand"><h1><span id="brandLogo" aria-hidden="true"></span>Pantilist</h1></div>
     <div class="header-left"><select id="listSelect" class="list-select" aria-label="Liste auswählen"></select><button id="addListBtn" class="add-list-btn" aria-label="Neue Liste hinzufügen">+</button></div>
   </header>
   <main>
-    <section class="input-section card" aria-label="Artikel hinzufügen">
-      <div class="input-row"><input id="itemInput" type="text" placeholder="Was brauchst du?" aria-label="Artikel eingeben" autocomplete="off"><button class="add-btn" aria-label="Artikel hinzufügen">+</button></div>
-      <div id="articleSuggestions" class="article-suggestions" aria-label="Artikelvorschläge" hidden></div>
-      <div class="category-tabs"><div id="categoryTabs" class="tabs-container" role="group" aria-label="Kategorie für neue Artikel"></div></div>
-    </section>
-    <section class="list-section card" aria-label="Einkaufsliste">
+    <section id="shoppingList" class="list-section card" aria-label="Einkaufsliste">
       <div class="shopping-list-head">
         <h2>Einkauf</h2>
         <span id="shoppingCount" role="status">0 von 0 erledigt</span>
@@ -50,14 +45,30 @@
         <input id="searchInput" type="search" placeholder="Artikel suchen…" aria-label="Liste durchsuchen">
       </details>
       <progress id="shoppingProgress" max="1" value="0" aria-label="Einkaufsfortschritt"></progress>
-      <p id="shoppingEmpty" class="shopping-empty">Noch keine Artikel. Füge oben etwas hinzu.</p>
+      <p id="shoppingEmpty" class="shopping-empty">Noch keine Artikel. Tippe auf das Plus, um einen Artikel hinzuzufügen.</p>
       <div id="shoppingUndo" class="shopping-undo" hidden><span id="shoppingUndoText" role="status"></span><button id="shoppingUndoBtn" type="button">Rückgängig</button></div>
       <ul id="list"></ul>
       <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
       <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
     </section>
-    <div class="app-build-bar"><span id="appBuild">Family 04 · Build 026</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+    <div class="app-build-bar"><span id="appBuild">Family 04 · Build 027</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
   </main>
+
+  <nav class="shopping-nav" aria-label="Hauptnavigation">
+    <a href="#shoppingList" aria-current="page"><span aria-hidden="true">☷</span>Listen</a>
+    <button id="openAddItem" type="button" aria-label="Artikeleingabe öffnen"><span aria-hidden="true">+</span>Artikel</button>
+    <button id="familyOpen" type="button" aria-label="Familienbereich"><span aria-hidden="true">♙</span>Familie</button>
+    <button class="settings-btn" type="button" aria-label="Einstellungen"><span aria-hidden="true">⚙</span>Einstellungen</button>
+  </nav>
+
+    <dialog id="addItemPanel" class="shopping-dialog input-section" aria-labelledby="addItemTitle">
+      <div class="item-action-header"><h2 id="addItemTitle">Artikel hinzufügen</h2><button id="closeAddItem" type="button" aria-label="Artikeleingabe schließen">✕</button></div>
+      <p id="addItemListName"></p>
+      <div class="input-row"><input id="itemInput" type="text" placeholder="Was brauchst du?" aria-label="Artikel eingeben" autocomplete="off" autofocus></div>
+      <div id="articleSuggestions" class="article-suggestions" aria-label="Artikelvorschläge" hidden></div>
+      <div class="category-tabs"><div id="categoryTabs" class="tabs-container" role="group" aria-label="Kategorie für neue Artikel"></div></div>
+      <button class="add-btn" aria-label="Artikel hinzufügen">Hinzufügen</button>
+    </dialog>
 
   <dialog id="itemActionPanel" class="shopping-dialog" aria-labelledby="itemActionTitle">
     <form id="itemActionForm">

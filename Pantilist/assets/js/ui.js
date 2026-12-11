@@ -107,7 +107,7 @@ function setupItemActionPanel() {
     panel.addEventListener("close",()=>{
         activeItemAction=null;
         if(itemActionTrigger?.isConnected)itemActionTrigger.focus({preventScroll:true});
-        else document.getElementById("itemInput")?.focus({preventScroll:true});
+        else document.getElementById("openAddItem")?.focus({preventScroll:true});
         itemActionTrigger=null;
     });
     form.onsubmit=event=>{
@@ -311,7 +311,7 @@ export function applyShoppingFilter() {
     }
     if (els.shoppingEmpty) {
         els.shoppingEmpty.hidden = visible > 0;
-        els.shoppingEmpty.textContent = rows.length ? "Keine passenden Artikel gefunden." : "Noch keine Artikel. Füge oben etwas hinzu.";
+        els.shoppingEmpty.textContent = rows.length ? "Keine passenden Artikel gefunden." : "Noch keine Artikel. Tippe auf das Plus, um einen Artikel hinzuzufügen.";
     }
 }
 
