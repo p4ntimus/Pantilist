@@ -226,7 +226,18 @@ try {
             assert.equal(await page.locator("body").getAttribute("data-theme"),theme);
             assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"horizontal overflow in "+theme);
             const left=await page.locator("#listSelect").boundingBox(), right=await page.locator("#addListBtn").boundingBox();
-            assert.ok(left.x+left.width<=right.x+1,"header overlap");
+            assert.ok(left.x+left.width<=right.x+1,"list selector overlaps the add button");
+            const search = page.locator(".search-section summary");
+            await search.click();
+            const logo = await page.locator(".shopping-brand h1").boundingBox();
+            const searchButton = await search.boundingBox();
+            const searchField = await page.locator("#searchInput").boundingBox();
+            const listSelector = await page.locator("#listSelect").boundingBox();
+            assert.ok(logo.x + logo.width <= searchButton.x, "logo overlaps the search button");
+            assert.ok(searchButton.y + searchButton.height <= searchField.y, "search button overlaps the search field");
+            assert.ok(searchField.y + searchField.height <= listSelector.y, "search field overlaps the list selector");
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"open search overflows the header");
+            await search.click();
         }
     }));
     await test("mobile: quantity parsing, grouped items and local history suggestions",async()=>fresh(async (page,context)=>{

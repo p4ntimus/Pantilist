@@ -183,6 +183,7 @@ body.shopping-ui [hidden]{display:none!important}
 
 
 .shopping-ui .app-header.card {
+    position: relative;
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
     padding: 8px 16px 0;
@@ -190,20 +191,23 @@ body.shopping-ui [hidden]{display:none!important}
     border-radius: 0;
 }
 .shopping-ui .shopping-brand {
-    flex-wrap: wrap;
-    row-gap: 0;
+    min-width: 0;
+    min-height: 44px;
+    padding-inline-end: 48px;
 }
 .shopping-ui .shopping-brand h1 {
     font-size: clamp(1.25rem, 5vw, 1.65rem);
     font-weight: 800;
 }
-.shopping-ui .search-section {
-    margin: 0 0 0 auto;
-}
-.shopping-ui .search-section[open] {
-    display: contents;
+.shopping-ui .app-header .search-section {
+    position: static;
+    min-width: 0;
+    margin: 0;
 }
 .shopping-ui .search-section summary {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-end: 16px;
     display: grid;
     place-items: center;
     width: 44px;
@@ -225,8 +229,11 @@ body.shopping-ui [hidden]{display:none!important}
     box-sizing: border-box;
 }
 .shopping-ui .list-select {
+    box-sizing: border-box;
     border: 0;
+    padding-block: 0;
     padding-inline-start: 0;
+    text-overflow: ellipsis;
     font-size: clamp(1.15rem, 5vw, 1.6rem);
     font-weight: 800;
 }
