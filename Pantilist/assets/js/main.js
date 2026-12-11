@@ -264,6 +264,9 @@ window.addEventListener("DOMContentLoaded", () => {
 
     // --- Items ---
     const itemInput = document.getElementById("itemInput");
+    document.getElementById("openShoppingList").addEventListener("click", () => {
+        document.getElementById("shoppingList").scrollIntoView({block: "start"});
+    });
     const addPanel = document.getElementById("addItemPanel");
     const openAddItem = document.getElementById("openAddItem");
     openAddItem.addEventListener("click", () => {

@@ -233,7 +233,7 @@ body.shopping-ui [hidden]{display:none!important}
     background: var(--shop-surface);
     border-top: 1px solid var(--shop-border);
 }
-.shopping-ui .shopping-nav :is(a, button) {
+.shopping-ui .shopping-nav button {
     display: grid;
     place-content: center;
     justify-items: center;
@@ -256,7 +256,7 @@ body.shopping-ui [hidden]{display:none!important}
     font-size: 1.3rem;
     line-height: 1;
 }
-.shopping-ui .shopping-nav a[aria-current] {
+.shopping-ui .shopping-nav button[aria-current] {
     color: var(--shop-accent);
     font-weight: 700;
 }
