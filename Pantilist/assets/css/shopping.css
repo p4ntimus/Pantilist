@@ -169,3 +169,50 @@ body.shopping-ui [hidden]{display:none!important}
     .shopping-ui .shopping-brand h1 { font-size: 1.12rem; gap: 4px; }
     .shopping-ui .shopping-brand { gap: 4px; }
 }
+
+.shopping-ui .list-section {
+    position: relative;
+}
+.shopping-ui .shopping-list-head {
+    min-height: 44px;
+    align-items: center;
+    padding-inline-end: 48px;
+}
+.shopping-ui .search-section {
+    margin: 0;
+}
+.shopping-ui .search-section summary {
+    position: absolute;
+    inset-block-start: 10px;
+    inset-inline-end: 12px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 8px;
+    list-style: none;
+    color: var(--shop-text);
+}
+.shopping-ui .search-section summary::-webkit-details-marker {
+    display: none;
+}
+.shopping-ui .search-section[open] summary {
+    background: var(--shop-soft);
+}
+.shopping-search-icon {
+    position: relative;
+    width: 15px;
+    height: 15px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+}
+.shopping-search-icon::after {
+    content: "";
+    position: absolute;
+    width: 7px;
+    height: 2px;
+    inset: 11px auto auto 10px;
+    transform: rotate(45deg);
+    background: currentColor;
+}

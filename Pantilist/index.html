@@ -38,19 +38,25 @@
     <section class="input-section card" aria-label="Artikel hinzufügen">
       <div class="input-row"><input id="itemInput" type="text" placeholder="Was brauchst du?" aria-label="Artikel eingeben" autocomplete="off"><button class="add-btn" aria-label="Artikel hinzufügen">+</button></div>
       <div id="articleSuggestions" class="article-suggestions" aria-label="Artikelvorschläge" hidden></div>
-      <div class="category-tabs"><span class="shopping-label">Kategorie für neue Artikel</span><div id="categoryTabs" class="tabs-container"></div></div>
+      <div class="category-tabs"><div id="categoryTabs" class="tabs-container" role="group" aria-label="Kategorie für neue Artikel"></div></div>
     </section>
     <section class="list-section card" aria-label="Einkaufsliste">
-      <div class="shopping-list-head"><h2>Einkauf</h2><span id="shoppingCount" role="status">0 von 0 erledigt</span></div>
+      <div class="shopping-list-head">
+        <h2>Einkauf</h2>
+        <span id="shoppingCount" role="status">0 von 0 erledigt</span>
+      </div>
+      <details class="search-section">
+        <summary aria-label="Liste durchsuchen"><span class="shopping-search-icon" aria-hidden="true"></span></summary>
+        <input id="searchInput" type="search" placeholder="Artikel suchen…" aria-label="Liste durchsuchen">
+      </details>
       <progress id="shoppingProgress" max="1" value="0" aria-label="Einkaufsfortschritt"></progress>
-      <details class="search-section"><summary>Liste durchsuchen</summary><input id="searchInput" type="search" placeholder="Artikel suchen…" aria-label="Liste durchsuchen"></details>
       <p id="shoppingEmpty" class="shopping-empty">Noch keine Artikel. Füge oben etwas hinzu.</p>
       <div id="shoppingUndo" class="shopping-undo" hidden><span id="shoppingUndoText" role="status"></span><button id="shoppingUndoBtn" type="button">Rückgängig</button></div>
       <ul id="list"></ul>
       <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
       <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
     </section>
-    <div class="app-build-bar"><span id="appBuild">Family 04 · Build 025</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+    <div class="app-build-bar"><span id="appBuild">Family 04 · Build 026</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
   </main>
 
   <dialog id="itemActionPanel" class="shopping-dialog" aria-labelledby="itemActionTitle">
