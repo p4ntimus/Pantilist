@@ -154,22 +154,41 @@ window.addEventListener("DOMContentLoaded", () => {
     const listSelect = document.getElementById("listSelect");
     const addListBtn = document.getElementById("addListBtn");
 
-    if (listSelect) {
-        listSelect.onchange = e => {
-            const id = e.target.value;
-
-            if (!state.lists[id]) return;
-
-            const previousList=state.activeList,previousCategory=state.activeCategory;
-            state.activeList = id;
-
-            const list = state.lists[id];
-            state.activeCategory = list.categories[0];
-
-            try{saveLists();}catch{state.activeList=previousList;state.activeCategory=previousCategory;listSelect.value=previousList;return;}
-            renderUI();
-        };
-    }
+    const listPicker = document.getElementById("listPicker");
+    const listOptions = document.getElementById("listPickerOptions");
+    document.getElementById("closeListPicker").onclick = () => listPicker.close();
+    listSelect.onclick = () => {
+        listOptions.replaceChildren();
+        for (const [id, list] of Object.entries(state.lists)) {
+            const option = document.createElement("button");
+            option.type = "button";
+            option.textContent = list.name;
+            if (id === state.activeList) {
+                option.setAttribute("aria-current", "true");
+                option.autofocus = true;
+            }
+            option.onclick = () => {
+                if (id !== state.activeList) {
+                    const previousList = state.activeList;
+                    const previousCategory = state.activeCategory;
+                    state.activeList = id;
+                    state.activeCategory = list.categories[0];
+                    try {
+                        saveLists();
+                    } catch {
+                        state.activeList = previousList;
+                        state.activeCategory = previousCategory;
+                        notify("Die Listenauswahl konnte nicht gespeichert werden.");
+                        return;
+                    }
+                    renderUI();
+                }
+                listPicker.close();
+            };
+            listOptions.append(option);
+        }
+        listPicker.showModal();
+    };
 
     if (addListBtn) {
         addListBtn.onclick = async () => {

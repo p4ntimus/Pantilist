@@ -77,7 +77,7 @@ function cacheEls() {
     els.favoritesEditor = document.getElementById("favoritesEditor");
     els.categoryEditor = document.getElementById("categoryEditor");
     els.settingsPanel = document.getElementById("settingsPanel");
-    els.listSelect = document.getElementById("listSelect");
+    els.listSelect = document.getElementById("activeListName");
     const undo=document.getElementById("shoppingUndoBtn");
     if(undo)undo.onclick=undoDeletion;
     els.itemActionPanel = document.getElementById("itemActionPanel");
@@ -163,13 +163,7 @@ export function renderUI() {
 export function renderListSelector() {
     if (!els.listSelect) return;
 
-    els.listSelect.innerHTML = Object.entries(state.lists)
-        .map(([id, list]) => `
-            <option value="${escapeHTML(id)}" ${id === state.activeList ? "selected" : ""}>
-                ${escapeHTML(list.name)}
-            </option>
-        `)
-        .join("");
+    els.listSelect.textContent = state.lists[state.activeList]?.name || "";
 }
 
 //

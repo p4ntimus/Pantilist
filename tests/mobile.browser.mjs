@@ -39,7 +39,7 @@ async function fresh(fn) {
     page.setDefaultTimeout(10000);
     try {
         await page.goto(url);
-        await page.locator("#listSelect option").first().waitFor({state:"attached"});
+        await page.locator("#activeListName").waitFor();
         await fn(page,context);
         assert.deepEqual(errors,[]);
     } finally {await context.close();}
@@ -78,7 +78,13 @@ try {
         await page.waitForFunction(()=>document.querySelector("#appDialog").open&&document.querySelector("#appDialogMessage").textContent.includes("existiert bereits"));
         await page.locator("#appDialogYes").click();
         await page.locator("#appDialog").waitFor({state:"hidden"});
-        assert.equal(await page.locator("#listSelect option").count(),1);
+        await page.locator("#listSelect").tap();
+        const picker = page.locator("#listPicker");
+        assert.equal(await picker.isVisible(),true);
+        assert.equal(await picker.locator("#listPickerOptions button").count(),1);
+        assert.equal(await picker.locator("[aria-current=true]").innerText(),"Standardliste");
+        await page.locator("#closeListPicker").click();
+        assert.equal(await picker.isVisible(),false);
         await dialogClick(page,"#addListBtn","Testliste");
         await add(page,"Kakao");
         const original=(await stored(page)).activeList;
@@ -97,7 +103,9 @@ try {
         assert.equal(Object.keys((await stored(page)).lists).length,2);
         // Remove the initial standard list; keep the renamed list and its item.
         await page.locator(".close-btn").click();
-        await page.locator("#listSelect").selectOption("default");
+        await page.locator("#listSelect").click();
+        await page.getByRole("dialog",{name:"Liste auswählen"}).getByRole("button",{name:"Standardliste",exact:true}).click();
+        assert.equal(await page.locator("#activeListName").innerText(),"Standardliste");
         await page.locator(".settings-btn").click();
         await dialogClick(page,"#deleteListBtn",true);
         assert.equal((await active(page)).items[0].text,"Kakao");
@@ -344,7 +352,9 @@ try {
     await test("mobile: move edited item to another list",async()=>fresh(async page=>{
         await add(page,"Brot");
         await dialogClick(page,"#addListBtn","Zweite");
-        await page.locator("#listSelect").selectOption("default");
+        await page.locator("#listSelect").click();
+        await page.getByRole("dialog",{name:"Liste auswählen"}).getByRole("button",{name:"Standardliste",exact:true}).click();
+        assert.equal(await page.locator("#activeListName").innerText(),"Standardliste");
         await page.locator(".item-action-btn").click();
         await page.locator("#itemActionList").selectOption("zweite");
         await page.locator("#itemActionSave").click();
@@ -395,7 +405,7 @@ try {
     await test("mobile: other tab changes lock stale window and reload preserves new items",async()=>fresh(async(page,context)=>{
         await add(page,"Brot");
         const other=await context.newPage();await other.goto(url);
-        await other.locator("#listSelect option").first().waitFor({state:"attached"});
+        await other.locator("#activeListName").waitFor();
         await add(other,"Milch");
         await page.locator("#recoveryPanel").waitFor({state:"visible"});
         assert.match(await page.locator("#recoveryTitle").innerText(),/anderem Fenster/);
@@ -487,7 +497,7 @@ try {
             await r.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify(data)});
         });
         try{
-            await page.goto(url);await page.locator("#listSelect option").first().waitFor({state:"attached"});
+            await page.goto(url);await page.locator("#activeListName").waitFor();
             await add(page,"Privates Brot");const before=await stored(page);
             await page.locator("#familyOpen").click();
             await page.locator("#familyEmail").fill("test@example.com");await page.locator("#familyEmailForm button").click();
@@ -670,7 +680,7 @@ try {
             await page.waitForFunction(()=>document.querySelector("#updateAppBtn").textContent==="Update installieren",{},{timeout:20000});
             const other = await page.context().newPage();
             await other.goto(url);
-            await other.locator("#listSelect option").first().waitFor({state:"attached"});
+            await other.locator("#activeListName").waitFor();
             await dialogClick(page,"#updateAppBtn",true);
             await page.waitForFunction(()=>document.querySelector("#updateStatus").textContent.includes("anderen Pantilist-Tabs"));
             assert.equal(await page.locator("#appBuild").innerText(),buildLabel);
