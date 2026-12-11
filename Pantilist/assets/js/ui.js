@@ -1,6 +1,6 @@
 import { state } from "./state.js";
 import { saveLists } from "./storage.js";
-import { askConfirm } from "./dialogs.js";
+import { askConfirm, notify } from "./dialogs.js";
 import { addItem, deleteArticle, updateArticle, getPendingUndo, undoDeletion } from "./list.js";
 import { suggestions, normalizeHistory, parseArticle } from "./history.js";
 import { saveNewCategory, deleteCategory } from "./categories.js";
@@ -244,13 +244,19 @@ export function renderList() {
         previousGroup = group;
         const color = safeColor(list.categoryMeta?.[item.category]?.color);
         const unit = item.unit || "Stück";
-        const quantity = item.count > 1 || unit !== "Stück" ? item.count + " " + unit : "";
+        const quantity = item.count + " " + unit;
+        const articleName = escapeHTML(item.text);
         return `${heading}<li class="${item.done ? "done" : ""}" data-index="${index}" style="--category-color:${color}">
             <div class="item-row"><button class="item-check" type="button" role="checkbox" aria-checked="${item.done === true}" aria-label="${escapeHTML(item.text)}">
                 <span class="check-mark" aria-hidden="true">${item.done ? "✓" : ""}</span>
                 <span class="item-main"><span class="item-text">${escapeHTML(item.text)}</span>${item.done ? `<span class="item-category">${escapeHTML(capitalize(item.category))}</span>` : ""}</span>
-                ${quantity ? `<span class="item-quantity">${escapeHTML(quantity)}</span>` : ""}
-            </button><button class="item-action-btn" type="button" aria-label="Artikelaktionen öffnen" data-index="${index}">⋯</button></div>
+            </button>
+            <button type="button" class="item-quantity" aria-label="Menge ändern für ${articleName}, ${escapeHTML(quantity)}" aria-expanded="false" aria-controls="itemQuantity-${index}">${escapeHTML(quantity)}</button>
+            <button class="item-action-btn" type="button" aria-label="Artikelaktionen öffnen" data-index="${index}">⋯</button></div>
+            <div id="itemQuantity-${index}" class="item-quantity-controls" hidden>
+                <button type="button" class="quantity-minus" aria-label="Menge verringern für ${articleName}">−</button>
+                <button type="button" class="quantity-plus" aria-label="Menge erhöhen für ${articleName}">+</button>
+            </div>
         </li>`;
     }).join("");
     const doneToggle = listEl.querySelector("#shoppingDoneToggle");
@@ -270,9 +276,47 @@ export function renderList() {
             focusTarget?.focus({preventScroll:true});
         };
         li.querySelector(".item-action-btn").onclick = () => openItemActionPanel(item,index);
+        bindQuantityControls(li, item);
     });
     applyShoppingFilter();
     renderHistory();
+}
+
+function bindQuantityControls(row, item) {
+    const toggle = row.querySelector(".item-quantity");
+    const controls = row.querySelector(".item-quantity-controls");
+    const minus = controls.querySelector(".quantity-minus");
+    const plus = controls.querySelector(".quantity-plus");
+    minus.disabled = item.count <= 1;
+
+    toggle.onclick = () => {
+        controls.hidden = !controls.hidden;
+        toggle.setAttribute("aria-expanded", String(!controls.hidden));
+    };
+
+    function changeQuantity(step) {
+        const previous = item.count;
+        const count = Number((previous + step).toPrecision(15));
+        if (!Number.isFinite(count) || count <= 0 || count === previous) return;
+
+        item.count = count;
+        try {
+            saveLists();
+        } catch {
+            item.count = previous;
+            notify("Die Menge konnte nicht gespeichert werden.");
+            return;
+        }
+        toggle.textContent = count + " " + (item.unit || "Stück");
+        toggle.setAttribute("aria-label", "Menge ändern für " + item.text + ", " + toggle.textContent);
+        minus.disabled = count <= 1;
+        if (minus.disabled && step < 0) plus.focus({preventScroll:true});
+        applyShoppingFilter();
+        renderSuggestions();
+    }
+
+    minus.onclick = () => changeQuantity(-1);
+    plus.onclick = () => changeQuantity(1);
 }
 
 export function renderSuggestions() {

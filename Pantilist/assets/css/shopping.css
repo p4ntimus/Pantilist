@@ -326,3 +326,36 @@ body.shopping-ui [hidden]{display:none!important}
 .shopping-ui #shoppingDoneToggle[aria-expanded="true"]::after {
     transform: rotate(225deg);
 }
+
+.shopping-ui #list li[data-index] {
+    flex-direction: column;
+}
+.shopping-ui #list .item-quantity {
+    align-self: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px 6px;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--shop-text);
+    box-shadow: none;
+    text-align: center;
+}
+.shopping-ui #list .item-quantity[aria-expanded="true"] {
+    background: var(--shop-soft);
+}
+.shopping-ui .item-quantity-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    padding-block: 4px;
+}
+.shopping-ui .item-quantity-controls button {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 8px;
+    background: var(--shop-soft);
+    color: var(--shop-text);
+    font-size: 1.2rem;
+    box-shadow: none;
+}

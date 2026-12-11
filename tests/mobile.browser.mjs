@@ -268,6 +268,18 @@ try {
     }));
     await test("mobile: edit name, amount, unit, category and cancel changes",async()=>fresh(async page=>{
         await add(page,"Brot");
+        const quantity = page.locator(".item-quantity");
+        await quantity.click();
+        const minus = page.locator(".quantity-minus");
+        const plus = page.locator(".quantity-plus");
+        assert.equal(await minus.isDisabled(),true);
+        await plus.click();
+        await plus.click();
+        await minus.click();
+        assert.equal(await quantity.innerText(),"2 Stück");
+        assert.equal((await active(page)).items[0].done,false);
+        await page.reload();
+        assert.equal(await quantity.innerText(),"2 Stück");
         await page.locator(".item-action-btn").click();
         await page.locator("#itemActionName").fill("Roggenbrot");
         await page.locator("#itemActionCount").fill("1.5");
