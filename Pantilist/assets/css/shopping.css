@@ -530,7 +530,12 @@ body.shopping-ui [hidden]{display:none!important}
     font-weight: 700;
 }
 .shopping-ui #listPickerOptions [aria-current]::after {
-    content: "✓";
+    content: "";
     float: inline-end;
-    margin-inline-start: 8px;
+    width: 7px;
+    height: 12px;
+    margin: 2px 3px 0 8px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
 }
