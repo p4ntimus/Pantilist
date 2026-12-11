@@ -183,13 +183,19 @@ try {
         assert.ok(box.height>=44);
         await item.click();
         assert.equal(await page.locator("#shoppingCount").innerText(),"1 von 2 erledigt");
-        assert.equal(await page.locator("#list li").last().getAttribute("class"),"done");
+        const done = page.locator("#shoppingDoneToggle");
+        assert.equal(await done.innerText(),"Erledigt (1)");
+        assert.equal(await done.getAttribute("aria-expanded"),"false");
+        assert.equal(await item.isVisible(),false);
         await page.locator(".search-section summary").click();
+        await page.locator("#searchInput").fill("Brot");
+        assert.equal(await item.isVisible(),true);
         await page.locator("#searchInput").fill("Milch");
         assert.equal(await page.locator("#list li[data-index]:visible").count(),1);
         await add(page,"Apfel");
         assert.equal(await page.locator("#list li[data-index]:visible").count(),1);
         await page.locator("#searchInput").fill("");
+        await page.locator('#shoppingDoneToggle[aria-expanded="false"]').click();
         await page.locator(".clear-done").click();
         assert.equal(await page.locator("#shoppingCount").innerText(),"0 von 2 erledigt");
         assert.equal(await page.locator(".ad-inline").count(),0);
@@ -239,6 +245,7 @@ try {
         assert.deepEqual((await active(page)).items.map(i=>[i.text,i.count,i.unit]),[["Brot",2,"Stück"],["Gouda",500,"g"],["Milch",1.5,"l"]]);
         assert.deepEqual(await page.locator(".shopping-group").allTextContents(),["Essen","Trinken"]);
         await page.locator(".item-check").filter({hasText:"Milch"}).click();
+        await page.locator('#shoppingDoneToggle[aria-expanded="false"]').click();
         await page.locator(".clear-done").click();
         assert.equal((await active(page)).history[0].text,"Milch");
         await controlled(page);
@@ -286,6 +293,7 @@ try {
         assert.equal((await active(page)).items.length,3);
         assert.ok((await active(page)).items.some(i=>i.text==="Apfel"));
         await page.locator(".item-check").filter({hasText:"Brot"}).click();
+        await page.locator('#shoppingDoneToggle[aria-expanded="false"]').click();
         await page.locator(".clear-done").click();
         assert.equal((await active(page)).history[0].text,"Brot");
         await page.locator("#shoppingUndoBtn").click();
@@ -321,6 +329,7 @@ try {
     await test("mobile: export backup, import copies and reject invalid files offline",async()=>fresh(async(page,context)=>{
         await add(page,"2 x Brot");
         await page.locator(".item-check").click();
+        await page.locator('#shoppingDoneToggle[aria-expanded="false"]').click();
         await page.locator(".clear-done").click();
         await add(page,"1,5 l Milch");
         await controlled(page);await context.setOffline(true);

@@ -47,6 +47,8 @@ export function safeColor(value) {
     return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : "#ffd966";
 }
 
+let doneSectionList;
+let doneSectionOpen = false;
 let activeItemAction = null;
 let itemActionTrigger = null;
 
@@ -220,18 +222,25 @@ export function renderList() {
     const items = list.items || [];
     const undo=getPendingUndo(list),undoBar=document.getElementById("shoppingUndo");
     if(undoBar){undoBar.hidden=!undo;document.getElementById("shoppingUndoText").textContent=undo ? (undo.removed.length===1?"Artikel gelöscht":undo.removed.length+" Artikel entfernt") : "";}
+    if (doneSectionList !== state.activeList) {
+        doneSectionList = state.activeList;
+        doneSectionOpen = false;
+    }
     const doneCount = items.filter(item => item.done).length;
     if (els.shoppingCount) els.shoppingCount.textContent = doneCount + " von " + items.length + " erledigt";
     if (els.shoppingProgress) { els.shoppingProgress.max = Math.max(1,items.length); els.shoppingProgress.value = doneCount; }
-    const clearButton = document.querySelector(".clear-done");
-    if (clearButton) clearButton.hidden = doneCount === 0;
     const ordered = items.map((item,index)=>({item,index})).sort((a,b)=>
         Number(a.item.done)-Number(b.item.done) || list.categories.indexOf(a.item.category)-list.categories.indexOf(b.item.category) ||
         a.item.text.localeCompare(b.item.text,"de",{sensitivity:"base"}));
     let previousGroup = null;
     listEl.innerHTML = ordered.map(({item,index}) => {
         const group = item.done ? "done" : "category:" + item.category;
-        const heading = group !== previousGroup ? `<li class="shopping-group" role="presentation">${escapeHTML(item.done ? "Erledigt" : capitalize(item.category))}</li>` : "";
+        let heading = "";
+        if (group !== previousGroup) {
+            heading = item.done
+                ? `<li class="shopping-group shopping-done-group"><button id="shoppingDoneToggle" type="button" aria-expanded="false">Erledigt (${doneCount})</button></li>`
+                : `<li class="shopping-group" role="presentation">${escapeHTML(capitalize(item.category))}</li>`;
+        }
         previousGroup = group;
         const color = safeColor(list.categoryMeta?.[item.category]?.color);
         const unit = item.unit || "Stück";
@@ -244,6 +253,11 @@ export function renderList() {
             </button><button class="item-action-btn" type="button" aria-label="Artikelaktionen öffnen" data-index="${index}">⋯</button></div>
         </li>`;
     }).join("");
+    const doneToggle = listEl.querySelector("#shoppingDoneToggle");
+    if (doneToggle) doneToggle.onclick = () => {
+        doneSectionOpen = !doneSectionOpen;
+        applyShoppingFilter();
+    };
     listEl.querySelectorAll("li[data-index]").forEach(li => {
         const index = Number(li.dataset.index);
         const item = items[index];
@@ -251,7 +265,9 @@ export function renderList() {
             item.done = !item.done;
             try{saveLists();}catch{item.done=!item.done;return;}
             renderList();
-            listEl.querySelector('li[data-index="' + index + '"] .item-check')?.focus({preventScroll:true});
+            const row = listEl.querySelector('li[data-index="' + index + '"]');
+            const focusTarget = row?.hidden ? listEl.querySelector("#shoppingDoneToggle") : row?.querySelector(".item-check");
+            focusTarget?.focus({preventScroll:true});
         };
         li.querySelector(".item-action-btn").onclick = () => openItemActionPanel(item,index);
     });
@@ -299,18 +315,36 @@ export function applyShoppingFilter() {
     if (!els.list) return;
     const query = (els.searchInput?.value || "").trim().toLocaleLowerCase("de-DE");
     const rows = [...els.list.querySelectorAll("li[data-index]")];
-    let visible = 0;
+    const showDone = doneSectionOpen || Boolean(query);
+    let matching = 0;
+    let matchingDone = 0;
     for (const row of rows) {
-        row.hidden = !row.textContent.toLocaleLowerCase("de-DE").includes(query);
-        if (!row.hidden) visible++;
+        const matches = row.textContent.toLocaleLowerCase("de-DE").includes(query);
+        const done = row.classList.contains("done");
+        row.hidden = !matches || (done && !showDone);
+        if (matches) matching++;
+        if (matches && done) matchingDone++;
     }
-    for(const heading of els.list.querySelectorAll(".shopping-group")){
-        let next=heading.nextElementSibling, any=false;
-        while(next && !next.classList.contains("shopping-group")){if(!next.hidden)any=true;next=next.nextElementSibling;}
-        heading.hidden=!any;
+    for (const heading of els.list.querySelectorAll(".shopping-group")) {
+        const toggle = heading.querySelector("#shoppingDoneToggle");
+        if (toggle) {
+            heading.hidden = matchingDone === 0;
+            toggle.setAttribute("aria-expanded", String(showDone));
+            toggle.disabled = Boolean(query);
+            continue;
+        }
+        let next = heading.nextElementSibling;
+        let any = false;
+        while (next && !next.classList.contains("shopping-group")) {
+            if (!next.hidden) any = true;
+            next = next.nextElementSibling;
+        }
+        heading.hidden = !any;
     }
+    const clearButton = document.querySelector(".clear-done");
+    if (clearButton) clearButton.hidden = !doneSectionOpen || Boolean(query) || matchingDone === 0;
     if (els.shoppingEmpty) {
-        els.shoppingEmpty.hidden = visible > 0;
+        els.shoppingEmpty.hidden = matching > 0;
         els.shoppingEmpty.textContent = rows.length ? "Keine passenden Artikel gefunden." : "Noch keine Artikel. Tippe auf das Plus, um einen Artikel hinzuzufügen.";
     }
 }

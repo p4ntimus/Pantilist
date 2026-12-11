@@ -298,3 +298,31 @@ body.shopping-ui [hidden]{display:none!important}
     background: var(--shop-accent);
     color: #fff;
 }
+
+.shopping-ui #list .shopping-done-group {
+    padding: 8px 0 0;
+}
+.shopping-ui #shoppingDoneToggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background: var(--shop-soft);
+    color: var(--shop-text);
+    font-weight: 700;
+    text-align: start;
+}
+.shopping-ui #shoppingDoneToggle::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+.shopping-ui #shoppingDoneToggle[aria-expanded="true"]::after {
+    transform: rotate(225deg);
+}
