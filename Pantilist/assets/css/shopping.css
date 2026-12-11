@@ -181,27 +181,35 @@ body.shopping-ui [hidden]{display:none!important}
     .shopping-ui .shopping-brand { gap: 4px; }
 }
 
-.shopping-ui .list-section {
-    position: relative;
+
+.shopping-ui .app-header.card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 8px 16px 0;
+    border: 0;
+    border-radius: 0;
 }
-.shopping-ui .shopping-list-head {
-    min-height: 44px;
-    align-items: center;
-    padding-inline-end: 48px;
+.shopping-ui .shopping-brand {
+    flex-wrap: wrap;
+    row-gap: 0;
+}
+.shopping-ui .shopping-brand h1 {
+    font-size: clamp(1.25rem, 5vw, 1.65rem);
+    font-weight: 800;
 }
 .shopping-ui .search-section {
-    margin: 0;
+    margin: 0 0 0 auto;
+}
+.shopping-ui .search-section[open] {
+    display: contents;
 }
 .shopping-ui .search-section summary {
-    position: absolute;
-    inset-block-start: 10px;
-    inset-inline-end: 12px;
     display: grid;
     place-items: center;
     width: 44px;
     height: 44px;
     padding: 0;
-    border-radius: 8px;
+    border-radius: 10px;
     list-style: none;
     color: var(--shop-text);
 }
@@ -210,6 +218,73 @@ body.shopping-ui [hidden]{display:none!important}
 }
 .shopping-ui .search-section[open] summary {
     background: var(--shop-soft);
+}
+.shopping-ui .search-section #searchInput {
+    width: 100%;
+    margin-block: 4px;
+    box-sizing: border-box;
+}
+.shopping-ui .list-select {
+    border: 0;
+    padding-inline-start: 0;
+    font-size: clamp(1.15rem, 5vw, 1.6rem);
+    font-weight: 800;
+}
+.shopping-ui .add-list-btn {
+    background: var(--shop-soft);
+    color: var(--shop-accent);
+}
+.shopping-ui main {
+    padding: 0 0 calc(90px + env(safe-area-inset-bottom, 0px));
+}
+.shopping-ui main .list-section.card {
+    padding: 0 16px 12px;
+    border: 0;
+    border-radius: 0 0 14px 14px;
+}
+.shopping-ui .shopping-list-head {
+    justify-content: flex-start;
+    padding-block: 2px 3px;
+}
+.shopping-ui #shoppingCount {
+    font-size: .85rem;
+    text-align: start;
+}
+.shopping-ui #shoppingProgress {
+    height: 7px;
+    margin: 4px 0 10px;
+    appearance: none;
+    border: 0;
+    border-radius: 20px;
+    background: var(--shop-border);
+    overflow: hidden;
+}
+.shopping-ui #shoppingProgress::-webkit-progress-bar {
+    background: var(--shop-border);
+}
+.shopping-ui #shoppingProgress::-webkit-progress-value {
+    background: var(--shop-accent);
+    border-radius: 20px;
+}
+.shopping-ui #shoppingProgress::-moz-progress-bar {
+    background: var(--shop-accent);
+    border-radius: 20px;
+}
+.shopping-ui #list li.shopping-group {
+    padding-block: 12px 4px;
+    font-size: .94rem;
+    color: var(--shop-text);
+}
+.shopping-ui #list .item-text {
+    font-weight: 650;
+}
+.shopping-ui #list .item-action-btn {
+    background: transparent;
+    font-size: 1.2rem;
+    color: var(--shop-text);
+}
+.shopping-ui .app-build-bar {
+    padding-inline: 16px;
 }
 .shopping-search-icon {
     position: relative;
@@ -228,9 +303,6 @@ body.shopping-ui [hidden]{display:none!important}
     background: currentColor;
 }
 
-.shopping-ui main {
-    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
-}
 .shopping-ui .shopping-nav {
     position: fixed;
     z-index: 4;
@@ -369,4 +441,29 @@ body.shopping-ui [hidden]{display:none!important}
     color: var(--shop-text);
     font-size: 1.2rem;
     box-shadow: none;
+}
+
+.shopping-ui .shopping-nav {
+    box-shadow: 0 -3px 14px #0001;
+}
+.shopping-ui .shopping-nav svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+}
+.shopping-ui #openAddItem span {
+    width: 42px;
+    height: 42px;
+    box-shadow: 0 2px 6px #0002;
+}
+.shopping-ui #addItemPanel {
+    padding-inline: 18px;
+    border-radius: 24px 24px 0 0;
+}
+.shopping-ui #addItemTitle {
+    font-size: 1.3rem;
+}
+.shopping-ui #addItemPanel .add-btn {
+    min-height: 48px;
+    font-weight: 700;
 }
