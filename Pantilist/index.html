@@ -38,7 +38,11 @@
       <summary aria-label="Liste durchsuchen"><span class="shopping-search-icon" aria-hidden="true"></span></summary>
       <input id="searchInput" type="search" placeholder="Artikel suchen…" aria-label="Liste durchsuchen">
     </details>
-    <div class="header-left"><button id="listSelect" class="list-select" type="button" aria-haspopup="dialog" aria-controls="listPicker" aria-label="Liste auswählen"><span id="activeListName"></span></button><button id="addListBtn" class="add-list-btn" aria-label="Neue Liste hinzufügen">+</button></div>
+    <div class="header-left">
+      <button id="listSelect" class="list-select" type="button" aria-expanded="false" aria-controls="listPickerOptions" aria-label="Liste auswählen"><span id="activeListName"></span></button>
+      <button id="addListBtn" class="add-list-btn" aria-label="Neue Liste hinzufügen">+</button>
+      <div id="listPickerOptions" role="group" aria-label="Verfügbare Einkaufslisten" hidden></div>
+    </div>
   </header>
   <main>
     <section id="shoppingList" class="list-section card" aria-label="Einkaufsliste">
@@ -52,7 +56,7 @@
       <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
       <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
     </section>
-    <div class="app-build-bar"><span id="appBuild">Family 04 · Build 034</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+    <div class="app-build-bar"><span id="appBuild">Family 04 · Build 035</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
   </main>
 
   <nav class="shopping-nav" aria-label="Hauptnavigation">
@@ -70,14 +74,6 @@
       <div class="category-tabs"><div id="categoryTabs" class="tabs-container" role="group" aria-label="Kategorie für neue Artikel"></div></div>
       <button class="add-btn" aria-label="Artikel hinzufügen">Hinzufügen</button>
     </dialog>
-
-  <dialog id="listPicker" class="shopping-dialog" aria-labelledby="listPickerTitle">
-    <div class="item-action-header">
-      <h2 id="listPickerTitle">Liste auswählen</h2>
-      <button id="closeListPicker" type="button" aria-label="Listenauswahl schließen">✕</button>
-    </div>
-    <div id="listPickerOptions"></div>
-  </dialog>
 
   <dialog id="itemActionPanel" class="shopping-dialog" aria-labelledby="itemActionTitle">
     <form id="itemActionForm">

@@ -79,11 +79,17 @@ try {
         await page.locator("#appDialogYes").click();
         await page.locator("#appDialog").waitFor({state:"hidden"});
         await page.locator("#listSelect").tap();
-        const picker = page.locator("#listPicker");
+        const picker = page.locator("#listPickerOptions");
         assert.equal(await picker.isVisible(),true);
-        assert.equal(await picker.locator("#listPickerOptions button").count(),1);
+        assert.equal(await picker.locator("button").count(),1);
         assert.equal(await picker.locator("[aria-current=true]").innerText(),"Standardliste");
-        await page.locator("#closeListPicker").click();
+        const selector = await page.locator("#listSelect").boundingBox();
+        const options = await picker.boundingBox();
+        const list = await page.locator("#shoppingList").boundingBox();
+        assert.ok(options.y >= selector.y + selector.height);
+        assert.ok(options.y - selector.y - selector.height <= 12);
+        assert.ok(list.y >= options.y + options.height);
+        await page.locator("#listSelect").press("Escape");
         assert.equal(await picker.isVisible(),false);
         await dialogClick(page,"#addListBtn","Testliste");
         await add(page,"Kakao");
@@ -104,7 +110,7 @@ try {
         // Remove the initial standard list; keep the renamed list and its item.
         await page.locator(".close-btn").click();
         await page.locator("#listSelect").click();
-        await page.getByRole("dialog",{name:"Liste auswählen"}).getByRole("button",{name:"Standardliste",exact:true}).click();
+        await page.locator("#listPickerOptions").getByRole("button",{name:"Standardliste",exact:true}).click();
         assert.equal(await page.locator("#activeListName").innerText(),"Standardliste");
         await page.locator(".settings-btn").click();
         await dialogClick(page,"#deleteListBtn",true);
@@ -353,7 +359,7 @@ try {
         await add(page,"Brot");
         await dialogClick(page,"#addListBtn","Zweite");
         await page.locator("#listSelect").click();
-        await page.getByRole("dialog",{name:"Liste auswählen"}).getByRole("button",{name:"Standardliste",exact:true}).click();
+        await page.locator("#listPickerOptions").getByRole("button",{name:"Standardliste",exact:true}).click();
         assert.equal(await page.locator("#activeListName").innerText(),"Standardliste");
         await page.locator(".item-action-btn").click();
         await page.locator("#itemActionList").selectOption("zweite");

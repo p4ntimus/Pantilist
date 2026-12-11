@@ -154,10 +154,25 @@ window.addEventListener("DOMContentLoaded", () => {
     const listSelect = document.getElementById("listSelect");
     const addListBtn = document.getElementById("addListBtn");
 
-    const listPicker = document.getElementById("listPicker");
     const listOptions = document.getElementById("listPickerOptions");
-    document.getElementById("closeListPicker").onclick = () => listPicker.close();
+    function closeListPicker() {
+        listOptions.hidden = true;
+        listSelect.setAttribute("aria-expanded", "false");
+        listSelect.focus({preventScroll: true});
+    }
+    function dismissListPicker(event) {
+        if (event.key === "Escape" && !listOptions.hidden) {
+            event.preventDefault();
+            closeListPicker();
+        }
+    }
+    listSelect.addEventListener("keydown", dismissListPicker);
+    listOptions.addEventListener("keydown", dismissListPicker);
     listSelect.onclick = () => {
+        if (!listOptions.hidden) {
+            closeListPicker();
+            return;
+        }
         listOptions.replaceChildren();
         for (const [id, list] of Object.entries(state.lists)) {
             const option = document.createElement("button");
@@ -165,7 +180,6 @@ window.addEventListener("DOMContentLoaded", () => {
             option.textContent = list.name;
             if (id === state.activeList) {
                 option.setAttribute("aria-current", "true");
-                option.autofocus = true;
             }
             option.onclick = () => {
                 if (id !== state.activeList) {
@@ -183,11 +197,12 @@ window.addEventListener("DOMContentLoaded", () => {
                     }
                     renderUI();
                 }
-                listPicker.close();
+                closeListPicker();
             };
             listOptions.append(option);
         }
-        listPicker.showModal();
+        listOptions.hidden = false;
+        listSelect.setAttribute("aria-expanded", "true");
     };
 
     if (addListBtn) {
