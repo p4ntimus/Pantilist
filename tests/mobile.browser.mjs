@@ -177,10 +177,15 @@ try {
         assert.equal(await page.locator("#shoppingCount").innerText(),"0 von 2 erledigt");
         assert.equal(await page.locator(".favorites-section").isVisible(),false);
         assert.equal(await page.locator(".clear-done").isVisible(),false);
-        const item=page.locator(".item-check").filter({hasText:"Brot"});
+        const item=page.getByRole("checkbox",{name:"Brot",exact:true});
         const box=await item.boundingBox();
         assert.ok(box.y+box.height<520,"first article must be visible early on mobile");
-        assert.ok(box.height>=44);
+        assert.ok(box.height>=44 && box.width===44);
+        const itemName = page.locator("#list li[data-index]").filter({hasText:"Brot"}).locator(".item-main");
+        const labelBox = await itemName.boundingBox();
+        await page.mouse.click(labelBox.x + labelBox.width - 4, labelBox.y + labelBox.height / 2);
+        await itemName.locator(".item-text").click();
+        assert.equal(await item.getAttribute("aria-checked"),"false");
         await item.click();
         assert.equal(await page.locator("#shoppingCount").innerText(),"1 von 2 erledigt");
         const done = page.locator("#shoppingDoneToggle");
@@ -244,7 +249,7 @@ try {
         await add(page,"1,5 l Milch");
         assert.deepEqual((await active(page)).items.map(i=>[i.text,i.count,i.unit]),[["Brot",2,"Stück"],["Gouda",500,"g"],["Milch",1.5,"l"]]);
         assert.deepEqual(await page.locator(".shopping-group").allTextContents(),["Essen","Trinken"]);
-        await page.locator(".item-check").filter({hasText:"Milch"}).click();
+        await page.getByRole("checkbox",{name:"Milch",exact:true}).click();
         await page.locator('#shoppingDoneToggle[aria-expanded="false"]').click();
         await page.locator(".clear-done").click();
         assert.equal((await active(page)).history[0].text,"Milch");
@@ -304,7 +309,7 @@ try {
         await page.locator("#shoppingUndoBtn").click();
         assert.equal((await active(page)).items.length,3);
         assert.ok((await active(page)).items.some(i=>i.text==="Apfel"));
-        await page.locator(".item-check").filter({hasText:"Brot"}).click();
+        await page.getByRole("checkbox",{name:"Brot",exact:true}).click();
         await page.locator('#shoppingDoneToggle[aria-expanded="false"]').click();
         await page.locator(".clear-done").click();
         assert.equal((await active(page)).history[0].text,"Brot");

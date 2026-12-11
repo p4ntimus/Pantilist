@@ -44,8 +44,19 @@ body.shopping-ui [hidden]{display:none!important}
 .shopping-ui #list li{display:flex;min-height:54px;margin:0;padding:2px 0;border-radius:0;border-bottom:1px solid var(--shop-border);background:var(--shop-surface)!important;color:var(--shop-text);box-shadow:none;text-decoration:none;opacity:1}
 .shopping-ui #list li:last-child{border-bottom:0}
 .shopping-ui .item-row{gap:4px}
-.shopping-ui .item-check{flex:1;min-width:0;min-height:48px;display:flex;justify-content:flex-start;align-items:center;gap:9px;padding:4px 2px;background:none;color:var(--shop-text);border-radius:8px;text-align:left}
-.shopping-ui .check-mark{flex:0 0 22px;width:22px;height:22px;border:2px solid var(--shop-muted);border-radius:7px;display:grid;place-items:center}
+.shopping-ui .item-check {
+    flex: 0 0 44px;
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: none;
+    color: var(--shop-text);
+    border-radius: 8px;
+}
+.shopping-ui .check-mark{flex:0 0 22px;width:22px;height:22px;border:2px solid var(--shop-muted);border-radius:50%;display:grid;place-items:center}
 .shopping-ui .done .check-mark{background:var(--shop-accent);border-color:var(--shop-accent);color:#fff}
 .shopping-ui .item-main{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
 .shopping-ui #list .item-text{font-size:1rem;line-height:1.2;color:var(--shop-text);overflow-wrap:anywhere;word-break:normal}

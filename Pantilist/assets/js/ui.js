@@ -249,8 +249,8 @@ export function renderList() {
         return `${heading}<li class="${item.done ? "done" : ""}" data-index="${index}" style="--category-color:${color}">
             <div class="item-row"><button class="item-check" type="button" role="checkbox" aria-checked="${item.done === true}" aria-label="${escapeHTML(item.text)}">
                 <span class="check-mark" aria-hidden="true">${item.done ? "✓" : ""}</span>
-                <span class="item-main"><span class="item-text">${escapeHTML(item.text)}</span>${item.done ? `<span class="item-category">${escapeHTML(capitalize(item.category))}</span>` : ""}</span>
             </button>
+            <span class="item-main"><span class="item-text">${articleName}</span>${item.done ? `<span class="item-category">${escapeHTML(capitalize(item.category))}</span>` : ""}</span>
             <button type="button" class="item-quantity" aria-label="Menge ändern für ${articleName}, ${escapeHTML(quantity)}" aria-expanded="false" aria-controls="itemQuantity-${index}">${escapeHTML(quantity)}</button>
             <button class="item-action-btn" type="button" aria-label="Artikelaktionen öffnen" data-index="${index}">⋯</button></div>
             <div id="itemQuantity-${index}" class="item-quantity-controls" hidden>
