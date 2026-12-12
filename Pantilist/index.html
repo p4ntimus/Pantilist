@@ -56,7 +56,7 @@
       <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
       <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
     </section>
-    <div class="app-build-bar"><span id="appBuild">Family 04 · Build 035</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+    <div class="app-build-bar"><span id="appBuild">Family 04 · Build 036</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
   </main>
 
   <nav class="shopping-nav" aria-label="Hauptnavigation">
@@ -192,77 +192,111 @@
     </section>
     <p id="familyStatus" role="status" aria-live="polite"></p>
   </dialog>
-  <!-- SETTINGS PANEL -->
-  <div id="settingsPanel" class="settings-panel">
-      <div class="settings-inner">
-      <h2>Einstellungen</h2>
-      <h3>Aktive Einkaufsliste</h3>
-      <p>Die gewählte Liste umbenennen oder löschen.</p>
-      <div class="list-management-actions">
-        <button id="renameListBtn" type="button">Umbenennen</button>
-        <button id="deleteListBtn" type="button">Liste löschen</button>
+  <dialog id="settingsPanel" class="settings-panel" aria-labelledby="settingsTitle">
+    <div class="settings-bar">
+      <button id="settingsBack" type="button" aria-label="Zurück zur Übersicht" hidden>←</button>
+      <h2 id="settingsTitle" tabindex="-1" autofocus>Einstellungen</h2>
+      <button type="button" class="close-btn" aria-label="Einstellungen schließen">×</button>
+    </div>
+    <div class="settings-inner">
+      <div id="settingsMenu">
+        <button type="button" aria-controls="prefsDisplay">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 2-3c-1-2 0-3 2-3h1a4 4 0 0 0 4-4c0-4-5-8-10-8ZM7 11h.5M10 7h.5M15 7h.5M18 10h.5"/></svg>
+          <span><strong>Darstellung</strong><small>Logo, Design und Schriftgröße</small></span>
+        </button>
+        <button type="button" aria-controls="prefsList">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg>
+          <span><strong>Aktive Liste</strong><small>Umbenennen oder löschen</small></span>
+        </button>
+        <button type="button" aria-controls="prefsCategories">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12ZM8 8h.1"/></svg>
+          <span><strong>Kategorien</strong><small>Farben, Symbole und Reihenfolge</small></span>
+        </button>
+        <button type="button" aria-controls="prefsFavorites">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l3 6 6.5 1-4.8 4.7 1.2 6.3-5.9-3-5.9 3 1.2-6.3L2.5 10 9 9Z"/></svg>
+          <span><strong>Favoriten</strong><small>Gespeicherte Artikelvorschläge</small></span>
+        </button>
+        <button type="button" aria-controls="prefsPush">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 2 4 0"/></svg>
+          <span><strong>Benachrichtigungen</strong><small>Push für deinen Haushalt</small></span>
+        </button>
+        <button type="button" aria-controls="prefsBackup">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+          <span><strong>Datensicherung</strong><small>Listen sichern und importieren</small></span>
+        </button>
+        <button type="button" aria-controls="prefsAbout">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20ZM12 11v6M12 7h.1"/></svg>
+          <span><strong>Über Pantilist</strong><small>Version und Updates</small></span>
+        </button>
       </div>
-      <hr class="settings-separator">
+      <section id="prefsDisplay" hidden>
+        <div class="form-row">
+              <label for="brandChoice">Logo in der Kopfzeile</label>
+              <select id="brandChoice">
+                <option value="original">Pantilist – Original</option>
+                <option value="bag">Tasche mit Häkchen</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="themeSelect">Design</label>
+              <select id="themeSelect">
+              <option value="default">Sanft & freundlich</option>
+              <option value="forest">Wald & Natur</option>
+              <option value="diablo">Diablo</option>
+              <option value="blackfantasy">Black Fantasy</option>
+              <option value="unicorn">Einhorn</option>
+              <option value="coreblue">Coreblue</option>
+            </select>
+            </div>
 
-    <div class="form-row">
-      <label for="brandChoice">Logo in der Kopfzeile</label>
-      <select id="brandChoice">
-        <option value="original">Pantilist – Original</option>
-        <option value="bag">Tasche mit Häkchen</option>
-      </select>
+            <div class="form-row">
+              <label for="sizeSelect">Schriftgröße der Artikelnamen</label>
+              <select id="sizeSelect">
+              <option value="normal">Normal</option>
+              <option value="large">Groß</option>
+              <option value="xlarge">Extra groß</option>
+            </select>
+            </div>
+      </section>
+      <section id="prefsList" hidden>
+        <p id="settingsListName"></p>
+        <div class="list-management-actions">
+                <button id="renameListBtn" type="button">Umbenennen</button>
+                <button id="deleteListBtn" type="button">Liste löschen</button>
+              </div>
+      </section>
+      <section id="prefsCategories" hidden>
+        <div id="categoryEditor"></div>
+
+            <div class="cat-editor-add">
+              <input id="catInput" aria-label="Neue Kategorie" placeholder="Neue Kategorie">
+              <button id="catAddBtn">Hinzufügen</button>
+            </div>
+      </section>
+      <section id="prefsFavorites" hidden>
+        <p>Beim Tippen eines Artikelnamens erscheinen passende Favoriten als Vorschläge.</p>
+        <div id="favoritesEditor"></div>
+
+            <div class="fav-editor-add">
+                <input id="favInput" aria-label="Neuer Favorit" placeholder="Neuer Favorit">
+                <select id="favCategorySelect" aria-label="Kategorie für den neuen Favoriten"></select>
+                <button id="favAddBtn">Hinzufügen</button>
+            </div>
+      </section>
+      <section id="prefsPush" hidden>
+        <p>Wähle unter „Familie“ deinen Haushalt. Dort kannst du dieses Gerät für Push-Nachrichten registrieren oder wieder abmelden.</p>
+        <button type="button" id="settingsFamily">Familienbereich öffnen</button>
+      </section>
+      <section id="prefsBackup" hidden>
+        <p>Alle Listen, Artikel, Kategorien, Favoriten und die Historie als JSON-Datei sichern oder importieren. Der Import ergänzt Listen, er überschreibt keine vorhandenen. Die Datei enthält private Einkaufsdaten.</p>
+            <div class="list-management-actions"><button id="exportBackupBtn" type="button">Sicherung exportieren</button><button id="importBackupBtn" type="button">Sicherung importieren</button></div>
+            <input id="backupFile" type="file" accept=".json,application/json" hidden>
+      </section>
+      <section id="prefsAbout" hidden>
+        <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
+      </section>
     </div>
-    <div class="form-row">
-      <label for="themeSelect">Theme</label>
-      <select id="themeSelect">
-      <option value="default">Sanft & freundlich</option>
-      <option value="forest">Wald & Natur</option>
-      <option value="diablo">Diablo</option>
-      <option value="blackfantasy">Black Fantasy</option>
-      <option value="unicorn">Einhorn</option>
-      <option value="coreblue">Coreblue</option>
-    </select>
-    </div>
-
-    <div class="form-row">
-      <label for="sizeSelect">Layout-Größe</label>
-      <select id="sizeSelect">
-      <option value="normal">Normal</option>
-      <option value="large">Groß</option>
-      <option value="xlarge">Extra groß</option>
-    </select>
-    </div>
-
-    <hr class="settings-separator">
-
-    <h3>Kategorien verwalten</h3>
-    <div id="categoryEditor"></div>
-
-    <div class="cat-editor-add">
-      <input id="catInput" placeholder="Neue Kategorie">
-      <button id="catAddBtn">Hinzufügen</button>
-    </div>
-
-    <hr class="settings-separator">
-
-    <h3>Favoriten verwalten</h3>
-    <div id="favoritesEditor"></div>
-
-    <div class="fav-editor-add">
-        <input id="favInput" placeholder="Neuer Favorit">
-        <select id="favCategorySelect"></select>
-        <button id="favAddBtn">Hinzufügen</button>
-    </div>
-
-    <hr class="settings-separator">
-    <h3>Datensicherung</h3>
-    <p>Alle Listen, Artikel, Kategorien, Favoriten und die Historie als JSON-Datei sichern oder importieren. Der Import ergänzt Listen, er überschreibt keine vorhandenen. Die Datei enthält private Einkaufsdaten.</p>
-    <div class="list-management-actions"><button id="exportBackupBtn" type="button">Sicherung exportieren</button><button id="importBackupBtn" type="button">Sicherung importieren</button></div>
-    <input id="backupFile" type="file" accept=".json,application/json" hidden>
-    <button class="close-btn">Schließen</button>
-      </div>
-  </div>
-
-  <div id="settingsBackdrop" class="settings-backdrop" aria-hidden="true"></div>
+  </dialog>
 
   <!-- JS -->
   <script type="module" src="assets/js/main.js"></script>

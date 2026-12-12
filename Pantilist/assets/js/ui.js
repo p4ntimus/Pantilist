@@ -164,6 +164,7 @@ export function renderListSelector() {
     if (!els.listSelect) return;
 
     els.listSelect.textContent = state.lists[state.activeList]?.name || "";
+    document.getElementById("settingsListName").textContent = els.listSelect.textContent;
 }
 
 //

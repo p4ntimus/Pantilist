@@ -54,6 +54,10 @@ async function dialogClick(page,selector,answer) {
     await modal.waitFor({state:"hidden"});
     return message;
 }
+async function openPreferences(page,key) {
+    await page.locator(".settings-btn").tap();
+    await page.locator('[aria-controls="prefs'+key+'"]').tap();
+}
 async function openComposer(page) {
     if (!await page.locator("#addItemPanel").isVisible()) await page.locator("#openAddItem").click();
 }
@@ -70,6 +74,40 @@ async function controlled(page) {
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
 }
 try {
+    await test("mobile: settings navigation, scroll, focus and narrow screens",async()=>fresh(async page=>{
+        for(const [width,height] of [[320,568],[360,740],[430,932]]) {
+            await page.setViewportSize({width,height});
+            await page.locator(".settings-btn").tap();
+            const panel=page.locator("#settingsPanel");
+            const pane=panel.locator(".settings-inner");
+            assert.equal(await panel.locator("#settingsMenu button").count(),7);
+            for(const key of ["Display","List","Categories","Favorites","Push","Backup","About"]) {
+                const link=panel.locator('[aria-controls="prefs'+key+'"]');
+                await link.tap();
+                assert.ok(await page.locator("#prefs"+key).isVisible());
+                assert.equal(await panel.locator("section:visible").count(),1);
+                assert.ok(await pane.evaluate(el=>el.scrollWidth<=el.clientWidth),key+" horizontal overflow "+width);
+                if(key==="Push"){
+                    await page.locator("#settingsFamily").tap();
+                    assert.ok(await page.locator("#familyPanel").isVisible());
+                    await page.locator("#familyClose").tap();
+                }
+                if(key==="About") assert.equal(await panel.locator("#appBuild").innerText(),buildLabel);
+                await pane.evaluate(el=>el.scrollTop=el.scrollHeight);
+                for(const selector of ["#settingsBack",".close-btn"]) {
+                    const box=await panel.locator(selector).boundingBox();
+                    assert.ok(box.width>=44 && box.height>=44 && box.y>=0 && box.y+box.height<=height);
+                }
+                if(key==="Categories") await page.keyboard.press("Escape");
+                else await page.locator("#settingsBack").tap();
+                await page.locator("#settingsMenu").waitFor();
+                assert.ok(await link.evaluate(el=>document.activeElement===el));
+            }
+            await page.locator(".close-btn").tap();
+            await page.locator("main #appBuild").waitFor();
+            assert.ok(await page.locator(".settings-btn").evaluate(el=>document.activeElement===el));
+        }
+    }));
     await test("mobile: create, rename, reuse name, cancel deletion, delete, protect last list",async()=>fresh(async page=>{
         assert.equal(await page.locator("#appBuild").innerText(),buildLabel);
         await page.locator("#addListBtn").click();
@@ -94,7 +132,7 @@ try {
         await dialogClick(page,"#addListBtn","Testliste");
         await add(page,"Kakao");
         const original=(await stored(page)).activeList;
-        await page.locator(".settings-btn").click();
+        await openPreferences(page,"List");
         await dialogClick(page,"#renameListBtn","Wocheneinkauf");
         assert.equal((await stored(page)).activeList,original);
         assert.equal((await active(page)).name,"Wocheneinkauf");
@@ -102,7 +140,7 @@ try {
         await page.locator(".close-btn").click();
         await dialogClick(page,"#addListBtn","Testliste");
         assert.notEqual((await stored(page)).activeList,original);
-        await page.locator(".settings-btn").click();
+        await openPreferences(page,"List");
         await dialogClick(page,"#deleteListBtn",false);
         assert.equal(Object.keys((await stored(page)).lists).length,3);
         await dialogClick(page,"#deleteListBtn",true);
@@ -112,7 +150,7 @@ try {
         await page.locator("#listSelect").click();
         await page.locator("#listPickerOptions").getByRole("button",{name:"Standardliste",exact:true}).click();
         assert.equal(await page.locator("#activeListName").innerText(),"Standardliste");
-        await page.locator(".settings-btn").click();
+        await openPreferences(page,"List");
         await dialogClick(page,"#deleteListBtn",true);
         assert.equal((await active(page)).items[0].text,"Kakao");
         assert.match(await dialogClick(page,"#deleteListBtn",true),/Mindestens eine Einkaufsliste/);
@@ -123,16 +161,18 @@ try {
     }));
     await test("mobile: category deletion transfers items and favorites, last category protected",async()=>fresh(async page=>{
         await dialogClick(page,"#addListBtn","Kategorien");
-        await page.locator(".settings-btn").click();
+        await openPreferences(page,"Categories");
         assert.match(await dialogClick(page,".cat-delete",true),/Mindestens eine Kategorie/);
         await page.locator("#catInput").fill("Getränke");
         await page.locator("#catAddBtn").click();
+        await page.locator("#settingsBack").tap();
+        await page.locator('[aria-controls="prefsFavorites"]').tap();
         await page.locator("#favInput").fill("Wasser");
         await page.locator("#favCategorySelect").selectOption("getränke");
         await page.locator("#favAddBtn").click();
         await page.locator(".close-btn").click();
         await add(page,"Saft");
-        await page.locator(".settings-btn").click();
+        await openPreferences(page,"Categories");
         await page.locator(".cat-editor-item").filter({hasText:"Getränke"}).locator(".cat-delete").click();
         const list=await active(page);
         assert.deepEqual(list.categories,["allgemein"]);
@@ -224,17 +264,17 @@ try {
         const logo = page.locator("#brandLogo");
         assert.equal(await logo.getAttribute("data-logo"), "original");
         const size = await logo.boundingBox();
-        await page.locator(".settings-btn").click();
+        await openPreferences(page,"Display");
         await page.locator("#brandChoice").selectOption("bag");
         await page.reload();
         await page.waitForSelector('#brandLogo[data-logo="bag"]');
         assert.equal((await logo.boundingBox()).width, size.width);
-        await page.locator(".settings-btn").click();
+        await openPreferences(page,"Display");
         await page.locator("#brandChoice").selectOption("original");
         await page.locator(".close-btn").click();
         await add(page,"Ein sehr langer Artikelname für den kleinen Bildschirm");
         for(const theme of ["default","forest","diablo","blackfantasy","unicorn","coreblue"]){
-            await page.locator(".settings-btn").click();
+            await openPreferences(page,"Display");
             await page.locator("#themeSelect").selectOption(theme);
             await page.locator(".close-btn").click();
             assert.equal(await page.locator("body").getAttribute("data-theme"),theme);
@@ -348,7 +388,7 @@ try {
         await page.locator("#categoryTabs button").filter({hasText:"Essen"}).click();await add(page,"Brot");
         await openComposer(page);
         await page.locator("#categoryTabs button").filter({hasText:"Trinken"}).click();await add(page,"Milch");
-        await page.locator(".settings-btn").click();
+        await openPreferences(page,"Categories");
         await page.locator(".cat-editor-item").filter({hasText:"Trinken"}).locator(".cat-up").tap();
         await page.locator(".close-btn").click();
         assert.deepEqual(await page.locator(".shopping-group").allTextContents(),["Trinken","Essen"]);
@@ -377,7 +417,7 @@ try {
         await page.locator(".clear-done").click();
         await add(page,"1,5 l Milch");
         await controlled(page);await context.setOffline(true);
-        await page.locator(".settings-btn").click();
+        await openPreferences(page,"Backup");
         const downloadPromise=page.waitForEvent("download");
         await page.locator("#exportBackupBtn").click();
         const download=await downloadPromise;

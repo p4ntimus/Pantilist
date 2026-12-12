@@ -292,9 +292,6 @@ window.addEventListener("DOMContentLoaded", () => {
 
     if (settingsBtn) settingsBtn.addEventListener("click", openSettings);
     if (closeBtn)    closeBtn.addEventListener("click", closeSettings);
-    // Backdrop click should also close settings
-    const settingsBackdrop = document.getElementById("settingsBackdrop");
-    if (settingsBackdrop) settingsBackdrop.addEventListener("click", closeSettings);
 
     // --- Items ---
     const itemInput = document.getElementById("itemInput");
