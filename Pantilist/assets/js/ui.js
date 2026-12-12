@@ -158,9 +158,9 @@ export function renderUI() {
 export function renderListSelector() {
     if (!els.listSelect) return;
 
-    if (els.listSelect.dataset.shared) return;
-    els.listSelect.textContent = state.lists[state.activeList]?.name || "";
-    document.getElementById("managedListName").textContent = els.listSelect.textContent;
+    const privateName = state.lists[state.activeList]?.name || "";
+    document.getElementById("managedListName").textContent = privateName;
+    if (!els.listSelect.dataset.shared) els.listSelect.textContent = privateName;
 }
 
 //

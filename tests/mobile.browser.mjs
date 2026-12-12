@@ -729,6 +729,7 @@ try {
         });
         try{
             await page.goto(url);await page.locator("#activeListName").waitFor();
+            await listAction(page,"#addListBtn","Privat B");
             await add(page,"Privates Brot");const before=await stored(page);
             await page.locator("#familyOpen").click();
             await page.locator("#familyEmail").fill("test@example.com");await page.locator("#familyEmailForm button").click();
@@ -843,8 +844,16 @@ try {
             assert.ok(items.find(x=>x.name==="Reis").completed);
             assert.deepEqual(await stored(page),before);
             await page.locator("#listSelect").click();
+            await page.locator(".shared-options button").filter({hasText:"Drogerie"}).click();
+            await page.locator("#activeListName").filter({hasText:"Drogerie"}).waitFor();
+            assert.equal(await page.locator("#sharedItems span").count(),0);
+            await page.locator("#listSelect").click();
             await page.locator("#listPickerOptions > button").first().click();
             await page.locator("#shoppingList").waitFor();
+            assert.equal(await page.locator("#activeListName").innerText(),before.lists.default.name);
+            await page.locator("#listSelect").click();
+            await page.locator("#listPickerOptions > button").filter({hasText:"Privat B"}).click();
+            await page.locator("#list .item-text").filter({hasText:"Privates Brot"}).waitFor();
             await page.locator("#familyOpen").click();await idle();
             await page.locator("#familyInvite").click();await page.locator("#familyInviteCode").waitFor();
             assert.equal(await page.locator("#familyInviteCode").inputValue(),code);

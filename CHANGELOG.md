@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 042 · SW v54 · 12.12.2026
+## Unreleased – Family 04 · Build 042 · SW v55 · 12.12.2026
 
 - Gemeinsame Listen des gewählten Haushalts im Listenwähler. Die private Liste und ihre Sicherung bleiben getrennt.
 - Direkte Admin-Einträge ohne Anfrage-Push, Wünsche für Mitglieder und gemeinsames Abhaken mit Offline-Abgleich.

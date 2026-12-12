@@ -23,7 +23,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
     const decisions=[["approved","Genehmigen"],["deferred","Verschieben"],["rejected","Ablehnen"]];
     const inbox=bindFamilyInbox({api,run,confirm,afterDecision:async()=>{await inbox.refresh();await refreshRows();message("Entscheidung gespeichert.");}});
     function leave(switching=false){
-        if(active)el("listPickerOptions").querySelector(".shared-options")?.remove();
+        if(active&&!switching)el("listPickerOptions").querySelector(".shared-options")?.remove();
         if(active&&!switching){
             el("listPicker").hidden=true;
             el("listSelect").setAttribute("aria-expanded","false");
@@ -82,9 +82,12 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
                 title.textContent="Liste wird geladen …";
                 const picker=el("listPicker");
                 await run(async()=>{
-                    if(active)leave(true);
+                    if(active){
+                        leave(true);
+                        group.querySelector("[aria-current]")?.removeAttribute("aria-current");
+                    }
                     await selectList(row.id);
-                    if(!picker.hidden&&h===household&&list===row.id&&api.getSession()&&itemSnapshot!==null){
+                    if(group.isConnected&&!picker.hidden&&h===household&&list===row.id&&api.getSession()&&itemSnapshot!==null){
                         enter();close();
                     }
                 });
@@ -158,8 +161,8 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             const check=document.createElement("input");check.type="checkbox";check.checked=!!row.completed;
             const name=document.createElement("span");name.textContent=label(row)+(row.waiting?" · wartet auf Abgleich":"");
             check.disabled=row.waiting;
-            check.onchange=()=>{
-                const desired=check.checked;check.checked=!!row.completed;
+            const change=event=>{
+                const desired=event.target.checked;event.target.checked=!!row.completed;
                 run(async()=>{
                     const user=api.getSession()?.userId;
                     if(!user||!household||!list)return;
@@ -171,13 +174,14 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
                     catch(error){syncStatus("Abgleich nicht möglich – vorgemerkte Änderungen bleiben gespeichert.");throw error;}
                 });
             };
+            check.onchange=change;
             p.append(check,name);root.append(p);
             if(active){
                 const line=document.createElement("div");
                 const toggle=document.createElement("input");
                 toggle.type="checkbox";toggle.checked=check.checked;toggle.disabled=check.disabled;
                 toggle.setAttribute("aria-label",label(row));
-                toggle.onchange=()=>{toggle.checked=check.checked;check.click();};
+                toggle.onchange=change;
                 const text=document.createElement("span");
                 text.textContent=row.name+(row.waiting?" · Abgleich ausstehend":"");
                 const amount=document.createElement("small");
@@ -187,6 +191,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             }
         }
         if(active)filter();
+        if(active&&!navigator.onLine)offlineStatus();
     }
     async function flush(){
         if(!navigator.onLine||!api.getSession())return;
