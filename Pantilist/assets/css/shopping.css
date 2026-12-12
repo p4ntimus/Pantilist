@@ -72,11 +72,9 @@ body.shopping-ui [hidden]{display:none!important}
 .shopping-ui #settingsPanel,.shopping-ui .item-action-panel{background:var(--shop-surface);color:var(--shop-text)}
 .shopping-ui #settingsPanel h2,.shopping-ui #settingsPanel h3,.shopping-ui #settingsPanel label{color:var(--shop-text)}
 .shopping-ui #settingsPanel input,.shopping-ui #settingsPanel select{background:var(--shop-bg);color:var(--shop-text);border-color:var(--shop-border)}
-.shopping-ui #settingsPanel .cat-editor-item,.shopping-ui #settingsPanel .fav-editor-item{background:var(--shop-bg);color:var(--shop-text);border-color:var(--shop-border);box-shadow:none}
-.shopping-ui #settingsPanel .cat-delete,.shopping-ui #settingsPanel .fav-delete{min-width:44px;min-height:44px}
-.shopping-ui #settingsPanel .cat-editor-add,.shopping-ui #settingsPanel .fav-editor-add{flex-wrap:wrap}
-.shopping-ui #settingsPanel .fav-editor-add select{flex:1 1 120px}
-.shopping-ui #settingsPanel .fav-editor-add input{flex:1 1 100%}
+.shopping-ui #settingsPanel .cat-editor-item{background:var(--shop-bg);color:var(--shop-text);border-color:var(--shop-border);box-shadow:none}
+.shopping-ui #settingsPanel .cat-delete{min-width:44px;min-height:44px}
+.shopping-ui #settingsPanel .cat-editor-add{flex-wrap:wrap}
 .shopping-ui button:focus-visible,.shopping-ui input:focus-visible,.shopping-ui select:focus-visible,.shopping-ui summary:focus-visible{outline:2px solid var(--shop-text);outline-offset:2px}
 .shopping-ui.size-large #list .item-text{font-size:1.15rem}
 .shopping-ui.size-xlarge #list .item-text{font-size:1.3rem}
@@ -653,8 +651,7 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 #settingsPanel .form-row { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; margin: 4px 0 20px; }
 #settingsPanel .form-row label { min-width: 0; margin: 0; }
 .shopping-ui #settingsPanel .form-row select,
-.shopping-ui #settingsPanel .settings-inner section input:not([type=color]):not(.cat-emoji-input),
-.shopping-ui #settingsPanel #favCategorySelect {
+.shopping-ui #settingsPanel .settings-inner section input:not([type=color]):not(.cat-emoji-input) {
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
@@ -664,7 +661,7 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 }
 #settingsPanel .list-management-actions { display: grid; gap: 12px; }
 #settingsPanel .list-management-actions button, #settingsFamily,
-#settingsPanel #catAddBtn, #settingsPanel #favAddBtn, #settingsPanel #updateAppBtn {
+#settingsPanel #catAddBtn, #settingsPanel #updateAppBtn {
     min-height: 48px;
     border-radius: 12px;
     background: var(--shop-accent);
@@ -673,11 +670,23 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 }
 #settingsPanel #deleteListBtn { background: var(--shop-surface); color: var(--shop-text); border: 1px solid var(--shop-border); }
 #settingsPanel .app-build-bar { display: grid; gap: 12px; font-size: 1rem; padding: 0; }
-#settingsPanel .fav-editor-add, #settingsPanel .cat-editor-add {
+#settingsPanel .cat-editor-add {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
 }
-#settingsPanel #favCategorySelect {
-    width: 100% !important;
-    max-width: none;
+
+.shopping-ui .history-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 8px;
 }
+.shopping-ui .history-item { min-width: 0; width: 100%; }
+.shopping-ui .history-item small { color: var(--shop-muted); }
+.shopping-ui .history-remove, .shopping-ui #moreHistory {
+    min-height: 44px;
+    color: var(--shop-text);
+    background: var(--shop-bg);
+}
+.shopping-ui .history-remove { width: 44px; padding: 0; font-size: 1.4rem; }
+.shopping-ui #moreHistory { width: 100%; margin-top: 6px; }

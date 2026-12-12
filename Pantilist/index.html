@@ -54,9 +54,9 @@
       <div id="shoppingUndo" class="shopping-undo" hidden><span id="shoppingUndoText" role="status"></span><button id="shoppingUndoBtn" type="button">Rückgängig</button></div>
       <ul id="list"></ul>
       <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
-      <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
+      <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="moreHistory" type="button" hidden>Weitere anzeigen</button><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
     </section>
-    <div class="app-build-bar"><span id="appBuild">Family 04 · Build 036</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+    <div class="app-build-bar"><span id="appBuild">Family 04 · Build 037</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
   </main>
 
   <nav class="shopping-nav" aria-label="Hauptnavigation">
@@ -212,10 +212,6 @@
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12ZM8 8h.1"/></svg>
           <span><strong>Kategorien</strong><small>Farben, Symbole und Reihenfolge</small></span>
         </button>
-        <button type="button" aria-controls="prefsFavorites">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l3 6 6.5 1-4.8 4.7 1.2 6.3-5.9-3-5.9 3 1.2-6.3L2.5 10 9 9Z"/></svg>
-          <span><strong>Favoriten</strong><small>Gespeicherte Artikelvorschläge</small></span>
-        </button>
         <button type="button" aria-controls="prefsPush">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 2 4 0"/></svg>
           <span><strong>Benachrichtigungen</strong><small>Push für deinen Haushalt</small></span>
@@ -269,15 +265,6 @@
         <div class="cat-editor-add">
           <input id="catInput" aria-label="Neue Kategorie" placeholder="Neue Kategorie">
           <button id="catAddBtn">Hinzufügen</button>
-        </div>
-      </section>
-      <section id="prefsFavorites" hidden>
-        <p>Beim Tippen eines Artikelnamens erscheinen passende Favoriten als Vorschläge.</p>
-        <div id="favoritesEditor"></div>
-        <div class="fav-editor-add">
-          <input id="favInput" aria-label="Neuer Favorit" placeholder="Neuer Favorit">
-          <select id="favCategorySelect" aria-label="Kategorie für den neuen Favoriten"></select>
-          <button id="favAddBtn">Hinzufügen</button>
         </div>
       </section>
       <section id="prefsPush" hidden>

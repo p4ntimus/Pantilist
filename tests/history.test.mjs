@@ -32,3 +32,22 @@ test("history is bounded and invalid category references repaired",()=>{
  assert.equal(normalized[0].category,"essen");
  assert.deepEqual(normalizeHistory({},["essen"]),[]);
 });
+test("purchase frequency wins, with most recent purchase breaking ties",()=>{
+ const list={categories:["essen"],history:[
+  {text:"Milchreis",category:"essen",times:3,lastAt:1},
+  {text:"Milch",category:"essen",times:2,lastAt:2},
+  {text:"Milchbrot",category:"essen",times:2,lastAt:3}
+ ]};
+ assert.deepEqual(suggestions(list,"mi").map(v=>v.text),["Milchreis","Milchbrot","Milch"]);
+ assert.equal(suggestions(list,"Milch")[0].text,"Milch");
+});
+test("latest unit and quantity win across purchases without changing stored favorites",()=>{
+ const list={categories:["essen","trinken"],favorites:{trinken:["Milch"],essen:["Milch"]},history:[
+  {text:"Milch",category:"trinken",unit:"Flasche",count:3,times:5,lastAt:1},
+  {text:"milch",category:"trinken",unit:"l",count:1.5,times:1,lastAt:2}
+ ]};
+ const before=structuredClone(list);
+ assert.deepEqual(suggestions(list,"Mi").map(v=>[v.category,v.times,v.count,v.unit]),[["trinken",6,1.5,"l"],["essen",0,1,"Stück"]]);
+ assert.deepEqual(list,before);
+ assert.equal(parseArticle("1 Packung Milch").unit,"Packung");
+});

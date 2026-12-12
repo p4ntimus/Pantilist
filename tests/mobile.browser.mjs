@@ -80,8 +80,8 @@ try {
             await page.locator(".settings-btn").tap();
             const panel=page.locator("#settingsPanel");
             const pane=panel.locator(".settings-inner");
-            assert.equal(await panel.locator("#settingsMenu button").count(),7);
-            for(const key of ["Display","List","Categories","Favorites","Push","Backup","About"]) {
+            assert.equal(await panel.locator("#settingsMenu button").count(),6);
+            for(const key of ["Display","List","Categories","Push","Backup","About"]) {
                 const link=panel.locator('[aria-controls="prefs'+key+'"]');
                 await link.tap();
                 assert.ok(await page.locator("#prefs"+key).isVisible());
@@ -165,12 +165,15 @@ try {
         assert.match(await dialogClick(page,".cat-delete",true),/Mindestens eine Kategorie/);
         await page.locator("#catInput").fill("Getränke");
         await page.locator("#catAddBtn").click();
-        await page.locator("#settingsBack").tap();
-        await page.locator('[aria-controls="prefsFavorites"]').tap();
-        await page.locator("#favInput").fill("Wasser");
-        await page.locator("#favCategorySelect").selectOption("getränke");
-        await page.locator("#favAddBtn").click();
         await page.locator(".close-btn").click();
+        // Simulate an existing list from Build 036 before upgrading.
+        await page.evaluate(k=>{
+            const data=JSON.parse(localStorage.getItem(k));
+            data.lists[data.activeList].favorites["getränke"]=[{text:"Wasser",category:"getränke"}];
+            localStorage.setItem(k,JSON.stringify(data));
+        },key);
+        await page.reload();
+        assert.equal(await page.locator("#prefsFavorites").count(),0);
         await add(page,"Saft");
         await openPreferences(page,"Categories");
         await page.locator(".cat-editor-item").filter({hasText:"Getränke"}).locator(".cat-delete").click();
@@ -187,6 +190,42 @@ try {
         const row = page.locator("#list li[data-index]").filter({hasText:"Wasser"}).first();
         assert.equal(await row.evaluate(el => getComputedStyle(el).borderInlineStartWidth), "5px");
         assert.ok((await active(page)).items.some(i=>i.text==="Wasser"));
+    }));
+    await test("mobile: remove a single older purchase, preserve favorites and override suggested amount",async()=>fresh(async page=>{
+        await page.setViewportSize({width:320,height:640});
+        await page.evaluate(k=>{
+            const data=JSON.parse(localStorage.getItem(k));
+            const list=data.lists[data.activeList];
+            list.favorites.trinken=[{text:"Wasser",category:"trinken"}];
+            list.history=Array.from({length:13},(_,i)=>({
+                text:i===0?"Saft":"Artikel "+i, category:"trinken",count:2,unit:"l",times:3,lastAt:i+1
+            }));
+            localStorage.setItem(k,JSON.stringify(data));
+        },key);
+        await page.reload();
+        await openComposer(page);
+        await page.locator("#itemInput").fill("3 Flaschen Saf");
+        await page.locator(".article-suggestion").tap();
+        const before=await active(page);
+        assert.equal(before.items[0].count,3);
+        assert.equal(before.items[0].unit,"Flasche");
+        assert.equal(before.items[0].category,"trinken");
+        await page.locator("#closeAddItem").tap();
+        await page.locator(".shopping-history summary").tap();
+        await page.locator("#moreHistory").tap();
+        const remove='.history-remove[aria-label^="Saft"]';
+        await dialogClick(page,remove,false);
+        assert.equal((await active(page)).history.length,13);
+        await dialogClick(page,remove,true);
+        await page.reload();
+        const after=await active(page);
+        assert.equal(after.history.length,12);
+        assert.ok(!after.history.some(item=>item.text==="Saft"));
+        assert.deepEqual(after.favorites,before.favorites);
+        assert.deepEqual(after.items,before.items);
+        await openComposer(page);
+        await page.locator("#itemInput").fill("Wass");
+        assert.match(await page.locator(".article-suggestion").innerText(),/Wasser/);
     }));
     await test("mobile: actual Chromium offline navigation, add item, close and reopen, persistence",async()=>fresh(async (page,context)=>{
         await add(page,"Online Brot");
@@ -325,7 +364,7 @@ try {
         await page.locator("#itemInput").fill("Mil");
         const suggestion=page.locator(".article-suggestion").filter({hasText:"Milch"});
         await suggestion.waitFor();
-        assert.match(await suggestion.innerText(),/Historie/);
+        assert.match(await suggestion.innerText(),/Trinken · 1,5 l · 1× gekauft/);
         await suggestion.click();
         assert.equal(await page.locator("#itemInput").inputValue(),"");
         assert.ok((await active(page)).items.some(i=>i.text==="Milch"&&i.count===1.5&&i.unit==="l"&&i.category==="trinken"));

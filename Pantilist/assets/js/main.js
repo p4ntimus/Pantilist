@@ -7,7 +7,6 @@ import { bindFamily } from "./family-ui.js";
 
 import { renderUI, renderListSelector } from "./ui.js";
 import { addItem, clearDone, filterList } from "./list.js";
-import { saveNewFavorite } from "./favorites.js";
 import { saveNewCategory } from "./categories.js";
 import { 
     openSettings, closeSettings, applySavedSettings,
@@ -312,20 +311,8 @@ window.addEventListener("DOMContentLoaded", () => {
     });
 
     
-    // --- Favoriten ---
     const addBtn = document.querySelector(".add-btn");
     if (addBtn) addBtn.onclick = () => addItem();
-    const favInput = document.getElementById("favInput");
-    const favCategorySelect = document.getElementById("favCategorySelect");
-
-    favInput.addEventListener("keydown", e => {
-        if (e.key === "Enter") saveNewFavorite(favCategorySelect.value);
-    });
-
-    document.getElementById("favAddBtn").onclick = () => {
-        saveNewFavorite(favCategorySelect.value);
-    };
-
     // --- Kategorien ---
     const catInput = document.getElementById("catInput");
     catInput.addEventListener("keydown", e => {

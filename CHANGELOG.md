@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased – Family 04 · Build 037 · SW v47 · 12.12.2026
+
+- Die Favoriten-Unterseite entfällt. Alte Favoriten bleiben in den Vorschlägen und Sicherungen erhalten.
+- Die Artikeleingabe zeigt die Kaufhäufigkeit und bündelt Einheiten je Artikel und Kategorie. Beim Antippen übernimmt sie die letzte Menge, sofern keine Menge eingegeben wurde.
+- Unter „Frühere Einkäufe“ lassen sich ältere Einträge nachladen und einzelne Einträge nach Bestätigung entfernen.
+
 ## Unreleased – Family 04 · Build 036 · SW v46 · 12.12.2026
 
 - Einstellungen mit sieben Unterseiten und fester Kopfzeile. Zurück stellt die vorherige Menüposition wieder her.

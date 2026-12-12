@@ -5,8 +5,7 @@ import {
     renderCategoryTabs, 
     renderCategoryEditor, 
     renderList, 
-    renderSuggestions, 
-    renderFavoritesEditor 
+    renderSuggestions
 } from "./ui.js";
 
 //
@@ -76,7 +75,6 @@ export function saveNewCategory() {
     renderCategoryTabs();
     renderCategoryEditor();
     renderSuggestions();
-    renderFavoritesEditor();
     renderList();
 }
 
@@ -137,7 +135,6 @@ export function deleteCategory(cat) {
     renderCategoryTabs();
     renderCategoryEditor();
     renderSuggestions();
-    renderFavoritesEditor();
     renderList();
 }
 

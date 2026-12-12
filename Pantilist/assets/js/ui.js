@@ -4,10 +4,8 @@ import { askConfirm, notify } from "./dialogs.js";
 import { addItem, deleteArticle, updateArticle, getPendingUndo, undoDeletion } from "./list.js";
 import { suggestions, normalizeHistory, parseArticle } from "./history.js";
 import { saveNewCategory, deleteCategory } from "./categories.js";
-import { saveNewFavorite, deleteFavorite } from "./favorites.js";
 import { 
-    onCatDragStart, onCatDragOver, onCatDrop, moveCategory,
-    onFavDragStart, onFavDragOver, onFavDrop
+    onCatDragStart, onCatDragOver, onCatDrop, moveCategory
 } from "./dragdrop.js";
 //
 // DOM ELEMENTE CACHEN
@@ -22,7 +20,6 @@ const els = {
     shoppingEmpty: null,
     articleSuggestions: null,
     shoppingHistory: null,
-    favoritesEditor: null,
     categoryEditor: null,
     settingsPanel: null,
     listSelect: null,
@@ -72,9 +69,8 @@ function cacheEls() {
         if(!await askConfirm("Einkaufshistorie dieser Liste löschen? Die aktuellen Artikel bleiben erhalten."))return;
         const previous=list.history;list.history=[];
         try{saveLists();}catch{list.history=previous;return;}
-        renderHistory();renderSuggestions();
+        renderList();renderSuggestions();
     };
-    els.favoritesEditor = document.getElementById("favoritesEditor");
     els.categoryEditor = document.getElementById("categoryEditor");
     els.settingsPanel = document.getElementById("settingsPanel");
     els.listSelect = document.getElementById("activeListName");
@@ -151,7 +147,6 @@ export function renderUI() {
     cacheEls();
     renderListSelector();
     renderCategoryTabs();
-    renderFavoritesEditor();
     renderCategoryEditor();
     renderList();
     renderSuggestions();
@@ -328,26 +323,63 @@ export function renderSuggestions() {
         const detail=document.createElement("small");
         const hasQuantity=parsed.text!==raw.trim();
         const count=hasQuantity?parsed.count:item.count, unit=hasQuantity?parsed.unit:item.unit;
-        detail.textContent=capitalize(item.category)+" · "+count+" "+unit+" · "+item.source;
+        const source = item.times ? item.times + "× gekauft" : item.source;
+        detail.textContent = capitalize(item.category) + " · " + count.toLocaleString("de-DE", {maximumFractionDigits:6}) + " " + unit + " · " + source;
         button.append(text,detail);
         button.onclick=()=>addItem(item.text,{category:item.category,count,unit,clearInput:true});
         container.appendChild(button);
     }
 }
 
-function renderHistory(){
-    const container=els.shoppingHistory;
-    if(!container)return;
-    const list=state.lists[state.activeList];
-    const records=normalizeHistory(list.history,list.categories);
+function renderHistory(limit = 12) {
+    const container = els.shoppingHistory;
+    if (!container) return;
+    const list = state.lists[state.activeList];
+    const records = normalizeHistory(list.history, list.categories);
     container.replaceChildren();
-    if(!records.length){const p=document.createElement("p");p.textContent="Erledigte und entfernte Artikel erscheinen hier.";container.appendChild(p);}
-    for(const item of records.slice(0,12)){
-        const button=document.createElement("button");button.type="button";button.className="history-item";
-        button.textContent=item.text+" · "+item.count+" "+item.unit+" · "+capitalize(item.category)+" +";
-        button.onclick=()=>addItem(item.text,{category:item.category,count:item.count,unit:item.unit});container.appendChild(button);
+    if (!records.length) {
+        const p = document.createElement("p");
+        p.textContent = "Nach „Erledigte löschen“ erscheinen deine Einkäufe hier.";
+        container.appendChild(p);
     }
-    const clear=document.getElementById("clearHistoryBtn");if(clear)clear.hidden=!records.length;
+    for (const [index, item] of records.slice(0, limit).entries()) {
+        const row = document.createElement("div");
+        row.className = "history-row";
+        const add = document.createElement("button");
+        add.type = "button";
+        add.className = "history-item";
+        const detail = document.createElement("small");
+        const amount = item.count.toLocaleString("de-DE", {maximumFractionDigits:6}) + " " + item.unit;
+        detail.textContent = amount + " · " + capitalize(item.category) + " · " + item.times + "× gekauft";
+        add.append("+ " + item.text, detail);
+        add.onclick = () => addItem(item.text, {category:item.category,count:item.count,unit:item.unit});
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "history-remove";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", item.text + " (" + amount + ", " + item.category + ") aus der Historie entfernen");
+        remove.onclick = async () => {
+            if (!await askConfirm("„" + item.text + "“ (" + amount + ", " + item.category + ") aus der Historie entfernen? Die Einkaufsliste und gespeicherte Favoriten bleiben erhalten.")) return;
+            const previous = list.history;
+            list.history = records.filter((_, i) => i !== index);
+            try { saveLists(); } catch { list.history = previous; return; }
+            renderList();
+            renderSuggestions();
+            if (limit > 12) renderHistory(limit);
+            const buttons = container.querySelectorAll(".history-remove");
+            (buttons[index] || buttons[index-1] || container.parentElement.querySelector("summary")).focus();
+        };
+        row.append(add, remove);
+        container.appendChild(row);
+    }
+    const more = document.getElementById("moreHistory");
+    more.hidden = records.length <= limit;
+    more.onclick = () => {
+        renderHistory(limit + 12);
+        container.querySelectorAll(".history-item")[limit]?.focus();
+    };
+    document.getElementById("clearHistoryBtn").hidden = !records.length;
 }
 
 export function applyShoppingFilter() {
@@ -385,62 +417,6 @@ export function applyShoppingFilter() {
     if (els.shoppingEmpty) {
         els.shoppingEmpty.hidden = matching > 0;
         els.shoppingEmpty.textContent = rows.length ? "Keine passenden Artikel gefunden." : "Noch keine Artikel. Tippe auf das Plus, um einen Artikel hinzuzufügen.";
-    }
-}
-
-//
-// FAVORITEN EDITOR
-//
-export function renderFavoritesEditor() {
-    const container = els.favoritesEditor;
-    if (!container) return;
-
-    const list = state.lists[state.activeList];
-    let favs = list.favorites[state.activeCategory] || [];
-
-    // ⭐ Reparatur alter Favoriten
-    favs = favs.map(f => {
-        if (typeof f === "string") return { text: f, category: state.activeCategory };
-        if (!f.text) f.text = "Unbenannt";
-        return f;
-    });
-
-    const meta = list.categoryMeta?.[state.activeCategory] || {};
-    const favColor = safeColor(meta.color);
-
-    container.innerHTML = favs
-        .map((f, index) => `
-            <div class="fav-editor-item" draggable="true" data-index="${index}">
-                <span class="fav-drag-handle">☰</span>
-                ${meta.emoji ? `<span class="fav-icon">${escapeHTML(meta.emoji)}</span>` : ""}
-                <span class="fav-text">${escapeHTML(f.text)}</span>
-                <button class="fav-delete">
-                    <svg viewBox="0 0 24 24" class="trash-icon" fill="none" stroke="currentColor">
-                        <path d="M3 6h18" stroke-width="2" stroke-linecap="round"/>
-                        <path d="M9 6V4h6v2" stroke-width="2" stroke-linecap="round"/>
-                        <path d="M10 10v8" stroke-width="2" stroke-linecap="round"/>
-                        <path d="M14 10v8" stroke-width="2" stroke-linecap="round"/>
-                        <path d="M5 6l1 14h12l1-14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </button>
-            </div>
-        `)
-        .join("");
-
-    container.querySelectorAll(".fav-editor-item").forEach((row, index) => {
-        row.addEventListener("dragstart", onFavDragStart);
-        row.addEventListener("dragover", onFavDragOver);
-        row.addEventListener("drop", onFavDrop);
-        row.style.backgroundColor = favColor;
-
-        row.querySelector(".fav-delete").onclick = () => deleteFavorite(index);
-    });
-
-    const favSelect = document.getElementById("favCategorySelect");
-    if (favSelect) {
-        favSelect.innerHTML = list.categories
-            .map(cat => `<option value="${escapeHTML(cat)}">${escapeHTML(cat)}</option>`)
-            .join("");
     }
 }
 
