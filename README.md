@@ -6,6 +6,22 @@ Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Them
 
 Nach der Anmeldung erscheinen im Listenwähler die gemeinsamen Listen des unter „Familie“ gewählten Haushalts. Dort können Admins auch eine gemeinsame Liste anlegen. Über „Artikel“ fügt ein Admin direkt hinzu, ein Mitglied stellt einen Wunsch. Beide wählen Kategorie, Farbe, Menge und Einheit und können am Kontrollkreis abhaken. Admins können über „⋯“ auch bestehende Artikel bearbeiten. Eigene Kategorien werden aus den geladenen Artikeln der gemeinsamen Liste angeboten. Private Listen bleiben lokal. Nach einem Neustart startet die App mit der privaten Liste.
 
+## Arbeitsplan für Build 044 bis 049
+
+Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardliste ist die Vorlage für Artikelzeilen, Farben, Fortschritt und Bedienung. Rollen und Synchronisierung bleiben im Familienbereich sichtbar. Beim Einkauf erscheinen Hinweise nur bei Problemen oder ausstehenden Änderungen.
+
+044 · Gemeinsame Listen nach Kategorien gruppieren und innerhalb jeder Gruppe alphabetisch sortieren. Erledigte Artikel einklappen und bei der Suche berücksichtigen. Ein Familiensymbol kennzeichnet die gemeinsame Liste.
+
+045 · Admins verwalten Kategorien, Farben und Reihenfolge je Familienliste. Alle Geräte übernehmen Änderungen. Bestehende Zuordnungen bei der Umstellung erhalten.
+
+046 · Mengen direkt ändern, Bearbeiten und Löschen mit Rückgängig-Funktion gemäß Rolle. Bei möglichen Duplikaten nachfragen, bevor Mengen zusammengeführt werden. Unterschiedliche Einheiten oder Kategorien bleiben getrennt.
+
+047 · Frühere Einkäufe, Vorschläge und automatische Kategoriezuordnung aus der jeweiligen Familienliste. Private Daten bleiben auf dem Gerät.
+
+048 · Glocke mit Zahl offener Anfragen und direktem Zugang zum Anfragezentrum, auch über Push.
+
+049 · Praxistest mit zwei Smartphones und beiden Rollen. Anmeldung, Wünsche, Freigabe, Push, Abhaken, Offline-Abgleich und Listenwechsel prüfen.
+
 ## Entwicklung
 
 Vanilla JavaScript (ES-Module), HTML und CSS. Die App liegt in `Pantilist/`, Einstieg ist `index.html`. Keine Build-Abhängigkeiten für die App selbst.
