@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased – Family 04 · Build 036 · SW v46 · 12.12.2026
+
+- Einstellungen mit sieben Unterseiten und fester Kopfzeile. Zurück stellt die vorherige Menüposition wieder her.
+- „Über Pantilist“ übernimmt die vorhandene Updateprüfung. „Benachrichtigungen“ führt zum Familienbereich. Die Geräteanmeldung zeigt den Registrierungsstatus ohne veralteten Versandhinweis.
+- Die Favoritenverwaltung bleibt erhalten. Der bekannte Fehler bei abweichender Kategorie bleibt für den nächsten Schritt offen.
+
 ## Unreleased – Family 04 · Build 024 bis 035 · Stand 12.12.2026
 
 - Build 035 · Wegen des langen Daumenwegs ersetzt eine aufklappbare Auswahl direkt unter dem Listennamen den unteren Dialog. Der Inhalt rückt nach unten. Auswahl oder Escape schließen das Menü.

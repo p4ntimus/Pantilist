@@ -1,10 +1,10 @@
 # Pantilist Family – Datenbank und Cloud-Entwicklung
 
-## Pantilist-Dev · Dokumentationsstand 12.12.2026 · Build 035
+## Pantilist-Dev · Dokumentationsstand 12.12.2026 · Build 036
 
 Am 09.12. erreichte eine manuelle Push-Nachricht über Edge das Windows-Benachrichtigungscenter. Am 10.12. wurde in Pantilist-Dev der Dispatch-Token in Vault hinterlegt. Der Probeaufruf lieferte HTTP 200. Datenbankversand und Minutenjob wurden aktiviert. Der erste Lauf um 19:28 Uhr war erfolgreich und fand keine offenen Aufträge. Dieser Lauf belegt noch keine automatische Zustellung an ein zweites Konto.
 
-Offen bleiben eine echte Einkaufsanfrage mit zwei Konten, die Zustellung am Smartphone und die Korrektur der veralteten Versandhinweise in der App. Der dokumentierte Status bezieht sich auf den letzten bestätigten Test in der Entwicklungsumgebung.
+Offen bleiben eine echte Einkaufsanfrage mit zwei Konten und die Zustellung am Smartphone. Seit Build 036 meldet die App den Registrierungsstatus ohne pauschale Aussage zum Versand. Der dokumentierte Status bezieht sich auf den letzten bestätigten Test in der Entwicklungsumgebung.
 
 Das Installationsskript `supabase/ops/install-dev-push.sql` legt den Job zunächst pausiert an. Die Angaben zu gesperrtem Versand und fehlendem Vault-Eintrag weiter unten beschreiben den Stand vor der Aktivierung.
 

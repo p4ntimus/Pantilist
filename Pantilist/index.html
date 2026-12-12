@@ -137,7 +137,7 @@
         </div><button id="familyLeave" type="button">Haushalt verlassen</button>
         <section id="familyPush" hidden>
           <h4>Push-Benachrichtigungen</h4>
-          <p>Freiwillig: Dieses Browserprofil für einen Haushalt registrieren. Auf dem Sperrbildschirm erscheint später nur ein allgemeiner Hinweis. Beim ausdrücklichen Abmelden wird das Gerät nach Möglichkeit abgemeldet. Versand im Test noch ausgeschaltet.</p>
+          <p>Freiwillig: Dieses Browserprofil für einen Haushalt registrieren. Auf dem Sperrbildschirm erscheint nur ein allgemeiner Hinweis. Beim ausdrücklichen Abmelden wird das Gerät nach Möglichkeit abgemeldet.</p>
           <p id="familyPushState" role="status" aria-live="polite"></p>
           <button id="familyPushEnable" type="button" disabled>Dieses Gerät registrieren</button>
           <button id="familyPushDisable" type="button" disabled>Benachrichtigungen deaktivieren</button>
@@ -231,66 +231,63 @@
       </div>
       <section id="prefsDisplay" hidden>
         <div class="form-row">
-              <label for="brandChoice">Logo in der Kopfzeile</label>
-              <select id="brandChoice">
-                <option value="original">Pantilist – Original</option>
-                <option value="bag">Tasche mit Häkchen</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label for="themeSelect">Design</label>
-              <select id="themeSelect">
-              <option value="default">Sanft & freundlich</option>
-              <option value="forest">Wald & Natur</option>
-              <option value="diablo">Diablo</option>
-              <option value="blackfantasy">Black Fantasy</option>
-              <option value="unicorn">Einhorn</option>
-              <option value="coreblue">Coreblue</option>
-            </select>
-            </div>
-
-            <div class="form-row">
-              <label for="sizeSelect">Schriftgröße der Artikelnamen</label>
-              <select id="sizeSelect">
-              <option value="normal">Normal</option>
-              <option value="large">Groß</option>
-              <option value="xlarge">Extra groß</option>
-            </select>
-            </div>
+          <label for="brandChoice">Logo in der Kopfzeile</label>
+          <select id="brandChoice">
+            <option value="original">Pantilist – Original</option>
+            <option value="bag">Tasche mit Häkchen</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="themeSelect">Design</label>
+          <select id="themeSelect">
+            <option value="default">Sanft & freundlich</option>
+            <option value="forest">Wald & Natur</option>
+            <option value="diablo">Diablo</option>
+            <option value="blackfantasy">Black Fantasy</option>
+            <option value="unicorn">Einhorn</option>
+            <option value="coreblue">Coreblue</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="sizeSelect">Schriftgröße der Artikelnamen</label>
+          <select id="sizeSelect">
+            <option value="normal">Normal</option>
+            <option value="large">Groß</option>
+            <option value="xlarge">Extra groß</option>
+          </select>
+        </div>
       </section>
       <section id="prefsList" hidden>
         <p id="settingsListName"></p>
         <div class="list-management-actions">
-                <button id="renameListBtn" type="button">Umbenennen</button>
-                <button id="deleteListBtn" type="button">Liste löschen</button>
-              </div>
+          <button id="renameListBtn" type="button">Umbenennen</button>
+          <button id="deleteListBtn" type="button">Liste löschen</button>
+        </div>
       </section>
       <section id="prefsCategories" hidden>
         <div id="categoryEditor"></div>
-
-            <div class="cat-editor-add">
-              <input id="catInput" aria-label="Neue Kategorie" placeholder="Neue Kategorie">
-              <button id="catAddBtn">Hinzufügen</button>
-            </div>
+        <div class="cat-editor-add">
+          <input id="catInput" aria-label="Neue Kategorie" placeholder="Neue Kategorie">
+          <button id="catAddBtn">Hinzufügen</button>
+        </div>
       </section>
       <section id="prefsFavorites" hidden>
         <p>Beim Tippen eines Artikelnamens erscheinen passende Favoriten als Vorschläge.</p>
         <div id="favoritesEditor"></div>
-
-            <div class="fav-editor-add">
-                <input id="favInput" aria-label="Neuer Favorit" placeholder="Neuer Favorit">
-                <select id="favCategorySelect" aria-label="Kategorie für den neuen Favoriten"></select>
-                <button id="favAddBtn">Hinzufügen</button>
-            </div>
+        <div class="fav-editor-add">
+          <input id="favInput" aria-label="Neuer Favorit" placeholder="Neuer Favorit">
+          <select id="favCategorySelect" aria-label="Kategorie für den neuen Favoriten"></select>
+          <button id="favAddBtn">Hinzufügen</button>
+        </div>
       </section>
       <section id="prefsPush" hidden>
-        <p>Wähle unter „Familie“ deinen Haushalt. Dort kannst du dieses Gerät für Push-Nachrichten registrieren oder wieder abmelden.</p>
+        <p>Als Admin kannst du unter „Familie“ deinen Haushalt auswählen und dieses Gerät für neue Einkaufsanfragen an- oder abmelden.</p>
         <button type="button" id="settingsFamily">Familienbereich öffnen</button>
       </section>
       <section id="prefsBackup" hidden>
         <p>Alle Listen, Artikel, Kategorien, Favoriten und die Historie als JSON-Datei sichern oder importieren. Der Import ergänzt Listen, er überschreibt keine vorhandenen. Die Datei enthält private Einkaufsdaten.</p>
-            <div class="list-management-actions"><button id="exportBackupBtn" type="button">Sicherung exportieren</button><button id="importBackupBtn" type="button">Sicherung importieren</button></div>
-            <input id="backupFile" type="file" accept=".json,application/json" hidden>
+        <div class="list-management-actions"><button id="exportBackupBtn" type="button">Sicherung exportieren</button><button id="importBackupBtn" type="button">Sicherung importieren</button></div>
+        <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>

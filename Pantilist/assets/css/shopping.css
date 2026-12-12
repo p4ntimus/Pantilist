@@ -673,3 +673,11 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 }
 #settingsPanel #deleteListBtn { background: var(--shop-surface); color: var(--shop-text); border: 1px solid var(--shop-border); }
 #settingsPanel .app-build-bar { display: grid; gap: 12px; font-size: 1rem; padding: 0; }
+#settingsPanel .fav-editor-add, #settingsPanel .cat-editor-add {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+#settingsPanel #favCategorySelect {
+    width: 100% !important;
+    max-width: none;
+}

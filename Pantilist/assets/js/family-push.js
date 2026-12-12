@@ -103,7 +103,7 @@ export function bindFamilyPush({api,key,run}){
    canEnable=s.enrollment&&!s.hasSubscription&&s.permission!=="denied";
    el("familyPushEnable").disabled=!canEnable;
    el("familyPushDisable").disabled=!s.hasSubscription;
-   el("familyPushState").textContent=s.registered?"Gerät registriert. Versand im Entwicklungsversuch noch deaktiviert.":s.hasSubscription?"Browser-Abo vorhanden, nicht für diesen Haushalt bestätigt. Zuerst deaktivieren.":s.permission==="denied"?"Benachrichtigungen sind in den Browser-Einstellungen blockiert.":s.enrollment?"Gerät nicht registriert. Freiwillige Testanmeldung möglich.":"Geräteanmeldung noch nicht freigegeben.";
+   el("familyPushState").textContent=s.registered?"Gerät für diesen Haushalt registriert.":s.hasSubscription?"Browser-Abo vorhanden, nicht für diesen Haushalt bestätigt. Zuerst deaktivieren.":s.permission==="denied"?"Benachrichtigungen sind in den Browser-Einstellungen blockiert.":s.enrollment?"Gerät nicht registriert. Freiwillige Testanmeldung möglich.":"Geräteanmeldung noch nicht freigegeben.";
   }catch{if(g===generation){el("familyPushState").textContent="Gerätestatus nicht verfügbar. Bitte aktualisieren.";el("familyPushDisable").disabled=!supported;}}
  }
  el("familyPushEnable").onclick=async()=>{
@@ -112,7 +112,7 @@ export function bindFamilyPush({api,key,run}){
   feedback("Registrierung wird gestartet …");
   const started=await run(async()=>{
    const h=household;canEnable=false;el("familyPushEnable").disabled=true;el("familyPushDisable").disabled=true;
-   let message="Gerät erfolgreich registriert. Versand bleibt deaktiviert.";
+   let message="Gerät erfolgreich registriert.";
    try{await device.enable(h,feedback);}
    catch(error){message=error.message||"Geräteanmeldung fehlgeschlagen.";}
    finally{await refresh(h,"admin");feedback(message);}

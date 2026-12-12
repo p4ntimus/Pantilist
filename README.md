@@ -32,7 +32,7 @@ Buildkennung in `Pantilist/index.html`, Cache-Version in `Pantilist/service-work
 
 ## Entwicklungsstand vom 12.12.2026
 
-[Family 04 · Build 035 · SW v44](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
+[Family 04 · Build 036 · SW v46](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
 
 Nach Auswahl der Option unter der E-Mail-Adresse blieb der Haushalt im Praxistest nach vollständigem Neustart von Microsoft Edge ohne neuen Code erreichbar. Die Erneuerung nach Ablauf des Zugangstokens ist noch im Alltag zu prüfen.
 
@@ -40,15 +40,17 @@ Die Anmeldung übersteht ein Neuladen im selben Tab bis zum Ablauf der Sitzung. 
 
 Am 09.12. erreichte eine manuelle Push-Nachricht über Edge das Windows-Benachrichtigungscenter. Am 10.12. wurde in Pantilist-Dev der Dispatch-Token in Vault hinterlegt. Der Probeaufruf lieferte HTTP 200. Datenbankversand und Minutenjob wurden aktiviert. Der erste Lauf um 19:28 Uhr war erfolgreich und fand keine offenen Aufträge. Dieser Lauf belegt noch keine automatische Zustellung an ein zweites Konto.
 
-Offen bleiben eine echte Einkaufsanfrage mit zwei Konten, die Zustellung am Smartphone und die Korrektur der veralteten Versandhinweise in der App. Der dokumentierte Status bezieht sich auf den letzten bestätigten Test in der Entwicklungsumgebung.
+Offen bleiben eine echte Einkaufsanfrage mit zwei Konten und die Zustellung am Smartphone. Seit Build 036 meldet die App den Registrierungsstatus ohne pauschale Aussage zum Versand. Der dokumentierte Status bezieht sich auf den letzten bestätigten Test in der Entwicklungsumgebung.
 
 ## Mobile Bedienung
 
+Die Einstellungen haben sieben Unterseiten. Zurück führt zur Übersicht, das Kreuz direkt zur Einkaufsliste. Unter „Über Pantilist“ ist dieselbe Updateprüfung wie auf der Hauptseite verfügbar. Die Geräteanmeldung erfolgt weiterhin im Familienbereich für Admins.
+
 Die Listenauswahl öffnet sich direkt unter dem Listennamen. In privaten Listen markiert nur die Abhakfläche einen Artikel als erledigt. Die Menge lässt sich in der Zeile ändern.
 
-Seit Build 024 ersetzt die Artikeleingabe die separate Favoritenleiste. Beim Tippen erscheinen passende Favoriten zusammen mit früheren Käufen und Listeneinträgen. Gespeicherte Favoriten bleiben in den Einstellungen verwaltbar. Bekannter Fehler in Build 035: Wird beim Speichern eine andere Kategorie gewählt, zeigt die Verwaltung weiterhin die zuvor aktive Kategorie.
+Seit Build 024 ersetzt die Artikeleingabe die separate Favoritenleiste. Beim Tippen erscheinen passende Favoriten zusammen mit früheren Käufen und Listeneinträgen. Gespeicherte Favoriten bleiben in den Einstellungen verwaltbar. Bekannter Fehler in Build 036: Wird beim Speichern eine andere Kategorie gewählt, zeigt die Verwaltung weiterhin die zuvor aktive Kategorie.
 
-Die [Änderungshistorie](CHANGELOG.md) fasst Build 024 bis 035 zusammen. Die [Roadmap](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält die offenen mobilen Prüfungen und die nächsten Vorschläge.
+Die [Änderungshistorie](CHANGELOG.md) fasst Build 024 bis 036 zusammen. Die [Roadmap](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält die offenen mobilen Prüfungen und die nächsten Vorschläge.
 
 ## Historischer Stand – 08.12.2026
 
