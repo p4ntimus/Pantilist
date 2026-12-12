@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 042 · SW v55 · 12.12.2026
+## Unreleased – Family 04 · Build 043 · SW v56 · 12.12.2026
+
+- Familienartikel und Wünsche mit Kategorie, Farbe, Menge und Einheit. Freigaben übernehmen diese Angaben.
+- Admins können über „⋯“ vorhandene Artikel bearbeiten. Versionsprüfung schützt vor Überschreiben neuerer Änderungen.
+- Für bisherige Artikel ohne Kategorie wird „Sonstiges“ angezeigt.
+
+## Family 04 · Build 042 · SW v55 · 12.12.2026
 
 - Gemeinsame Listen des gewählten Haushalts im Listenwähler. Die private Liste und ihre Sicherung bleiben getrennt.
 - Direkte Admin-Einträge ohne Anfrage-Push, Wünsche für Mitglieder und gemeinsames Abhaken mit Offline-Abgleich.

@@ -4,7 +4,7 @@ Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Them
 
 ## Gemeinsam einkaufen
 
-Nach der Anmeldung erscheinen im Listenwähler die gemeinsamen Listen des unter „Familie“ gewählten Haushalts. Dort können Admins auch eine gemeinsame Liste anlegen. Über „Artikel“ fügt ein Admin direkt hinzu, ein Mitglied stellt einen Wunsch. Beide können am Kontrollkreis abhaken. Private Listen bleiben lokal. Nach einem Neustart startet die App mit der privaten Liste.
+Nach der Anmeldung erscheinen im Listenwähler die gemeinsamen Listen des unter „Familie“ gewählten Haushalts. Dort können Admins auch eine gemeinsame Liste anlegen. Über „Artikel“ fügt ein Admin direkt hinzu, ein Mitglied stellt einen Wunsch. Beide wählen Kategorie, Farbe, Menge und Einheit und können am Kontrollkreis abhaken. Admins können über „⋯“ auch bestehende Artikel bearbeiten. Eigene Kategorien werden aus den geladenen Artikeln der gemeinsamen Liste angeboten. Private Listen bleiben lokal. Nach einem Neustart startet die App mit der privaten Liste.
 
 ## Entwicklung
 
@@ -36,7 +36,7 @@ Buildkennung in `Pantilist/index.html`, Cache-Version in `Pantilist/service-work
 
 ## Entwicklungsstand vom 12.12.2026
 
-[Family 04 · Build 042 · SW v55](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
+[Family 04 · Build 043 · SW v56](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
 
 Nach Auswahl der Option unter der E-Mail-Adresse blieb der Haushalt im Praxistest nach vollständigem Neustart von Microsoft Edge ohne neuen Code erreichbar. Die Erneuerung nach Ablauf des Zugangstokens ist noch im Alltag zu prüfen.
 

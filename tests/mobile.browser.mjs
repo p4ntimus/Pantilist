@@ -693,17 +693,22 @@ try {
             else if(path.endsWith("/family_create_invitation"))data=[{invitation_id:invite,token:code,expires_at:"2099-01-01T00:00:00Z"}];
             else if(path.endsWith("/family_create_list")){
                 const b=req.postDataJSON();lists.push({id:sharedList,name:b.p_name,household_id:b.p_household});data=sharedList;
-            }else if(path.endsWith("/family_submit_request")){
+            }else if(path.endsWith("/family_save_article")){
                 const b=req.postDataJSON();
-                if(!requests.some(x=>x.id===b.p_request))requests.push({id:b.p_request,household_id:b.p_household,list_id:b.p_list,name:b.p_name,quantity:b.p_quantity,unit:b.p_unit,status:"open",requested_by:user});
-                if(lostResponse){lostResponse=false;return r.fulfill({status:503,headers,body:"{}"});}
-                data=b.p_request;
-            }else if(path.endsWith("/family_add_item")){
-                const b=req.postDataJSON();
-                assert.equal(b.p_household,home);
-                assert.equal(b.p_list,sharedList);
-                items.push({id:b.p_request,household_id:b.p_household,list_id:b.p_list,name:b.p_name,quantity:b.p_quantity,unit:b.p_unit,completed:false,version:1});
-                data=b.p_request;
+                const row={id:b.p_operation,household_id:b.p_household,list_id:b.p_list,name:b.p_name,quantity:b.p_quantity,unit:b.p_unit,category:b.p_category,category_color:b.p_color};
+                if(b.p_mode==="request"){
+                    if(!requests.some(x=>x.id===row.id))requests.push({...row,status:"open",requested_by:user});
+                    if(lostResponse){lostResponse=false;return r.fulfill({status:503,headers,body:"{}"});}
+                }else{
+                    assert.equal(b.p_household,home);
+                    assert.equal(b.p_list,sharedList);
+                    if(b.p_mode==="edit"){
+                        const item=items.find(x=>x.id===row.id);
+                        assert.equal(b.p_version,item.version);
+                        Object.assign(item,row,{version:item.version+1});
+                    }else items.push({...row,completed:false,version:1});
+                }
+                data=row.id;
             }else if(path.endsWith("/family_decide_request")){
                 const b=req.postDataJSON(),row=requests.find(x=>x.id===b.p_request);
                 row.status=b.p_decision;if(row.status==="approved"&&!items.some(x=>x.id===row.id))items.push({...row,completed:false,version:1});
@@ -744,7 +749,8 @@ try {
             await page.locator("#familyListName").fill("Wocheneinkauf");await page.locator("#familyListCreateForm button").click();
             await page.locator("#familyRequestName").fill("Schokolade");
             await page.locator("#familyRequestQuantity").fill("2");
-            await page.locator("#familyRequestUnit").fill("Packung");
+            await page.locator("#familyRequestUnit").selectOption("Packung");
+            await page.locator('#familyRequestDetails button[value="Essen"]').click();
             await page.locator("#familyRequestForm button").click();
             await page.locator("#familyShoppingStatus").filter({hasText:"Versand nicht bestätigt"}).waitFor();
             await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
@@ -754,8 +760,8 @@ try {
             assert.equal(requests.length,1);
             await page.locator("#familyInboxCount").filter({hasText:"1 offen"}).waitFor();
             assert.equal(await page.locator(".family-inbox-card").filter({hasText:"Wocheneinkauf"}).count(),1);
-            const submissions=calls.filter(c=>c.path.endsWith("/family_submit_request"));
-            assert.equal(submissions.length,2);assert.equal(submissions[0].body.p_request,submissions[1].body.p_request);
+            const submissions=calls.filter(c=>c.path.endsWith("/family_save_article"));
+            assert.equal(submissions.length,2);assert.equal(submissions[0].body.p_operation,submissions[1].body.p_operation);
             await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
             await request.getByRole("button",{name:"Verschieben"}).click();
             await page.locator("#appDialogYes").click();
@@ -833,10 +839,27 @@ try {
             await chooseShared("Wocheneinkauf");
             await page.locator("#openAddItem").click();
             await page.locator("#sharedName").fill("Reis");
+            await page.locator('#sharedDetails button[value="Essen"]').click();
+            await page.locator("#sharedUnit").selectOption("kg");
+            await page.locator("#sharedQuantity").fill("2");
+            assert.ok(await page.locator("#sharedForm").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
             await page.locator("#sharedSend").click();
             await page.locator("#sharedItems span").filter({hasText:"Reis"}).waitFor();
             await idle();
             const rice=page.locator("#sharedItems > div").filter({hasText:"Reis"});
+            assert.equal(await rice.evaluate(e=>e.style.getPropertyValue("--article-color")),"#d9f4d8");
+            assert.match(await rice.innerText(),/2 kg/);
+            await rice.getByRole("button",{name:"Reis bearbeiten"}).click();
+            assert.equal(await page.locator("#sharedUnit").inputValue(),"kg");
+            await page.locator("#sharedQuantity").fill("3");
+            await page.locator('#sharedDetails button[value=""]').click();
+            await page.locator('#sharedDetails [aria-label="Eigene Kategorie"]').fill("Vorrat");
+            await page.locator('#sharedDetails input[type=color]').fill("#7744bb");
+            await page.locator("#sharedSend").click();
+            await rice.filter({hasText:"Vorrat"}).waitFor();
+            await idle();
+            assert.equal(await rice.evaluate(e=>e.style.getPropertyValue("--article-color")),"#7744bb");
+            assert.match(await rice.innerText(),/3 kg/);
             await rice.locator("span").click();
             assert.equal(await rice.locator("input").isChecked(),false);
             await rice.locator("input").click();
@@ -871,11 +894,13 @@ try {
             await chooseShared("Andere Liste");
             await page.locator("#openAddItem").click();
             await page.locator("#sharedName").fill("Kakao");
+            await page.locator('#sharedDetails button[value="Trinken"]').click();
+            await page.locator("#sharedUnit").selectOption("Flasche");
             assert.equal(await page.locator("#sharedSend").innerText(),"Anfragen");
             await page.locator("#sharedSend").click();
             await page.locator("#sharedFeedback").filter({hasText:"Wunsch gesendet"}).waitFor();
             await idle();
-            assert.ok(requests.some(r=>r.name==="Kakao"&&r.list_id===otherList&&r.status==="open"));
+            assert.ok(requests.some(r=>r.name==="Kakao"&&r.category==="Trinken"&&r.unit==="Flasche"&&r.list_id===otherList&&r.status==="open"));
             assert.ok(!items.some(r=>r.name==="Kakao"));
             await page.locator("#familyOpen").click();await idle();
             await page.locator("#familyHouseholds").selectOption(home);

@@ -36,6 +36,7 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
             if(result.status===429){const error=Error("Zu viele Anfragen. Bitte später erneut versuchen.");error.code="retry";throw error;}
             if(result.status===403){const error=Error("Keine Berechtigung für diese Aktion.");error.code="forbidden";throw error;}
             if(result.status>=500){const error=Error("Familienserver vorübergehend nicht verfügbar.");error.code="retry";throw error;}
+            if(result.status===409&&path.endsWith("/family_save_article"))throw Error("Der Artikel wurde geändert. Bitte schließen und neu öffnen.");
             if(result.status===409&&path.endsWith("/family_set_item_completed")){const error=Error("Artikel wurde inzwischen geändert. Prüfe den aktuellen Stand.");error.code="conflict";throw error;}
             throw Error("Aktion nicht möglich. Prüfe deine Eingaben oder versuche es erneut.");
         }
@@ -77,13 +78,17 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
         setRole:(household,user,role)=>rpc("family_set_member_role",{p_household:id(household),p_user:id(user),p_role:role}),
         removeMember:(household,user)=>rpc("family_remove_member",{p_household:id(household),p_user:id(user)}),
         lists:household=>request("/rest/v1/family_lists?select=id,name&household_id=eq."+id(household)+"&order=created_at.asc,id.asc&limit=101"),
-        requests:(household,list)=>request("/rest/v1/family_requests?select=id,name,quantity,unit,status,requested_by&household_id=eq."+id(household)+"&list_id=eq."+id(list)+"&order=created_at.desc,id.asc&limit=101"),
+        requests:(household,list)=>request("/rest/v1/family_requests?select=id,category,category_color,name,quantity,unit,status,requested_by&household_id=eq."+id(household)+"&list_id=eq."+id(list)+"&order=created_at.desc,id.asc&limit=101"),
         inbox:(household,status)=>{
             if(!["open","deferred"].includes(status))throw Error("Ungültiger Anfragefilter.");
-            return request("/rest/v1/family_requests?select=id,list_id,name,quantity,unit,status,requested_by,family_lists(name)&household_id=eq."+id(household)+"&status=eq."+status+"&order=created_at.asc,id.asc&limit=101");
+            return request("/rest/v1/family_requests?select=id,category,category_color,list_id,name,quantity,unit,status,requested_by,family_lists(name)&household_id=eq."+id(household)+"&status=eq."+status+"&order=created_at.asc,id.asc&limit=101");
         },
-        items:(household,list)=>request("/rest/v1/family_list_items?select=id,name,quantity,unit,completed,version&household_id=eq."+id(household)+"&list_id=eq."+id(list)+"&order=created_at.asc,id.asc&limit=101"),
+        items:(household,list)=>request("/rest/v1/family_list_items?select=id,category,category_color,name,quantity,unit,completed,version&household_id=eq."+id(household)+"&list_id=eq."+id(list)+"&order=created_at.asc,id.asc&limit=101"),
         createList:(household,name)=>rpc("family_create_list",{p_household:id(household),p_name:String(name).trim()}),
+        saveArticle:(household,list,operation,name,quantity,unit,category,color,mode,version=null)=>rpc("family_save_article",{
+            p_household:id(household),p_list:id(list),p_operation:id(operation),p_name:name,p_quantity:quantity,
+            p_unit:unit,p_category:category,p_color:color,p_mode:mode,p_version:version
+        }),
         addItem:(household,list,requestId,name,quantity,unit)=>rpc("family_add_item",{p_household:id(household),p_list:id(list),p_request:id(requestId),p_name:String(name).trim(),p_quantity:quantity,p_unit:String(unit).trim()}),
         submitRequest:(household,list,requestId,name,quantity,unit)=>rpc("family_submit_request",{p_household:id(household),p_list:id(list),p_request:id(requestId),p_name:String(name).trim(),p_quantity:quantity,p_unit:String(unit).trim()}),
         decideRequest:(household,requestId,decision)=>rpc("family_decide_request",{p_household:id(household),p_request:id(requestId),p_decision:decision}),

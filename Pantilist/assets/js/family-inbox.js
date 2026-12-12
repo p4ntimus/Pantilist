@@ -32,8 +32,9 @@ export function bindFamilyInbox({api,run,confirm,afterDecision}){
         if(!rows.length){const p=document.createElement("p");p.textContent="Keine "+(mode==="open"?"offenen":"verschobenen")+" Anfragen.";root.append(p);}
         for(const row of rows){
             const card=document.createElement("article");card.className="family-inbox-card";
+            if(/^#[0-9a-f]{6}$/i.test(row.category_color))card.style.borderInlineStart="6px solid "+row.category_color;
             const name=document.createElement("strong");name.textContent=String(row.quantity)+" "+(row.unit?row.unit+" ":"")+row.name;
-            const meta=document.createElement("small");meta.textContent=(row.family_lists?.name||"Gemeinsame Liste")+" · "+(row.requested_by===user?"Deine Anfrage":row.requested_by?"Mitglied "+String(row.requested_by).slice(0,8):"Ehemaliges Mitglied");
+            const meta=document.createElement("small");meta.textContent=(row.family_lists?.name||"Gemeinsame Liste")+" · "+(row.category?row.category+" · ":"")+(row.requested_by===user?"Deine Anfrage":row.requested_by?"Mitglied "+String(row.requested_by).slice(0,8):"Ehemaliges Mitglied");
             const status=document.createElement("span");status.className="family-request-state";status.textContent=titles[row.status]||"Unbekannt";
             const actions=document.createElement("div");actions.className="family-request-actions";
             for(const [decision,label] of decisions){

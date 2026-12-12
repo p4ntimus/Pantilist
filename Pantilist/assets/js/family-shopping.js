@@ -13,6 +13,68 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
     const pending=new Map(); // request retry IDs remain memory-only.
     const outbox=createFamilyOutbox({get length(){return localStorage.length;},key:i=>localStorage.key(i),getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)});
     let lastItems=[];
+    // Only shared rows contribute additional categories. Private lists never leave the device.
+    const defaults=[
+        ["Essen","#d9f4d8","🍎"],["Trinken","#dceefc","🥤"],["Drogerie","#f4d9ee","🧴"],
+        ["Haushalt","#e1e9fa","🧽"],["Sonstiges","#ffd966","📦"]
+    ];
+    const units=["Stück","kg","g","l","ml","Packung","Flasche","Dose","Bund","Kasten","Beutel"];
+    const validColor=value=>/^#[0-9a-f]{6}$/i.test(value);
+    function articleDetails(prefix){
+        const root=el(prefix+"Details"),unit=el(prefix+"Unit");
+        for(const value of [...units,"Andere …"])unit.add(new Option(value,value==="Andere …"?"":value));
+        const custom=document.createElement("input");
+        custom.maxLength=30;custom.placeholder="Eigene Einheit";custom.setAttribute("aria-label","Eigene Einheit");
+        unit.onchange=()=>{custom.hidden=!!unit.value;custom.required=!unit.value;};
+        const choices=document.createElement("div");
+        choices.className="article-choices";choices.setAttribute("role","group");choices.setAttribute("aria-label","Kategorie");
+        const category=document.createElement("input");
+        category.maxLength=60;category.placeholder="Eigene Kategorie";category.setAttribute("aria-label","Eigene Kategorie");
+        const color=document.createElement("input");
+        color.type="color";color.setAttribute("aria-label","Farbe für diesen Artikel");
+        const caption=document.createElement("strong");caption.textContent="Kategorie";
+        const header=document.createElement("div");header.className="article-caption";header.append(caption,color);
+        root.append(custom,header,choices,category);
+        let selected="";
+        function reset(row={}){
+            const value=row.unit||"Stück";
+            unit.value=units.includes(value)?value:"";
+            custom.value=unit.value?"":value;unit.onchange();
+            category.value="";
+            const palette=new Map(defaults.map(([name,hex,icon])=>[name,{hex,icon}]));
+            for(const item of lastItems){
+                if(item.category&&validColor(item.category_color)&&!palette.has(item.category))
+                    palette.set(item.category,{hex:item.category_color,icon:""});
+            }
+            if(row.category&&!palette.has(row.category))palette.set(row.category,{hex:row.category_color||"#ffd966",icon:""});
+            choices.replaceChildren();
+            function choose(name){
+                selected=name;
+                category.hidden=!!name;category.required=!name;
+                color.value=palette.get(name)?.hex||"#ffd966";
+                for(const button of choices.children)button.setAttribute("aria-pressed",String(name===button.value));
+            }
+            for(const [name,{hex,icon}] of [...palette,["",{hex:"#e1e9fa",icon:"+"}]]){
+                const b=document.createElement("button");b.type="button";b.value=name;
+                b.textContent=(icon?icon+" ":"")+(name||"Eigene");
+                b.style.backgroundColor=hex;
+                const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
+                b.style.color=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722>.179?"black":"white";
+                b.onclick=()=>{choose(name);if(!name)category.focus();};
+                choices.append(b);
+            }
+            choose(row.category||"Sonstiges");
+            if(validColor(row.category_color))color.value=row.category_color;
+        }
+        reset();
+        return {reset,read(){
+            const name=selected||category.value.trim(),amount=unit.value||custom.value.trim();
+            if(!name||!amount)throw Error("Bitte Kategorie und Einheit eingeben.");
+            return {category:name,color:color.value,unit:amount};
+        }};
+    }
+    const details=articleDetails("shared"),requestDetails=articleDetails("familyRequest");
+    let editing=null;
     function queued(){const user=api.getSession()?.userId;return user&&household&&list?outbox.entries(user,household,list):[];}
     function pendingNotice(){const user=api.getSession()?.userId;const n=user?outbox.countUser(user):0;el("familyOutboxStatus").textContent=n?n+" gespeicherte Änderung(en) warten auf Abgleich. Nur nach Anmeldung mit demselben Konto; öffne die betreffende Liste.":"";}
     function rerender(){renderItems(lastItems);itemSnapshot=null;pendingNotice();}
@@ -32,7 +94,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         active=false;
         onActive(false);
         el("sharedComposer").close();
-        el("sharedForm").reset();
+        el("sharedForm").reset();editing=null;details.reset();
         el("sharedItems").replaceChildren();
         for(const id of ["sharedHome","sharedCount","sharedFeedback","sharedSync","sharedTarget","sharedError"])el(id).textContent="";
         delete el("activeListName").dataset.shared;
@@ -98,7 +160,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
     }
     function clearRows(){
         el("familyRequests").replaceChildren();el("familyListItems").replaceChildren();
-        requestSnapshot=null;itemSnapshot=null;lastItems=[];el("familyItemsProgress").textContent="";
+        requestSnapshot=null;itemSnapshot=null;lastItems=[];details.reset();requestDetails.reset();el("familyItemsProgress").textContent="";
         show("familyShoppingLimit",false);show("familyShoppingContent",false);
     }
     function clear(resetSession=false){
@@ -118,7 +180,8 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         if(!rows.length)empty(root,"Noch keine Anfragen.");
         for(const row of rows.slice(0,100)){
             const card=document.createElement("article");card.className="family-request-card";
-            const name=document.createElement("strong");name.textContent=label(row);
+            if(validColor(row.category_color))card.style.borderInlineStart="6px solid "+row.category_color;
+            const name=document.createElement("strong");name.textContent=label(row)+(row.category?" · "+row.category:"");
             const state=document.createElement("span");state.className="family-request-state";state.textContent=statusNames[row.status]||"Unbekannt";
             const who=document.createElement("small");who.textContent=row.requested_by===api.getSession()?.userId?"Deine Anfrage":row.requested_by?"Mitglied "+String(row.requested_by).slice(0,8):"Ehemaliges Mitglied";
             card.append(name,state,who);
@@ -159,7 +222,8 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             const p=document.createElement("label");p.className="family-approved-item";
             if(row.completed)p.classList.add("family-item-completed");
             const check=document.createElement("input");check.type="checkbox";check.checked=!!row.completed;
-            const name=document.createElement("span");name.textContent=label(row)+(row.waiting?" · wartet auf Abgleich":"");
+            const name=document.createElement("span");if(validColor(row.category_color))p.style.borderInlineStart="6px solid "+row.category_color;
+            name.textContent=label(row)+(row.category?" · "+row.category:"")+(row.waiting?" · wartet auf Abgleich":"");
             check.disabled=row.waiting;
             const change=event=>{
                 const desired=event.target.checked;event.target.checked=!!row.completed;
@@ -186,7 +250,20 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
                 text.textContent=row.name+(row.waiting?" · Abgleich ausstehend":"");
                 const amount=document.createElement("small");
                 amount.textContent=String(row.quantity).replace(".",",")+" "+(row.unit||"");
-                line.append(toggle,text,amount);
+                const color=validColor(row.category_color)?row.category_color:"#ffd966";
+                line.style.setProperty("--article-color",color);
+                const content=document.createElement("div");
+                const category=document.createElement("small");
+                category.textContent=row.category||"Sonstiges";
+                content.append(text,category);
+                if(!row.unit)amount.textContent+="Stück";
+                line.append(toggle,content,amount);
+                if(role==="admin"){
+                    const edit=document.createElement("button");edit.type="button";edit.textContent="⋯";
+                    edit.setAttribute("aria-label",row.name+" bearbeiten");edit.disabled=row.waiting;
+                    edit.onclick=()=>compose(row);
+                    line.append(edit);
+                }
                 el("sharedItems").append(line);
             }
         }
@@ -220,6 +297,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         if(!Array.isArray(requests)||!Array.isArray(items))throw Error("Gemeinsame Liste konnte nicht geladen werden.");
         const rs=JSON.stringify(requests),is=JSON.stringify(items);
         if(rs!==requestSnapshot){renderRequests(requests);requestSnapshot=rs;}
+        if(itemSnapshot===null&&!lastItems.length){lastItems=items;requestDetails.reset();}
         lastItems=items;
         if(is!==itemSnapshot){renderItems(items);itemSnapshot=is;}
         pendingNotice();
@@ -268,12 +346,17 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         run(async()=>{leave();await selectList(chosen);});
     };
     const composer=el("sharedComposer");
-    function compose(){
+    function compose(row=null){
         if(!active||!api.getSession())return;
         const admin=role==="admin";
-        el("sharedTitle").textContent=admin?"Artikel hinzufügen":"Einkaufswunsch";
+        editing=row;
+        el("sharedForm").reset();
+        details.reset(row||{});
+        el("sharedName").value=row?.name||"";
+        el("sharedQuantity").value=row?.quantity??1;
+        el("sharedTitle").textContent=row?"Artikel bearbeiten":admin?"Artikel hinzufügen":"Einkaufswunsch";
         el("sharedTarget").textContent=el("familyCurrent").textContent+" · "+el("activeListName").textContent;
-        el("sharedSend").textContent=admin?"Hinzufügen":"Anfragen";
+        el("sharedSend").textContent=row?"Speichern":admin?"Hinzufügen":"Anfragen";
         el("sharedError").textContent="";
         composer.showModal();el("sharedName").focus();
     }
@@ -283,41 +366,44 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         if(!active||!composer.open)return;
         run(async()=>{
             const user=api.getSession()?.userId;
-            const name=el("sharedName").value.trim(),quantity=el("sharedQuantity").valueAsNumber,unit=el("sharedUnit").value.trim();
+            const name=el("sharedName").value.trim(),quantity=el("sharedQuantity").valueAsNumber;
+            const {unit,category,color}=details.read();
             if(!user||!household||!list||!name||!Number.isFinite(quantity))throw Error("Bitte Artikel und Menge eingeben.");
             if(!navigator.onLine)throw Error("Zum Senden bitte online gehen.");
             const direct=role==="admin";
-            const key=JSON.stringify([user,household,list,name,quantity,unit,direct]);
-            if(!pending.has(key)){
+            const key=JSON.stringify([user,household,list,name,quantity,unit,category,color,direct]);
+            if(!editing&&!pending.has(key)){
                 if(pending.size>=100)throw Error("Bitte offene Übertragungen prüfen.");
                 pending.set(key,crypto.randomUUID());
             }
-            const send=direct?api.addItem:api.submitRequest;
+            const mode=editing?"edit":direct?"add":"request";
             el("sharedSend").disabled=true;
             try{
-                await send(household,list,pending.get(key),name,quantity,unit);
+                await api.saveArticle(household,list,editing?.id||pending.get(key),name,quantity,unit,category,color,mode,editing?.version);
             }finally{el("sharedSend").disabled=false;}
-            pending.delete(key);
+            if(!editing)pending.delete(key);
+            editing=null;
             el("sharedForm").reset();composer.close();
-            feedback(direct?"Artikel hinzugefügt.":"Wunsch gesendet. Nach der Freigabe erscheint er hier.");
+            feedback(mode==="edit"?"Artikel geändert.":direct?"Artikel hinzugefügt.":"Wunsch gesendet. Nach der Freigabe erscheint er hier.");
             try{await refreshRows();await inbox.refresh();}
             catch{syncStatus("Gespeichert. Ansicht konnte noch nicht aktualisiert werden.");}
         });
     };
     el("familyRequestForm").onsubmit=e=>{e.preventDefault();run(async()=>{
-        const user=api.getSession(),name=el("familyRequestName").value.trim(),quantity=el("familyRequestQuantity").valueAsNumber,unit=el("familyRequestUnit").value.trim();
+        const user=api.getSession(),name=el("familyRequestName").value.trim(),quantity=el("familyRequestQuantity").valueAsNumber;
+        const {unit,category,color}=requestDetails.read();
         if(!user||!household||!list||!name||!Number.isFinite(quantity)||quantity<0.001||quantity>999999)throw Error("Bitte Artikel und gültige Menge eingeben.");
         if(!navigator.onLine)throw Error("Neue Einkaufsanfragen benötigen eine Internetverbindung.");
-        const fingerprint=JSON.stringify([user.userId,household,list,name,quantity,unit]);
+        const fingerprint=JSON.stringify([user.userId,household,list,name,quantity,unit,category,color]);
         if(!pending.has(fingerprint)){
             if(pending.size>=100)throw Error("Zu viele ungeklärte Anfragen. Bitte erneut anmelden und Anfrageliste prüfen.");
             pending.set(fingerprint,crypto.randomUUID());
         }
         const id=pending.get(fingerprint);
         message("");
-        try{await api.submitRequest(household,list,id,name,quantity,unit);}
+        try{await api.saveArticle(household,list,id,name,quantity,unit,category,color,"request");}
         catch(error){message("Versand nicht bestätigt. Mit unveränderten Angaben erneut versuchen.");throw error;}
-        pending.delete(fingerprint);el("familyRequestForm").reset();message("Einkaufsanfrage gesendet.");
+        pending.delete(fingerprint);el("familyRequestForm").reset();requestDetails.reset();message("Einkaufsanfrage gesendet.");
         await inbox.refresh();await refreshRows();
     });};
     window.addEventListener("storage",event=>{if(event.key?.startsWith("pantilist_family_outbox_v1:")&&household&&list&&api.getSession()){try{rerender();}catch{message("Offline-Speicher konnte nicht gelesen werden.");}}});

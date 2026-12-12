@@ -1,5 +1,9 @@
 # Pantilist Family – Datenbank und Cloud-Entwicklung
 
+## Build 043 · 12.12.2026
+
+Die Migration 20261212201500_family_article_details.sql entspricht Dev 20261212201056. family_save_article speichert Kategorie und Farbe am Wunsch und am Artikel. Ein Trigger übernimmt die Angaben bei Freigabe. Die Bearbeitung durch Admins aktualisiert nur den Artikel und prüft dessen Version. Die ursprüngliche Anfrage bleibt erhalten. Die bisherigen Schnittstellen bleiben für ältere Clients verfügbar.
+
 ## Build 042 · 12.12.2026
 
 Die Migration 20261212200500_family_add_item.sql entspricht der Dev-Migration 20261212195814. Der Aufruf family_add_item prüft die Adminrolle und erzeugt einen bereits genehmigten Datensatz und den Artikel in einer Transaktion. Eine unveränderte Wiederholung mit derselben Kennung liefert die Artikel-ID zurück. Der Push-Trigger verarbeitet nur offene Anfragen. Die SQL-Tests in tests/family/requests.sql prüfen unter anderem Mitgliederrechte und Haushaltsgrenzen.
