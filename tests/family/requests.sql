@@ -16,6 +16,11 @@ do $$begin
 end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 select public.family_accept_invitation((select v from f2 where k='token'));
+
+do $$begin
+ begin perform public.family_save_article((select v::uuid from f2 where k='a'),(select v::uuid from f2 where k='la'),gen_random_uuid(),'Milch',2,'l','Trinken','#dceefc','edit',1);
+ raise exception 'member edited';exception when insufficient_privilege then null;end;
+end$$;
 do $$begin
  begin perform public.family_add_item((select v::uuid from f2 where k='a'),(select v::uuid from f2 where k='la'),gen_random_uuid(),'Rice',1,'kg');
  raise exception 'member added directly';exception when insufficient_privilege then null;end;
@@ -77,6 +82,21 @@ begin
  begin perform public.family_add_item(h,l,op,'Tea',1,'kg');raise exception 'changed retry';exception when invalid_parameter_value then null;end;
  begin perform public.family_add_item(h,(select v::uuid from f2 where k='lb'),gen_random_uuid(),'Tea',1,'kg');
  raise exception 'foreign list';exception when insufficient_privilege then null;end;
+end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+insert into f2 select 'details',public.family_save_article((select v::uuid from f2 where k='a'),(select v::uuid from f2 where k='la'),gen_random_uuid(),'Milch',2,'l','Trinken','#dceefc','request',null)::text;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+do $$
+declare h uuid:=(select v::uuid from f2 where k='a'); l uuid:=(select v::uuid from f2 where k='la'); i uuid; op uuid:=gen_random_uuid();
+begin
+ i:=public.family_decide_request(h,(select v::uuid from f2 where k='details'),'approved');
+ if not exists(select 1 from public.family_list_items where id=i and category='Trinken' and category_color='#dceefc' and unit='l') then raise exception 'category lost';end if;
+ perform public.family_save_article(h,l,i,'Milch',1,'Packung','Essen','#d9f4d8','edit',1);
+ if not exists(select 1 from public.family_list_items where id=i and category='Essen' and version=2 and unit='Packung') then raise exception 'edit failed';end if;
+ begin perform public.family_save_article(h,l,i,'Milch',2,'l','Trinken','#dceefc','edit',1);raise exception 'stale edit';exception when sqlstate 'PT409' then null;end;
+ i:=public.family_save_article(h,l,op,'Reis',1,'kg','Essen','#d9f4d8','add',null);
+ if not exists(select 1 from public.family_list_items where id=i and category='Essen' and category_color='#d9f4d8') then raise exception 'direct missing';end if;
+ begin perform public.family_save_article(h,l,op,'Reis',1,'kg','Essen','red','add',null);raise exception 'invalid color';exception when invalid_parameter_value then null;end;
 end$$;
 select set_config('request.jwt.claims','{"is_anonymous":true}',true);
 do $$begin
