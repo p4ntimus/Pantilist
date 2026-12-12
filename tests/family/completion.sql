@@ -16,6 +16,7 @@ do $$
 declare h uuid:=(select v::uuid from f3 where k='h'); l uuid:=(select v::uuid from f3 where k='l'); i uuid:=(select v::uuid from f3 where k='i');
 begin
  if exists(select from public.family_lists) or exists(select from public.family_list_items) then raise exception 'wish-only read';end if;
+ begin perform public.family_article_sources(h,l);raise exception 'wish-only suggestions';exception when insufficient_privilege then null;end;
  begin perform public.family_set_item_completed(h,l,i,true,1);raise exception 'wish-only completed';exception when insufficient_privilege then null;end;
  begin perform public.family_set_permissions(h,auth.uid(),array['read']);raise exception 'self-grant';exception when insufficient_privilege then null;end;
  begin perform public.family_submit_request(h,l,gen_random_uuid(),'x',1,'');raise exception 'list targeted';exception when insufficient_privilege then null;end;
@@ -81,11 +82,16 @@ begin
  if (select count(*) from public.family_list_items where id in (i,j))<>2 then raise exception 'partial deletion';end if;
  batch:=public.family_remove_items(h,l,jsonb_build_array(jsonb_build_object('id',i,'version',5),jsonb_build_object('id',j,'version',2)),true);
  if exists(select from public.family_list_items where id in (i,j)) then raise exception 'removed visible';end if;
+ if jsonb_array_length(public.family_article_sources(h,l)->'history')<>2 then raise exception 'purchase missing';end if;
+ begin perform public.family_set_favorite(h,l,'Kaffee',2,'kg','Test','#123456',true);raise exception 'unauthorized favorite';exception when insufficient_privilege then null;end;
+ perform public.family_forget_purchase(h,l,i);
+ if jsonb_array_length(public.family_article_sources(h,l)->'history')<>1 then raise exception 'forget failed';end if;
  perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
  begin perform public.family_restore_items(h,l,batch);raise exception 'foreign undo';exception when sqlstate 'PT409' then null;end;
  begin perform public.family_set_item_completed(h,l,i,false,6);raise exception 'offline resurrection';exception when insufficient_privilege then null;end;
  perform set_config('request.jwt.claim.sub',u::text,true);
  if public.family_restore_items(h,l,batch)<>2 then raise exception 'restore failed';end if;
+ if jsonb_array_length(public.family_article_sources(h,l)->'history')<>0 then raise exception 'undo kept history';end if;
  if not exists(select from public.family_list_items where id=i and completed and quantity=2 and version=7) then raise exception 'restore changed values';end if;
  perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 end$$;
