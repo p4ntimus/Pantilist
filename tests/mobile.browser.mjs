@@ -735,7 +735,18 @@ try {
         try{
             await page.goto(url);await page.locator("#activeListName").waitFor();
             await listAction(page,"#addListBtn","Privat B");
+            await add(page,"Reis");
             await add(page,"Privates Brot");const before=await stored(page);
+            const measure=async selector=>page.locator(selector).filter({hasText:"Reis"}).evaluate(row=>{
+                const name=getComputedStyle(row.querySelector(".item-text"));
+                return [name.fontSize,name.fontWeight,row.querySelector(".item-check").offsetWidth,row.offsetHeight];
+            });
+            const baseline=[];
+            for(const width of [320,390]){
+                await page.setViewportSize({width,height:720});
+                baseline.push(await measure("#list li[data-index]"));
+            }
+            await page.setViewportSize(mobile.viewport);
             await page.locator("#familyOpen").click();
             await page.locator("#familyEmail").fill("test@example.com");await page.locator("#familyEmailForm button").click();
             await page.locator("#familyOtp").fill("123456");await page.locator("#familyVerifyForm button").click();
@@ -860,7 +871,8 @@ try {
             assert.deepEqual(await page.locator("#sharedItems .item-text").allTextContents(),["Toilettenpapier","Äpfel","Bananen","Reis","Schokolade","Cola","Fanta","Salz"]);
             assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
             const rice=page.locator("#sharedItems > li[data-index]").filter({hasText:"Reis"});
-            assert.equal(await rice.evaluate(e=>e.style.getPropertyValue("--category-color")),"#d9f4d8");
+            assert.equal(await rice.evaluate(e=>e.style.getPropertyValue("--category-color")),"#36b82e");
+            assert.deepEqual(await measure("#sharedItems li[data-index]"),baseline[0]);
             assert.match(await rice.innerText(),/2 kg/);
             await rice.getByRole("button",{name:"Reis bearbeiten"}).click();
             assert.equal(await page.locator("#sharedUnit").inputValue(),"kg");
@@ -874,6 +886,7 @@ try {
             assert.equal(await rice.evaluate(e=>e.style.getPropertyValue("--category-color")),"#7744bb");
             assert.match(await rice.innerText(),/3 kg/);
             await page.setViewportSize(mobile.viewport);
+            assert.deepEqual(await measure("#sharedItems li[data-index]"),baseline[1]);
             await rice.locator(".item-text").click();
             assert.equal(await rice.locator(".item-check").getAttribute("aria-checked"),"false");
             await rice.locator(".item-check").click();

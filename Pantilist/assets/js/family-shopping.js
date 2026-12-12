@@ -20,6 +20,13 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         ["Essen","#d9f4d8","🍎"],["Trinken","#dceefc","🥤"],["Drogerie","#f4d9ee","🧴"],
         ["Haushalt","#e1e9fa","🧽"],["Sonstiges","#ffd966","📦"]
     ];
+    // Map only the original pale presets to stronger list accents. Preserve custom colors.
+    const accents=new Map([["Haushalt","#df2929"],["Essen","#36b82e"],["Trinken","#138de5"],["Drogerie","#dd579d"],["Sonstiges","#efb925"]]);
+    function listColor(row){
+        const preset=defaults.find(([name])=>name===row.category);
+        if(preset&&(!row.category_color||row.category_color.toLowerCase()===preset[1]))return accents.get(row.category);
+        return row.category_color;
+    }
     const units=["Stück","kg","g","l","ml","Packung","Flasche","Dose","Bund","Kasten","Beutel"];
     const validColor=value=>/^#[0-9a-f]{6}$/i.test(value);
     function articleDetails(prefix){
@@ -234,7 +241,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             el("sharedCount").textContent=done+" von "+visible.length+" erledigt"+(rows.length>100?" · erste 100 Artikel":"");
             el("sharedProgress").max=visible.length||1;
             el("sharedProgress").value=done;
-            const items=visible.map(row=>({text:row.name,category:row.category,color:row.category_color,
+            const items=visible.map(row=>({text:row.name,category:row.category,color:listColor(row),
                 count:String(row.quantity).replace(".",","),unit:row.unit,done:row.completed}));
             renderShoppingRows(shared,{categories},items,done,true,role==="admin");
             const doneToggle=el("sharedDoneToggle");
@@ -247,7 +254,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             const p=document.createElement("label");p.className="family-approved-item";
             if(row.completed)p.classList.add("family-item-completed");
             const check=document.createElement("input");check.type="checkbox";check.checked=!!row.completed;
-            const name=document.createElement("span");if(validColor(row.category_color))p.style.borderInlineStart="6px solid "+row.category_color;
+            const name=document.createElement("span");if(validColor(listColor(row)))p.style.borderInlineStart="6px solid "+listColor(row);
             name.textContent=label(row)+(row.category?" · "+row.category:"")+(row.waiting?" · wartet auf Abgleich":"");
             check.disabled=row.waiting;
             const change=()=>{
