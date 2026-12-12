@@ -16,6 +16,9 @@ do $$begin
 end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 select public.family_accept_invitation((select v from f2 where k='token'));
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+select public.family_set_permissions((select v::uuid from f2 where k='a'),'00000000-0000-4000-8000-000000000002',array['wish','read','check']);
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 
 do $$begin
  begin perform public.family_save_article((select v::uuid from f2 where k='a'),(select v::uuid from f2 where k='la'),gen_random_uuid(),'Milch',2,'l','Trinken','#dceefc','edit',1);

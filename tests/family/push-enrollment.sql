@@ -19,6 +19,9 @@ do $$begin
 end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 select public.family_accept_invitation((select v from e where k='token'));
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+select public.family_set_permissions((select v::uuid from e where k='h'),'00000000-0000-4000-8000-000000000002',array['wish','read','check']);
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 select public.family_submit_request((select v::uuid from e where k='h'),(select v::uuid from e where k='l'),gen_random_uuid(),'Test',1,'');
 select public.family_unregister_push_endpoint('https://fcm.googleapis.com/fcm/send/enroll-test');
 do $$begin

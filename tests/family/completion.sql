@@ -12,6 +12,18 @@ insert into f3 values('r',public.family_submit_request((select v::uuid from f3 w
 insert into f3 values('i',public.family_decide_request((select v::uuid from f3 where k='h'),(select v::uuid from f3 where k='r'),'approved')::text);
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 select public.family_accept_invitation((select v from f3 where k='token'));
+do $$
+declare h uuid:=(select v::uuid from f3 where k='h'); l uuid:=(select v::uuid from f3 where k='l'); i uuid:=(select v::uuid from f3 where k='i');
+begin
+ if exists(select from public.family_lists) or exists(select from public.family_list_items) then raise exception 'wish-only read';end if;
+ begin perform public.family_set_item_completed(h,l,i,true,1);raise exception 'wish-only completed';exception when insufficient_privilege then null;end;
+ begin perform public.family_set_permissions(h,auth.uid(),array['read']);raise exception 'self-grant';exception when insufficient_privilege then null;end;
+ begin perform public.family_submit_request(h,l,gen_random_uuid(),'x',1,'');raise exception 'list targeted';exception when insufficient_privilege then null;end;
+ insert into f3 values('wish',public.family_send_wish(h,gen_random_uuid(),'Kaffee',2,'Packung','Im Angebot')::text);
+end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+select public.family_set_permissions((select v::uuid from f3 where k='h'),'00000000-0000-4000-8000-000000000002',array['wish','read','check']);
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 do $$declare h uuid:=(select v::uuid from f3 where k='h');l uuid:=(select v::uuid from f3 where k='l');i uuid:=(select v::uuid from f3 where k='i');begin
  if not exists(select 1 from public.family_list_items where id=i and version=1 and not completed) then raise exception 'initial state wrong';end if;
  if public.family_set_item_completed(h,l,i,true,1)<>2 then raise exception 'member completion failed';end if;
@@ -33,6 +45,20 @@ do $$declare h uuid:=(select v::uuid from f3 where k='h');l uuid:=(select v::uui
  if not exists(select 1 from public.family_list_items where id=i and version=3 and not completed) then raise exception 'reopen not persisted';end if;
  begin perform public.family_set_item_completed(h,l,i,true,1);raise exception 'old replay overwrote newer state';exception when sqlstate 'PT409' then null;end;
 end$$;
+do $$
+declare h uuid:=(select v::uuid from f3 where k='h'); l uuid:=(select v::uuid from f3 where k='l'); w uuid:=(select v::uuid from f3 where k='wish'); i uuid;
+begin
+ if not exists(select from public.family_requests where id=w and list_id is null and note='Im Angebot') then raise exception 'wish missing';end if;
+ i:=public.family_route_wish(h,w,l,'Trinken','#138de5');
+ if public.family_route_wish(h,w,l,'Trinken','#138de5') is distinct from i or not exists(select from public.family_list_items where id=i and category='Trinken') then raise exception 'route failed';end if;
+ perform public.family_set_permissions(h,'00000000-0000-4000-8000-000000000002',array['read']);
+end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+do $$declare h uuid:=(select v::uuid from f3 where k='h');begin
+ begin perform public.family_set_item_completed(h,(select v::uuid from f3 where k='l'),(select v::uuid from f3 where k='i'),true,3);raise exception 'revoked offline write';exception when insufficient_privilege then null;end;
+ begin perform public.family_send_wish(h,gen_random_uuid(),'x',1,'','');raise exception 'revoked wish';exception when insufficient_privilege then null;end;
+end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 select public.family_remove_member((select v::uuid from f3 where k='h'),'00000000-0000-4000-8000-000000000002');
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 do $$begin

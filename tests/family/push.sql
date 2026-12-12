@@ -29,6 +29,9 @@ do $$begin if exists(select 1 from family_private.push_pending) then raise excep
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 select public.family_accept_invitation((select v from f4 where k='token'));
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+select public.family_set_permissions((select v::uuid from f4 where k='h'),'00000000-0000-4000-8000-000000000002',array['wish','read','check']);
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 do $$begin
  begin perform public.family_register_push((select v::uuid from f4 where k='h'),'https://fcm.googleapis.com/fcm/send/test-B','B'||repeat('a',86),repeat('b',22));raise exception 'member registered as admin';exception when insufficient_privilege then null;end;
 end$$;
