@@ -153,22 +153,28 @@ window.addEventListener("DOMContentLoaded", () => {
     const listSelect = document.getElementById("listSelect");
     const addListBtn = document.getElementById("addListBtn");
 
+    const picker = document.getElementById("listPicker");
+    const management = document.getElementById("listManagement");
     const listOptions = document.getElementById("listPickerOptions");
-    function closeListPicker() {
-        listOptions.hidden = true;
+    function closeListPicker(focus = true) {
+        picker.hidden = true;
+        management.open = false;
         listSelect.setAttribute("aria-expanded", "false");
-        listSelect.focus({preventScroll: true});
+        if (focus) listSelect.focus();
     }
     function dismissListPicker(event) {
-        if (event.key === "Escape" && !listOptions.hidden) {
+        if (event.key === "Escape" && !picker.hidden) {
             event.preventDefault();
             closeListPicker();
         }
     }
     listSelect.addEventListener("keydown", dismissListPicker);
-    listOptions.addEventListener("keydown", dismissListPicker);
+    picker.addEventListener("keydown", dismissListPicker);
+    document.querySelector(".shopping-nav").addEventListener("click", () => {
+        if (!picker.hidden) closeListPicker(false);
+    }, true);
     listSelect.onclick = () => {
-        if (!listOptions.hidden) {
+        if (!picker.hidden) {
             closeListPicker();
             return;
         }
@@ -200,12 +206,14 @@ window.addEventListener("DOMContentLoaded", () => {
             };
             listOptions.append(option);
         }
-        listOptions.hidden = false;
+        picker.hidden = false;
+        listOptions.scrollTop = 0;
         listSelect.setAttribute("aria-expanded", "true");
     };
 
     if (addListBtn) {
         addListBtn.onclick = async () => {
+            closeListPicker();
             const name = (await askName("Name der neuen Liste?"))?.trim();
             if (!name) return;
 
@@ -248,6 +256,7 @@ window.addEventListener("DOMContentLoaded", () => {
     // Listen-ID beim Umbenennen beibehalten, damit keine Referenzen verloren gehen.
     const renameListBtn = document.getElementById("renameListBtn");
     if (renameListBtn) renameListBtn.onclick = async () => {
+        closeListPicker();
         const list = state.lists[state.activeList];
         const name = (await askName("Neuer Listenname?", list.name))?.trim();
         if (!name || name === list.name) return;
@@ -263,6 +272,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
     const deleteListBtn = document.getElementById("deleteListBtn");
     if (deleteListBtn) deleteListBtn.onclick = async () => {
+        closeListPicker();
         const ids = Object.keys(state.lists);
         if (ids.length <= 1) {
             notify("Mindestens eine Einkaufsliste muss erhalten bleiben.");
@@ -295,7 +305,7 @@ window.addEventListener("DOMContentLoaded", () => {
     // --- Items ---
     const itemInput = document.getElementById("itemInput");
     document.getElementById("openShoppingList").addEventListener("click", () => {
-        document.getElementById("shoppingList").scrollIntoView({block: "start"});
+        listSelect.scrollIntoView({block: "start"});
     });
     const addPanel = document.getElementById("addItemPanel");
     const openAddItem = document.getElementById("openAddItem");

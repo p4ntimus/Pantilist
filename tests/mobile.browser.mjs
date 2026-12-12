@@ -54,6 +54,16 @@ async function dialogClick(page,selector,answer) {
     await modal.waitFor({state:"hidden"});
     return message;
 }
+async function listAction(page, selector, answer) {
+    await page.locator("#listSelect").tap();
+    if (selector !== "#addListBtn") {
+        await page.locator("#listManagement summary").tap();
+        assert.equal(await page.locator("#managedListName").innerText(),(await active(page)).name);
+    }
+    const message = await dialogClick(page,selector,answer);
+    assert.equal(await page.locator("#listPicker").isVisible(),false);
+    return message;
+}
 async function openPreferences(page,key) {
     await page.locator(".settings-btn").tap();
     await page.locator('[aria-controls="prefs'+key+'"]').tap();
@@ -80,8 +90,8 @@ try {
             await page.locator(".settings-btn").tap();
             const panel=page.locator("#settingsPanel");
             const pane=panel.locator(".settings-inner");
-            assert.equal(await panel.locator("#settingsMenu button").count(),6);
-            for(const key of ["Display","List","Categories","Push","Backup","About"]) {
+            assert.equal(await panel.locator("#settingsMenu button").count(),5);
+            for(const key of ["Display","Categories","Push","Backup","About"]) {
                 const link=panel.locator('[aria-controls="prefs'+key+'"]');
                 await link.tap();
                 assert.ok(await page.locator("#prefs"+key).isVisible());
@@ -110,7 +120,10 @@ try {
     }));
     await test("mobile: create, rename, reuse name, cancel deletion, delete, protect last list",async()=>fresh(async page=>{
         assert.equal(await page.locator("#appBuild").innerText(),buildLabel);
-        await page.locator("#addListBtn").click();
+        assert.equal(await page.locator("#addListBtn").isVisible(),false);
+        assert.equal(await page.locator("#prefsList").count(),0);
+        await page.locator("#listSelect").tap();
+        await page.locator("#addListBtn").tap();
         await page.locator("#appDialogInput").fill("Standardliste");
         await page.locator("#appDialogYes").click();
         await page.waitForFunction(()=>document.querySelector("#appDialog").open&&document.querySelector("#appDialogMessage").textContent.includes("existiert bereits"));
@@ -129,35 +142,56 @@ try {
         assert.ok(list.y >= options.y + options.height);
         await page.locator("#listSelect").press("Escape");
         assert.equal(await picker.isVisible(),false);
-        await dialogClick(page,"#addListBtn","Testliste");
+        await listAction(page,"#addListBtn","Testliste");
         await add(page,"Kakao");
         const original=(await stored(page)).activeList;
-        await openPreferences(page,"List");
-        await dialogClick(page,"#renameListBtn","Wocheneinkauf");
+        await listAction(page,"#renameListBtn","Wocheneinkauf");
         assert.equal((await stored(page)).activeList,original);
         assert.equal((await active(page)).name,"Wocheneinkauf");
         assert.equal((await active(page)).items[0].text,"Kakao");
-        await page.locator(".close-btn").click();
-        await dialogClick(page,"#addListBtn","Testliste");
+        await listAction(page,"#addListBtn","Testliste");
         assert.notEqual((await stored(page)).activeList,original);
-        await openPreferences(page,"List");
-        await dialogClick(page,"#deleteListBtn",false);
+        await listAction(page,"#deleteListBtn",false);
         assert.equal(Object.keys((await stored(page)).lists).length,3);
-        await dialogClick(page,"#deleteListBtn",true);
+        await listAction(page,"#deleteListBtn",true);
         assert.equal(Object.keys((await stored(page)).lists).length,2);
         // Remove the initial standard list; keep the renamed list and its item.
-        await page.locator(".close-btn").click();
         await page.locator("#listSelect").click();
         await page.locator("#listPickerOptions").getByRole("button",{name:"Standardliste",exact:true}).click();
         assert.equal(await page.locator("#activeListName").innerText(),"Standardliste");
-        await openPreferences(page,"List");
-        await dialogClick(page,"#deleteListBtn",true);
+        await listAction(page,"#deleteListBtn",true);
         assert.equal((await active(page)).items[0].text,"Kakao");
-        assert.match(await dialogClick(page,"#deleteListBtn",true),/Mindestens eine Einkaufsliste/);
-        await page.locator(".close-btn").click();
+        assert.match(await listAction(page,"#deleteListBtn",true),/Mindestens eine Einkaufsliste/);
         await page.reload();
         assert.equal((await active(page)).name,"Wocheneinkauf");
         assert.equal((await active(page)).items[0].text,"Kakao");
+    }));
+    await test("mobile: many lists, long names and independent article action",async()=>fresh(async page=>{
+        await page.setViewportSize({width:320,height:568});
+        await page.evaluate(k=>{
+            const data=JSON.parse(localStorage.getItem(k));
+            for(let i=1;i<=12;i++) data.lists["l"+i]={...data.lists.default,name:"Wochenliste "+i};
+            data.lists.l12.name="Wocheneinkauf".repeat(10);
+            localStorage.setItem(k,JSON.stringify(data));
+        },key);
+        await page.reload();
+        const picker=page.locator("#listPickerOptions");
+        await page.locator("#listSelect").tap();
+        assert.ok(await picker.evaluate(el=>el.scrollHeight>el.clientHeight && el.scrollWidth<=el.clientWidth));
+        await picker.locator("button").last().tap();
+        assert.equal((await stored(page)).activeList,"l12");
+        await page.locator("#listSelect").tap();
+        await page.locator("#listManagement summary").tap();
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+        assert.equal(await page.locator("#managedListName").innerText(),"Wocheneinkauf".repeat(10));
+        await page.locator("#renameListBtn").press("Escape");
+        assert.equal(await page.locator("#listPicker").isVisible(),false);
+        await page.locator("#listSelect").tap();
+        assert.equal(await page.locator("#deleteListBtn").isVisible(),false);
+        await page.locator("#openAddItem").tap();
+        assert.ok(await page.locator("#addItemPanel").isVisible());
+        assert.equal(await page.locator("#listPicker").isVisible(),false);
+        assert.equal(Object.keys((await stored(page)).lists).length,13);
     }));
     await test("mobile: category editor fits, cancels and saves changes on small screens",async()=>fresh(async page=>{
         await page.setViewportSize({width:320,height:568});
@@ -193,7 +227,7 @@ try {
         assert.ok(await page.locator("#categoryTabs button").filter({hasText:"🍐 Obst und Gemüse"}).isVisible());
     }));
     await test("mobile: category deletion transfers items and favorites, last category protected",async()=>fresh(async page=>{
-        await dialogClick(page,"#addListBtn","Kategorien");
+        await listAction(page,"#addListBtn","Kategorien");
         await openPreferences(page,"Categories");
         await page.locator(".category-edit").tap();
         assert.match(await page.locator("#categoryProtected").innerText(),/Mindestens eine Kategorie/);
@@ -358,8 +392,13 @@ try {
             await page.locator(".close-btn").click();
             assert.equal(await page.locator("body").getAttribute("data-theme"),theme);
             assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"horizontal overflow in "+theme);
-            const left=await page.locator("#listSelect").boundingBox(), right=await page.locator("#addListBtn").boundingBox();
-            assert.ok(left.x+left.width<=right.x+1,"list selector overlaps the add button");
+            const left=await page.locator("#listSelect").boundingBox();
+            assert.ok(left.width>=280 && left.height>=44);
+            assert.equal(await page.locator("#addListBtn").isVisible(),false);
+            await page.locator("#listSelect").tap();
+            assert.ok(await page.locator("#addListBtn").isVisible());
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+            await page.locator("#listSelect").tap();
             const search = page.locator(".search-section summary");
             await search.click();
             const logo = await page.locator(".shopping-brand h1").boundingBox();
@@ -476,7 +515,7 @@ try {
     }));
     await test("mobile: move edited item to another list",async()=>fresh(async page=>{
         await add(page,"Brot");
-        await dialogClick(page,"#addListBtn","Zweite");
+        await listAction(page,"#addListBtn","Zweite");
         await page.locator("#listSelect").click();
         await page.locator("#listPickerOptions").getByRole("button",{name:"Standardliste",exact:true}).click();
         assert.equal(await page.locator("#activeListName").innerText(),"Standardliste");

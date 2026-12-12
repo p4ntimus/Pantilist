@@ -11,9 +11,9 @@ body.shopping-ui [hidden]{display:none!important}
 .shopping-ui .shopping-brand h1{font-size:1.35rem;letter-spacing:-.04em;color:var(--shop-text);margin:0}
 .shopping-ui .header-left{display:flex;gap:8px;min-width:0;width:100%}
 .shopping-ui .list-select{flex:1 1 0;min-width:0;max-width:none;width:100%;height:44px;background:var(--shop-surface);color:var(--shop-text);border:1px solid var(--shop-border);border-radius:10px;font-weight:600}
-.shopping-ui .settings-btn,.shopping-ui .add-btn,.shopping-ui .add-list-btn{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:10px}
+.shopping-ui .settings-btn,.shopping-ui .add-btn{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:10px}
 .shopping-ui .settings-btn{background:var(--shop-soft);color:var(--shop-text)}
-.shopping-ui .add-btn,.shopping-ui .add-list-btn{background:var(--shop-accent);color:#fff}
+.shopping-ui .add-btn{background:var(--shop-accent);color:#fff}
 .shopping-ui main{max-width:760px;padding:10px 12px 24px}
 .shopping-ui main .card{margin:0 0 10px;padding:12px;background:var(--shop-surface)!important;border:1px solid var(--shop-border);border-radius:14px;box-shadow:none!important}
 .shopping-ui .input-row input,.shopping-ui #searchInput{min-width:0;min-height:44px;height:44px;background:var(--shop-bg);color:var(--shop-text);border:1px solid var(--shop-border);border-radius:10px;font-size:1rem}
@@ -232,10 +232,6 @@ body.shopping-ui [hidden]{display:none!important}
     font-size: clamp(1.15rem, 5vw, 1.6rem);
     font-weight: 800;
 }
-.shopping-ui .add-list-btn {
-    background: var(--shop-soft);
-    color: var(--shop-accent);
-}
 .shopping-ui main {
     padding: 0 0 calc(90px + env(safe-area-inset-bottom, 0px));
 }
@@ -370,6 +366,9 @@ body.shopping-ui [hidden]{display:none!important}
     font-size: 1.15rem;
 }
 .shopping-ui #addItemListName {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
     color: var(--shop-muted);
     margin-block: 0 12px;
 }
@@ -498,15 +497,25 @@ body.shopping-ui [hidden]{display:none!important}
 }
 .shopping-ui .header-left {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-columns: minmax(0, 1fr);
+}
+.shopping-ui #listPicker {
+    min-width: 0;
+    padding-bottom: 8px;
 }
 .shopping-ui #listPickerOptions {
-    grid-column: 1 / -1;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
-    padding-block-end: 8px;
+    max-height: 244px;
+    max-height: min(244px, 36dvh);
+    overflow-y: auto;
+    padding: 2px;
 }
 .shopping-ui #listPickerOptions button {
+    justify-content: space-between;
+    font-size: 1rem;
+    min-width: 0;
     min-height: 44px;
     width: 100%;
     background: var(--shop-soft);
@@ -526,7 +535,7 @@ body.shopping-ui [hidden]{display:none!important}
 }
 .shopping-ui #listPickerOptions [aria-current]::after {
     content: "";
-    float: inline-end;
+    flex: none;
     width: 7px;
     height: 12px;
     margin: 2px 3px 0 8px;
@@ -644,7 +653,6 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 }
 #settingsPanel section { overflow-wrap: anywhere; }
 #settingsPanel section p { color: var(--shop-text); line-height: 1.5; margin: 4px 0 16px; }
-#settingsPanel #settingsListName { font-weight: 700; }
 #settingsPanel .form-row { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; margin: 4px 0 20px; }
 #settingsPanel .form-row label { min-width: 0; margin: 0; }
 .shopping-ui #settingsPanel .form-row select,
@@ -665,7 +673,6 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
     color: white;
     font-size: 1rem;
 }
-#settingsPanel #deleteListBtn { background: var(--shop-surface); color: var(--shop-text); border: 1px solid var(--shop-border); }
 #settingsPanel .app-build-bar { display: grid; gap: 12px; font-size: 1rem; padding: 0; }
 
 .shopping-ui .history-row {
@@ -754,3 +761,28 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 #categoryRemoval, #categoryProtected { border-top: 1px solid var(--shop-border); margin: 16px 0 0; padding-top: 8px; }
 #categoryRemoval summary { min-height: 48px; padding: 12px 0; cursor: pointer; }
 #categoryDialog .cat-delete { width: 100%; margin-top: 12px; background: #a72338; color: white; }
+
+/* Listenwechsel und Verwaltung bleiben am Listennamen. */
+#listPicker button, #listManagement summary {
+    min-height: 46px;
+    font: 600 .95rem/1.3 system-ui, sans-serif;
+    color: var(--shop-text);
+    cursor: pointer;
+}
+#listPicker #addListBtn {
+    width: 100%;
+    margin: 8px 0;
+    gap: 8px;
+    background: var(--shop-accent);
+    color: white;
+    box-shadow: none;
+    border-radius: 12px;
+}
+#listManagement { border-top: 1px solid var(--shop-border); }
+#listManagement summary { padding: 14px 6px; }
+#managedListName, #appDialogMessage { overflow-wrap: anywhere; }
+#managedListName { margin: 0 6px 10px; font-weight: 700; color: var(--shop-text); }
+#listManagement .list-management-actions { margin: 0 0 8px; }
+#listManagement button { background: var(--shop-soft); box-shadow: none; }
+#listManagement #deleteListBtn { background: var(--shop-surface); border: 1px solid var(--shop-border); }
+#listPickerOptions button:focus-visible { outline-offset: -3px; }

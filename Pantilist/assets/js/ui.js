@@ -159,7 +159,7 @@ export function renderListSelector() {
     if (!els.listSelect) return;
 
     els.listSelect.textContent = state.lists[state.activeList]?.name || "";
-    document.getElementById("settingsListName").textContent = els.listSelect.textContent;
+    document.getElementById("managedListName").textContent = els.listSelect.textContent;
 }
 
 //
@@ -417,7 +417,7 @@ export function applyShoppingFilter() {
     if (clearButton) clearButton.hidden = !doneSectionOpen || Boolean(query) || matchingDone === 0;
     if (els.shoppingEmpty) {
         els.shoppingEmpty.hidden = matching > 0;
-        els.shoppingEmpty.textContent = rows.length ? "Keine passenden Artikel gefunden." : "Noch keine Artikel. Tippe auf das Plus, um einen Artikel hinzuzufügen.";
+        els.shoppingEmpty.textContent = rows.length ? "Keine passenden Artikel gefunden." : "Noch keine Artikel. Tippe unten auf „Artikel“, um loszulegen.";
     }
 }
 

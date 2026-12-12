@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased – Family 04 · Build 039 · SW v50 · 12.12.2026
+
+- Der Listenname nutzt die Breite der Kopfzeile. „Neue Liste erstellen“ steht in der aufklappbaren Auswahl. Das Plus der Hauptnavigation fügt Artikel hinzu.
+- „Aktive Liste verwalten“ ersetzt die bisherige Einstellungsseite. Löschen erfordert weiterhin eine Bestätigung. Die letzte Liste bleibt geschützt.
+- Lange Listenübersichten scrollen separat. „Listen“ in der unteren Navigation führt zurück zum Listennamen.
+
 ## Unreleased – Family 04 · Build 038 · SW v49 · 12.12.2026
 
 - Kategorien lassen sich über die Pfeile sortieren und per Tipp auf den Namen bearbeiten. Der Editor bietet sechs Farbvorschläge und eine freie Farbauswahl.

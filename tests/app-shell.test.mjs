@@ -12,7 +12,7 @@ const oldCacheVersion = "browser-test-old";
 function boot({loaded = true, name = " Einkauf ", lists = null, activeList = "einkauf", confirmed = true, saveError = false} = {}) {
     const elements = new Map();
     const element = key => {
-        if (!elements.has(key)) elements.set(key, {dataset:{},addEventListener(){},replaceChildren(...children){this.children=children;},setAttribute(){}});
+        if (!elements.has(key)) elements.set(key, {dataset:{},focus(){},addEventListener(){},replaceChildren(...children){this.children=children;},setAttribute(){}});
         return elements.get(key);
     };
     const alerts = [];
