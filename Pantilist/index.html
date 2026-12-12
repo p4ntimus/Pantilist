@@ -66,6 +66,8 @@
       <p id="sharedFeedback" role="status"></p>
       <p id="sharedEmpty" class="shopping-empty" hidden></p>
       <ul id="sharedItems"></ul>
+      <div class="shopping-done-actions"><button type="button" class="family-clear" id="sharedClear" hidden>Erledigte löschen</button></div>
+      <div id="sharedUndo" class="shopping-undo" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
       <small id="sharedSync"></small>
     </section>
     <dialog id="sharedComposer" class="shopping-dialog" aria-labelledby="sharedTitle">
@@ -78,6 +80,7 @@
           <label>Einheit<select id="sharedUnit"></select></label>
         </div>
         <div id="sharedDetails" class="article-details"></div>
+        <button type="button" id="sharedDelete" hidden>Artikel löschen</button>
         <small id="sharedError" role="alert"></small>
         <div class="shopping-dialog-actions">
           <button type="button" id="sharedCancel">Abbrechen</button>
@@ -239,6 +242,8 @@
             <h4>Gemeinsame Einkaufsliste</h4>
             <p id="familyItemsProgress"></p>
             <div id="familyListItems"></div>
+            <button type="button" class="family-clear" id="familyClear" hidden>Erledigte löschen</button>
+            <div id="familyUndo" class="shopping-undo" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
             <p id="familyShoppingLimit" hidden>Es werden die ersten 100 Einträge je Bereich angezeigt. Weitere Seiten folgen in einer späteren Version.</p>
           </div>
           <p id="familyShoppingStatus" role="status" aria-live="polite"></p>
@@ -332,7 +337,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 045a</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 046</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

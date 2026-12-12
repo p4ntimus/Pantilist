@@ -36,6 +36,10 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
             if(result.status===429){const error=Error("Zu viele Anfragen. Bitte später erneut versuchen.");error.code="retry";throw error;}
             if(result.status===403){const error=Error("Keine Berechtigung für diese Aktion.");error.code="forbidden";throw error;}
             if(result.status>=500){const error=Error("Familienserver vorübergehend nicht verfügbar.");error.code="retry";throw error;}
+            if(result.status===409&&/family_(step_quantity|remove_items|restore_items)$/.test(path)){
+                const error=Error(path.endsWith("restore_items")?"Wiederherstellung nicht mehr möglich.":"Liste inzwischen geändert. Bitte erneut prüfen.");
+                error.code="conflict";throw error;
+            }
             if(result.status===409&&path.endsWith("/family_save_article"))throw Error("Der Artikel wurde geändert. Bitte schließen und neu öffnen.");
             if(result.status===409&&path.endsWith("/family_set_item_completed")){const error=Error("Artikel wurde inzwischen geändert. Prüfe den aktuellen Stand.");error.code="conflict";throw error;}
             throw Error("Aktion nicht möglich. Prüfe deine Eingaben oder versuche es erneut.");
@@ -98,6 +102,9 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
         pushDeviceStatus:(household,endpoint)=>rpc("family_push_device_status",{p_household:id(household),p_endpoint:endpoint||null}),
         registerPush:(household,subscription)=>rpc("family_register_push",{p_household:id(household),p_endpoint:subscription.endpoint,p_p256dh:subscription.keys.p256dh,p_auth:subscription.keys.auth}),
         unregisterPushEndpoint:endpoint=>rpc("family_unregister_push_endpoint",{p_endpoint:endpoint}),
+        stepQuantity:(h,l,row,step)=>rpc("family_step_quantity",{p_household:id(h),p_list:id(l),p_item:id(row.id),p_version:row.version,p_step:step}),
+        removeItems:(h,l,rows,done)=>rpc("family_remove_items",{p_household:id(h),p_list:id(l),p_items:rows.map(row=>({id:id(row.id),version:row.version})),p_done_only:done}),
+        restoreItems:(h,l,batch)=>rpc("family_restore_items",{p_household:id(h),p_list:id(l),p_batch:id(batch)}),
         setItemCompleted:(household,list,item,completed,version)=>{
             if(typeof completed!=="boolean"||!Number.isInteger(version)||version<1)throw Error("Ungültiger Artikelstatus.");
             return rpc("family_set_item_completed",{p_household:id(household),p_list:id(list),p_item:id(item),p_completed:completed,p_expected_version:version});

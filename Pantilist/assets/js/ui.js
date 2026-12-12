@@ -216,7 +216,7 @@ export function renderCategoryTabs() {
 //
 // LISTE – GLOBAL
 //
-export function renderShoppingRows(listEl,list,items,doneCount,shared=false,canEdit=false) {
+export function renderShoppingRows(listEl,list,items,doneCount,shared=false,canEdit=false,canDelete=false) {
     const ordered = items.map((item,index)=>({item,index})).sort((a,b)=>
         Number(a.item.done)-Number(b.item.done) || list.categories.indexOf(a.item.category)-list.categories.indexOf(b.item.category) ||
         a.item.text.localeCompare(b.item.text,"de",{sensitivity:"base"}));
@@ -234,17 +234,20 @@ export function renderShoppingRows(listEl,list,items,doneCount,shared=false,canE
         const unit = item.unit || "Stück";
         const quantity = item.count + " " + unit;
         const articleName = escapeHTML(item.text);
-        const actions = shared
-            ? `<span class="item-quantity">${escapeHTML(quantity)}</span>${canEdit ? `<button type="button" class="item-action-btn" aria-label="${articleName} bearbeiten">⋯</button>` : ""}`
-            : `<button type="button" class="item-quantity" aria-label="Menge ändern für ${articleName}, ${escapeHTML(quantity)}" aria-expanded="false" aria-controls="itemQuantity-${index}">${escapeHTML(quantity)}</button>
-            <button class="item-action-btn" type="button" aria-label="Artikelaktionen öffnen" data-index="${index}">⋯</button>`;
+        const controlsId=(shared?"sharedQuantity-":"itemQuantity-")+index;
+        const amount=shared&&!canEdit
+            ? `<span class="item-quantity">${escapeHTML(quantity)}</span>`
+            : `<button type="button" class="item-quantity" aria-label="Menge ändern für ${articleName}, ${escapeHTML(quantity)}" aria-expanded="false" aria-controls="${controlsId}">${escapeHTML(quantity)}</button>`;
+        const action=shared
+            ? (canEdit||canDelete ? `<button type="button" class="item-action-btn" aria-label="${articleName} ${canEdit?"bearbeiten":"löschen"}">⋯</button>` : "")
+            : `<button class="item-action-btn" type="button" aria-label="Artikelaktionen öffnen" data-index="${index}">⋯</button>`;
         return `${heading}<li class="${item.done ? "done" : ""}" data-index="${index}" style="--category-color:${color}">
             <div class="item-row"><button class="item-check" type="button" role="checkbox" aria-checked="${item.done === true}" aria-label="${escapeHTML(item.text)}">
                 <span class="check-mark" aria-hidden="true">${item.done ? "✓" : ""}</span>
             </button>
             <span class="item-main"><span class="item-text">${articleName}</span>${item.done ? `<span class="item-category">${escapeHTML(shared ? item.category : categoryLabel(list, item.category))}</span>` : ""}</span>
-            ${actions}</div>
-            ${shared ? "" : `<div id="itemQuantity-${index}" class="item-quantity-controls" hidden>
+            ${amount}${action}</div>
+            ${shared&&!canEdit ? "" : `<div id="${controlsId}" class="item-quantity-controls" hidden>
                 <button type="button" class="quantity-minus" aria-label="Menge verringern für ${articleName}">−</button>
                 <button type="button" class="quantity-plus" aria-label="Menge erhöhen für ${articleName}">+</button>
             </div>`}

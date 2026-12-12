@@ -1,5 +1,9 @@
 # Pantilist Family – Datenbank und Cloud-Entwicklung
 
+## Build 046 · 12.12.2026
+
+Die Migration 20261212213000_family_item_actions.sql entspricht Dev 20261212211006. Die Funktionen family_step_quantity, family_remove_items und family_restore_items prüfen Haushalt, Liste und Berechtigungen. Das zusätzliche Recht delete setzt read voraus. Geänderte Versionen verhindern die gesamte Löschung. Bis zu 100 angezeigte Einträge können gemeinsam entfernt werden. Die App bietet 15 Sekunden lang Rückgängig an. Der Server akzeptiert für die ausführende Person bis zu 30 Sekunden, einschließlich Netzlaufzeit. Gelöschte Zeilen bleiben für die Zuordnung zur genehmigten Anfrage intern gespeichert und sind über die Leseregeln ausgeblendet.
+
 ## Build 045a · 12.12.2026
 
 Die Migration 20261212210000_family_member_rights.sql entspricht Pantilist-Dev 20261212205700. Die Freigaben gelten pro Mitglied und Haushalt. Neue Mitglieder erhalten nur wish. Vorhandene Mitglieder behalten wish, read und check. Admins verwalten Berechtigungen. Die Funktionen zum Schreiben prüfen sie nach dem Sperren des Haushalts. Die Leseregeln für Listen, Artikel und Anfragen setzen read voraus. Für die abhängigen Rechte check, add, edit, decide und create muss read gewährt werden.

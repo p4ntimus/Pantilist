@@ -84,7 +84,7 @@ export function bindFamily(){
     }
     const rights=[
         ["wish","Wünsche senden"],["read","Familienlisten ansehen"],["check","Abhaken und wieder öffnen"],
-        ["add","Artikel direkt hinzufügen"],["edit","Artikel bearbeiten"],["decide","Anfragen entscheiden"],["create","Listen erstellen"]
+        ["add","Artikel direkt hinzufügen"],["edit","Artikel bearbeiten"],["delete","Artikel löschen"],["decide","Anfragen entscheiden"],["create","Listen erstellen"]
     ];
     const presets=[["Nur Wünsche",["wish"]],["Lesen",["wish","read"]],["Gemeinsam einkaufen",["wish","read","check"]]];
     function permissionsEditor(member){

@@ -120,6 +120,9 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
     function filter(){
         const query=el("searchInput").value.trim().toLocaleLowerCase("de-DE");
         const {rows,matching}=filterShoppingRows(el("sharedItems"),query,doneOpen);
+        const completed=rows.filter(row=>row.classList.contains("done"));
+        show("sharedClear",can("delete")&&doneOpen&&!query&&completed.length>0);
+        el("sharedClear").disabled=completed.some(row=>row.hasAttribute("data-waiting"));
         show("sharedEmpty",!matching);
         el("sharedEmpty").textContent=rows.length?"Keine passenden Artikel gefunden.":
             can("add")?"Noch keine Artikel. Tippe auf „Artikel“, um loszulegen.":can("wish")?"Noch keine Artikel. Über „Artikel“ kannst du dir etwas wünschen.":"Noch keine Artikel.";
@@ -176,6 +179,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         }
     }
     function clearRows(){
+        clearUndo();openQuantity="";show("familyClear",false);show("sharedClear",false);
         el("familyRequests").replaceChildren();el("familyListItems").replaceChildren();
         requestSnapshot=null;itemSnapshot=null;lastItems=[];details.reset();requestDetails.reset();el("familyItemsProgress").textContent="";
         show("familyShoppingLimit",false);show("familyShoppingContent",false);
@@ -224,11 +228,107 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             root.append(card);
         }
     }
+    let openQuantity="",undo=null,undoTimer;
+    const undoBars=["sharedUndo","familyUndo"];
+    function clearUndo(){
+        clearTimeout(undoTimer);undo=null;
+        for(const id of undoBars)show(id,false);
+    }
+    function offerUndo(batch,count){
+        clearUndo();
+        undo={batch,h:household,l:list,user:api.getSession()?.userId};
+        for(const id of undoBars){
+            el(id).querySelector("span").textContent=count===1?"Artikel gelöscht":count+" Artikel gelöscht";
+            show(id,true);
+        }
+        undoTimer=setTimeout(clearUndo,15000);
+    }
+    async function mutate(fn){
+        if(!navigator.onLine)throw Error("Für diese Änderung bitte online gehen.");
+        try{return await fn();}
+        catch(error){
+            if(error.code==="conflict"||error.code==="forbidden"){
+                if(composer.open)composer.close();
+                try{await refreshRows();}catch{syncStatus("Abgleich nicht möglich. Bitte aktualisieren.");}
+            }
+            throw error;
+        }
+    }
+    async function reloadRows(){
+        try{await refreshRows();}catch{syncStatus("Änderung gespeichert. Bitte Liste aktualisieren.");}
+    }
+    for(const id of undoBars)el(id).querySelector("button").onclick=()=>run(async()=>{
+        const saved=undo;
+        if(!saved||!can("delete")||saved.h!==household||saved.l!==list||saved.user!==api.getSession()?.userId)return;
+        await mutate(()=>api.restoreItems(saved.h,saved.l,saved.batch));
+        clearUndo();
+        await reloadRows();
+        message("Wiederhergestellt.");
+    });
+    function removeRows(rows,doneOnly){
+        const h=household,l=list,user=api.getSession()?.userId;
+        run(async()=>{
+            if(!can("delete")||!user||!rows.length)return;
+            if(rows.some(row=>queued().some(op=>op.item===row.id)))throw Error("Bitte zuerst den Abgleich abwarten.");
+            if(!navigator.onLine)throw Error("Zum Löschen bitte online gehen.");
+            const title=doneOnly?rows.length+" angezeigte erledigte Artikel":"„"+rows[0].name+"“";
+            if(!await confirm(title+" für alle aus dieser Familienliste löschen?"))return;
+            if(h!==household||l!==list||user!==api.getSession()?.userId)return;
+            const batch=await mutate(()=>api.removeItems(h,l,rows,doneOnly));
+            if(h!==household||l!==list||user!==api.getSession()?.userId)return;
+            if(composer.open)composer.close();
+            editing=null;openQuantity="";
+            const removed=new Set(rows.map(row=>row.id));
+            lastItems=lastItems.filter(row=>!removed.has(row.id));
+            rerender();offerUndo(batch,rows.length);
+            await reloadRows();
+        });
+    }
+    function clearCompleted(){
+        removeRows(lastItems.slice(0,100).filter(row=>row.completed),true);
+    }
+    el("familyClear").onclick=clearCompleted;
+    el("sharedClear").onclick=clearCompleted;
+    el("sharedDelete").onclick=()=>{if(editing)removeRows([editing],false);};
+    function quantityControls(line,row){
+        const toggle=line.querySelector("button.item-quantity");
+        if(!toggle)return;
+        const controls=line.querySelector(".item-quantity-controls");
+        const minus=controls.querySelector(".quantity-minus"),plus=controls.querySelector(".quantity-plus");
+        const qty=Number(row.quantity);
+        minus.disabled=row.waiting||qty<=1;
+        plus.disabled=row.waiting||qty>999998;
+        toggle.disabled=row.waiting;
+        const expand=on=>{
+            controls.hidden=!on;
+            toggle.setAttribute("aria-expanded",String(on));
+        };
+        expand(openQuantity===row.id&&!row.waiting);
+        toggle.onclick=()=>{
+            const showControls=controls.hidden;
+            for(const other of el("sharedItems").querySelectorAll(".item-quantity-controls"))other.hidden=true;
+            for(const other of el("sharedItems").querySelectorAll("button.item-quantity"))other.setAttribute("aria-expanded","false");
+            openQuantity=showControls?row.id:"";
+            expand(showControls);
+        };
+        const step=delta=>run(async()=>{
+            if(!can("edit")||row.waiting)return;
+            const value=await mutate(()=>api.stepQuantity(household,list,row,delta));
+            const current=lastItems.find(r=>r.id===row.id);
+            if(current&&current.version===row.version){
+                current.quantity=value;current.version++;rerender();
+            }
+            await reloadRows();
+        });
+        minus.onclick=()=>step(-1);plus.onclick=()=>step(1);
+    }
     function renderItems(rows){
         const root=el("familyListItems");root.replaceChildren();
         const ops=new Map(queued().map(x=>[x.item,x]));
         const visible=rows.slice(0,100).map(row=>({...row,waiting:ops.has(row.id),completed:ops.get(row.id)?.completed??row.completed}));
         el("familyItemsProgress").textContent=visible.filter(x=>x.completed).length+" von "+visible.length+" angezeigten Artikeln erledigt"+(ops.size?" · "+ops.size+" ausstehend":"");
+        show("familyClear",can("delete")&&visible.some(row=>row.completed));
+        el("familyClear").disabled=visible.some(row=>row.completed&&row.waiting);
         const order=["Haushalt","Essen","Trinken","Drogerie"];
         const names=new Map([...order,"Sonstiges"].map(name=>[name.toLocaleLowerCase("de-DE"),name]));
         for(const row of visible){
@@ -248,7 +348,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             el("sharedProgress").value=done;
             const items=visible.map(row=>({text:row.name,category:row.category,color:listColor(row),
                 count:String(row.quantity).replace(".",","),unit:row.unit,done:row.completed}));
-            renderShoppingRows(shared,{categories},items,done,true,can("edit"));
+            renderShoppingRows(shared,{categories},items,done,true,can("edit"),can("delete"));
             const doneToggle=el("sharedDoneToggle");
             if(doneToggle)doneToggle.onclick=()=>{doneOpen=!doneOpen;filter();};
         }
@@ -280,11 +380,11 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             p.append(check,name);
             const editButton=()=>{
                 const edit=document.createElement("button");edit.type="button";edit.textContent="⋯";
-                edit.setAttribute("aria-label",row.name+" bearbeiten");edit.disabled=row.waiting;
-                edit.onclick=()=>compose(row);
+                edit.setAttribute("aria-label",row.name+(can("edit")?" bearbeiten":" löschen"));edit.disabled=row.waiting;
+                edit.onclick=()=>can("edit")?compose(row):removeRows([row],false);
                 return edit;
             };
-            if(can("edit")){
+            if(can("edit")||can("delete")){
                 const entry=document.createElement("div");entry.className="family-edit-row";
                 entry.append(p,editButton());root.append(entry);
             }else root.append(p);
@@ -294,8 +394,9 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
                 toggle.disabled=row.waiting||!can("check");
                 toggle.onclick=change;
                 if(row.waiting)line.setAttribute("data-waiting","");
+                quantityControls(line,row);
                 const edit=line.querySelector(".item-action-btn");
-                if(edit){edit.disabled=row.waiting;edit.onclick=()=>compose(row);}
+                if(edit){edit.disabled=row.waiting;edit.onclick=()=>can("edit")?compose(row):removeRows([row],false);}
             }
         }
         if(active)filter();
@@ -412,6 +513,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         if(row?!can("edit"):!can("add")&&!can("wish"))return;
         const admin=can("add");
         editing=row;
+        show("sharedDelete",!!row&&can("delete"));
         el("sharedForm").reset();
         details.reset(row||{});
         el("sharedName").value=row?.name||"";

@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 045a · SW v62 · 12.12.2026
+## Unreleased – Family 04 · Build 046 · SW v63 · 12.12.2026
+
+- Familienartikel über „⋯“ oder gesammelt unter „Erledigt“ löschen. Die letzte Aktion lässt sich 15 Sekunden lang rückgängig machen. Löschrecht unabhängig vom Abhaken und Bearbeiten.
+- Mengen direkt über − und + ändern. Versionsprüfung bei gleichzeitigen Änderungen.
+- Vor der gemeinsamen Kategorieverwaltung umgesetzt. Duplikaterkennung bleibt offen.
+
+## Family 04 · Build 045a · SW v62 · 12.12.2026
 
 - Rechte je Mitglied und Haushalt mit den Vorlagen Nur Wünsche, Lesen, Gemeinsam einkaufen und eigener Auswahl.
 - Wünsche ohne Listenzugriff mit optionalem Hinweis. Zielliste und Kategorie werden bei der Genehmigung festgelegt.

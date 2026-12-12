@@ -723,6 +723,21 @@ try {
                 const b=req.postDataJSON(),row=requests.find(x=>x.id===b.p_request);
                 row.status=b.p_decision;if(row.status==="approved"&&!items.some(x=>x.id===row.id))items.push({...row,completed:false,version:1});
                 data=row.status==="approved"?row.id:null;
+            }else if(path.endsWith("/family_step_quantity")){
+                const b=req.postDataJSON(),row=items.find(x=>x.id===b.p_item);
+                if(row.version!==b.p_version)return r.fulfill({status:409,headers,body:"{}"});
+                row.quantity+=b.p_step;row.version++;data=row.quantity;
+            }else if(path.endsWith("/family_remove_items")){
+                const b=req.postDataJSON();data=crypto.randomUUID();
+                for(const ref of b.p_items){
+                    const item=items.find(x=>x.id===ref.id);
+                    assert.equal(item.version,ref.version);
+                    assert.ok(!b.p_done_only||item.completed);
+                    item.removed=data;item.version++;
+                }
+            }else if(path.endsWith("/family_restore_items")){
+                const b=req.postDataJSON();data=0;
+                for(const item of items.filter(x=>x.removed===b.p_batch)){item.removed=null;item.version++;data++;}
             }else if(path.endsWith("/family_set_item_completed")){
                 const b=req.postDataJSON(),row=items.find(x=>x.id===b.p_item);
                 if(row.completed!==b.p_completed&&row.version!==b.p_expected_version)return r.fulfill({status:409,headers,body:"{}"});
@@ -735,7 +750,7 @@ try {
                 const l=url.searchParams.get("list_id"),status=url.searchParams.get("status");
                 data=requests.filter(x=>"eq."+x.household_id===url.searchParams.get("household_id")&&(!l||"eq."+x.list_id===l)&&(!status||"eq."+x.status===status)).map(x=>({...x,family_lists:{name:lists.find(l=>l.id===x.list_id)?.name||"Andere Liste"}}));
             }
-            else if(path.endsWith("/family_list_items"))data=items.filter(x=>"eq."+x.household_id===url.searchParams.get("household_id")&&"eq."+x.list_id===url.searchParams.get("list_id"));
+            else if(path.endsWith("/family_list_items"))data=items.filter(x=>!x.removed&&"eq."+x.household_id===url.searchParams.get("household_id")&&"eq."+x.list_id===url.searchParams.get("list_id"));
             else if(path.endsWith("/household_members")){
                 if(url.searchParams.has("user_id"))data=rows;
                 else if(url.searchParams.get("household_id")==="eq."+home)data=[{user_id:user,role:"admin"},{user_id:invite,role:"member",permissions:savedRights}];
@@ -898,6 +913,19 @@ try {
             assert.match(await rice.innerText(),/3 kg/);
             await page.setViewportSize(mobile.viewport);
             assert.deepEqual(await measure("#sharedItems li[data-index]"),baseline[1]);
+            await rice.locator(".item-quantity").tap();
+            await rice.locator(".quantity-plus").tap();await idle();
+            assert.match(await rice.innerText(),/4 kg/);
+            await rice.locator(".quantity-minus").tap();await idle();
+            assert.match(await rice.innerText(),/3 kg/);
+            await rice.locator(".item-quantity").tap();
+            await rice.locator(".item-action-btn").tap();
+            await dialogClick(page,"#sharedDelete",false);await idle();
+            assert.ok(await page.locator("#sharedComposer").isVisible());
+            await dialogClick(page,"#sharedDelete",true);await idle();
+            assert.equal(await rice.count(),0);
+            await page.locator("#sharedUndo button").tap();await idle();
+            assert.match(await rice.innerText(),/3 kg/);
             await rice.locator(".item-text").click();
             assert.equal(await rice.locator(".item-check").getAttribute("aria-checked"),"false");
             await rice.locator(".item-check").click();
@@ -907,6 +935,11 @@ try {
             const completed=page.locator("#sharedDoneToggle");
             await completed.click();
             assert.ok(await rice.isVisible());
+            await dialogClick(page,"#sharedClear",true);await idle();
+            assert.equal(await rice.count(),0);
+            assert.ok(await page.locator("#sharedItems .item-text").filter({hasText:"Cola"}).isVisible());
+            await page.locator("#sharedUndo button").tap();await idle();
+            assert.equal(await rice.locator(".item-check").getAttribute("aria-checked"),"true");
             await completed.click();
             await page.locator(".search-section summary").click();
             await page.locator("#searchInput").fill("Reis");
@@ -964,6 +997,8 @@ try {
             await page.locator("#familyRefresh").click();await idle();
             await chooseShared("Andere Liste");
             assert.ok(await page.locator("#sharedItems .item-check").isDisabled());
+            assert.equal(await page.locator("#sharedItems button.item-quantity").count(),0);
+            assert.equal(await page.locator("#sharedClear").isVisible(),false);
             assert.equal(await page.locator("#sharedItems .item-action-btn").count(),0);
             await page.locator("#openAddItem").click();
             await page.locator("#sharedName").fill("Kakao");

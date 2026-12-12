@@ -949,3 +949,13 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 #familyPanel .member-permissions button {background:var(--shop-accent);color:white}
 #familyPanel .family-inbox-card {min-width:0;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
 .shopping-nav:has(#openAddItem[hidden]) {grid-template-columns:repeat(3,minmax(0,1fr))}
+
+.shopping-ui #sharedDelete,.shopping-ui #sharedClear,.shopping-ui #familyPanel #familyClear {
+    background:var(--shop-soft);color:var(--shop-ink);min-height:46px;padding:8px 14px;margin:6px 0;
+}
+.shopping-ui #sharedUndo,.shopping-ui #familyUndo {
+    position:sticky;bottom:calc(88px + env(safe-area-inset-bottom));z-index:5;
+    box-shadow:0 3px 14px #0002;padding:8px 12px;flex-wrap:wrap
+}
+.shopping-ui #familyUndo {bottom:4px}
+.shopping-ui #sharedUndo button,.shopping-ui #familyUndo button {color:var(--shop-ink);font-weight:700}
