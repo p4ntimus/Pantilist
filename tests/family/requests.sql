@@ -65,6 +65,7 @@ do $$begin
  begin perform public.family_decide_request((select v::uuid from f2 where k='a'),(select v::uuid from f2 where k='r3'),'approved');raise exception 'outsider approved';exception when insufficient_privilege then null;end;
 end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+insert into f2 select 'details',public.family_save_article((select v::uuid from f2 where k='a'),(select v::uuid from f2 where k='la'),gen_random_uuid(),'Milch',2,'l','Trinken','#dceefc','request',null)::text;
 select public.family_remove_member((select v::uuid from f2 where k='a'),auth.uid());
 do $$begin
  if exists(select 1 from public.family_lists) or exists(select 1 from public.family_requests) or exists(select 1 from public.family_list_items) then raise exception 'former member sees data';end if;
@@ -83,9 +84,7 @@ begin
  begin perform public.family_add_item(h,(select v::uuid from f2 where k='lb'),gen_random_uuid(),'Tea',1,'kg');
  raise exception 'foreign list';exception when insufficient_privilege then null;end;
 end$$;
-select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
-insert into f2 select 'details',public.family_save_article((select v::uuid from f2 where k='a'),(select v::uuid from f2 where k='la'),gen_random_uuid(),'Milch',2,'l','Trinken','#dceefc','request',null)::text;
-select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+
 do $$
 declare h uuid:=(select v::uuid from f2 where k='a'); l uuid:=(select v::uuid from f2 where k='la'); i uuid; op uuid:=gen_random_uuid();
 begin
