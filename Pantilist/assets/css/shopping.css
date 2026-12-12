@@ -911,7 +911,7 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 .shared-options, #sharedForm, #sharedForm label {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
 .shared-options strong, #sharedHome, #sharedTarget {color:var(--shop-ink);overflow-wrap:anywhere}
 .shared-options strong {padding:8px 4px 2px}
-#sharedIcon {flex:none;color:var(--shop-ink)}
+#sharedIcon {display:flex;flex:none;color:var(--shop-ink)}
 #sharedIcon:not([hidden]) + #activeListName {margin-inline-end:auto}
 #sharedFeedback, #sharedSync {display:block;overflow-wrap:anywhere;margin:8px 0;color:var(--shop-muted)}
 #sharedFeedback:empty, #sharedSync:empty {display:none}
