@@ -59,6 +59,30 @@
     </div>
   </header>
   <main>
+    <section id="sharedView" class="list-section card" aria-labelledby="sharedHome" hidden>
+      <strong id="sharedHome"></strong>
+      <p id="sharedCount"></p>
+      <progress id="sharedProgress" max="1" value="0" aria-label="Gemeinsamer Einkaufsfortschritt"></progress>
+      <p id="sharedFeedback" role="status"></p>
+      <div id="sharedItems"></div>
+      <small id="sharedSync"></small>
+    </section>
+    <dialog id="sharedComposer" class="shopping-dialog" aria-labelledby="sharedTitle">
+      <form id="sharedForm">
+        <h2 id="sharedTitle"></h2>
+        <small id="sharedTarget"></small>
+        <label>Artikel<input id="sharedName" maxlength="200" required placeholder="z. B. Milch"></label>
+        <div class="family-quantity-row">
+          <label>Menge<input id="sharedQuantity" type="number" min="0.001" max="999999" step="0.001" value="1" required></label>
+          <label>Einheit<input id="sharedUnit" maxlength="30" placeholder="optional"></label>
+        </div>
+        <small id="sharedError" role="alert"></small>
+        <div class="shopping-dialog-actions">
+          <button type="button" id="sharedCancel">Abbrechen</button>
+          <button type="submit" id="sharedSend"></button>
+        </div>
+      </form>
+    </dialog>
     <section id="shoppingList" class="list-section card" aria-label="Einkaufsliste">
       <div class="shopping-list-head">
         <span id="shoppingCount" role="status">0 von 0 erledigt</span>
@@ -291,7 +315,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 041</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 042</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

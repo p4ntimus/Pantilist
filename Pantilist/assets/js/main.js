@@ -165,6 +165,7 @@ window.addEventListener("DOMContentLoaded", () => {
     //
 
     // --- LISTEN AUSWAHL ---
+    const family = bindFamily();
     const listSelect = document.getElementById("listSelect");
     const addListBtn = document.getElementById("addListBtn");
 
@@ -198,7 +199,7 @@ window.addEventListener("DOMContentLoaded", () => {
             const option = document.createElement("button");
             option.type = "button";
             option.textContent = list.name;
-            if (id === state.activeList) {
+            if (id === state.activeList && !family?.active()) {
                 option.setAttribute("aria-current", "true");
             }
             option.onclick = () => {
@@ -217,11 +218,13 @@ window.addEventListener("DOMContentLoaded", () => {
                     }
                     renderUI();
                 }
+                family?.leave();
                 closeListPicker();
             };
             listOptions.append(option);
         }
         picker.hidden = false;
+        family?.options(listOptions,closeListPicker);
         listOptions.scrollTop = 0;
         listSelect.setAttribute("aria-expanded", "true");
     };
@@ -325,6 +328,7 @@ window.addEventListener("DOMContentLoaded", () => {
     const addPanel = document.getElementById("addItemPanel");
     const openAddItem = document.getElementById("openAddItem");
     openAddItem.addEventListener("click", () => {
+        if (family?.active()) return family.compose();
         const list = state.lists[state.activeList];
         document.getElementById("addItemListName").textContent = list.name;
         addPanel.showModal();
@@ -347,7 +351,7 @@ window.addEventListener("DOMContentLoaded", () => {
     document.getElementById("catAddBtn").onclick = saveNewCategory;
 
     // --- Suche ---
-    document.getElementById("searchInput").addEventListener("input", filterList);
+    document.getElementById("searchInput").addEventListener("input", () => family?.active() ? family.filter() : filterList());
 
     // --- Settings ---
     document.getElementById("themeSelect").addEventListener("change", changeTheme);
@@ -356,5 +360,4 @@ window.addEventListener("DOMContentLoaded", () => {
     // --- Liste ---
     document.querySelector(".clear-done").onclick = clearDone;
     bindBackup();
-    bindFamily();
 });

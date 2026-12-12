@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 041 · SW v53 · 12.12.2026
+## Unreleased – Family 04 · Build 042 · SW v54 · 12.12.2026
+
+- Gemeinsame Listen des gewählten Haushalts im Listenwähler. Die private Liste und ihre Sicherung bleiben getrennt.
+- Direkte Admin-Einträge ohne Anfrage-Push, Wünsche für Mitglieder und gemeinsames Abhaken mit Offline-Abgleich.
+- Gemeinsame Listen werden bei sichtbarer Ansicht alle 30 Sekunden aktualisiert. Pro Liste werden bis zu 100 Artikel angezeigt.
+
+## Family 04 · Build 041 · SW v53 · 12.12.2026
 
 - Version und manuelle Updateprüfung stehen unter Einstellungen → Über Pantilist. Nur bei einem bereitstehenden Update erscheint unter der Einkaufsliste ein direkter Link zur Installation mit Rückfrage.
 - Die beiden Pantilist-Icons entsprechen den Manifestgrößen 192 und 512 Pixel. Zusammen belegen sie rund 405 kB.

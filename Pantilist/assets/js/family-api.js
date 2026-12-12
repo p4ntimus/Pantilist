@@ -84,6 +84,7 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
         },
         items:(household,list)=>request("/rest/v1/family_list_items?select=id,name,quantity,unit,completed,version&household_id=eq."+id(household)+"&list_id=eq."+id(list)+"&order=created_at.asc,id.asc&limit=101"),
         createList:(household,name)=>rpc("family_create_list",{p_household:id(household),p_name:String(name).trim()}),
+        addItem:(household,list,requestId,name,quantity,unit)=>rpc("family_add_item",{p_household:id(household),p_list:id(list),p_request:id(requestId),p_name:String(name).trim(),p_quantity:quantity,p_unit:String(unit).trim()}),
         submitRequest:(household,list,requestId,name,quantity,unit)=>rpc("family_submit_request",{p_household:id(household),p_list:id(list),p_request:id(requestId),p_name:String(name).trim(),p_quantity:quantity,p_unit:String(unit).trim()}),
         decideRequest:(household,requestId,decision)=>rpc("family_decide_request",{p_household:id(household),p_request:id(requestId),p_decision:decision}),
         pushDeviceStatus:(household,endpoint)=>rpc("family_push_device_status",{p_household:id(household),p_endpoint:endpoint||null}),

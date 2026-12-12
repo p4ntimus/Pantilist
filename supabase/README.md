@@ -1,5 +1,9 @@
 # Pantilist Family – Datenbank und Cloud-Entwicklung
 
+## Build 042 · 12.12.2026
+
+Die Migration 20261212200500_family_add_item.sql entspricht der Dev-Migration 20261212195814. Der Aufruf family_add_item prüft die Adminrolle und erzeugt einen bereits genehmigten Datensatz und den Artikel in einer Transaktion. Eine unveränderte Wiederholung mit derselben Kennung liefert die Artikel-ID zurück. Der Push-Trigger verarbeitet nur offene Anfragen. Die SQL-Tests in tests/family/requests.sql prüfen unter anderem Mitgliederrechte und Haushaltsgrenzen.
+
 ## Pantilist-Dev · Dokumentationsstand 12.12.2026 · Build 036
 
 Am 09.12. erreichte eine manuelle Push-Nachricht über Edge das Windows-Benachrichtigungscenter. Am 10.12. wurde in Pantilist-Dev der Dispatch-Token in Vault hinterlegt. Der Probeaufruf lieferte HTTP 200. Datenbankversand und Minutenjob wurden aktiviert. Der erste Lauf um 19:28 Uhr war erfolgreich und fand keine offenen Aufträge. Dieser Lauf belegt noch keine automatische Zustellung an ein zweites Konto.

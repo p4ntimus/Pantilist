@@ -905,3 +905,42 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 .shopping-ui button, .shopping-ui input, .shopping-ui #list li,
 .shopping-ui .tabs-container button { transition-property: transform; }
 .shopping-ui #list .item-quantity, .shopping-ui .preview-quantity { font-size: .9rem; }
+
+
+/* Shared shopping stays separate from the local list and backup. */
+.shared-options, #sharedForm, #sharedForm label {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+.shared-options strong, #sharedHome, #sharedTarget {color:var(--shop-ink);overflow-wrap:anywhere}
+.shared-options strong {padding:8px 4px 2px}
+#sharedView {overflow-wrap:anywhere;padding:12px 16px}
+#sharedCount, #sharedFeedback {margin:8px 0}
+#sharedFeedback:empty, #sharedError:empty {display:none}
+#sharedProgress {width:100%;height:8px;accent-color:var(--shop-accent)}
+#sharedSync {display:block;margin-top:16px;color:var(--shop-muted)}
+#sharedItems > div {
+    display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,auto);
+    align-items:center;gap:8px;min-height:56px;border-bottom:1px solid var(--shop-border)
+}
+#sharedItems input[type=checkbox] {
+    appearance:none;display:grid;place-items:center;cursor:pointer;margin:0;padding:0;
+    width:48px;height:48px;background:transparent;border:0;box-shadow:none
+}
+#sharedItems input::before {
+    content:"";width:22px;height:22px;border-radius:50%;border:2px solid var(--shop-muted)
+}
+#sharedItems input:checked::before {
+    content:"✓";text-align:center;line-height:22px;color:white;
+    background:var(--shop-accent);border-color:var(--shop-accent)
+}
+#sharedItems input:checked ~ span {text-decoration:line-through;color:var(--shop-muted)}
+#sharedItems small {max-width:28vw}
+#sharedForm .family-quantity-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#sharedForm input {width:100%;min-width:0;min-height:46px;font-size:max(16px,1rem)}
+#sharedForm button {min-height:46px;white-space:normal;overflow-wrap:anywhere}
+#sharedSend {background:var(--shop-accent);color:white}
+@media (max-width:420px) {
+    #sharedItems > div {grid-template-columns:48px minmax(0,1fr);row-gap:0;padding:6px 0}
+    #sharedItems input {grid-row:span 2}
+    #sharedItems small {max-width:100%}
+    #sharedForm .shopping-dialog-actions {display:grid;grid-template-columns:minmax(0,1fr)}
+    #sharedSend {grid-row:1}
+}

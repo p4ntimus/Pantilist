@@ -698,6 +698,12 @@ try {
                 if(!requests.some(x=>x.id===b.p_request))requests.push({id:b.p_request,household_id:b.p_household,list_id:b.p_list,name:b.p_name,quantity:b.p_quantity,unit:b.p_unit,status:"open",requested_by:user});
                 if(lostResponse){lostResponse=false;return r.fulfill({status:503,headers,body:"{}"});}
                 data=b.p_request;
+            }else if(path.endsWith("/family_add_item")){
+                const b=req.postDataJSON();
+                assert.equal(b.p_household,home);
+                assert.equal(b.p_list,sharedList);
+                items.push({id:b.p_request,household_id:b.p_household,list_id:b.p_list,name:b.p_name,quantity:b.p_quantity,unit:b.p_unit,completed:false,version:1});
+                data=b.p_request;
             }else if(path.endsWith("/family_decide_request")){
                 const b=req.postDataJSON(),row=requests.find(x=>x.id===b.p_request);
                 row.status=b.p_decision;if(row.status==="approved"&&!items.some(x=>x.id===row.id))items.push({...row,completed:false,version:1});
@@ -813,6 +819,33 @@ try {
             await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
             assert.equal(requests.find(x=>x.list_id===extraList).status,"rejected");
             assert.equal(items.length,1);
+            const chooseShared=async name=>{
+                await page.locator("#familyClose").click();
+                await page.locator("#listSelect").click();
+                await page.locator(".shared-options button").filter({hasText:name}).click();
+                await page.locator("#sharedView").waitFor();
+                assert.equal(await page.locator("#shoppingList").isVisible(),false);
+                assert.equal(await page.locator("#activeListName").innerText(),name);
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+            };
+            const idle=()=>page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            await chooseShared("Wocheneinkauf");
+            await page.locator("#openAddItem").click();
+            await page.locator("#sharedName").fill("Reis");
+            await page.locator("#sharedSend").click();
+            await page.locator("#sharedItems span").filter({hasText:"Reis"}).waitFor();
+            await idle();
+            const rice=page.locator("#sharedItems > div").filter({hasText:"Reis"});
+            await rice.locator("span").click();
+            assert.equal(await rice.locator("input").isChecked(),false);
+            await rice.locator("input").click();
+            await idle();
+            assert.ok(items.find(x=>x.name==="Reis").completed);
+            assert.deepEqual(await stored(page),before);
+            await page.locator("#listSelect").click();
+            await page.locator("#listPickerOptions > button").first().click();
+            await page.locator("#shoppingList").waitFor();
+            await page.locator("#familyOpen").click();await idle();
             await page.locator("#familyInvite").click();await page.locator("#familyInviteCode").waitFor();
             assert.equal(await page.locator("#familyInviteCode").inputValue(),code);
             await page.locator("#familyRevoke").click();await page.locator("#familyInviteResult").waitFor({state:"hidden"});
@@ -826,6 +859,16 @@ try {
             assert.equal(await page.locator("#familyListSelect").inputValue(),otherList);
             assert.equal(await page.locator(".family-request-card").count(),0);
             assert.equal(await page.locator(".family-approved-item").count(),0);
+            await chooseShared("Andere Liste");
+            await page.locator("#openAddItem").click();
+            await page.locator("#sharedName").fill("Kakao");
+            assert.equal(await page.locator("#sharedSend").innerText(),"Anfragen");
+            await page.locator("#sharedSend").click();
+            await page.locator("#sharedFeedback").filter({hasText:"Wunsch gesendet"}).waitFor();
+            await idle();
+            assert.ok(requests.some(r=>r.name==="Kakao"&&r.list_id===otherList&&r.status==="open"));
+            assert.ok(!items.some(r=>r.name==="Kakao"));
+            await page.locator("#familyOpen").click();await idle();
             await page.locator("#familyHouseholds").selectOption(home);
             await page.locator("#familyInvite").waitFor();
             await page.locator("#familyLogout").click();await page.locator("#familyEmail").waitFor();
