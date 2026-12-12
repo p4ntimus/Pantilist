@@ -30,15 +30,25 @@ Auf Linux können zusätzliche Chromium-Systembibliotheken nötig sein (`npx pla
 
 Buildkennung in `Pantilist/index.html`, Cache-Version in `Pantilist/service-worker.js`. Beide bei Änderungen am App-Shell gemeinsam erhöhen. Versionswechsel im Browser testen; keine Browserdaten zur Aktualisierung löschen. Preview-Deployments dienen der Prüfung, `main` ist der Produktionsbranch. Merge erst nach Freigabe.
 
-## Entwicklungsstand vom 10.12.2026
+## Entwicklungsstand vom 12.12.2026
 
-[Family 04 · Build 023 · SW v29](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
+[Family 04 · Build 035 · SW v44](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
 
 Nach Auswahl der Option unter der E-Mail-Adresse blieb der Haushalt im Praxistest nach vollständigem Neustart von Microsoft Edge ohne neuen Code erreichbar. Die Erneuerung nach Ablauf des Zugangstokens ist noch im Alltag zu prüfen.
 
 Die Anmeldung übersteht ein Neuladen im selben Tab bis zum Ablauf der Sitzung. „Auf diesem Gerät angemeldet bleiben“ speichert auf Wunsch auch die erneuerbare Sitzung im Browserprofil. Abmelden entfernt die gespeicherte Sitzung. Nur auf privaten Geräten auswählen.
 
-Build 020 hat am 09.12. eine manuelle Nachricht über WNS an Edge unter Windows zugestellt. In Pantilist-Dev ist der Minutenjob installiert und pausiert. Die Datenbank sperrt den Versand. Am 10.12. war ein Gerät registriert und die Warteschlange leer. Zur Einrichtung installiert `supabase/ops/install-dev-push.sql` einen pausierten Minutenjob (Cloud-Migration 20261209184508). Das Skript benötigt die Supabase-Erweiterungen pg_cron und http und wird separat von den PostgreSQL-Standardtests ausgeführt. Er prüft Versandschalter und Warteschlange vor jedem Aufruf. Der private Dispatch-Token muss separat unter `PANTILIST_DISPATCH_TOKEN` in Supabase Vault hinterlegt werden. Erst nach Prüfung des Vault-Eintrags und des leeren Probelaufs den Job und den Datenbankschalter freigeben. Die Edge Function behält ihre eigene Freigabe und prüft vor dem Versand nochmals die Berechtigung. Der Test mit zwei Konten steht aus.
+Am 09.12. erreichte eine manuelle Push-Nachricht über Edge das Windows-Benachrichtigungscenter. Am 10.12. wurde in Pantilist-Dev der Dispatch-Token in Vault hinterlegt. Der Probeaufruf lieferte HTTP 200. Datenbankversand und Minutenjob wurden aktiviert. Der erste Lauf um 19:28 Uhr war erfolgreich und fand keine offenen Aufträge. Dieser Lauf belegt noch keine automatische Zustellung an ein zweites Konto.
+
+Offen bleiben eine echte Einkaufsanfrage mit zwei Konten, die Zustellung am Smartphone und die Korrektur der veralteten Versandhinweise in der App. Der dokumentierte Status bezieht sich auf den letzten bestätigten Test in der Entwicklungsumgebung.
+
+## Mobile Bedienung
+
+Die Listenauswahl öffnet sich direkt unter dem Listennamen. In privaten Listen markiert nur die Abhakfläche einen Artikel als erledigt. Die Menge lässt sich in der Zeile ändern.
+
+Seit Build 024 ersetzt die Artikeleingabe die separate Favoritenleiste. Beim Tippen erscheinen passende Favoriten zusammen mit früheren Käufen und Listeneinträgen. Gespeicherte Favoriten bleiben in den Einstellungen verwaltbar. Bekannter Fehler in Build 035: Wird beim Speichern eine andere Kategorie gewählt, zeigt die Verwaltung weiterhin die zuvor aktive Kategorie.
+
+Die [Änderungshistorie](CHANGELOG.md) fasst Build 024 bis 035 zusammen. Die [Roadmap](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält die offenen mobilen Prüfungen und die nächsten Vorschläge.
 
 ## Historischer Stand – 08.12.2026
 

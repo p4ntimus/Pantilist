@@ -1,5 +1,13 @@
 # Pantilist Family – Datenbank und Cloud-Entwicklung
 
+## Pantilist-Dev · Dokumentationsstand 12.12.2026 · Build 035
+
+Am 09.12. erreichte eine manuelle Push-Nachricht über Edge das Windows-Benachrichtigungscenter. Am 10.12. wurde in Pantilist-Dev der Dispatch-Token in Vault hinterlegt. Der Probeaufruf lieferte HTTP 200. Datenbankversand und Minutenjob wurden aktiviert. Der erste Lauf um 19:28 Uhr war erfolgreich und fand keine offenen Aufträge. Dieser Lauf belegt noch keine automatische Zustellung an ein zweites Konto.
+
+Offen bleiben eine echte Einkaufsanfrage mit zwei Konten, die Zustellung am Smartphone und die Korrektur der veralteten Versandhinweise in der App. Der dokumentierte Status bezieht sich auf den letzten bestätigten Test in der Entwicklungsumgebung.
+
+Das Installationsskript `supabase/ops/install-dev-push.sql` legt den Job zunächst pausiert an. Die Angaben zu gesperrtem Versand und fehlendem Vault-Eintrag weiter unten beschreiben den Stand vor der Aktivierung.
+
 **Aktueller Entwicklungsstand (08.12.2026):** Pantilist-Dev in Frankfurt, Family Build 017 / SW v23. Sechs Migrationen in GitHub und Cloud abgeglichen. Echte OTP-Anmeldung, Haushaltsanlage und Wiederanmeldung mit einem Konto bestätigt. Aktueller Datenbestand: 1 bestätigter Benutzer, 1 Haushalt, 1 Mitgliedschaft, 0 gemeinsame Listen/Anfragen/Artikel, 0 Push-Abonnements/-Aufträge, Versand deaktiviert. Keine Edge Functions eingerichtet. Letzter geprüfter Quellstand 9abc82d576312d0763acad67c1a3fd7fbf3e06bd: 69/69 App-Tests, PostgreSQL-CI und anonymer Cloud-API-Smoke erfolgreich. Keine kritischen Befunde im Security-Check; bekannte Passwortschutz-Warnung sowie drei beabsichtigte RLS-ohne-Policy-Hinweise. Keine umfassende Sicherheitsprüfung. Reale Zwei-Konten-/Mobiltests, verifizierte Absenderdomain, Push-Versanddienst/Schlüssel/Opt-in, Datenschutz, Kontolöschung und Release-Gates offen. Main bleibt Shopping Build 010; kein produktiver Family-Betrieb.
 
 Die nachfolgenden Entwicklungsabschnitte dokumentieren historische Zwischenstände; die jeweils neueren Einträge und diese Statusübersicht sind maßgeblich.
@@ -102,7 +110,7 @@ Build 019: Edge meldet Ablehnung der Provider-/Abo-Validierung nach Browser-Abo-
 
 WNS-Migration nach Korrektur der Regex-Ersetzung in CI 48136145334 bestanden und als 20261208185700 installiert; Cloud-Rollback-Test erfolgreich, 1 Nutzer/1 Haushalt, 0 Abos/Aufträge, enrollment=true, enabled=false. Edge-Dispatcher Version 7 ACTIVE, JWT-Prüfung an, Deno-CI 48136145396 erfolgreich. Erneuter realer Edge-Registrierungsversuch erforderlich; WNS-Zustellung und privates Schlüsselpaar weiterhin nicht real verifiziert. Kein Merge.
 
-## Family 04 · Build 023 · 10.12.2026
+## Historischer Stand vor der Aktivierung · Build 023 · 10.12.2026
 
 Der manuelle WNS-Test am 09.12. erreichte das Windows-Benachrichtigungscenter über Edge (ein Auftrag, einmal angenommen, Empfang bestätigt). Am 10.12. öffnete sich der Haushalt nach Neustart von Edge mit aktivierter Speicheroption ohne erneute Codeeingabe. Ein realer Ablauf mit Token-Erneuerung und ein Smartphone-Test stehen aus.
 

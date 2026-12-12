@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased – Family 04 · Build 024 bis 035 · Stand 12.12.2026
+
+- Build 035 · Wegen des langen Daumenwegs ersetzt eine aufklappbare Auswahl direkt unter dem Listennamen den unteren Dialog. Der Inhalt rückt nach unten. Auswahl oder Escape schließen das Menü.
+- Build 034 · Die App ersetzt die native Android-Listenauswahl durch einen Dialog am unteren Rand. Der Fokusrahmen bleibt im Feld.
+- Build 033 · Die geöffnete Suche erhält eine eigene Zeile.
+- Build 032 · Listenname, Fortschritt, Suche und Symbole folgen dem kompakten mobilen Entwurf.
+- Build 031 · Nur die eigene Abhakfläche markiert einen privaten Artikel als erledigt. Text und Leerraum lösen das Abhaken nicht mehr aus.
+- Build 030 · Mengen lassen sich direkt in privaten Artikelzeilen ändern.
+- Build 029 · Erledigte Artikel lassen sich einklappen und bleiben über die Suche auffindbar.
+- Build 028 · Eingabefeld und Kategorien haben getrennte Fokusrahmen.
+- Build 027 · Die untere Navigation führt zu Listen, Artikeln, Familie und Einstellungen. Die Artikeleingabe öffnet sich unten.
+- Build 026 · Die Einkaufsansicht wird kompakter und die Kopfzeile erhält optionale Bedienelemente.
+- Build 025 · Das kompakte Pantilist-Original bleibt das Standardlogo. Die Tasche mit Häkchen ist wählbar.
+- Build 024 · Die separate Favoritenleiste entfällt. Beim Tippen schlägt die App passende Favoriten, frühere Käufe und Artikel der Liste vor. Private Artikelzeilen zeigen die Kategoriefarbe.
+
+Build 035 verwendet Service Worker v44. Die mobile Sichtprüfung der geöffneten Einstellungen und der Test der neuen Listenauswahl auf einem Android-Gerät stehen noch aus.
+
 ## Unreleased – Family, Build 023 – 10.12.2026
 
 - „Auf diesem Gerät angemeldet bleiben“ ist direkt unter der E-Mail-Adresse sichtbar. Die ganze Zeile lässt sich antippen.
