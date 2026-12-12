@@ -939,3 +939,13 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 .family-edit-row button {min-height:46px;padding:0;font-size:1.3rem}
 .family-edit-row span {overflow-wrap:anywhere}
 #familyPanel .family-approved-item {padding-inline-start:6px}
+
+#familyPanel .member-permissions {flex:1 0 100%;min-width:0;background:var(--shop-soft);border-radius:12px;padding:8px 12px}
+#familyPanel .member-permissions summary {cursor:pointer;line-height:1.35;padding:12px 0;font-weight:650}
+#familyPanel .member-permissions label {display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}
+#familyPanel .member-permissions input {width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--shop-accent)}
+#familyPanel .member-permissions label:has(:disabled) {opacity:.65}
+#familyPanel .member-permissions select,#familyPanel .member-permissions button,#familyPanel .family-inbox-card select {width:100%;min-width:0;min-height:46px;margin:6px 0}
+#familyPanel .member-permissions button {background:var(--shop-accent);color:white}
+#familyPanel .family-inbox-card {min-width:0;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.shopping-nav:has(#openAddItem[hidden]) {grid-template-columns:repeat(3,minmax(0,1fr))}

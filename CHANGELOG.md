@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 044 · SW v60 · 12.12.2026
+## Unreleased – Family 04 · Build 045a · SW v61 · 12.12.2026
+
+- Rechte je Mitglied und Haushalt mit den Vorlagen Nur Wünsche, Lesen, Gemeinsam einkaufen und eigener Auswahl.
+- Wünsche ohne Listenzugriff mit optionalem Hinweis. Zielliste und Kategorie werden bei der Genehmigung festgelegt.
+- RLS und Schreibfunktionen prüfen die Freigaben. Ohne Leserecht entfallen auch alle von Listen abhängigen Rechte.
+
+## Family 04 · Build 044 · SW v60 · 12.12.2026
 
 - Gemeinsame und private Listen nutzen dieselben Artikelzeilen, Gruppenüberschriften, Fortschrittsbalken und Suchregeln. Innerhalb der Kategorien gilt die deutsche alphabetische Reihenfolge.
 - Familienlisten zeigen Haushalt, Essen, Trinken, Drogerie, eigene Kategorien und zuletzt Sonstiges. Die Suche findet auch eingeklappte erledigte Artikel.

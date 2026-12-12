@@ -48,7 +48,7 @@ export function bindFamily(){
         run(async()=>{
             const own=(await api.members(selected)).find(m=>m.user_id===api.getSession()?.userId);
             const current=households.find(h=>h.id===selected);
-            if(!own||!current||own.role!==current.role){await refresh();return;}
+            if(!own||!current||own.role!==current.role||JSON.stringify(own.permissions||[])!==JSON.stringify(current.permissions)){await refresh();return;}
             await shopping.sync();
         },{automatic:true});
     }
@@ -78,6 +78,48 @@ export function bindFamily(){
         show("familyHouseholdChoice",!!selected);
         if(selected)await refreshMembers(selected===previous?preferredList:"");
     }
+    const rights=[
+        ["wish","Wünsche senden"],["read","Familienlisten ansehen"],["check","Abhaken und wieder öffnen"],
+        ["add","Artikel direkt hinzufügen"],["edit","Artikel bearbeiten"],["decide","Anfragen entscheiden"],["create","Listen erstellen"]
+    ];
+    const presets=[["Nur Wünsche",["wish"]],["Lesen",["wish","read"]],["Gemeinsam einkaufen",["wish","read","check"]]];
+    function permissionsEditor(member){
+        const h=selected;
+        const box=document.createElement("details");box.className="member-permissions";
+        const title=document.createElement("summary");title.textContent="Rechte";
+        const preset=document.createElement("select");preset.setAttribute("aria-label","Vorlage für Rechte");
+        for(const [name] of presets)preset.add(new Option(name,name));
+        preset.add(new Option("Benutzerdefiniert","custom"));
+        const info=document.createElement("small");info.textContent="Gilt für alle Familienlisten dieses Haushalts.";
+        box.append(title,info,preset);
+        const inputs=new Map();
+        const values=()=>rights.map(([key])=>key).filter(key=>inputs.get(key).checked);
+        function update(){
+            const chosen=values();
+            const match=presets.find(([,keys])=>keys.join()===chosen.join());
+            preset.value=match?.[0]||"custom";
+            title.textContent="Rechte · "+(match?.[0]||"Benutzerdefiniert");
+            for(const [key,input] of inputs)input.disabled=key!=="wish"&&key!=="read"&&!inputs.get("read").checked;
+        }
+        for(const [key,text] of rights){
+            const label=document.createElement("label"),input=document.createElement("input");
+            input.type="checkbox";input.value=key;inputs.set(key,input);
+            input.onchange=()=>{
+                if(key==="read"&&!input.checked)for(const [k,c] of inputs)if(k!=="wish")c.checked=false;
+                update();
+            };
+            label.append(input,text);box.append(label);
+        }
+        function apply(keys){for(const [key,input] of inputs)input.checked=keys.includes(key);update();}
+        apply(member.permissions||["wish"]);
+        preset.onchange=()=>{const p=presets.find(([name])=>name===preset.value);if(p)apply(p[1]);};
+        box.append(button("Rechte speichern",()=>run(async()=>{
+            if(selected!==h)return;
+            await api.setPermissions(h,member.user_id,values());
+            await refreshMembers(shopping.selection());status("Rechte gespeichert.");
+        })));
+        return box;
+    }
     async function refreshMembers(preferredList=""){
         clearInvite();show("familySelected",false);el("familyMembers").replaceChildren();shopping.clear();push.clear();
         const household=households.find(h=>h.id===selected),user=api.getSession();
@@ -85,7 +127,7 @@ export function bindFamily(){
         const members=await api.members(selected);
         const own=members.find(m=>m.user_id===user.userId);
         if(!own){show("familySelected",false);throw Error("Mitgliedschaft nicht mehr verfügbar. Bitte aktualisieren.");}
-        household.role=own.role;
+        household.role=own.role;household.permissions=own.permissions||[];
         show("familyAdmin",own.role==="admin");
         const list=el("familyMembers");
         for(const member of members){
@@ -93,6 +135,7 @@ export function bindFamily(){
             const name=document.createElement("span");name.textContent=(member.user_id===user.userId?"Du":"Mitglied "+member.user_id.slice(0,8))+" · "+(member.role==="admin"?"Admin":"Mitglied");
             row.append(name);
             if(own.role==="admin"&&member.user_id!==user.userId){
+                if(member.role==="member")row.append(permissionsEditor(member));
                 row.append(button(member.role==="admin"?"Zum Mitglied":"Zum Admin",()=>run(async()=>{
                     if(!await askConfirm("Rolle dieses Mitglieds ändern?"))return;
                     await api.setRole(selected,member.user_id,member.role==="admin"?"member":"admin");await refresh();
@@ -103,7 +146,7 @@ export function bindFamily(){
             }
             list.append(row);
         }
-        try{await push.refresh(selected,own.role);await shopping.load(selected,own.role,preferredList);}
+        try{await push.refresh(selected,own.role);await shopping.load(selected,own.role,preferredList,household.permissions);}
         finally{el("familyCurrent").textContent=household.name;show("familySelected",true);}
     }
     function form(id,fn){el(id).onsubmit=event=>{event.preventDefault();run(fn);};}
@@ -144,6 +187,7 @@ export function bindFamily(){
                 group.textContent="Familienlisten nicht verfügbar. Öffne „Familie“ zum Prüfen.";
                 return;
             }
+            if(!shopping.canRead()){group.remove();return;}
             shopping.options(group,close);
         }
     };

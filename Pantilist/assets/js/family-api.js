@@ -70,18 +70,21 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
             const rows=await request("/rest/v1/household_members?select=household_id,role,households(id,name)&user_id=eq."+id(user.userId));
             return rows.map(row=>({id:id(row.household_id),name:String(row.households.name),role:row.role}));
         },
-        members:household=>request("/rest/v1/household_members?select=user_id,role&household_id=eq."+id(household)+"&order=joined_at.asc"),
+        members:household=>request("/rest/v1/household_members?select=user_id,role,permissions&household_id=eq."+id(household)+"&order=joined_at.asc"),
         createHousehold:name=>rpc("family_create_household",{p_name:String(name).trim()}),
         createInvitation:household=>rpc("family_create_invitation",{p_household:id(household)}),
         acceptInvitation:token=>{if(!/^[0-9a-f]{64}$/.test(token))throw Error("Ungültiger Einladungscode.");return rpc("family_accept_invitation",{p_token:token});},
         revokeInvitation:(household,invitation)=>rpc("family_revoke_invitation",{p_household:id(household),p_invitation:id(invitation)}),
+        setPermissions:(household,user,permissions)=>rpc("family_set_permissions",{p_household:id(household),p_user:id(user),p_permissions:permissions}),
+        sendWish:(household,operation,name,quantity,unit,note)=>rpc("family_send_wish",{p_household:id(household),p_request:id(operation),p_name:name,p_quantity:quantity,p_unit:unit,p_note:note}),
+        routeWish:(household,request,list,category,color)=>rpc("family_route_wish",{p_household:id(household),p_request:id(request),p_list:id(list),p_category:category,p_color:color}),
         setRole:(household,user,role)=>rpc("family_set_member_role",{p_household:id(household),p_user:id(user),p_role:role}),
         removeMember:(household,user)=>rpc("family_remove_member",{p_household:id(household),p_user:id(user)}),
         lists:household=>request("/rest/v1/family_lists?select=id,name&household_id=eq."+id(household)+"&order=created_at.asc,id.asc&limit=101"),
         requests:(household,list)=>request("/rest/v1/family_requests?select=id,category,category_color,name,quantity,unit,status,requested_by&household_id=eq."+id(household)+"&list_id=eq."+id(list)+"&order=created_at.desc,id.asc&limit=101"),
         inbox:(household,status)=>{
             if(!["open","deferred"].includes(status))throw Error("Ungültiger Anfragefilter.");
-            return request("/rest/v1/family_requests?select=id,category,category_color,list_id,name,quantity,unit,status,requested_by,family_lists(name)&household_id=eq."+id(household)+"&status=eq."+status+"&order=created_at.asc,id.asc&limit=101");
+            return request("/rest/v1/family_requests?select=id,note,category,category_color,list_id,name,quantity,unit,status,requested_by,family_lists(name)&household_id=eq."+id(household)+"&status=eq."+status+"&order=created_at.asc,id.asc&limit=101");
         },
         items:(household,list)=>request("/rest/v1/family_list_items?select=id,category,category_color,name,quantity,unit,completed,version&household_id=eq."+id(household)+"&list_id=eq."+id(list)+"&order=created_at.asc,id.asc&limit=101"),
         createList:(household,name)=>rpc("family_create_list",{p_household:id(household),p_name:String(name).trim()}),

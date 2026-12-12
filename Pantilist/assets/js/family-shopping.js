@@ -5,7 +5,8 @@ import {bindFamilyInbox} from "./family-inbox.js";
 export function bindFamilyShopping({api,run,confirm,onActive}){
     const el=id=>document.getElementById(id);
     const show=(id,visible)=>el(id).hidden=!visible;
-    let active=false,doneOpen=false;
+    let active=false,doneOpen=false,permissions=[];
+    const can=key=>role==="admin"||permissions.includes(key);
     const syncHint=text=>text.startsWith("Mit Server")?"":text;
     const feedback=text=>{
         if(el("sharedComposer").open)el("sharedError").textContent=text;
@@ -92,7 +93,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
     const syncStatus=text=>{if(active)el("sharedSync").textContent=syncHint(text);const target=el("familySyncState");if(target.textContent!==text)target.textContent=text;};
     const statusNames={open:"Offen",deferred:"Verschoben",approved:"Genehmigt",rejected:"Abgelehnt"};
     const decisions=[["approved","Genehmigen"],["deferred","Verschieben"],["rejected","Ablehnen"]];
-    const inbox=bindFamilyInbox({api,run,confirm,afterDecision:async()=>{await inbox.refresh();await refreshRows();message("Entscheidung gespeichert.");}});
+    const inbox=bindFamilyInbox({api,run,confirm,targets:()=>lists,categories:()=>defaults,afterDecision:async()=>{await inbox.refresh();await refreshRows();message("Entscheidung gespeichert.");}});
     function leave(switching=false){
         if(active&&!switching)el("listPickerOptions").querySelector(".shared-options")?.remove();
         if(active&&!switching){
@@ -100,6 +101,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             el("listSelect").setAttribute("aria-expanded","false");
         }
         if(!active)return;
+        show("openAddItem",true);
         active=false;doneOpen=false;show("sharedIcon",false);
         el("listSelect").setAttribute("aria-labelledby","activeListName listSelectLabel");
         onActive(false);
@@ -120,7 +122,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         const {rows,matching}=filterShoppingRows(el("sharedItems"),query,doneOpen);
         show("sharedEmpty",!matching);
         el("sharedEmpty").textContent=rows.length?"Keine passenden Artikel gefunden.":
-            role==="admin"?"Noch keine Artikel. Tippe auf „Artikel“, um loszulegen.":"Noch keine Artikel. Über „Artikel“ kannst du dir etwas wünschen.";
+            can("add")?"Noch keine Artikel. Tippe auf „Artikel“, um loszulegen.":can("wish")?"Noch keine Artikel. Über „Artikel“ kannst du dir etwas wünschen.":"Noch keine Artikel.";
     }
     function heading(){
         const name=lists.find(x=>x.id===list)?.name;
@@ -135,7 +137,8 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         for(const id of ["shoppingList","listManagement","addListBtn"])show(id,false);
         show("sharedView",true);
         heading();
-        el("openAddItem").setAttribute("aria-label",role==="admin"?"Familienartikel hinzufügen":"Einkaufswunsch einreichen");
+        show("openAddItem",can("add")||can("wish"));
+        el("openAddItem").setAttribute("aria-label",can("add")?"Familienartikel hinzufügen":"Einkaufswunsch einreichen");
         el("sharedSync").textContent=syncHint(el("familySyncState").textContent);
         el("sharedFeedback").textContent="";
         renderItems(lastItems);
@@ -181,6 +184,8 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         if(composer.open)composer.close();
         if(resetSession)el("listPickerOptions").querySelector(".shared-options")?.remove();
         leave();
+        permissions=[];show("wishOnly",false);show("familyRestricted",false);
+        el("wishForm").reset();el("wishResult").textContent="";
         household="";list="";role="";lists=[];listLimit=false;listSnapshot=null;syncStatus("");
         show("familyShopping",false);show("familyListCreateForm",false);show("familyShoppingEmpty",false);
         el("familyListSelect").replaceChildren();el("familyListCreateForm").reset();el("familyRequestForm").reset();
@@ -200,7 +205,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             const state=document.createElement("span");state.className="family-request-state";state.textContent=statusNames[row.status]||"Unbekannt";
             const who=document.createElement("small");who.textContent=row.requested_by===api.getSession()?.userId?"Deine Anfrage":row.requested_by?"Mitglied "+String(row.requested_by).slice(0,8):"Ehemaliges Mitglied";
             card.append(name,state,who);
-            if(role==="admin"&&(row.status==="open"||row.status==="deferred")){
+            if(can("decide")&&(row.status==="open"||row.status==="deferred")){
                 const actions=document.createElement("div");actions.className="family-request-actions";
                 for(const [decision,title] of decisions){
                     if(row.status===decision)continue;
@@ -243,7 +248,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             el("sharedProgress").value=done;
             const items=visible.map(row=>({text:row.name,category:row.category,color:listColor(row),
                 count:String(row.quantity).replace(".",","),unit:row.unit,done:row.completed}));
-            renderShoppingRows(shared,{categories},items,done,true,role==="admin");
+            renderShoppingRows(shared,{categories},items,done,true,can("edit"));
             const doneToggle=el("sharedDoneToggle");
             if(doneToggle)doneToggle.onclick=()=>{doneOpen=!doneOpen;filter();};
         }
@@ -256,8 +261,9 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             const check=document.createElement("input");check.type="checkbox";check.checked=!!row.completed;
             const name=document.createElement("span");if(validColor(listColor(row)))p.style.borderInlineStart="6px solid "+listColor(row);
             name.textContent=label(row)+(row.category?" · "+row.category:"")+(row.waiting?" · wartet auf Abgleich":"");
-            check.disabled=row.waiting;
+            check.disabled=row.waiting||!can("check");
             const change=()=>{
+                if(!can("check"))return;
                 const desired=!row.completed;check.checked=!!row.completed;
                 run(async()=>{
                     const user=api.getSession()?.userId;
@@ -278,14 +284,14 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
                 edit.onclick=()=>compose(row);
                 return edit;
             };
-            if(role==="admin"){
+            if(can("edit")){
                 const entry=document.createElement("div");entry.className="family-edit-row";
                 entry.append(p,editButton());root.append(entry);
             }else root.append(p);
             if(active){
                 const line=nodes.get(row);
                 const toggle=line.querySelector(".item-check");
-                toggle.disabled=row.waiting;
+                toggle.disabled=row.waiting||!can("check");
                 toggle.onclick=change;
                 if(row.waiting)line.setAttribute("data-waiting","");
                 const edit=line.querySelector(".item-action-btn");
@@ -296,7 +302,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         if(active&&!navigator.onLine)offlineStatus();
     }
     async function flush(){
-        if(!navigator.onLine||!api.getSession())return;
+        if(!can("check")||!navigator.onLine||!api.getSession())return;
         let conflict=false;
         for(const op of queued()){
             if(api.getSession()?.userId!==op.user||household!==op.household||list!==op.list)return;
@@ -326,7 +332,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         lastItems=items;
         if(is!==itemSnapshot){renderItems(items);itemSnapshot=is;}
         pendingNotice();
-        el("familyRequestsHint").textContent=role==="admin"?"Alle sichtbaren Anfragen dieser Liste.":"Deine Anfragen an den Haushalt.";
+        el("familyRequestsHint").textContent=can("decide")?"Alle sichtbaren Anfragen dieser Liste.":"Deine Anfragen an den Haushalt.";
         show("familyShoppingLimit",listLimit||requests.length>100||items.length>100);
         show("familyShoppingContent",true);syncStatus("Mit Server abgeglichen · automatisch alle 30 Sekunden, solange geöffnet.");
     }
@@ -345,20 +351,50 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         list=lists.some(row=>row.id===preferred)?preferred:(lists[0]?.id||"");el("familyListSelect").value=list;
         if(old!==list){leave();el("familyRequestForm").reset();clearRows();}
         if(active)heading();
-        show("familyListCreateForm",role==="admin");show("familyShoppingEmpty",!list);
+        show("familyListCreateForm",can("create"));show("familyShoppingEmpty",!list);
         if(list){if(queued().length)await flush();await refreshRows();}else{pendingNotice();syncStatus("Mit Server abgeglichen · noch keine gemeinsame Liste.");}
     }
-    async function load(h,ownRole,preferred=""){
-        clear();household=h;role=ownRole;show("familyShopping",true);await syncLists(preferred);await inbox.load(h,ownRole);
+    async function load(h,ownRole,preferred="",rights=[]){
+        clear();household=h;role=ownRole;permissions=rights;
+        show("wishOnly",can("wish")&&(!can("read")||can("add")&&role!=="admin"));
+        show("familyRestricted",!can("read")&&!can("wish"));
+        if(!can("read")){listSnapshot="[]";return;}
+        show("familyRequestForm",can("wish"));
+        show("familyShopping",true);
+        await syncLists(preferred);
+        await inbox.load(h,can("decide")?"admin":"member");
     }
-    async function sync(){if(household&&api.getSession()){await inbox.refresh();await syncLists();}}
-
+    async function sync(){if(household&&api.getSession()&&can("read")){await syncLists();await inbox.refresh();}}
+    el("wishForm").onsubmit=e=>{
+        e.preventDefault();
+        run(async()=>{
+            const user=api.getSession()?.userId,h=household;
+            if(!user||!h||!can("wish"))return;
+            const name=el("wishName").value.trim(),quantity=el("wishQuantity").valueAsNumber;
+            const unit=el("wishUnit").value.trim()||"Stück",note=el("wishNote").value.trim();
+            const result=el("wishResult");
+            if(!name){result.textContent="Bitte einen Artikel eingeben.";return;}
+            if(!navigator.onLine){result.textContent="Zum Senden bitte online gehen.";return;}
+            const key=JSON.stringify(["wish",user,h,name,quantity,unit,note]);
+            if(!pending.has(key)){
+                if(pending.size>=100)throw Error("Bitte offene Übertragungen prüfen.");
+                pending.set(key,crypto.randomUUID());
+            }
+            result.textContent="Wird gesendet …";
+            try{await api.sendWish(h,pending.get(key),name,quantity,unit,note);}
+            catch(error){result.textContent=error.message;return;}
+            pending.delete(key);
+            if(h===household&&user===api.getSession()?.userId){
+                el("wishForm").reset();result.textContent="Wunsch gesendet.";
+            }
+        });
+    };
     el("familyListCreateForm").onsubmit=e=>{e.preventDefault();run(async()=>{
-        if(role!=="admin"||!household)return;
+        if(!can("create")||!household)return;
         if(!navigator.onLine)throw Error("Neue Listen benötigen eine Internetverbindung.");
         const name=el("familyListName").value.trim();if(!name)throw Error("Bitte einen Listennamen eingeben.");
         const newId=await api.createList(household,name);
-        await load(household,role,newId);message("Gemeinsame Liste erstellt.");
+        await load(household,role,newId,permissions);message("Gemeinsame Liste erstellt.");
     });};
     async function selectList(chosen){
         list=chosen;el("familyListSelect").value=list;
@@ -373,7 +409,8 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
     const composer=el("sharedComposer");
     function compose(row=null){
         if((!active&&!(row&&el("familyPanel").open))||!api.getSession())return;
-        const admin=role==="admin";
+        if(row?!can("edit"):!can("add")&&!can("wish"))return;
+        const admin=can("add");
         editing=row;
         el("sharedForm").reset();
         details.reset(row||{});
@@ -395,7 +432,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             const {unit,category,color}=details.read();
             if(!user||!household||!list||!name||!Number.isFinite(quantity))throw Error("Bitte Artikel und Menge eingeben.");
             if(!navigator.onLine)throw Error("Zum Senden bitte online gehen.");
-            const direct=role==="admin";
+            const direct=can("add");
             const key=JSON.stringify([user,household,list,name,quantity,unit,category,color,direct]);
             if(!editing&&!pending.has(key)){
                 if(pending.size>=100)throw Error("Bitte offene Übertragungen prüfen.");
@@ -432,5 +469,5 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         await inbox.refresh();await refreshRows();
     });};
     window.addEventListener("storage",event=>{if(event.key?.startsWith("pantilist_family_outbox_v1:")&&household&&list&&api.getSession()){try{rerender();}catch{message("Offline-Speicher konnte nicht gelesen werden.");}}});
-    return {active:()=>active,ready:()=>!!household&&listSnapshot!==null,options,leave,compose,feedback,filter,clear,load,sync,syncStatus,offlineStatus,selection:()=>list};
+    return {canRead:()=>can("read"),active:()=>active,ready:()=>!!household&&listSnapshot!==null,options,leave,compose,feedback,filter,clear,load,sync,syncStatus,offlineStatus,selection:()=>list};
 }

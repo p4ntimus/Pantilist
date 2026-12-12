@@ -4,7 +4,7 @@ Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Them
 
 ## Gemeinsam einkaufen
 
-Nach der Anmeldung erscheinen im Listenwähler die gemeinsamen Listen des unter „Familie“ gewählten Haushalts. Dort können Admins auch eine gemeinsame Liste anlegen. Über „Artikel“ fügt ein Admin direkt hinzu, ein Mitglied stellt einen Wunsch. Beide wählen Kategorie, Farbe, Menge und Einheit und können am Kontrollkreis abhaken. Admins können über „⋯“ auch bestehende Artikel bearbeiten. Eigene Kategorien werden aus den geladenen Artikeln der gemeinsamen Liste angeboten. Private Listen bleiben lokal. Nach einem Neustart startet die App mit der privaten Liste.
+Unter Familie → Mitglieder → Rechte vergeben Admins für jedes Mitglied die Rechte im aktuellen Haushalt. Neue Mitglieder können zunächst nur Wünsche senden. Die Zielliste und die Kategorie wählt eine entscheidungsberechtigte Person. Mit Leserecht erscheinen gemeinsame Listen in der Hauptansicht. Abhaken, direktes Hinzufügen, Bearbeiten, Entscheiden und Erstellen von Listen sind separat schaltbar. Private Listen bleiben lokal.
 
 ## Arbeitsplan für Build 044 bis 049
 
@@ -12,7 +12,7 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 044 (umgesetzt) · Gemeinsame Listen nach Kategorien gruppieren und innerhalb jeder Gruppe alphabetisch sortieren. Erledigte Artikel einklappen und bei der Suche berücksichtigen. Ein Familiensymbol kennzeichnet die gemeinsame Liste.
 
-045a · Individuelle Rechte für Familienmitglieder und Wünsche ohne Listenzugriff.
+045a (umgesetzt) · Individuelle Rechte für Familienmitglieder und Wünsche ohne Listenzugriff.
 
 045b · Admins verwalten Kategorien, Farben und Reihenfolge je Familienliste. Alle Geräte übernehmen Änderungen. Bestehende Zuordnungen bei der Umstellung erhalten.
 
@@ -24,15 +24,15 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 049 · Praxistest mit zwei Smartphones und beiden Rollen. Anmeldung, Wünsche, Freigabe, Push, Abhaken, Offline-Abgleich und Listenwechsel prüfen.
 
-## Geplante Rechte für Familienmitglieder
+## Rechte für Familienmitglieder
 
 Entscheidung für Build 045a · Admins legen die Rechte für jedes Familienmitglied einzeln fest. „Nur Wünsche“ und „Gemeinsam einkaufen“ sind mögliche Voreinstellungen. Einzelne Rechte lassen sich nachträglich ändern. Private Listen bleiben unabhängig.
 
-Wer nur Wünsche senden darf, erreicht „Wunsch senden“ direkt im Familienbereich. Artikel und optional Menge, Einheit und Hinweis genügen. Die App verlangt keine Listenauswahl und lädt keine Listeninhalte oder daraus abgeleiteten Vorschläge. Der Admin entscheidet über Freigabe, Zielliste und Kategorie. Build 044 verlangt noch eine Zielliste beim Einreichen. Dafür müssen Datenmodell, API und Oberfläche angepasst werden.
+Wer nur Wünsche senden darf, erreicht „Wunsch senden“ direkt im Familienbereich. Artikel und optional Menge, Einheit und Hinweis genügen. Die App lädt dafür keine Familienlisten.
 
 Wer gemeinsam einkauft, kann die freigegebene Liste sehen, Artikel abhaken und wieder öffnen. Abhaken setzt Leserechte voraus. Der Entzug des Leserechts entzieht auch das Abhaken. Daraus folgen keine Rechte zum Bearbeiten, Löschen, Freigeben oder Verwalten der Kategorien.
 
-Vorschlag für die Oberfläche · Familie → Mitglieder → Person → Rechte. „Nur Wünsche“ als Startwert für neue Mitglieder. Für bestehende Mitglieder ist die Übernahme bisheriger Rechte vor der Umstellung festzulegen.
+Bei der Umstellung behalten bestehende Mitglieder Wunsch-, Lese- und Abhakrechte. Bei einem neuen Beitritt oder nach Rückstufung gilt „Nur Wünsche“.
 
 Prüfkriterien · Der Server prüft jede Freigabe beim Lesen und Schreiben. Nach einem Entzug werden auch vorgemerkte Offline-Änderungen beim Abgleich neu geprüft. Tests mit zwei unterschiedlich berechtigten Mitgliedern müssen zeigen, dass sich ihre Rechte unabhängig ändern lassen und Wünsche ohne Listenzugriff beim Admin ankommen.
 
@@ -66,7 +66,7 @@ Buildkennung in `Pantilist/index.html`, Cache-Version in `Pantilist/service-work
 
 ## Entwicklungsstand vom 12.12.2026
 
-[Family 04 · Build 044 · SW v60](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
+[Family 04 · Build 045a · SW v61](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
 
 Nach Auswahl der Option unter der E-Mail-Adresse blieb der Haushalt im Praxistest nach vollständigem Neustart von Microsoft Edge ohne neuen Code erreichbar. Die Erneuerung nach Ablauf des Zugangstokens ist noch im Alltag zu prüfen.
 
