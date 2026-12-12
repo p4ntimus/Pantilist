@@ -32,7 +32,7 @@ Buildkennung in `Pantilist/index.html`, Cache-Version in `Pantilist/service-work
 
 ## Entwicklungsstand vom 12.12.2026
 
-[Family 04 · Build 040 · SW v52](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
+[Family 04 · Build 041 · SW v53](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
 
 Nach Auswahl der Option unter der E-Mail-Adresse blieb der Haushalt im Praxistest nach vollständigem Neustart von Microsoft Edge ohne neuen Code erreichbar. Die Erneuerung nach Ablauf des Zugangstokens ist noch im Alltag zu prüfen.
 
@@ -48,7 +48,7 @@ Ein Tipp auf den Listennamen öffnet direkt darunter die Auswahl. „Neue Liste 
 
 Unter „Einstellungen → Darstellung“ zeigt eine Vorschau die gewählte Schriftgröße und das Design. Die drei Größen gelten für die Einkaufsansicht, Dialoge und Einstellungen. Auf schmalen Bildschirmen stehen Mengen bei großer Schrift unter dem Namen. Die untere Navigation begrenzt die Schriftgröße je nach Breite.
 
-Die Einstellungen haben fünf Unterseiten. Zurück führt zur Übersicht, das Kreuz direkt zur Einkaufsliste. Unter „Über Pantilist“ ist dieselbe Updateprüfung wie auf der Hauptseite verfügbar. Die Geräteanmeldung erfolgt weiterhin im Familienbereich für Admins.
+Die Einstellungen haben fünf Unterseiten. Zurück führt zur Übersicht, das Kreuz direkt zur Einkaufsliste. Version und Updateprüfung stehen unter „Über Pantilist“. Sobald eine neue Version bereitsteht, führt ein Hinweis unter der Liste direkt dorthin. Die Installation erfordert eine Bestätigung. Die Geräteanmeldung erfolgt weiterhin im Familienbereich für Admins.
 
 Die Listenauswahl öffnet sich direkt unter dem Listennamen. In privaten Listen markiert nur die Abhakfläche einen Artikel als erledigt. Die Menge lässt sich in der Zeile ändern.
 

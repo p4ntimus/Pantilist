@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 040 · SW v52 · 12.12.2026
+## Unreleased – Family 04 · Build 041 · SW v53 · 12.12.2026
+
+- Version und manuelle Updateprüfung stehen unter Einstellungen → Über Pantilist. Nur bei einem bereitstehenden Update erscheint unter der Einkaufsliste ein direkter Link zur Installation mit Rückfrage.
+- Die beiden Pantilist-Icons entsprechen den Manifestgrößen 192 und 512 Pixel. Zusammen belegen sie rund 405 kB.
+
+## Family 04 · Build 040 · SW v52 · 12.12.2026
 
 - „Darstellung“ zeigt eine Vorschau. Die Schriftgröße wirkt auch auf Mengen, Kategorien, Eingaben, Dialoge und Einstellungen.
 - Bei großer Schrift bis 420 Pixel Breite steht die Menge unter dem Namen. Abhaken bleibt auf die eigene Schaltfläche beschränkt.

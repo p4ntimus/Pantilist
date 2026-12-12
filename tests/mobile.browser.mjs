@@ -114,12 +114,14 @@ try {
                 assert.ok(await link.evaluate(el=>document.activeElement===el));
             }
             await page.locator(".close-btn").tap();
-            await page.locator("main #appBuild").waitFor();
+            await page.locator("#settingsPanel").waitFor({state:"hidden"});
+            assert.equal(await page.locator("main #appBuild").count(),0);
+            assert.equal(await page.locator("#updateHint").isVisible(),false);
             assert.ok(await page.locator(".settings-btn").evaluate(el=>document.activeElement===el));
         }
     }));
     await test("mobile: create, rename, reuse name, cancel deletion, delete, protect last list",async()=>fresh(async page=>{
-        assert.equal(await page.locator("#appBuild").innerText(),buildLabel);
+        assert.equal(await page.locator("#prefsAbout #appBuild").textContent(),buildLabel);
         assert.equal(await page.locator("#addListBtn").isVisible(),false);
         assert.equal(await page.locator("#prefsList").count(),0);
         await page.locator("#listSelect").tap();
@@ -900,9 +902,14 @@ try {
         try {await fresh(async page=>{
             await add(page,"Update Brot");
             await controlled(page);
+            await openPreferences(page,"About");
             nextBuild=true;
             await page.locator("#updateAppBtn").click();
             await page.waitForFunction(()=>document.querySelector("#updateAppBtn").textContent==="Update installieren",{},{timeout:20000});
+            await page.locator(".close-btn").tap();
+            await page.locator("#updateHint").tap();
+            await page.locator("#prefsAbout").waitFor();
+            assert.equal(await page.locator("#settingsTitle").innerText(),"Über Pantilist");
             const other = await page.context().newPage();
             await other.goto(url);
             await other.locator("#activeListName").waitFor();
@@ -911,7 +918,11 @@ try {
             assert.equal(await page.locator("#appBuild").innerText(),buildLabel);
             await other.close();
             await dialogClick(page,"#updateAppBtn",true);
-            await page.locator("#appBuild").filter({hasText:"Browser test next build"}).waitFor({timeout:20000});
+            await page.locator("#appBuild").filter({hasText:"Browser test next build"}).waitFor({state:"attached",timeout:20000});
+            assert.equal(await page.locator("#updateHint").isVisible(),false);
+            await openPreferences(page,"About");
+            assert.equal(await page.locator("#appBuild").innerText(),"Browser test next build");
+            await page.locator(".close-btn").tap();
             await page.locator(".item-text").filter({hasText:"Update Brot"}).waitFor();
             assert.ok((await active(page)).items.some(i=>i.text==="Update Brot"));
         });} finally {nextBuild=false;}

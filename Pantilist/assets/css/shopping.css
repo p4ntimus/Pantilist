@@ -282,8 +282,13 @@ html:has(body.shopping-ui.size-xlarge) { font-size: 125%; }
     font-size: 1.2rem;
     color: var(--shop-text);
 }
-.shopping-ui .app-build-bar {
-    padding-inline: 16px;
+.shopping-ui #updateHint {
+    min-height: 44px;
+    padding: 10px 16px;
+    background: var(--shop-soft);
+    color: var(--shop-text);
+    font-size: 1rem;
+    white-space: normal;
 }
 .shopping-search-icon {
     position: relative;

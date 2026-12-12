@@ -45,17 +45,21 @@ function initUpdates() {
     if (!("serviceWorker" in navigator)) return;
     const button = document.getElementById("updateAppBtn");
     const status = document.getElementById("updateStatus");
+    const hint = document.getElementById("updateHint");
+    if (hint) hint.onclick = () => openSettings("prefsAbout");
     let requested = false;
     navigator.serviceWorker.register("./service-worker.js", {updateViaCache:"none"}).then(registration => {
         if (!button || !status) return;
         button.hidden = false;
         const showWaiting = () => {
-            if (registration.waiting && navigator.serviceWorker.controller) {
-                button.textContent = "Update installieren";
-                status.textContent = "Eine neue Version ist verfügbar.";
-            }
+            const ready = !!(registration.waiting && navigator.serviceWorker.controller);
+            if (hint) hint.hidden = !ready;
+            button.textContent = ready ? "Update installieren" : "Update prüfen";
+            if (ready) status.textContent = "Eine neue Version ist verfügbar.";
         };
         navigator.serviceWorker.addEventListener("controllerchange", () => {
+            showWaiting();
+            status.textContent = "";
             if (requested) window.location.reload();
         });
         navigator.serviceWorker.addEventListener("message", event => {
@@ -65,11 +69,19 @@ function initUpdates() {
                 status.textContent = "Bitte alle anderen Pantilist-Tabs schließen und erneut versuchen.";
             }
         });
-        registration.addEventListener("updatefound", () => {
+        const watchInstall = () => {
             const worker = registration.installing;
-            worker?.addEventListener("statechange", showWaiting);
-        });
+            worker?.addEventListener("statechange", () => {
+                if (worker.state === "redundant" && !registration.waiting) {
+                    status.textContent = "Update konnte nicht geladen werden. Bitte erneut prüfen.";
+                }
+                showWaiting();
+            });
+        };
+        registration.addEventListener("updatefound", watchInstall);
+        watchInstall();
         button.onclick = async () => {
+            if (requested || button.disabled) return;
             if (registration.waiting && navigator.serviceWorker.controller) {
                 if (!await askConfirm("Update installieren? Bereits gespeicherte Listen bleiben erhalten. Noch nicht hinzugefügte Eingaben können verloren gehen.")) return;
                 if (!registration.waiting) return;
@@ -92,7 +104,10 @@ function initUpdates() {
         showWaiting();
         const check = () => registration.update().catch(() => {});
         window.addEventListener("focus", check);
-    }).catch(error => console.warn("Offline-Funktion konnte nicht aktiviert werden.", error));
+    }).catch(error => {
+        if (status) status.textContent = "Updateprüfung momentan nicht verfügbar.";
+        console.warn("Offline-Funktion konnte nicht aktiviert werden.", error);
+    });
 }
 
 //

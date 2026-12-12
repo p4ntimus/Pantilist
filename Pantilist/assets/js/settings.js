@@ -4,16 +4,14 @@ import { saveTheme, saveSize } from "./storage.js";
 //
 // SETTINGS PANEL
 //
-export function openSettings() {
+export function openSettings(destination) {
     const panel = document.getElementById("settingsPanel");
     if (panel.open) return;
     const menu = document.getElementById("settingsMenu");
     const back = document.getElementById("settingsBack");
     const title = document.getElementById("settingsTitle");
     const content = panel.querySelector(".settings-inner");
-    const build = document.querySelector(".app-build-bar");
-    const origin = build.parentNode;
-    const next = build.nextSibling;
+    const fromUpdate = destination === "prefsAbout";
     let trigger = null;
     let scroll = 0;
 
@@ -43,13 +41,12 @@ export function openSettings() {
         }
     };
     document.getElementById("settingsFamily").onclick = () => document.getElementById("familyOpen").click();
-    // Reuse the live update controls, including pending installation state.
-    document.getElementById("prefsAbout").append(build);
     panel.onclose = () => {
-        origin.insertBefore(build, next);
-        document.querySelector(".settings-btn").focus({preventScroll: true});
+        const hint = document.getElementById("updateHint");
+        const target = fromUpdate && !hint.hidden ? hint : document.querySelector(".settings-btn");
+        target.focus({preventScroll: true});
     };
-    showPage(null);
+    showPage(fromUpdate ? menu.querySelector('[aria-controls="prefsAbout"]') : null);
     panel.showModal();
     content.scrollTop = 0;
 }

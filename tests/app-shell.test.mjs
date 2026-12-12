@@ -206,7 +206,7 @@ test("explicit update activation blocks while another app tab is open", async ()
     assert.equal(activated,1);
 });
 
-test("build marker is visible in the app shell", async () => {
+test("build marker is included in the app shell", async () => {
     assert.match(html,/id="appBuild">[^<]+ · Build \d{3,}/);
 });
 
@@ -221,8 +221,20 @@ test("old display name may be reused after renaming without overwriting stable I
     assert.equal(app.saves,1);
 });
 
+test("installed app icons match manifest dimensions", () => {
+    const manifest = JSON.parse(readFileSync("Pantilist/manifest.json", "utf8"));
+    for (const size of [192, 512]) {
+        const icon = manifest.icons.find(entry => entry.sizes === size + "x" + size);
+        const png = readFileSync("Pantilist/" + icon.src);
+        assert.equal(png.toString("ascii", 1, 4), "PNG");
+        assert.equal(png.readUInt32BE(16), size);
+        assert.equal(png.readUInt32BE(20), size);
+        assert.ok(png.length < 512 * 1024);
+    }
+});
+
 test("update UI displays waiting version, requests activation and reloads only when requested", async () => {
-    const buttons={updateAppBtn:{hidden:true,disabled:false},updateStatus:{}};
+    const buttons={updateHint:{hidden:true},updateAppBtn:{hidden:true,disabled:false},updateStatus:{}};
     const events={};
     const messages=[];
     let reloads=0, checks=0;
@@ -241,6 +253,7 @@ test("update UI displays waiting version, requests activation and reloads only w
     await Promise.resolve();
     await Promise.resolve();
     assert.equal(buttons.updateAppBtn.hidden,false);
+    assert.equal(buttons.updateHint.hidden,false);
     assert.equal(buttons.updateAppBtn.textContent,"Update installieren");
     events.controllerchange();
     assert.equal(reloads,0);
