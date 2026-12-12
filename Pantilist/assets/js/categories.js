@@ -75,7 +75,7 @@ export function saveNewCategory() {
     if (commitCategory({
         categories: [...list.categories, name],
         favorites: {...list.favorites, [name]: []},
-        categoryMeta: {...list.categoryMeta, [name]: {color: randomPastelColor(), emoji: "📦"}}
+        categoryMeta: {...list.categoryMeta, [name]: {color: randomPastelColor(), emoji: "📦", label: input.value.trim()}}
     }, name)) {
         input.value = "";
         document.querySelector("#categoryEditor .cat-editor-item:last-child .category-edit")?.focus();
@@ -109,7 +109,7 @@ export function editCategory(cat, raw, color, emoji) {
     if (!list.categories.includes(cat) || !validName(name.toLowerCase(), list, cat)) return false;
     const categoryMeta = {...list.categoryMeta};
     delete categoryMeta[cat];
-    categoryMeta[name] = {...list.categoryMeta[cat], color, emoji: emoji.trim() || "📦"};
+    categoryMeta[name] = {...list.categoryMeta[cat], label: raw.trim(), color, emoji: emoji.trim() || "📦"};
     const changes = {categoryMeta};
     if (name !== cat) {
         changes.categories = list.categories.map(c => c === cat ? name : c);

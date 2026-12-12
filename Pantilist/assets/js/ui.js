@@ -97,7 +97,7 @@ function setupItemActionPanel() {
     const fillCategories=(preferred)=>{
         const list=state.lists[target.value];
         category.replaceChildren();
-        for(const cat of list.categories){const option=document.createElement("option");option.value=cat;option.textContent=capitalize(cat);category.appendChild(option);}
+        for(const cat of list.categories){const option=document.createElement("option");option.value=cat;option.textContent=categoryLabel(list, cat);category.appendChild(option);}
         category.value=list.categories.includes(preferred)?preferred:list.categories[0];
     };
     target.onchange=()=>fillCategories(category.value);
@@ -182,7 +182,7 @@ export function renderCategoryTabs() {
         const emoji = m.emoji || "";
         const color = safeColor(m.color);
 
-        btn.textContent = emoji ? `${emoji} ${capitalize(cat)}` : capitalize(cat);
+        btn.textContent = emoji ? `${emoji} ${categoryLabel(list, cat)}` : categoryLabel(list, cat);
 
         btn.style.backgroundColor = color;
 
@@ -229,7 +229,7 @@ export function renderList() {
         if (group !== previousGroup) {
             heading = item.done
                 ? `<li class="shopping-group shopping-done-group"><button id="shoppingDoneToggle" type="button" aria-expanded="false">Erledigt (${doneCount})</button></li>`
-                : `<li class="shopping-group" role="presentation">${escapeHTML(capitalize(item.category))}</li>`;
+                : `<li class="shopping-group" role="presentation">${escapeHTML(categoryLabel(list, item.category))}</li>`;
         }
         previousGroup = group;
         const color = safeColor(list.categoryMeta?.[item.category]?.color);
@@ -240,7 +240,7 @@ export function renderList() {
             <div class="item-row"><button class="item-check" type="button" role="checkbox" aria-checked="${item.done === true}" aria-label="${escapeHTML(item.text)}">
                 <span class="check-mark" aria-hidden="true">${item.done ? "✓" : ""}</span>
             </button>
-            <span class="item-main"><span class="item-text">${articleName}</span>${item.done ? `<span class="item-category">${escapeHTML(capitalize(item.category))}</span>` : ""}</span>
+            <span class="item-main"><span class="item-text">${articleName}</span>${item.done ? `<span class="item-category">${escapeHTML(categoryLabel(list, item.category))}</span>` : ""}</span>
             <button type="button" class="item-quantity" aria-label="Menge ändern für ${articleName}, ${escapeHTML(quantity)}" aria-expanded="false" aria-controls="itemQuantity-${index}">${escapeHTML(quantity)}</button>
             <button class="item-action-btn" type="button" aria-label="Artikelaktionen öffnen" data-index="${index}">⋯</button></div>
             <div id="itemQuantity-${index}" class="item-quantity-controls" hidden>
@@ -313,7 +313,8 @@ export function renderSuggestions() {
     const container=els.articleSuggestions;
     if(!container)return;
     const raw=els.itemInput?.value||"";
-    const matches=suggestions(state.lists[state.activeList],raw);
+    const list=state.lists[state.activeList];
+    const matches=suggestions(list,raw);
     container.replaceChildren();
     container.hidden=matches.length===0;
     const parsed=parseArticle(raw);
@@ -324,7 +325,7 @@ export function renderSuggestions() {
         const hasQuantity=parsed.text!==raw.trim();
         const count=hasQuantity?parsed.count:item.count, unit=hasQuantity?parsed.unit:item.unit;
         const source = item.times ? item.times + "× gekauft" : item.source;
-        detail.textContent = capitalize(item.category) + " · " + count.toLocaleString("de-DE", {maximumFractionDigits:6}) + " " + unit + " · " + source;
+        detail.textContent = categoryLabel(list, item.category) + " · " + count.toLocaleString("de-DE", {maximumFractionDigits:6}) + " " + unit + " · " + source;
         button.append(text,detail);
         button.onclick=()=>addItem(item.text,{category:item.category,count,unit,clearInput:true});
         container.appendChild(button);
@@ -350,7 +351,7 @@ function renderHistory(limit = 12) {
         add.className = "history-item";
         const detail = document.createElement("small");
         const amount = item.count.toLocaleString("de-DE", {maximumFractionDigits:6}) + " " + item.unit;
-        detail.textContent = amount + " · " + capitalize(item.category) + " · " + item.times + "× gekauft";
+        detail.textContent = amount + " · " + categoryLabel(list, item.category) + " · " + item.times + "× gekauft";
         add.append("+ " + item.text, detail);
         add.onclick = () => addItem(item.text, {category:item.category,count:item.count,unit:item.unit});
 
@@ -432,7 +433,7 @@ export function renderCategoryEditor() {
     document.getElementById("categoryStatus").textContent = "";
     container.replaceChildren();
     categories.forEach((cat, index) => {
-        const name = capitalize(cat);
+        const name = categoryLabel(list, cat);
         const meta = list.categoryMeta[cat] || {};
         const row = document.createElement("div");
         row.className = "cat-editor-item";
@@ -482,7 +483,7 @@ function openCategoryEditor(list, cat, index) {
     const color = el("categoryColor");
     const emoji = el("categoryEmoji");
     const name = el("categoryName");
-    name.value = cat;
+    name.value = categoryLabel(list, cat);
     emoji.value = meta.emoji || "📦";
     color.value = safeColor(meta.color);
     const palette = el("categoryColors");
@@ -508,7 +509,7 @@ function openCategoryEditor(list, cat, index) {
     removal.open = false;
     removal.hidden = list.categories.length === 1;
     el("categoryProtected").hidden = !removal.hidden;
-    destination.replaceChildren(...list.categories.filter(c => c !== cat).map(c => new Option(capitalize(c), c)));
+    destination.replaceChildren(...list.categories.filter(c => c !== cat).map(c => new Option(categoryLabel(list, c), c)));
     const finish = () => {
         dialog.close();
         const rows = els.categoryEditor.children;
@@ -521,7 +522,7 @@ function openCategoryEditor(list, cat, index) {
     };
     removal.querySelector(".cat-delete").onclick = async () => {
         const target = destination.value;
-        if (!target || !await askConfirm("„" + capitalize(cat) + "“ löschen? Artikel, frühere Einkäufe und gespeicherte Favoriten wechseln zu „" + capitalize(target) + "“.", "Kategorie löschen?")) return;
+        if (!target || !await askConfirm("„" + categoryLabel(list, cat) + "“ löschen? Artikel, frühere Einkäufe und gespeicherte Favoriten wechseln zu „" + categoryLabel(list, target) + "“.", "Kategorie löschen?")) return;
         if (deleteCategory(cat, target)) finish();
     };
     dialog.showModal();
@@ -531,6 +532,8 @@ function openCategoryEditor(list, cat, index) {
 //
 // HILFSFUNKTION
 //
-function capitalize(str) {
+function categoryLabel(list, cat) {
+    const label = list.categoryMeta?.[cat]?.label;
+    const str = typeof label === "string" && label.toLowerCase() === cat.toLowerCase() ? label : cat;
     return str.charAt(0).toUpperCase() + str.slice(1);
 }

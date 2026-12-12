@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 038 · SW v48 · 12.12.2026
+## Unreleased – Family 04 · Build 038 · SW v49 · 12.12.2026
 
 - Kategorien lassen sich über die Pfeile sortieren und per Tipp auf den Namen bearbeiten. Der Editor bietet sechs Farbvorschläge und eine freie Farbauswahl.
 - Löschen verlangt eine Zielkategorie und Bestätigung. Bei gleichen Artikeln und Einheiten werden die Kaufhäufigkeiten in der Historie zusammengezählt.
