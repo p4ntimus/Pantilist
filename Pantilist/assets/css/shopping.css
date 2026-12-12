@@ -23,7 +23,7 @@ body.shopping-ui [hidden]{display:none!important}
 .shopping-ui .tabs-container button{font-size:.9rem;min-height:46px;margin:0 2px;padding:6px 10px;border-radius:9px;color:var(--category-ink)!important;box-shadow:none}
 .shopping-ui .tabs-container button[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:-2px}
 /* Keep the exact category color at the edge and preserve theme contrast for text. */
-.shopping-ui #list li[data-index] {
+.shopping-ui :is(#list,#sharedItems) li[data-index] {
     box-sizing: border-box;
     border-inline-start: 5px solid var(--category-color);
     border-radius: 8px;
@@ -31,18 +31,18 @@ body.shopping-ui [hidden]{display:none!important}
     margin-block: 3px;
     background: color-mix(in srgb, var(--category-color) 22%, var(--shop-surface)) !important;
 }
-.shopping-ui #list li.done[data-index] {
+.shopping-ui :is(#list,#sharedItems) li.done[data-index] {
     background: color-mix(in srgb, var(--category-color) 10%, var(--shop-surface)) !important;
 }
 .shopping-list-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .shopping-list-head h2{margin:0;font-size:1.12rem}
-#shoppingCount{font-size:.78rem;color:var(--shop-muted);text-align:right}
-#shoppingProgress{width:100%;height:7px;display:block;margin:7px 0;accent-color:var(--shop-accent)}
+:is(#shoppingCount,#sharedCount){font-size:.78rem;color:var(--shop-muted);text-align:right}
+:is(#shoppingProgress,#sharedProgress){width:100%;height:7px;display:block;margin:7px 0;accent-color:var(--shop-accent)}
 .shopping-ui .search-section summary{min-height:44px;display:list-item;padding:12px 0;font-size:.83rem;color:var(--shop-muted);cursor:pointer}
 .shopping-ui .search-section[open]{margin-bottom:8px}
 .shopping-empty{font-size:.92rem;color:var(--shop-muted);margin:16px 0;text-align:center}
-.shopping-ui #list li{display:flex;min-height:54px;margin:0;padding:2px 0;border-radius:0;border-bottom:1px solid var(--shop-border);background:var(--shop-surface)!important;color:var(--shop-text);box-shadow:none;text-decoration:none;opacity:1}
-.shopping-ui #list li:last-child{border-bottom:0}
+.shopping-ui :is(#list,#sharedItems) li{display:flex;min-height:54px;margin:0;padding:2px 0;border-radius:0;border-bottom:1px solid var(--shop-border);background:var(--shop-surface)!important;color:var(--shop-text);box-shadow:none;text-decoration:none;opacity:1}
+.shopping-ui :is(#list,#sharedItems) li:last-child{border-bottom:0}
 .shopping-ui .item-row{gap:4px}
 .shopping-ui .item-check {
     flex: 0 0 44px;
@@ -59,7 +59,7 @@ body.shopping-ui [hidden]{display:none!important}
 .shopping-ui .check-mark{flex:0 0 22px;width:22px;height:22px;border:2px solid var(--shop-muted);border-radius:50%;display:grid;place-items:center}
 .shopping-ui .done .check-mark{background:var(--shop-accent);border-color:var(--shop-accent);color:#fff}
 .shopping-ui .item-main{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
-.shopping-ui #list .item-text{font-size:1rem;line-height:1.2;color:var(--shop-text);overflow-wrap:anywhere;word-break:normal}
+.shopping-ui :is(#list,#sharedItems) .item-text{font-size:1rem;line-height:1.2;color:var(--shop-text);overflow-wrap:anywhere;word-break:normal}
 .shopping-ui .item-category{font-size:.82rem;color:var(--shop-muted);display:flex;gap:4px;align-items:center}
 .shopping-ui .item-category::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--category-color)}
 .shopping-ui .done .item-text{text-decoration:line-through;color:var(--shop-muted)}
@@ -83,7 +83,7 @@ html:has(body.shopping-ui.size-xlarge) { font-size: 125%; }
 .shopping-ui .article-suggestions {display:grid;gap:4px;padding-top:6px;}
 .shopping-ui .article-suggestion,.shopping-ui .history-item {display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;min-height:44px;background:var(--shop-soft);color:var(--shop-text);border-radius:8px;overflow-wrap:anywhere;}
 .shopping-ui .article-suggestion small {color:var(--shop-muted);font-size:.75rem;}
-.shopping-ui #list li.shopping-group {min-height:28px;padding:8px 0 2px;border:0;font-size:.78rem;font-weight:700;color:var(--shop-muted);}
+.shopping-ui :is(#list,#sharedItems) li.shopping-group {min-height:28px;padding:8px 0 2px;border:0;font-size:.78rem;font-weight:700;color:var(--shop-muted);}
 .shopping-ui .shopping-history {margin-top:12px;border-top:1px solid var(--shop-border);}
 .shopping-ui .shopping-history summary {min-height:44px;padding:12px 0;color:var(--shop-muted);font-size:.83rem;cursor:pointer;}
 .shopping-ui #shoppingHistory {display:grid;gap:5px;font-size:.85rem;}
@@ -245,11 +245,11 @@ html:has(body.shopping-ui.size-xlarge) { font-size: 125%; }
     justify-content: flex-start;
     padding-block: 2px 3px;
 }
-.shopping-ui #shoppingCount {
+.shopping-ui :is(#shoppingCount,#sharedCount) {
     font-size: .85rem;
     text-align: start;
 }
-.shopping-ui #shoppingProgress {
+.shopping-ui :is(#shoppingProgress,#sharedProgress) {
     height: 7px;
     margin: 4px 0 10px;
     appearance: none;
@@ -258,26 +258,26 @@ html:has(body.shopping-ui.size-xlarge) { font-size: 125%; }
     background: var(--shop-border);
     overflow: hidden;
 }
-.shopping-ui #shoppingProgress::-webkit-progress-bar {
+.shopping-ui :is(#shoppingProgress,#sharedProgress)::-webkit-progress-bar {
     background: var(--shop-border);
 }
-.shopping-ui #shoppingProgress::-webkit-progress-value {
+.shopping-ui :is(#shoppingProgress,#sharedProgress)::-webkit-progress-value {
     background: var(--shop-accent);
     border-radius: 20px;
 }
-.shopping-ui #shoppingProgress::-moz-progress-bar {
+.shopping-ui :is(#shoppingProgress,#sharedProgress)::-moz-progress-bar {
     background: var(--shop-accent);
     border-radius: 20px;
 }
-.shopping-ui #list li.shopping-group {
+.shopping-ui :is(#list,#sharedItems) li.shopping-group {
     padding-block: 12px 4px;
     font-size: 1rem;
     color: var(--shop-text);
 }
-.shopping-ui #list .item-text {
+.shopping-ui :is(#list,#sharedItems) .item-text {
     font-weight: 650;
 }
-.shopping-ui #list .item-action-btn {
+.shopping-ui :is(#list,#sharedItems) .item-action-btn {
     background: transparent;
     font-size: 1.2rem;
     color: var(--shop-text);
@@ -390,10 +390,10 @@ html:has(body.shopping-ui.size-xlarge) { font-size: 125%; }
     color: #fff;
 }
 
-.shopping-ui #list .shopping-done-group {
+.shopping-ui :is(#list,#sharedItems) .shopping-done-group {
     padding: 8px 0 0;
 }
-.shopping-ui #shoppingDoneToggle {
+.shopping-ui :is(#shoppingDoneToggle,#sharedDoneToggle) {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -406,7 +406,7 @@ html:has(body.shopping-ui.size-xlarge) { font-size: 125%; }
     font-weight: 700;
     text-align: start;
 }
-.shopping-ui #shoppingDoneToggle::after {
+.shopping-ui :is(#shoppingDoneToggle,#sharedDoneToggle)::after {
     content: "";
     width: 7px;
     height: 7px;
@@ -414,14 +414,14 @@ html:has(body.shopping-ui.size-xlarge) { font-size: 125%; }
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
 }
-.shopping-ui #shoppingDoneToggle[aria-expanded="true"]::after {
+.shopping-ui :is(#shoppingDoneToggle,#sharedDoneToggle)[aria-expanded="true"]::after {
     transform: rotate(225deg);
 }
 
-.shopping-ui #list li[data-index] {
+.shopping-ui :is(#list,#sharedItems) li[data-index] {
     flex-direction: column;
 }
-.shopping-ui #list .item-quantity {
+.shopping-ui :is(#list,#sharedItems) .item-quantity {
     align-self: center;
     min-width: 44px;
     min-height: 44px;
@@ -432,7 +432,7 @@ html:has(body.shopping-ui.size-xlarge) { font-size: 125%; }
     box-shadow: none;
     text-align: center;
 }
-.shopping-ui #list .item-quantity[aria-expanded="true"] {
+.shopping-ui :is(#list,#sharedItems) .item-quantity[aria-expanded="true"] {
     background: var(--shop-soft);
 }
 .shopping-ui .item-quantity-controls {
@@ -810,7 +810,7 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 }
 .shopping-ui .shopping-dialog button,
 .shopping-ui .shopping-undo button,
-.shopping-ui :is(#shoppingDoneToggle, .clear-done, #clearHistoryBtn, #moreHistory, .history-item, .app-build-bar button) {
+.shopping-ui :is(:is(#shoppingDoneToggle,#sharedDoneToggle), .clear-done, #clearHistoryBtn, #moreHistory, .history-item, .app-build-bar button) {
     font-size: .94rem;
     line-height: 1.3;
     white-space: normal;
@@ -831,23 +831,23 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
     overflow-wrap: anywhere;
 }
 .shopping-ui .shopping-dialog .article-suggestion small, .shopping-ui .history-item small { font-size: .84rem; }
-.shopping-ui .shopping-history summary, .shopping-ui #shoppingCount { font-size: .92rem; }
+.shopping-ui .shopping-history summary, .shopping-ui :is(#shoppingCount,#sharedCount) { font-size: .92rem; }
 .shopping-ui .shopping-undo, .shopping-ui .family-toolbar, .shopping-ui .family-inbox-tabs { flex-wrap: wrap; }
-.shopping-ui .shopping-undo span, .shopping-ui .item-category, .shopping-ui #list .shopping-group {
+.shopping-ui .shopping-undo span, .shopping-ui .item-category, .shopping-ui :is(#list,#sharedItems) .shopping-group {
     min-width: 0;
     max-width: 100%;
     overflow-wrap: anywhere;
 }
-.shopping-ui #list .item-main, .shopping-ui #list .item-text { min-width: 0; max-width: 100%; }
-.shopping-ui #list .item-text { line-height: 1.32; }
-.shopping-ui #list .item-check { flex-shrink: 0; box-shadow: none; }
+.shopping-ui :is(#list,#sharedItems) .item-main, .shopping-ui :is(#list,#sharedItems) .item-text { min-width: 0; max-width: 100%; }
+.shopping-ui :is(#list,#sharedItems) .item-text { line-height: 1.32; }
+.shopping-ui :is(#list,#sharedItems) .item-check { flex-shrink: 0; box-shadow: none; }
 .shopping-ui .check-mark { width: 1.4rem; height: 1.4rem; }
-.shopping-ui #list .item-action-btn { padding: 0; }
-.shopping-ui #list .item-quantity { font-variant-numeric: tabular-nums; white-space: normal; }
+.shopping-ui :is(#list,#sharedItems) .item-action-btn { padding: 0; }
+.shopping-ui :is(#list,#sharedItems) .item-quantity { font-variant-numeric: tabular-nums; white-space: normal; }
 .shopping-ui .item-quantity-controls button { min-width: 48px; min-height: 48px; }
-.shopping-ui #list .item-row { min-width: 0; }
-.shopping-ui #list li.done .item-category { color: var(--shop-text); }
-.shopping-ui #list li.done .item-category::before { flex: none; }
+.shopping-ui :is(#list,#sharedItems) .item-row { min-width: 0; }
+.shopping-ui :is(#list,#sharedItems) li.done .item-category { color: var(--shop-text); }
+.shopping-ui :is(#list,#sharedItems) li.done .item-category::before { flex: none; }
 .shopping-ui :is(button,input,select,summary):focus-visible {
     outline: 2px solid var(--shop-ink);
     outline-offset: -2px;
@@ -881,17 +881,17 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 
 /* Leave the middle column for the full article name and its amount. */
 @media (max-width: 420px) {
-    .shopping-ui:is(.size-large,.size-xlarge) #list .item-row {
+    .shopping-ui:is(.size-large,.size-xlarge) :is(#list,#sharedItems) .item-row {
         display: grid;
         grid-template-columns: 48px minmax(0,1fr) 48px;
         grid-template-areas: "check name menu" "check amount menu";
         row-gap: 0;
         padding-top: 6px;
     }
-    .shopping-ui:is(.size-large,.size-xlarge) #list .item-main { grid-area: name; }
-    .shopping-ui:is(.size-large,.size-xlarge) #list .item-check { grid-area: check; min-height: 48px; }
-    .shopping-ui:is(.size-large,.size-xlarge) #list .item-action-btn { grid-area: menu; width: 48px; height: 48px; }
-    .shopping-ui:is(.size-large,.size-xlarge) #list .item-quantity {
+    .shopping-ui:is(.size-large,.size-xlarge) :is(#list,#sharedItems) .item-main { grid-area: name; }
+    .shopping-ui:is(.size-large,.size-xlarge) :is(#list,#sharedItems) .item-check { grid-area: check; min-height: 48px; }
+    .shopping-ui:is(.size-large,.size-xlarge) :is(#list,#sharedItems) .item-action-btn { grid-area: menu; width: 48px; height: 48px; }
+    .shopping-ui:is(.size-large,.size-xlarge) :is(#list,#sharedItems) .item-quantity {
         grid-area: amount;
         justify-self: start;
         justify-content: flex-start;
@@ -902,42 +902,21 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 }
 
 /* Never interpolate text metrics or touch areas during a preference change. */
-.shopping-ui button, .shopping-ui input, .shopping-ui #list li,
+.shopping-ui button, .shopping-ui input, .shopping-ui :is(#list,#sharedItems) li,
 .shopping-ui .tabs-container button { transition-property: transform; }
-.shopping-ui #list .item-quantity, .shopping-ui .preview-quantity { font-size: .9rem; }
+.shopping-ui :is(#list,#sharedItems) .item-quantity, .shopping-ui .preview-quantity { font-size: .9rem; }
 
 
 /* Shared shopping stays separate from the local list and backup. */
 .shared-options, #sharedForm, #sharedForm label {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
 .shared-options strong, #sharedHome, #sharedTarget {color:var(--shop-ink);overflow-wrap:anywhere}
 .shared-options strong {padding:8px 4px 2px}
-#sharedView {overflow-wrap:anywhere;padding:12px 16px}
-#sharedCount, #sharedFeedback {margin:8px 0}
-#sharedFeedback:empty, #sharedError:empty {display:none}
-#sharedProgress {width:100%;height:8px;accent-color:var(--shop-accent)}
-#sharedSync {display:block;margin-top:16px;color:var(--shop-muted)}
-#sharedItems > div {
-    display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,auto) auto;
-    align-items:center;gap:6px;min-height:58px;margin:6px 0;padding:4px 6px 4px 0;
-    border-radius:10px;border-inline-start:5px solid var(--article-color);
-    background:color-mix(in srgb,var(--article-color) 22%,var(--shop-surface))
-}
-#sharedItems input[type=checkbox] {
-    appearance:none;display:grid;place-items:center;cursor:pointer;margin:0;padding:0;
-    width:48px;height:48px;background:transparent;border:0;box-shadow:none
-}
-#sharedItems input::before {
-    content:"";width:22px;height:22px;border-radius:50%;border:2px solid var(--shop-muted)
-}
-#sharedItems input:checked::before {
-    content:"✓";text-align:center;line-height:22px;color:white;
-    background:var(--shop-accent);border-color:var(--shop-accent)
-}
-#sharedItems input:checked ~ div span {text-decoration:line-through;color:var(--shop-muted)}
-#sharedItems > div > div {display:grid;min-width:0}
-#sharedItems > div > div small {color:var(--shop-muted);font-size:.8rem}
-#sharedItems > div > small {max-width:25vw}
-#sharedItems button {min-width:44px;min-height:46px;background:transparent;color:var(--shop-text);font-size:1.35rem;padding:0}
+#sharedIcon {flex:none;color:var(--shop-ink)}
+#sharedIcon:not([hidden]) + #activeListName {margin-inline-end:auto}
+#sharedFeedback, #sharedSync {display:block;overflow-wrap:anywhere;margin:8px 0;color:var(--shop-muted)}
+#sharedFeedback:empty, #sharedSync:empty {display:none}
+#sharedItems span.item-quantity {display:flex;align-items:center;cursor:default}
+#sharedItems li[data-waiting] .item-main::after {content:"Abgleich ausstehend";font-size:.8rem;color:var(--shop-muted)}
 #sharedComposer {max-height:90dvh;overflow-y:auto;scroll-padding:16px}
 #sharedForm select, #familyRequestUnit {width:100%;min-width:0;min-height:46px;font-size:max(16px,1rem);background:var(--shop-surface);color:var(--shop-text);border:1px solid var(--shop-border);border-radius:8px;padding:6px}
 .article-details {display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
@@ -952,11 +931,6 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 #sharedForm button {min-height:46px;white-space:normal;overflow-wrap:anywhere}
 #sharedSend {background:var(--shop-accent);color:white}
 @media (max-width:420px) {
-    #sharedItems > div {grid-template-columns:46px minmax(0,1fr) auto;row-gap:0;padding:6px 2px}
-    #sharedItems > div > small {grid-column:2;max-width:100%}
-    #sharedItems > div > button {grid-column:3;grid-row:1/3}
-    #sharedItems input {grid-row:span 2}
-    #sharedItems small {max-width:100%}
     #sharedForm .shopping-dialog-actions {display:grid;grid-template-columns:minmax(0,1fr)}
     #sharedSend {grid-row:1}
 }

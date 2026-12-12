@@ -1,10 +1,12 @@
 // Family 03b: separate cloud lists and a scoped durable mutation outbox.
+import {renderShoppingRows,filterShoppingRows} from "./ui.js";
 import {createFamilyOutbox} from "./family-outbox.js";
 import {bindFamilyInbox} from "./family-inbox.js";
 export function bindFamilyShopping({api,run,confirm,onActive}){
     const el=id=>document.getElementById(id);
     const show=(id,visible)=>el(id).hidden=!visible;
-    let active=false;
+    let active=false,doneOpen=false;
+    const syncHint=text=>text.startsWith("Mit Server")?"":text;
     const feedback=text=>{
         if(el("sharedComposer").open)el("sharedError").textContent=text;
         else if(active)el("sharedFeedback").textContent=text;
@@ -80,7 +82,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
     function rerender(){renderItems(lastItems);itemSnapshot=null;pendingNotice();}
     function offlineStatus(){syncStatus("Offline – zuletzt geladener Stand. Abhaken wird lokal vorgemerkt.");inbox.state("Offline – zuletzt geladener Stand.");}
     let household="",list="",role="",lists=[],listLimit=false,requestSnapshot=null,itemSnapshot=null,listSnapshot=null;
-    const syncStatus=text=>{if(active)el("sharedSync").textContent=text;const target=el("familySyncState");if(target.textContent!==text)target.textContent=text;};
+    const syncStatus=text=>{if(active)el("sharedSync").textContent=syncHint(text);const target=el("familySyncState");if(target.textContent!==text)target.textContent=text;};
     const statusNames={open:"Offen",deferred:"Verschoben",approved:"Genehmigt",rejected:"Abgelehnt"};
     const decisions=[["approved","Genehmigen"],["deferred","Verschieben"],["rejected","Ablehnen"]];
     const inbox=bindFamilyInbox({api,run,confirm,afterDecision:async()=>{await inbox.refresh();await refreshRows();message("Entscheidung gespeichert.");}});
@@ -91,7 +93,8 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             el("listSelect").setAttribute("aria-expanded","false");
         }
         if(!active)return;
-        active=false;
+        active=false;doneOpen=false;show("sharedIcon",false);
+        el("listSelect").setAttribute("aria-labelledby","activeListName listSelectLabel");
         onActive(false);
         el("sharedComposer").close();
         el("sharedForm").reset();editing=null;details.reset();
@@ -107,7 +110,10 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
     }
     function filter(){
         const query=el("searchInput").value.trim().toLocaleLowerCase("de-DE");
-        for(const row of el("sharedItems").children)row.hidden=!!query&&!row.textContent.toLocaleLowerCase("de-DE").includes(query);
+        const {rows,matching}=filterShoppingRows(el("sharedItems"),query,doneOpen);
+        show("sharedEmpty",!matching);
+        el("sharedEmpty").textContent=rows.length?"Keine passenden Artikel gefunden.":
+            role==="admin"?"Noch keine Artikel. Tippe auf „Artikel“, um loszulegen.":"Noch keine Artikel. Über „Artikel“ kannst du dir etwas wünschen.";
     }
     function heading(){
         const name=lists.find(x=>x.id===list)?.name;
@@ -116,13 +122,14 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         el("sharedHome").textContent=el("familyCurrent").textContent+" · "+(role==="admin"?"Admin":"Mitglied");
     }
     function enter(){
-        active=true;
+        active=true;show("sharedIcon",true);
+        el("listSelect").setAttribute("aria-labelledby","activeListName sharedHome listSelectLabel");
         el("searchInput").value="";
         for(const id of ["shoppingList","listManagement","addListBtn"])show(id,false);
         show("sharedView",true);
         heading();
         el("openAddItem").setAttribute("aria-label",role==="admin"?"Familienartikel hinzufügen":"Einkaufswunsch einreichen");
-        el("sharedSync").textContent=el("familySyncState").textContent;
+        el("sharedSync").textContent=syncHint(el("familySyncState").textContent);
         el("sharedFeedback").textContent="";
         renderItems(lastItems);
         onActive(true);
@@ -210,24 +217,41 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         const ops=new Map(queued().map(x=>[x.item,x]));
         const visible=rows.slice(0,100).map(row=>({...row,waiting:ops.has(row.id),completed:ops.get(row.id)?.completed??row.completed}));
         el("familyItemsProgress").textContent=visible.filter(x=>x.completed).length+" von "+visible.length+" angezeigten Artikeln erledigt"+(ops.size?" · "+ops.size+" ausstehend":"");
+        const order=["Haushalt","Essen","Trinken","Drogerie"];
+        const names=new Map([...order,"Sonstiges"].map(name=>[name.toLocaleLowerCase("de-DE"),name]));
+        for(const row of visible){
+            const name=row.category?.trim()||"Sonstiges";
+            const key=name.toLocaleLowerCase("de-DE");
+            if(!names.has(key))names.set(key,name);
+            row.category=names.get(key);
+        }
+        const alpha=new Intl.Collator("de",{sensitivity:"base"});
+        const custom=[...names.values()].slice(order.length+1).sort(alpha.compare);
+        const categories=[...order,...custom,"Sonstiges"];
+        const shared=el("sharedItems");
         if(active){
-            el("sharedItems").replaceChildren();
             const done=visible.filter(x=>x.completed).length;
             el("sharedCount").textContent=done+" von "+visible.length+" erledigt"+(rows.length>100?" · erste 100 Artikel":"");
             el("sharedProgress").max=visible.length||1;
             el("sharedProgress").value=done;
-            if(!visible.length)empty(el("sharedItems"),role==="admin"?"Noch keine Artikel. Tippe auf „Artikel“, um loszulegen.":"Noch keine Artikel. Über „Artikel“ kannst du dir etwas wünschen.");
+            const items=visible.map(row=>({text:row.name,category:row.category,color:row.category_color,
+                count:String(row.quantity).replace(".",","),unit:row.unit,done:row.completed}));
+            renderShoppingRows(shared,{categories},items,done,true,role==="admin");
+            const doneToggle=el("sharedDoneToggle");
+            if(doneToggle)doneToggle.onclick=()=>{doneOpen=!doneOpen;filter();};
         }
         if(!rows.length)empty(root,"Noch keine genehmigten Artikel.");
-        for(const row of visible.slice().sort((a,b)=>Number(a.completed)-Number(b.completed))){
+        const nodes=new Map([...shared.querySelectorAll("li[data-index]")].map(node=>[visible[Number(node.dataset.index)],node]));
+        const rank=row=>categories.indexOf(row.category);
+        for(const row of visible.slice().sort((a,b)=>Number(a.completed)-Number(b.completed)||rank(a)-rank(b)||alpha.compare(a.name,b.name))){
             const p=document.createElement("label");p.className="family-approved-item";
             if(row.completed)p.classList.add("family-item-completed");
             const check=document.createElement("input");check.type="checkbox";check.checked=!!row.completed;
             const name=document.createElement("span");if(validColor(row.category_color))p.style.borderInlineStart="6px solid "+row.category_color;
             name.textContent=label(row)+(row.category?" · "+row.category:"")+(row.waiting?" · wartet auf Abgleich":"");
             check.disabled=row.waiting;
-            const change=event=>{
-                const desired=event.target.checked;event.target.checked=!!row.completed;
+            const change=()=>{
+                const desired=!row.completed;check.checked=!!row.completed;
                 run(async()=>{
                     const user=api.getSession()?.userId;
                     if(!user||!household||!list)return;
@@ -252,25 +276,13 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
                 entry.append(p,editButton());root.append(entry);
             }else root.append(p);
             if(active){
-                const line=document.createElement("div");
-                const toggle=document.createElement("input");
-                toggle.type="checkbox";toggle.checked=check.checked;toggle.disabled=check.disabled;
-                toggle.setAttribute("aria-label",label(row));
-                toggle.onchange=change;
-                const text=document.createElement("span");
-                text.textContent=row.name+(row.waiting?" · Abgleich ausstehend":"");
-                const amount=document.createElement("small");
-                amount.textContent=String(row.quantity).replace(".",",")+" "+(row.unit||"");
-                const color=validColor(row.category_color)?row.category_color:"#ffd966";
-                line.style.setProperty("--article-color",color);
-                const content=document.createElement("div");
-                const category=document.createElement("small");
-                category.textContent=row.category||"Sonstiges";
-                content.append(text,category);
-                if(!row.unit)amount.textContent+="Stück";
-                line.append(toggle,content,amount);
-                if(role==="admin")line.append(editButton());
-                el("sharedItems").append(line);
+                const line=nodes.get(row);
+                const toggle=line.querySelector(".item-check");
+                toggle.disabled=row.waiting;
+                toggle.onclick=change;
+                if(row.waiting)line.setAttribute("data-waiting","");
+                const edit=line.querySelector(".item-action-btn");
+                if(edit){edit.disabled=row.waiting;edit.onclick=()=>compose(row);}
             }
         }
         if(active)filter();
@@ -293,7 +305,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         }
         pendingNotice();
         if(conflict)message("Artikel wurde auf einem anderen Gerät geändert oder Zugriff entzogen. Serverstand hat Vorrang; bitte prüfen.");
-        else message("Gespeicherte Änderungen abgeglichen.");
+        else {el("familyShoppingStatus").textContent="Gespeicherte Änderungen abgeglichen.";if(active)el("sharedFeedback").textContent="";}
     }
     async function refreshRows(){
         if(!list){clearRows();return;}

@@ -216,6 +216,42 @@ export function renderCategoryTabs() {
 //
 // LISTE – GLOBAL
 //
+export function renderShoppingRows(listEl,list,items,doneCount,shared=false,canEdit=false) {
+    const ordered = items.map((item,index)=>({item,index})).sort((a,b)=>
+        Number(a.item.done)-Number(b.item.done) || list.categories.indexOf(a.item.category)-list.categories.indexOf(b.item.category) ||
+        a.item.text.localeCompare(b.item.text,"de",{sensitivity:"base"}));
+    let previousGroup = null;
+    listEl.innerHTML = ordered.map(({item,index}) => {
+        const group = item.done ? "done" : "category:" + item.category;
+        let heading = "";
+        if (group !== previousGroup) {
+            heading = item.done
+                ? `<li class="shopping-group shopping-done-group"><button id="${shared ? "sharedDoneToggle" : "shoppingDoneToggle"}" type="button" aria-expanded="false">Erledigt (${doneCount})</button></li>`
+                : `<li class="shopping-group" role="presentation">${escapeHTML(shared ? item.category : categoryLabel(list, item.category))}</li>`;
+        }
+        previousGroup = group;
+        const color = safeColor(shared ? item.color : list.categoryMeta?.[item.category]?.color);
+        const unit = item.unit || "Stück";
+        const quantity = item.count + " " + unit;
+        const articleName = escapeHTML(item.text);
+        const actions = shared
+            ? `<span class="item-quantity">${escapeHTML(quantity)}</span>${canEdit ? `<button type="button" class="item-action-btn" aria-label="${articleName} bearbeiten">⋯</button>` : ""}`
+            : `<button type="button" class="item-quantity" aria-label="Menge ändern für ${articleName}, ${escapeHTML(quantity)}" aria-expanded="false" aria-controls="itemQuantity-${index}">${escapeHTML(quantity)}</button>
+            <button class="item-action-btn" type="button" aria-label="Artikelaktionen öffnen" data-index="${index}">⋯</button>`;
+        return `${heading}<li class="${item.done ? "done" : ""}" data-index="${index}" style="--category-color:${color}">
+            <div class="item-row"><button class="item-check" type="button" role="checkbox" aria-checked="${item.done === true}" aria-label="${escapeHTML(item.text)}">
+                <span class="check-mark" aria-hidden="true">${item.done ? "✓" : ""}</span>
+            </button>
+            <span class="item-main"><span class="item-text">${articleName}</span>${item.done ? `<span class="item-category">${escapeHTML(shared ? item.category : categoryLabel(list, item.category))}</span>` : ""}</span>
+            ${actions}</div>
+            ${shared ? "" : `<div id="itemQuantity-${index}" class="item-quantity-controls" hidden>
+                <button type="button" class="quantity-minus" aria-label="Menge verringern für ${articleName}">−</button>
+                <button type="button" class="quantity-plus" aria-label="Menge erhöhen für ${articleName}">+</button>
+            </div>`}
+        </li>`;
+    }).join("");
+}
+
 export function renderList() {
     const listEl = els.list;
     if (!listEl) return;
@@ -230,36 +266,7 @@ export function renderList() {
     const doneCount = items.filter(item => item.done).length;
     if (els.shoppingCount) els.shoppingCount.textContent = doneCount + " von " + items.length + " erledigt";
     if (els.shoppingProgress) { els.shoppingProgress.max = Math.max(1,items.length); els.shoppingProgress.value = doneCount; }
-    const ordered = items.map((item,index)=>({item,index})).sort((a,b)=>
-        Number(a.item.done)-Number(b.item.done) || list.categories.indexOf(a.item.category)-list.categories.indexOf(b.item.category) ||
-        a.item.text.localeCompare(b.item.text,"de",{sensitivity:"base"}));
-    let previousGroup = null;
-    listEl.innerHTML = ordered.map(({item,index}) => {
-        const group = item.done ? "done" : "category:" + item.category;
-        let heading = "";
-        if (group !== previousGroup) {
-            heading = item.done
-                ? `<li class="shopping-group shopping-done-group"><button id="shoppingDoneToggle" type="button" aria-expanded="false">Erledigt (${doneCount})</button></li>`
-                : `<li class="shopping-group" role="presentation">${escapeHTML(categoryLabel(list, item.category))}</li>`;
-        }
-        previousGroup = group;
-        const color = safeColor(list.categoryMeta?.[item.category]?.color);
-        const unit = item.unit || "Stück";
-        const quantity = item.count + " " + unit;
-        const articleName = escapeHTML(item.text);
-        return `${heading}<li class="${item.done ? "done" : ""}" data-index="${index}" style="--category-color:${color}">
-            <div class="item-row"><button class="item-check" type="button" role="checkbox" aria-checked="${item.done === true}" aria-label="${escapeHTML(item.text)}">
-                <span class="check-mark" aria-hidden="true">${item.done ? "✓" : ""}</span>
-            </button>
-            <span class="item-main"><span class="item-text">${articleName}</span>${item.done ? `<span class="item-category">${escapeHTML(categoryLabel(list, item.category))}</span>` : ""}</span>
-            <button type="button" class="item-quantity" aria-label="Menge ändern für ${articleName}, ${escapeHTML(quantity)}" aria-expanded="false" aria-controls="itemQuantity-${index}">${escapeHTML(quantity)}</button>
-            <button class="item-action-btn" type="button" aria-label="Artikelaktionen öffnen" data-index="${index}">⋯</button></div>
-            <div id="itemQuantity-${index}" class="item-quantity-controls" hidden>
-                <button type="button" class="quantity-minus" aria-label="Menge verringern für ${articleName}">−</button>
-                <button type="button" class="quantity-plus" aria-label="Menge erhöhen für ${articleName}">+</button>
-            </div>
-        </li>`;
-    }).join("");
+    renderShoppingRows(listEl,list,items,doneCount);
     const doneToggle = listEl.querySelector("#shoppingDoneToggle");
     if (doneToggle) doneToggle.onclick = () => {
         doneSectionOpen = !doneSectionOpen;
@@ -394,11 +401,9 @@ function renderHistory(limit = 12) {
     document.getElementById("clearHistoryBtn").hidden = !records.length;
 }
 
-export function applyShoppingFilter() {
-    if (!els.list) return;
-    const query = (els.searchInput?.value || "").trim().toLocaleLowerCase("de-DE");
-    const rows = [...els.list.querySelectorAll("li[data-index]")];
-    const showDone = doneSectionOpen || Boolean(query);
+export function filterShoppingRows(root,query,expanded) {
+    const rows = [...root.querySelectorAll("li[data-index]")];
+    const showDone = expanded || Boolean(query);
     let matching = 0;
     let matchingDone = 0;
     for (const row of rows) {
@@ -408,8 +413,8 @@ export function applyShoppingFilter() {
         if (matches) matching++;
         if (matches && done) matchingDone++;
     }
-    for (const heading of els.list.querySelectorAll(".shopping-group")) {
-        const toggle = heading.querySelector("#shoppingDoneToggle");
+    for (const heading of root.querySelectorAll(".shopping-group")) {
+        const toggle = heading.querySelector("button");
         if (toggle) {
             heading.hidden = matchingDone === 0;
             toggle.setAttribute("aria-expanded", String(showDone));
@@ -424,6 +429,13 @@ export function applyShoppingFilter() {
         }
         heading.hidden = !any;
     }
+    return {rows,matching,matchingDone};
+}
+
+export function applyShoppingFilter() {
+    if (!els.list) return;
+    const query = (els.searchInput?.value || "").trim().toLocaleLowerCase("de-DE");
+    const {rows,matching,matchingDone}=filterShoppingRows(els.list,query,doneSectionOpen);
     const clearButton = document.querySelector(".clear-done");
     if (clearButton) clearButton.hidden = !doneSectionOpen || Boolean(query) || matchingDone === 0;
     if (els.shoppingEmpty) {

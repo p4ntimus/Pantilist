@@ -39,7 +39,7 @@
       <input id="searchInput" type="search" placeholder="Artikel suchen…" aria-label="Liste durchsuchen">
     </details>
     <div class="header-left">
-      <button id="listSelect" class="list-select" type="button" aria-expanded="false" aria-controls="listPicker" aria-labelledby="activeListName listSelectLabel"><span id="activeListName"></span></button>
+      <button id="listSelect" class="list-select" type="button" aria-expanded="false" aria-controls="listPicker" aria-labelledby="activeListName listSelectLabel"><svg id="sharedIcon" hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3 3 0 0 1 0 6m2 3q4 1 4 6"/></svg><span id="activeListName"></span></button>
       <span id="listSelectLabel" hidden>Liste wechseln oder verwalten</span>
       <div id="listPicker" hidden>
         <div id="listPickerOptions" role="group" aria-label="Verfügbare Einkaufslisten"></div>
@@ -60,11 +60,12 @@
   </header>
   <main>
     <section id="sharedView" class="list-section card" aria-labelledby="sharedHome" hidden>
-      <strong id="sharedHome"></strong>
-      <p id="sharedCount"></p>
+      <span id="sharedHome" hidden></span>
+      <div class="shopping-list-head"><span id="sharedCount" role="status"></span></div>
       <progress id="sharedProgress" max="1" value="0" aria-label="Gemeinsamer Einkaufsfortschritt"></progress>
       <p id="sharedFeedback" role="status"></p>
-      <div id="sharedItems"></div>
+      <p id="sharedEmpty" class="shopping-empty" hidden></p>
+      <ul id="sharedItems"></ul>
       <small id="sharedSync"></small>
     </section>
     <dialog id="sharedComposer" class="shopping-dialog" aria-labelledby="sharedTitle">
@@ -317,7 +318,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 043</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 044</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>
