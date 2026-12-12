@@ -16,6 +16,10 @@ do $$begin
 end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 select public.family_accept_invitation((select v from f2 where k='token'));
+do $$begin
+ begin perform public.family_add_item((select v::uuid from f2 where k='a'),(select v::uuid from f2 where k='la'),gen_random_uuid(),'Rice',1,'kg');
+ raise exception 'member added directly';exception when insufficient_privilege then null;end;
+end$$;
 insert into f2 values('r1',gen_random_uuid()::text),('r2',gen_random_uuid()::text),('r3',gen_random_uuid()::text);
 select public.family_submit_request((select v::uuid from f2 where k='a'),(select v::uuid from f2 where k='la'),(select v::uuid from f2 where k='r1'),'Schokolade',2,'Packung');
 select public.family_submit_request((select v::uuid from f2 where k='a'),(select v::uuid from f2 where k='la'),(select v::uuid from f2 where k='r1'),'Schokolade',2,'Packung');
@@ -61,6 +65,19 @@ do $$begin
  if exists(select 1 from public.family_lists) or exists(select 1 from public.family_requests) or exists(select 1 from public.family_list_items) then raise exception 'former member sees data';end if;
 end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+do $$
+declare h uuid:=(select v::uuid from f2 where k='a'); l uuid:=(select v::uuid from f2 where k='la');
+ op uuid:=gen_random_uuid(); item uuid;
+begin
+ item:=public.family_add_item(h,l,op,'Rice',1,'kg');
+ if item is null or public.family_add_item(h,l,op,'Rice',1,'kg') is distinct from item
+ or (select count(*) from public.family_list_items where request_id=op)<>1
+ or not exists(select 1 from public.family_requests where id=op and status='approved')
+ then raise exception 'direct addition or retry failed';end if;
+ begin perform public.family_add_item(h,l,op,'Tea',1,'kg');raise exception 'changed retry';exception when invalid_parameter_value then null;end;
+ begin perform public.family_add_item(h,(select v::uuid from f2 where k='lb'),gen_random_uuid(),'Tea',1,'kg');
+ raise exception 'foreign list';exception when insufficient_privilege then null;end;
+end$$;
 select set_config('request.jwt.claims','{"is_anonymous":true}',true);
 do $$begin
  if exists(select 1 from public.family_lists) or exists(select 1 from public.family_requests) or exists(select 1 from public.family_list_items) then raise exception 'anonymous Auth user sees data';end if;
