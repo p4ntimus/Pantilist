@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 045a · SW v61 · 12.12.2026
+## Unreleased – Family 04 · Build 045a · SW v62 · 12.12.2026
 
 - Rechte je Mitglied und Haushalt mit den Vorlagen Nur Wünsche, Lesen, Gemeinsam einkaufen und eigener Auswahl.
 - Wünsche ohne Listenzugriff mit optionalem Hinweis. Zielliste und Kategorie werden bei der Genehmigung festgelegt.

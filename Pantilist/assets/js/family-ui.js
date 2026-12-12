@@ -46,11 +46,15 @@ export function bindFamily(){
         if(!force&&Date.now()-lastAutomatic<5000)return;
         lastAutomatic=Date.now();
         run(async()=>{
-            const own=(await api.members(selected)).find(m=>m.user_id===api.getSession()?.userId);
-            const current=households.find(h=>h.id===selected);
-            if(!own||!current||own.role!==current.role||JSON.stringify(own.permissions||[])!==JSON.stringify(current.permissions)){await refresh();return;}
-            await shopping.sync();
+            if(await sameRights())await shopping.sync();
         },{automatic:true});
+    }
+    async function sameRights(){
+        const own=(await api.members(selected)).find(m=>m.user_id===api.getSession()?.userId);
+        const current=households.find(h=>h.id===selected);
+        if(own&&current&&own.role===current.role&&JSON.stringify(own.permissions||[])===JSON.stringify(current.permissions))return true;
+        await refresh();
+        return false;
     }
     function startPolling(){
         clearInterval(pollTimer);pollTimer=setInterval(()=>automaticRefresh(true),30000);
@@ -132,7 +136,7 @@ export function bindFamily(){
         const list=el("familyMembers");
         for(const member of members){
             const row=document.createElement("div");row.className="family-member";
-            const name=document.createElement("span");name.textContent=(member.user_id===user.userId?"Du":"Mitglied "+member.user_id.slice(0,8))+" · "+(member.role==="admin"?"Admin":"Mitglied");
+            const name=document.createElement("span");name.textContent=(member.user_id===user.userId?"Du · "+member.user_id.slice(0,8):"Mitglied "+member.user_id.slice(0,8))+" · "+(member.role==="admin"?"Admin":"Mitglied");
             row.append(name);
             if(own.role==="admin"&&member.user_id!==user.userId){
                 if(member.role==="member")row.append(permissionsEditor(member));
@@ -180,6 +184,11 @@ export function bindFamily(){
             if(!shopping.ready()){
                 group.textContent="Familienlisten werden geladen …";
                 if(navigator.onLine)await run(()=>refresh());
+            }else if(!shopping.active()&&navigator.onLine){
+                let verified=false;
+                group.textContent="Freigaben werden geprüft …";
+                await run(async()=>{await sameRights();verified=true;},{automatic:true});
+                if(!verified){group.textContent="Freigaben konnten nicht geprüft werden. Bitte erneut öffnen.";return;}
             }
             if(!group.isConnected||!api.getSession())return;
             group.replaceChildren();

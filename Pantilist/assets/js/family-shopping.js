@@ -356,10 +356,10 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
     }
     async function load(h,ownRole,preferred="",rights=[]){
         clear();household=h;role=ownRole;permissions=rights;
-        show("wishOnly",can("wish")&&(!can("read")||can("add")&&role!=="admin"));
+        show("wishOnly",can("wish")&&role!=="admin");
         show("familyRestricted",!can("read")&&!can("wish"));
         if(!can("read")){listSnapshot="[]";return;}
-        show("familyRequestForm",can("wish"));
+        show("familyRequestForm",role==="admin");
         show("familyShopping",true);
         await syncLists(preferred);
         await inbox.load(h,can("decide")?"admin":"member");

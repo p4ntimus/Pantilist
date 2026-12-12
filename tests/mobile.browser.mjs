@@ -960,7 +960,11 @@ try {
             assert.equal(await page.locator("#familyListSelect").inputValue(),otherList);
             assert.equal(await page.locator(".family-request-card").count(),0);
             assert.equal(await page.locator(".family-approved-item").count(),0);
+            items.push({id:crypto.randomUUID(),household_id:other,list_id:otherList,name:"Zucker",quantity:1,unit:"kg",version:1,completed:false});
+            await page.locator("#familyRefresh").click();await idle();
             await chooseShared("Andere Liste");
+            assert.ok(await page.locator("#sharedItems .item-check").isDisabled());
+            assert.equal(await page.locator("#sharedItems .item-action-btn").count(),0);
             await page.locator("#openAddItem").click();
             await page.locator("#sharedName").fill("Kakao");
             await page.locator('#sharedDetails button[value="Trinken"]').click();
@@ -972,6 +976,11 @@ try {
             assert.ok(requests.some(r=>r.name==="Kakao"&&r.category==="Trinken"&&r.unit==="Flasche"&&r.list_id===otherList&&r.status==="open"));
             assert.ok(!items.some(r=>r.name==="Kakao"));
             await page.locator("#familyOpen").click();await idle();
+            rights=["wish"];
+            await page.locator("#familyRefresh").click();await idle();
+            assert.ok(await page.locator("#wishForm").isVisible());
+            assert.equal(await page.locator("#sharedItems li").count(),0);
+            assert.equal(await page.locator("#familyListSelect option").count(),0);
             await page.locator("#familyHouseholds").selectOption(home);
             await page.locator("#familyInvite").waitFor();
             await idle();

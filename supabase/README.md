@@ -1,5 +1,11 @@
 # Pantilist Family – Datenbank und Cloud-Entwicklung
 
+## Build 045a · 12.12.2026
+
+Die Migration 20261212210000_family_member_rights.sql entspricht Pantilist-Dev 20261212205700. Die Freigaben gelten pro Mitglied und Haushalt. Neue Mitglieder erhalten nur wish. Vorhandene Mitglieder behalten wish, read und check. Admins verwalten Berechtigungen. Die Funktionen zum Schreiben prüfen sie nach dem Sperren des Haushalts. Die Leseregeln für Listen, Artikel und Anfragen setzen read voraus. Für die abhängigen Rechte check, add, edit, decide und create muss read gewährt werden.
+
+family_send_wish benötigt keine Liste. family_route_wish prüft die Liste und genehmigt mit der gewählten Kategorie in einer Transaktion. Beim Entzug bleiben bereits offline angezeigte Daten bis zum nächsten erfolgreichen Abgleich sichtbar. Der Server prüft jede ausstehende Änderung erneut.
+
 ## Build 043 · 12.12.2026
 
 Die Migration 20261212201500_family_article_details.sql entspricht Dev 20261212201056. family_save_article speichert Kategorie und Farbe am Wunsch und am Artikel. Ein Trigger übernimmt die Angaben bei Freigabe. Die Bearbeitung durch Admins aktualisiert nur den Artikel und prüft dessen Version. Die ursprüngliche Anfrage bleibt erhalten. Die bisherigen Schnittstellen bleiben für ältere Clients verfügbar.
