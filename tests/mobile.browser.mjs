@@ -728,6 +728,8 @@ try {
             await page.locator("#familyName").waitFor();
             await page.reload();
             await page.locator("#familyOpen").click();
+            // The account form is visible while the initial household sync still holds the busy guard.
+            await page.locator('#familyPanel[open]:not([aria-busy]) #familyName').waitFor();
             await page.locator("#familyName").fill("Unser Haushalt");await page.locator("#familyCreateForm button").click();
             await page.locator("#familyCurrent").filter({hasText:"Unser Haushalt"}).waitFor();
             await page.locator("#familyListName").fill("Wocheneinkauf");await page.locator("#familyListCreateForm button").click();
