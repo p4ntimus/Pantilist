@@ -396,7 +396,8 @@ try {
                 assert.ok(await page.locator(".settings-inner").evaluate(el=>el.scrollWidth<=el.clientWidth));
                 await page.locator(".close-btn").tap();
                 assert.equal(await font(page.locator(".item-text")),preview);
-                assert.ok(Math.abs(await font(page.locator(".item-quantity"))-preview*.9)<.1);
+                const quantitySize=await font(page.locator(".item-quantity"));
+                assert.ok(Math.abs(quantitySize-preview*.9)<.1,theme+" "+size+" quantity "+quantitySize+" preview "+preview);
                 const issues=await page.evaluate(()=>{
                     const errors=[];
                     if(document.documentElement.scrollWidth>innerWidth)errors.push("page width");

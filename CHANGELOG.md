@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 040 · SW v51 · 12.12.2026
+## Unreleased – Family 04 · Build 040 · SW v52 · 12.12.2026
 
 - „Darstellung“ zeigt eine Vorschau. Die Schriftgröße wirkt auch auf Mengen, Kategorien, Eingaben, Dialoge und Einstellungen.
 - Bei großer Schrift bis 420 Pixel Breite steht die Menge unter dem Namen. Abhaken bleibt auf die eigene Schaltfläche beschränkt.

@@ -895,3 +895,8 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
         text-align: left;
     }
 }
+
+/* Never interpolate text metrics or touch areas during a preference change. */
+.shopping-ui button, .shopping-ui input, .shopping-ui #list li,
+.shopping-ui .tabs-container button { transition-property: transform; }
+.shopping-ui #list .item-quantity, .shopping-ui .preview-quantity { font-size: .9rem; }
