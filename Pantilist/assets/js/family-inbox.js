@@ -1,0 +1,75 @@
+// Central actionable inbox for administrators of the selected household.
+// RLS and the existing decision RPC remain the authority for access and writes.
+export function bindFamilyInbox({api,run,confirm,afterDecision}){
+    const el=id=>document.getElementById(id);
+    const root=el("familyInboxRows"),panel=el("familyInbox");
+    let household="",user="",mode="open",data={open:[],deferred:[]},signature="",generation=0,stale=true;
+    const titles={open:"Offen",deferred:"Verschoben"};
+    const decisions=[["approved","Genehmigen"],["deferred","Verschieben"],["rejected","Ablehnen"]];
+    function clear(){
+        generation++;household="";user="";mode="open";data={open:[],deferred:[]};signature="";stale=true;
+        root.replaceChildren();panel.hidden=true;el("familyInboxCount").textContent="";el("familyInboxState").textContent="";el("familyInboxLimit").hidden=true;
+        el("familyInboxOpen").setAttribute("aria-pressed","true");el("familyInboxDeferred").setAttribute("aria-pressed","false");
+    }
+    function valid(){return household&&user===api.getSession()?.userId;}
+    function state(text){
+        stale=true;el("familyInboxState").textContent=text;
+        for(const b of root.querySelectorAll("button"))b.disabled=true;
+        signature="";
+    }
+    function render(){
+        const count=rows=>rows.length>100?"100+":String(rows.length);
+        const summary=count(data.open)+" offen · "+count(data.deferred)+" verschoben";
+        if(el("familyInboxCount").textContent!==summary)el("familyInboxCount").textContent=summary;
+        el("familyInboxOpen").textContent="Offen ("+count(data.open)+")";
+        el("familyInboxDeferred").textContent="Verschoben ("+count(data.deferred)+")";
+        el("familyInboxOpen").setAttribute("aria-pressed",String(mode==="open"));
+        el("familyInboxDeferred").setAttribute("aria-pressed",String(mode==="deferred"));
+        el("familyInboxLimit").hidden=data[mode].length<=100;
+        const next=JSON.stringify([mode,stale,data[mode]]);if(next===signature)return;
+        signature=next;root.replaceChildren();
+        const rows=data[mode].slice(0,100);
+        if(!rows.length){const p=document.createElement("p");p.textContent="Keine "+(mode==="open"?"offenen":"verschobenen")+" Anfragen.";root.append(p);}
+        for(const row of rows){
+            const card=document.createElement("article");card.className="family-inbox-card";
+            const name=document.createElement("strong");name.textContent=String(row.quantity)+" "+(row.unit?row.unit+" ":"")+row.name;
+            const meta=document.createElement("small");meta.textContent=(row.family_lists?.name||"Gemeinsame Liste")+" · "+(row.requested_by===user?"Deine Anfrage":row.requested_by?"Mitglied "+String(row.requested_by).slice(0,8):"Ehemaliges Mitglied");
+            const status=document.createElement("span");status.className="family-request-state";status.textContent=titles[row.status]||"Unbekannt";
+            const actions=document.createElement("div");actions.className="family-request-actions";
+            for(const [decision,label] of decisions){
+                if(row.status===decision)continue;
+                const button=document.createElement("button");button.type="button";button.textContent=label;button.disabled=stale;
+                button.onclick=()=>run(async()=>{
+                    if(!valid()||stale||!navigator.onLine)throw Error("Anfragezentrum bitte zuerst online aktualisieren.");
+                    const h=household,g=generation;
+                    if(!await confirm(label+" – "+name.textContent+"?"))return;
+                    if(g!==generation||!valid())return;
+                    try{await api.decideRequest(h,row.id,decision);}
+                    catch(error){state("Entscheidung nicht bestätigt. Bitte aktualisieren.");throw error;}
+                    state("Entscheidung gespeichert – Ansicht wird aktualisiert.");
+                    await afterDecision();
+                });
+                actions.append(button);
+            }
+            card.append(name,meta,status,actions);root.append(card);
+        }
+    }
+    async function refresh(){
+        if(!valid())return;
+        if(!navigator.onLine){state("Offline – zuletzt geladener Stand.");return;}
+        const g=generation,h=household;
+        try{
+            const [open,deferred]=await Promise.all([api.inbox(h,"open"),api.inbox(h,"deferred")]);
+            if(g!==generation||!valid())return;
+            if(!Array.isArray(open)||!Array.isArray(deferred))throw Error("Anfragezentrum konnte nicht geladen werden.");
+            data={open,deferred};stale=false;el("familyInboxState").textContent="Mit Server abgeglichen";render();
+        }catch(error){if(g===generation&&valid())state("Abgleich nicht möglich – bitte aktualisieren.");throw error;}
+    }
+    async function load(h,role){
+        clear();if(role!=="admin"||!api.getSession())return;
+        household=h;user=api.getSession().userId;panel.hidden=false;state("Anfragen werden geladen.");await refresh();
+    }
+    el("familyInboxOpen").onclick=()=>{mode="open";render();};
+    el("familyInboxDeferred").onclick=()=>{mode="deferred";render();};
+    return {clear,load,refresh,state};
+}

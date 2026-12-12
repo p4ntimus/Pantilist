@@ -19,3 +19,72 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: node --test tests/mobile.browser.mjs
+
+  development-api-smoke:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/family-foundation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --experimental-default-type=module tests/family/live-smoke.mjs
+
+  push-crypto:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-save --package-lock=false @block65/webcrypto-web-push@2.0.0
+      - run: node --test tests/family/push-crypto.test.mjs
+
+  push-deno:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: supabase/functions/family-push-dispatch
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.5.6
+      - name: Verify frozen dependency graph and Deno types
+        run: |
+          deno --version
+          deno cache --frozen index.ts
+          deno check --frozen index.ts
+          git diff --exit-code -- deno.lock
+      - name: Verify encrypted synthetic payload with frozen Deno dependencies
+        run: deno test --frozen --config deno.json ../../../tests/family/push-crypto.deno.mjs
+      - name: Disabled dispatcher runtime smoke (synthetic secret only)
+        run: |
+          set -euo pipefail
+          TOKEN=$(printf 't%.0s' {1..43})
+          PANTILIST_DISPATCH_TOKEN="$TOKEN" PANTILIST_PUSH_DISPATCH_ENABLED=false deno run --frozen --cached-only --allow-env=PANTILIST_DISPATCH_TOKEN,PANTILIST_PUSH_DISPATCH_ENABLED,PANTILIST_VAPID_PRIVATE_JWK,PANTILIST_VAPID_CONTACT --allow-net=0.0.0.0:8000 index.ts > /tmp/pantilist-deno.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl -sS -o /tmp/pantilist-response -w '%{http_code}' http://127.0.0.1:8000/ > /tmp/pantilist-status; then break; fi
+            sleep 1
+          done
+          test "$(cat /tmp/pantilist-status)" = 405
+          test "$(curl -sS -X POST -o /tmp/pantilist-response -w '%{http_code}' http://127.0.0.1:8000/)" = 403
+          test "$(curl -sS -X POST -H "x-pantilist-dispatch: $TOKEN" -o /tmp/pantilist-response -w '%{http_code}' http://127.0.0.1:8000/)" = 503
+          grep -q dispatch_disabled /tmp/pantilist-response
+          echo "Deno runtime smoke passed: 405 / 403 / 503, no outbound permissions."
+
+  push-edge-smoke:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/family-foundation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/family/push-edge-smoke.mjs

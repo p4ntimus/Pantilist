@@ -1,13 +1,11 @@
 import { state } from "./state.js";
 import { saveLists } from "./storage.js";
-import { askConfirm } from "./dialogs.js";
+import { askConfirm, notify } from "./dialogs.js";
 import { addItem, deleteArticle, updateArticle, getPendingUndo, undoDeletion } from "./list.js";
 import { suggestions, normalizeHistory, parseArticle } from "./history.js";
-import { saveNewCategory, deleteCategory } from "./categories.js";
-import { saveNewFavorite, deleteFavorite, addFavoriteToInput } from "./favorites.js";
+import { editCategory, deleteCategory } from "./categories.js";
 import { 
-    onCatDragStart, onCatDragOver, onCatDrop, moveCategory,
-    onFavDragStart, onFavDragOver, onFavDrop
+    onCatDragStart, onCatDragOver, onCatDrop, moveCategory
 } from "./dragdrop.js";
 //
 // DOM ELEMENTE CACHEN
@@ -17,13 +15,11 @@ const els = {
     categoryTabs: null,
     itemInput: null,
     searchInput: null,
-    favoritesMain: null,
     shoppingCount: null,
     shoppingProgress: null,
     shoppingEmpty: null,
     articleSuggestions: null,
     shoppingHistory: null,
-    favoritesEditor: null,
     categoryEditor: null,
     settingsPanel: null,
     listSelect: null,
@@ -48,6 +44,8 @@ export function safeColor(value) {
     return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : "#ffd966";
 }
 
+let doneSectionList;
+let doneSectionOpen = false;
 let activeItemAction = null;
 let itemActionTrigger = null;
 
@@ -56,7 +54,6 @@ function cacheEls() {
     els.categoryTabs = document.getElementById("categoryTabs");
     els.itemInput = document.getElementById("itemInput");
     els.searchInput = document.getElementById("searchInput");
-    els.favoritesMain = document.getElementById("favoritesMain");
     els.shoppingCount = document.getElementById("shoppingCount");
     els.shoppingProgress = document.getElementById("shoppingProgress");
     els.shoppingEmpty = document.getElementById("shoppingEmpty");
@@ -72,12 +69,11 @@ function cacheEls() {
         if(!await askConfirm("Einkaufshistorie dieser Liste löschen? Die aktuellen Artikel bleiben erhalten."))return;
         const previous=list.history;list.history=[];
         try{saveLists();}catch{list.history=previous;return;}
-        renderHistory();renderSuggestions();
+        renderList();renderSuggestions();
     };
-    els.favoritesEditor = document.getElementById("favoritesEditor");
     els.categoryEditor = document.getElementById("categoryEditor");
     els.settingsPanel = document.getElementById("settingsPanel");
-    els.listSelect = document.getElementById("listSelect");
+    els.listSelect = document.getElementById("activeListName");
     const undo=document.getElementById("shoppingUndoBtn");
     if(undo)undo.onclick=undoDeletion;
     els.itemActionPanel = document.getElementById("itemActionPanel");
@@ -101,7 +97,7 @@ function setupItemActionPanel() {
     const fillCategories=(preferred)=>{
         const list=state.lists[target.value];
         category.replaceChildren();
-        for(const cat of list.categories){const option=document.createElement("option");option.value=cat;option.textContent=capitalize(cat);category.appendChild(option);}
+        for(const cat of list.categories){const option=document.createElement("option");option.value=cat;option.textContent=categoryLabel(list, cat);category.appendChild(option);}
         category.value=list.categories.includes(preferred)?preferred:list.categories[0];
     };
     target.onchange=()=>fillCategories(category.value);
@@ -109,7 +105,7 @@ function setupItemActionPanel() {
     panel.addEventListener("close",()=>{
         activeItemAction=null;
         if(itemActionTrigger?.isConnected)itemActionTrigger.focus({preventScroll:true});
-        else document.getElementById("itemInput")?.focus({preventScroll:true});
+        else document.getElementById("openAddItem")?.focus({preventScroll:true});
         itemActionTrigger=null;
     });
     form.onsubmit=event=>{
@@ -151,8 +147,6 @@ export function renderUI() {
     cacheEls();
     renderListSelector();
     renderCategoryTabs();
-    renderFavoritesMain();
-    renderFavoritesEditor();
     renderCategoryEditor();
     renderList();
     renderSuggestions();
@@ -164,18 +158,22 @@ export function renderUI() {
 export function renderListSelector() {
     if (!els.listSelect) return;
 
-    els.listSelect.innerHTML = Object.entries(state.lists)
-        .map(([id, list]) => `
-            <option value="${escapeHTML(id)}" ${id === state.activeList ? "selected" : ""}>
-                ${escapeHTML(list.name)}
-            </option>
-        `)
-        .join("");
+    els.listSelect.textContent = state.lists[state.activeList]?.name || "";
+    document.getElementById("managedListName").textContent = els.listSelect.textContent;
 }
 
 //
 // KATEGORIEN ALS TABS
 //
+// Pick the higher-contrast text color for the user's own background.
+function categoryInk(hex) {
+    const [r, g, b] = [1,3,5].map(i => {
+        const c = parseInt(hex.slice(i,i+2),16) / 255;
+        return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+    });
+    return .2126*r + .7152*g + .0722*b > .179 ? "#000" : "#fff";
+}
+
 export function renderCategoryTabs() {
     const container = els.categoryTabs;
     if (!container) return;
@@ -193,9 +191,10 @@ export function renderCategoryTabs() {
         const emoji = m.emoji || "";
         const color = safeColor(m.color);
 
-        btn.textContent = emoji ? `${emoji} ${capitalize(cat)}` : capitalize(cat);
+        btn.textContent = emoji ? `${emoji} ${categoryLabel(list, cat)}` : categoryLabel(list, cat);
 
         btn.style.backgroundColor = color;
+        btn.style.setProperty("--category-ink", categoryInk(color));
 
         btn.setAttribute("aria-pressed", String(cat === state.activeCategory));
         if (cat === state.activeCategory) {
@@ -223,30 +222,48 @@ export function renderList() {
     const items = list.items || [];
     const undo=getPendingUndo(list),undoBar=document.getElementById("shoppingUndo");
     if(undoBar){undoBar.hidden=!undo;document.getElementById("shoppingUndoText").textContent=undo ? (undo.removed.length===1?"Artikel gelöscht":undo.removed.length+" Artikel entfernt") : "";}
+    if (doneSectionList !== state.activeList) {
+        doneSectionList = state.activeList;
+        doneSectionOpen = false;
+    }
     const doneCount = items.filter(item => item.done).length;
     if (els.shoppingCount) els.shoppingCount.textContent = doneCount + " von " + items.length + " erledigt";
     if (els.shoppingProgress) { els.shoppingProgress.max = Math.max(1,items.length); els.shoppingProgress.value = doneCount; }
-    const clearButton = document.querySelector(".clear-done");
-    if (clearButton) clearButton.hidden = doneCount === 0;
     const ordered = items.map((item,index)=>({item,index})).sort((a,b)=>
         Number(a.item.done)-Number(b.item.done) || list.categories.indexOf(a.item.category)-list.categories.indexOf(b.item.category) ||
         a.item.text.localeCompare(b.item.text,"de",{sensitivity:"base"}));
     let previousGroup = null;
     listEl.innerHTML = ordered.map(({item,index}) => {
         const group = item.done ? "done" : "category:" + item.category;
-        const heading = group !== previousGroup ? `<li class="shopping-group" role="presentation">${escapeHTML(item.done ? "Erledigt" : capitalize(item.category))}</li>` : "";
+        let heading = "";
+        if (group !== previousGroup) {
+            heading = item.done
+                ? `<li class="shopping-group shopping-done-group"><button id="shoppingDoneToggle" type="button" aria-expanded="false">Erledigt (${doneCount})</button></li>`
+                : `<li class="shopping-group" role="presentation">${escapeHTML(categoryLabel(list, item.category))}</li>`;
+        }
         previousGroup = group;
         const color = safeColor(list.categoryMeta?.[item.category]?.color);
         const unit = item.unit || "Stück";
-        const quantity = item.count > 1 || unit !== "Stück" ? item.count + " " + unit : "";
+        const quantity = item.count + " " + unit;
+        const articleName = escapeHTML(item.text);
         return `${heading}<li class="${item.done ? "done" : ""}" data-index="${index}" style="--category-color:${color}">
             <div class="item-row"><button class="item-check" type="button" role="checkbox" aria-checked="${item.done === true}" aria-label="${escapeHTML(item.text)}">
                 <span class="check-mark" aria-hidden="true">${item.done ? "✓" : ""}</span>
-                <span class="item-main"><span class="item-text">${escapeHTML(item.text)}</span><span class="item-category">${escapeHTML(capitalize(item.category))}</span></span>
-                ${quantity ? `<span class="item-quantity">${escapeHTML(quantity)}</span>` : ""}
-            </button><button class="item-action-btn" type="button" aria-label="Artikelaktionen öffnen" data-index="${index}">⋯</button></div>
+            </button>
+            <span class="item-main"><span class="item-text">${articleName}</span>${item.done ? `<span class="item-category">${escapeHTML(categoryLabel(list, item.category))}</span>` : ""}</span>
+            <button type="button" class="item-quantity" aria-label="Menge ändern für ${articleName}, ${escapeHTML(quantity)}" aria-expanded="false" aria-controls="itemQuantity-${index}">${escapeHTML(quantity)}</button>
+            <button class="item-action-btn" type="button" aria-label="Artikelaktionen öffnen" data-index="${index}">⋯</button></div>
+            <div id="itemQuantity-${index}" class="item-quantity-controls" hidden>
+                <button type="button" class="quantity-minus" aria-label="Menge verringern für ${articleName}">−</button>
+                <button type="button" class="quantity-plus" aria-label="Menge erhöhen für ${articleName}">+</button>
+            </div>
         </li>`;
     }).join("");
+    const doneToggle = listEl.querySelector("#shoppingDoneToggle");
+    if (doneToggle) doneToggle.onclick = () => {
+        doneSectionOpen = !doneSectionOpen;
+        applyShoppingFilter();
+    };
     listEl.querySelectorAll("li[data-index]").forEach(li => {
         const index = Number(li.dataset.index);
         const item = items[index];
@@ -254,19 +271,60 @@ export function renderList() {
             item.done = !item.done;
             try{saveLists();}catch{item.done=!item.done;return;}
             renderList();
-            listEl.querySelector('li[data-index="' + index + '"] .item-check')?.focus({preventScroll:true});
+            const row = listEl.querySelector('li[data-index="' + index + '"]');
+            const focusTarget = row?.hidden ? listEl.querySelector("#shoppingDoneToggle") : row?.querySelector(".item-check");
+            focusTarget?.focus({preventScroll:true});
         };
         li.querySelector(".item-action-btn").onclick = () => openItemActionPanel(item,index);
+        bindQuantityControls(li, item);
     });
     applyShoppingFilter();
     renderHistory();
+}
+
+function bindQuantityControls(row, item) {
+    const toggle = row.querySelector(".item-quantity");
+    const controls = row.querySelector(".item-quantity-controls");
+    const minus = controls.querySelector(".quantity-minus");
+    const plus = controls.querySelector(".quantity-plus");
+    minus.disabled = item.count <= 1;
+
+    toggle.onclick = () => {
+        controls.hidden = !controls.hidden;
+        toggle.setAttribute("aria-expanded", String(!controls.hidden));
+    };
+
+    function changeQuantity(step) {
+        const previous = item.count;
+        const count = Number((previous + step).toPrecision(15));
+        if (!Number.isFinite(count) || count <= 0 || count === previous) return;
+
+        item.count = count;
+        try {
+            saveLists();
+        } catch {
+            item.count = previous;
+            notify("Die Menge konnte nicht gespeichert werden.");
+            return;
+        }
+        toggle.textContent = count + " " + (item.unit || "Stück");
+        toggle.setAttribute("aria-label", "Menge ändern für " + item.text + ", " + toggle.textContent);
+        minus.disabled = count <= 1;
+        if (minus.disabled && step < 0) plus.focus({preventScroll:true});
+        applyShoppingFilter();
+        renderSuggestions();
+    }
+
+    minus.onclick = () => changeQuantity(-1);
+    plus.onclick = () => changeQuantity(1);
 }
 
 export function renderSuggestions() {
     const container=els.articleSuggestions;
     if(!container)return;
     const raw=els.itemInput?.value||"";
-    const matches=suggestions(state.lists[state.activeList],raw);
+    const list=state.lists[state.activeList];
+    const matches=suggestions(list,raw);
     container.replaceChildren();
     container.hidden=matches.length===0;
     const parsed=parseArticle(raw);
@@ -276,139 +334,100 @@ export function renderSuggestions() {
         const detail=document.createElement("small");
         const hasQuantity=parsed.text!==raw.trim();
         const count=hasQuantity?parsed.count:item.count, unit=hasQuantity?parsed.unit:item.unit;
-        detail.textContent=capitalize(item.category)+" · "+count+" "+unit+" · "+item.source;
+        const source = item.times ? item.times + "× gekauft" : item.source;
+        detail.textContent = categoryLabel(list, item.category) + " · " + count.toLocaleString("de-DE", {maximumFractionDigits:6}) + " " + unit + " · " + source;
         button.append(text,detail);
         button.onclick=()=>addItem(item.text,{category:item.category,count,unit,clearInput:true});
         container.appendChild(button);
     }
 }
 
-function renderHistory(){
-    const container=els.shoppingHistory;
-    if(!container)return;
-    const list=state.lists[state.activeList];
-    const records=normalizeHistory(list.history,list.categories);
+function renderHistory(limit = 12) {
+    const container = els.shoppingHistory;
+    if (!container) return;
+    const list = state.lists[state.activeList];
+    const records = normalizeHistory(list.history, list.categories);
     container.replaceChildren();
-    if(!records.length){const p=document.createElement("p");p.textContent="Erledigte und entfernte Artikel erscheinen hier.";container.appendChild(p);}
-    for(const item of records.slice(0,12)){
-        const button=document.createElement("button");button.type="button";button.className="history-item";
-        button.textContent=item.text+" · "+item.count+" "+item.unit+" · "+capitalize(item.category)+" +";
-        button.onclick=()=>addItem(item.text,{category:item.category,count:item.count,unit:item.unit});container.appendChild(button);
+    if (!records.length) {
+        const p = document.createElement("p");
+        p.textContent = "Nach „Erledigte löschen“ erscheinen deine Einkäufe hier.";
+        container.appendChild(p);
     }
-    const clear=document.getElementById("clearHistoryBtn");if(clear)clear.hidden=!records.length;
+    for (const [index, item] of records.slice(0, limit).entries()) {
+        const row = document.createElement("div");
+        row.className = "history-row";
+        const add = document.createElement("button");
+        add.type = "button";
+        add.className = "history-item";
+        const detail = document.createElement("small");
+        const amount = item.count.toLocaleString("de-DE", {maximumFractionDigits:6}) + " " + item.unit;
+        detail.textContent = amount + " · " + categoryLabel(list, item.category) + " · " + item.times + "× gekauft";
+        add.append("+ " + item.text, detail);
+        add.onclick = () => addItem(item.text, {category:item.category,count:item.count,unit:item.unit});
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "history-remove";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", item.text + " (" + amount + ", " + item.category + ") aus der Historie entfernen");
+        remove.onclick = async () => {
+            if (!await askConfirm("„" + item.text + "“ (" + amount + ", " + item.category + ") aus der Historie entfernen? Die Einkaufsliste und gespeicherte Favoriten bleiben erhalten.")) return;
+            const previous = list.history;
+            list.history = records.filter((_, i) => i !== index);
+            try { saveLists(); } catch { list.history = previous; return; }
+            renderList();
+            renderSuggestions();
+            if (limit > 12) renderHistory(limit);
+            const buttons = container.querySelectorAll(".history-remove");
+            (buttons[index] || buttons[index-1] || container.parentElement.querySelector("summary")).focus();
+        };
+        row.append(add, remove);
+        container.appendChild(row);
+    }
+    const more = document.getElementById("moreHistory");
+    more.hidden = records.length <= limit;
+    more.onclick = () => {
+        renderHistory(limit + 12);
+        container.querySelectorAll(".history-item")[limit]?.focus();
+    };
+    document.getElementById("clearHistoryBtn").hidden = !records.length;
 }
 
 export function applyShoppingFilter() {
     if (!els.list) return;
     const query = (els.searchInput?.value || "").trim().toLocaleLowerCase("de-DE");
     const rows = [...els.list.querySelectorAll("li[data-index]")];
-    let visible = 0;
+    const showDone = doneSectionOpen || Boolean(query);
+    let matching = 0;
+    let matchingDone = 0;
     for (const row of rows) {
-        row.hidden = !row.textContent.toLocaleLowerCase("de-DE").includes(query);
-        if (!row.hidden) visible++;
+        const matches = row.textContent.toLocaleLowerCase("de-DE").includes(query);
+        const done = row.classList.contains("done");
+        row.hidden = !matches || (done && !showDone);
+        if (matches) matching++;
+        if (matches && done) matchingDone++;
     }
-    for(const heading of els.list.querySelectorAll(".shopping-group")){
-        let next=heading.nextElementSibling, any=false;
-        while(next && !next.classList.contains("shopping-group")){if(!next.hidden)any=true;next=next.nextElementSibling;}
-        heading.hidden=!any;
+    for (const heading of els.list.querySelectorAll(".shopping-group")) {
+        const toggle = heading.querySelector("#shoppingDoneToggle");
+        if (toggle) {
+            heading.hidden = matchingDone === 0;
+            toggle.setAttribute("aria-expanded", String(showDone));
+            toggle.disabled = Boolean(query);
+            continue;
+        }
+        let next = heading.nextElementSibling;
+        let any = false;
+        while (next && !next.classList.contains("shopping-group")) {
+            if (!next.hidden) any = true;
+            next = next.nextElementSibling;
+        }
+        heading.hidden = !any;
     }
+    const clearButton = document.querySelector(".clear-done");
+    if (clearButton) clearButton.hidden = !doneSectionOpen || Boolean(query) || matchingDone === 0;
     if (els.shoppingEmpty) {
-        els.shoppingEmpty.hidden = visible > 0;
-        els.shoppingEmpty.textContent = rows.length ? "Keine passenden Artikel gefunden." : "Noch keine Artikel. Füge oben etwas hinzu.";
-    }
-}
-
-//
-// FAVORITEN (MAIN)
-//
-export function renderFavoritesMain() {
-    const container = els.favoritesMain;
-    if (!container) return;
-
-    const list = state.lists[state.activeList];
-    let favs = list.favorites[state.activeCategory] || [];
-
-    // ⭐ Reparatur alter Favoriten
-    favs = favs.map(f => {
-        if (typeof f === "string") return { text: f, category: state.activeCategory };
-        if (!f.text) f.text = "Unbenannt";
-        return f;
-    });
-
-    const section = container.closest(".favorites-section");
-    if (section) section.hidden = favs.length === 0;
-    const meta = list.categoryMeta?.[state.activeCategory] || {};
-    const favColor = safeColor(meta.color);
-
-    container.innerHTML = favs
-        .map(f => `
-            <button>
-                ${meta.emoji ? `<span class="fav-icon">${escapeHTML(meta.emoji)}</span>` : ""}
-                ${escapeHTML(f.text)}
-            </button>
-        `)
-        .join("");
-
-    container.querySelectorAll("button").forEach((btn, i) => {
-        btn.style.backgroundColor = favColor;
-        btn.onclick = () => addFavoriteToInput(favs[i]);
-    });
-    renderSuggestions();
-}
-
-//
-// FAVORITEN EDITOR
-//
-export function renderFavoritesEditor() {
-    const container = els.favoritesEditor;
-    if (!container) return;
-
-    const list = state.lists[state.activeList];
-    let favs = list.favorites[state.activeCategory] || [];
-
-    // ⭐ Reparatur alter Favoriten
-    favs = favs.map(f => {
-        if (typeof f === "string") return { text: f, category: state.activeCategory };
-        if (!f.text) f.text = "Unbenannt";
-        return f;
-    });
-
-    const meta = list.categoryMeta?.[state.activeCategory] || {};
-    const favColor = safeColor(meta.color);
-
-    container.innerHTML = favs
-        .map((f, index) => `
-            <div class="fav-editor-item" draggable="true" data-index="${index}">
-                <span class="fav-drag-handle">☰</span>
-                ${meta.emoji ? `<span class="fav-icon">${escapeHTML(meta.emoji)}</span>` : ""}
-                <span class="fav-text">${escapeHTML(f.text)}</span>
-                <button class="fav-delete">
-                    <svg viewBox="0 0 24 24" class="trash-icon" fill="none" stroke="currentColor">
-                        <path d="M3 6h18" stroke-width="2" stroke-linecap="round"/>
-                        <path d="M9 6V4h6v2" stroke-width="2" stroke-linecap="round"/>
-                        <path d="M10 10v8" stroke-width="2" stroke-linecap="round"/>
-                        <path d="M14 10v8" stroke-width="2" stroke-linecap="round"/>
-                        <path d="M5 6l1 14h12l1-14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </button>
-            </div>
-        `)
-        .join("");
-
-    container.querySelectorAll(".fav-editor-item").forEach((row, index) => {
-        row.addEventListener("dragstart", onFavDragStart);
-        row.addEventListener("dragover", onFavDragOver);
-        row.addEventListener("drop", onFavDrop);
-        row.style.backgroundColor = favColor;
-
-        row.querySelector(".fav-delete").onclick = () => deleteFavorite(index);
-    });
-
-    const favSelect = document.getElementById("favCategorySelect");
-    if (favSelect) {
-        favSelect.innerHTML = list.categories
-            .map(cat => `<option value="${escapeHTML(cat)}">${escapeHTML(cat)}</option>`)
-            .join("");
+        els.shoppingEmpty.hidden = matching > 0;
+        els.shoppingEmpty.textContent = rows.length ? "Keine passenden Artikel gefunden." : "Noch keine Artikel. Tippe unten auf „Artikel“, um loszulegen.";
     }
 }
 
@@ -421,72 +440,111 @@ export function renderCategoryEditor() {
 
     const list = state.lists[state.activeList];
     const categories = list.categories;
-    const meta = list.categoryMeta || {};
-
-    container.innerHTML = categories
-        .map((cat, index) => {
-            const m = meta[cat] || {};
-            const color = safeColor(m.color);
-            const emoji = m.emoji || "📦";
-
-            return `
-                <div class="cat-editor-item" draggable="true" data-index="${index}">
-                    <span class="cat-drag-handle">☰</span>
-
-                    <input type="color" class="cat-color-input" value="${color}">
-                    <input type="text" class="cat-emoji-input" value="${escapeHTML(emoji)}" maxlength="4">
-
-                    <span class="cat-text">${escapeHTML(capitalize(cat))}</span>
-                    <div class="cat-order-actions"><button type="button" class="cat-up" aria-label="${escapeHTML(capitalize(cat))} nach oben" ${index===0?"disabled":""}>↑</button><button type="button" class="cat-down" aria-label="${escapeHTML(capitalize(cat))} nach unten" ${index===categories.length-1?"disabled":""}>↓</button></div>
-
-                    <button class="cat-delete">
-                        <svg viewBox="0 0 24 24" class="trash-icon" fill="none" stroke="currentColor">
-                            <path d="M3 6h18" stroke-width="2" stroke-linecap="round"/>
-                            <path d="M9 6V4h6v2" stroke-width="2" stroke-linecap="round"/>
-                            <path d="M10 10v8" stroke-width="2" stroke-linecap="round"/>
-                            <path d="M14 10v8" stroke-width="2" stroke-linecap="round"/>
-                            <path d="M5 6l1 14h12l1-14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </button>
-                </div>
-            `;
-        })
-        .join("");
-
-    container.querySelectorAll(".cat-editor-item").forEach((row, index) => {
-        const cat = categories[index];
-
+    document.getElementById("categoryStatus").textContent = "";
+    container.replaceChildren();
+    categories.forEach((cat, index) => {
+        const name = categoryLabel(list, cat);
+        const meta = list.categoryMeta[cat] || {};
+        const row = document.createElement("div");
+        row.className = "cat-editor-item";
+        row.dataset.index = index;
+        row.draggable = true;
         row.addEventListener("dragstart", onCatDragStart);
         row.addEventListener("dragover", onCatDragOver);
         row.addEventListener("drop", onCatDrop);
-
-        const colorInput = row.querySelector(".cat-color-input");
-        colorInput.addEventListener("input", () => {
-            list.categoryMeta[cat].color = colorInput.value;
-            saveLists();
-            renderCategoryTabs();
-            renderList();
-            renderFavoritesMain();
-        });
-
-        const emojiInput = row.querySelector(".cat-emoji-input");
-        emojiInput.addEventListener("input", () => {
-            list.categoryMeta[cat].emoji = emojiInput.value;
-            saveLists();
-            renderCategoryTabs();
-            renderList();
-            renderFavoritesMain();
-        });
-
-        row.querySelector(".cat-up").onclick=()=>moveCategory(index,index-1);
-        row.querySelector(".cat-down").onclick=()=>moveCategory(index,index+1);
-        row.querySelector(".cat-delete").onclick = () => deleteCategory(cat);
+        row.innerHTML = `
+            <button type="button" class="category-edit" aria-haspopup="dialog">
+                <span class="category-symbol" aria-hidden="true"></span>
+                <span class="category-name"></span>
+            </button>
+            <div class="cat-order-actions">
+                <button type="button" class="cat-up">↑</button>
+                <button type="button" class="cat-down">↓</button>
+            </div>`;
+        const symbol = row.querySelector(".category-symbol");
+        symbol.style.backgroundColor = safeColor(meta.color);
+        symbol.style.color = categoryInk(safeColor(meta.color));
+        symbol.textContent = meta.emoji || "📦";
+        row.querySelector(".category-name").textContent = name;
+        const edit = row.querySelector(".category-edit");
+        edit.setAttribute("aria-label", name + " bearbeiten");
+        edit.onclick = () => openCategoryEditor(list, cat, index);
+        for (const [direction, step, label] of [["up",-1,"oben"],["down",1,"unten"]]) {
+            const button = row.querySelector(".cat-" + direction);
+            const target = index + step;
+            button.disabled = target < 0 || target >= categories.length;
+            button.setAttribute("aria-label", name + " nach " + label);
+            button.onclick = () => {
+                if (!moveCategory(index, target)) return;
+                const moved = container.children[target];
+                const next = moved.querySelector(".cat-" + direction);
+                (next.disabled ? moved.querySelector(".category-edit") : next).focus();
+                document.getElementById("categoryStatus").textContent =
+                    name + " · Position " + (target + 1) + " von " + categories.length;
+            };
+        }
+        container.appendChild(row);
     });
+}
+
+function openCategoryEditor(list, cat, index) {
+    const el = id => document.getElementById(id);
+    const dialog = el("categoryDialog");
+    const meta = list.categoryMeta[cat] || {};
+    const color = el("categoryColor");
+    const emoji = el("categoryEmoji");
+    const name = el("categoryName");
+    name.value = categoryLabel(list, cat);
+    emoji.value = meta.emoji || "📦";
+    color.value = safeColor(meta.color);
+    const palette = el("categoryColors");
+    palette.replaceChildren();
+    for (const [label, value] of [["Blau","#c9e6ff"],["Grün","#c7edce"],["Gelb","#ffe398"],
+        ["Orange","#ffc69f"],["Rosa","#fac4dc"],["Lila","#dbceff"]]) {
+        const swatch = document.createElement("button");
+        swatch.type = "button";
+        swatch.style.backgroundColor = value;
+        swatch.setAttribute("aria-label", label);
+        swatch.onclick = () => { color.value = value; color.oninput(); };
+        palette.appendChild(swatch);
+        swatch.dataset.color = value;
+    }
+    color.oninput = () => {
+        for (const button of palette.children) {
+            button.setAttribute("aria-pressed", String(button.dataset.color === color.value));
+        }
+    };
+    color.oninput();
+    const removal = el("categoryRemoval");
+    const destination = el("categoryDestination");
+    removal.open = false;
+    removal.hidden = list.categories.length === 1;
+    el("categoryProtected").hidden = !removal.hidden;
+    destination.replaceChildren(...list.categories.filter(c => c !== cat).map(c => new Option(categoryLabel(list, c), c)));
+    const finish = () => {
+        dialog.close();
+        const rows = els.categoryEditor.children;
+        rows[Math.min(index, rows.length-1)].querySelector(".category-edit").focus();
+    };
+    el("categoryCancel").onclick = () => dialog.close();
+    el("categoryForm").onsubmit = event => {
+        event.preventDefault();
+        if (editCategory(cat, name.value, color.value, emoji.value)) finish();
+    };
+    removal.querySelector(".cat-delete").onclick = async () => {
+        const target = destination.value;
+        if (!target || !await askConfirm("„" + categoryLabel(list, cat) + "“ löschen? Artikel, frühere Einkäufe und gespeicherte Favoriten wechseln zu „" + categoryLabel(list, target) + "“.", "Kategorie löschen?")) return;
+        if (deleteCategory(cat, target)) finish();
+    };
+    dialog.showModal();
+    dialog.scrollTop = 0;
 }
 
 //
 // HILFSFUNKTION
 //
-function capitalize(str) {
+function categoryLabel(list, cat) {
+    const label = list.categoryMeta?.[cat]?.label;
+    const str = typeof label === "string" && label.toLowerCase() === cat.toLowerCase() ? label : cat;
     return str.charAt(0).toUpperCase() + str.slice(1);
 }

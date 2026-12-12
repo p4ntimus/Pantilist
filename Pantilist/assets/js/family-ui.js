@@ -1,0 +1,125 @@
+import { familyConfig } from "./family-config.js";
+import { createFamilyApi } from "./family-api.js";
+import { askConfirm } from "./dialogs.js";
+import { bindFamilyShopping } from "./family-shopping.js";
+import { bindFamilyPush } from "./family-push.js";
+
+export function bindFamily(){
+    const el=id=>document.getElementById(id);
+    const panel=el("familyPanel"),open=el("familyOpen");
+    if(!panel||!open)return;
+    const api=createFamilyApi(familyConfig);
+    let pendingEmail="",selected="",households=[],invitation=null,busy=false,timer=null,pollTimer=null,lastAutomatic=0;
+    const status=message=>el("familyStatus").textContent=message;
+    const show=(id,visible)=>el(id).hidden=!visible;
+    const shopping=bindFamilyShopping({api,run,confirm:askConfirm});
+    const push=bindFamilyPush({api,key:familyConfig.vapidPublicKey,run});
+    function clearInvite(){invitation=null;el("familyInviteCode").value="";show("familyInviteResult",false);}
+    function view(){
+        const user=api.getSession();
+        show("familyUnavailable",!api.configured);
+        show("familyAuth",api.configured&&!user);
+        show("familyAccount",api.configured&&!!user);
+        show("familyVerifyForm",!!pendingEmail&&!user);
+        if(!user){households=[];selected="";el("familyHouseholds").replaceChildren();el("familyMembers").replaceChildren();show("familySelected",false);clearInvite();shopping.clear(true);push.clear();}
+        clearTimeout(timer);
+        if(user && user.expiresAt > Date.now())timer=setTimeout(()=>{if(!api.getSession()){view();status("Sitzung abgelaufen. Bitte erneut anmelden.");}},Math.min(2147483647,Math.max(1,user.expiresAt-Date.now()+30)));
+    }
+    async function run(fn,{automatic=false}={}){
+        if(busy){if(!automatic)status("Eine Aktion läuft bereits. Bitte erneut versuchen.");return false;}
+        busy=true;if(!automatic)status("");panel.setAttribute("aria-busy","true");
+        try{await fn();}catch(error){
+            if(automatic)shopping.syncStatus("Abgleich nicht möglich – Stand möglicherweise veraltet.");
+            else status(error.message||"Aktion nicht möglich.");
+        }
+        finally{busy=false;panel.removeAttribute("aria-busy");view();}
+        return true;
+    }
+    function automaticRefresh(force=false){
+        if(!panel.open||document.hidden||busy||!api.getSession()||!selected)return;
+        if(!navigator.onLine){shopping.offlineStatus();return;}
+        if(!force&&Date.now()-lastAutomatic<5000)return;
+        lastAutomatic=Date.now();
+        run(async()=>{
+            const own=(await api.members(selected)).find(m=>m.user_id===api.getSession()?.userId);
+            const current=households.find(h=>h.id===selected);
+            if(!own||!current||own.role!==current.role){await refresh();return;}
+            await shopping.sync();
+        },{automatic:true});
+    }
+    function startPolling(){
+        clearInterval(pollTimer);pollTimer=setInterval(()=>automaticRefresh(true),30000);
+    }
+    function stopPolling(){clearInterval(pollTimer);pollTimer=null;lastAutomatic=0;}
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)automaticRefresh();});
+    window.addEventListener("storage", event => {
+        if (api.onStorageChange(event)) {
+            view();
+            status("Anmeldung in einem anderen Tab geändert.");
+        }
+    });
+    window.addEventListener("focus",()=>automaticRefresh());
+    window.addEventListener("online",()=>automaticRefresh(true));
+    window.addEventListener("offline",()=>{if(panel.open&&selected)shopping.offlineStatus();});
+    const button=(label,action)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=action;return b;};
+    async function refresh(preferred=selected){
+        const previous=selected,preferredList=shopping.selection();
+        clearInvite();el("familyMembers").replaceChildren();show("familySelected",false);shopping.clear();push.clear();
+        show("familyHouseholdChoice",false);el("familyHouseholds").replaceChildren();
+        households=await api.households();
+        const select=el("familyHouseholds");select.replaceChildren();
+        for(const h of households){const option=document.createElement("option");option.value=h.id;option.textContent=h.name+" · "+(h.role==="admin"?"Admin":"Mitglied");select.appendChild(option);}
+        selected=households.some(h=>h.id===preferred)?preferred:(households[0]?.id||"");select.value=selected;
+        show("familyHouseholdChoice",!!selected);
+        if(selected)await refreshMembers(selected===previous?preferredList:"");
+    }
+    async function refreshMembers(preferredList=""){
+        clearInvite();show("familySelected",false);el("familyMembers").replaceChildren();shopping.clear();push.clear();
+        const household=households.find(h=>h.id===selected),user=api.getSession();
+        if(!household||!user)return;
+        const members=await api.members(selected);
+        const own=members.find(m=>m.user_id===user.userId);
+        if(!own){show("familySelected",false);throw Error("Mitgliedschaft nicht mehr verfügbar. Bitte aktualisieren.");}
+        household.role=own.role;
+        show("familyAdmin",own.role==="admin");
+        const list=el("familyMembers");
+        for(const member of members){
+            const row=document.createElement("div");row.className="family-member";
+            const name=document.createElement("span");name.textContent=(member.user_id===user.userId?"Du":"Mitglied "+member.user_id.slice(0,8))+" · "+(member.role==="admin"?"Admin":"Mitglied");
+            row.append(name);
+            if(own.role==="admin"&&member.user_id!==user.userId){
+                row.append(button(member.role==="admin"?"Zum Mitglied":"Zum Admin",()=>run(async()=>{
+                    if(!await askConfirm("Rolle dieses Mitglieds ändern?"))return;
+                    await api.setRole(selected,member.user_id,member.role==="admin"?"member":"admin");await refresh();
+                })),button("Entfernen",()=>run(async()=>{
+                    if(!await askConfirm("Dieses Mitglied aus dem Haushalt entfernen?"))return;
+                    await api.removeMember(selected,member.user_id);await refresh();
+                })));
+            }
+            list.append(row);
+        }
+        try{await push.refresh(selected,own.role);await shopping.load(selected,own.role,preferredList);}
+        finally{el("familyCurrent").textContent=household.name;show("familySelected",true);}
+    }
+    function form(id,fn){el(id).onsubmit=event=>{event.preventDefault();run(fn);};}
+    open.onclick=()=>{if(!panel.showModal){status("Familienbereich benötigt einen aktuellen Browser.");return;}panel.showModal();view();startPolling();if(api.getSession()){if(!navigator.onLine&&selected&&shopping.selection())shopping.offlineStatus();else run(()=>refresh());}};
+    el("familyClose").onclick=()=>panel.close();
+    panel.addEventListener("close",()=>{stopPolling();clearInvite();pendingEmail="";el("familyRemember").checked=false;el("familyEmail").value="";el("familyOtp").value="";el("familyJoinCode").value="";status("");});
+    form("familyEmailForm", async () => {
+        const email = el("familyEmail").value.trim();
+        await api.sendCode(email);
+        pendingEmail = email;
+        el("familyOtp").value = "";
+        status("Verwende den sechsstelligen Code aus der neuesten E-Mail.");
+    });
+    form("familyVerifyForm",async()=>{await api.verifyCode(pendingEmail,el("familyOtp").value.trim(),el("familyRemember").checked);el("familyRemember").checked=false;pendingEmail="";el("familyOtp").value="";el("familyEmail").value="";view();await refresh();});
+    el("familyLogout").onclick=()=>run(async()=>{clearInvite();let pushOK=true;try{const result=await push.disable();pushOK=result.local&&result.server;}catch{pushOK=false;}try{await api.signOut();status(pushOK?"Abgemeldet.":"Abgemeldet; Push-Abmeldung nicht vollständig bestätigt. Bitte Browser-Berechtigung entfernen.");}catch{status("Lokal abgemeldet; Server-Abmeldung konnte nicht bestätigt werden.");}finally{view();}});
+    el("familyRefresh").onclick=()=>run(()=>{if(!navigator.onLine&&shopping.selection()){shopping.offlineStatus();return;}return refresh();});
+    form("familyCreateForm",async()=>{const name=el("familyName").value.trim();if(!name)throw Error("Bitte Haushaltsnamen eingeben.");const id=await api.createHousehold(name);el("familyName").value="";await refresh(id);status("Haushalt erstellt.");});
+    form("familyJoinForm",async()=>{const token=el("familyJoinCode").value.trim();el("familyJoinCode").value="";const id=await api.acceptInvitation(token);await refresh(id);status("Haushalt beigetreten.");});
+    el("familyHouseholds").onchange=()=>{const chosen=el("familyHouseholds").value;el("familyHouseholds").value=selected;run(async()=>{selected=chosen;el("familyHouseholds").value=selected;await refreshMembers();});};
+    el("familyInvite").onclick=()=>run(async()=>{clearInvite();const rows=await api.createInvitation(selected);invitation=rows[0];el("familyInviteCode").value=invitation.token;show("familyInviteResult",true);status("Einmaliger Code, 48 Stunden gültig. Nur privat weitergeben.");});
+    el("familyRevoke").onclick=()=>run(async()=>{if(!invitation)return;await api.revokeInvitation(selected,invitation.invitation_id);clearInvite();status("Einladung widerrufen.");});
+    el("familyLeave").onclick=()=>run(async()=>{if(!await askConfirm("Diesen Haushalt verlassen?"))return;await api.removeMember(selected,api.getSession().userId);await refresh("");status("Haushalt verlassen.");});
+    view();
+}

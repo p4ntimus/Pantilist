@@ -1,6 +1,97 @@
 # Changelog
 
-## Unreleased – Shopping, Build 010
+## Unreleased – Family 04 · Build 040 · SW v52 · 12.12.2026
+
+- „Darstellung“ zeigt eine Vorschau. Die Schriftgröße wirkt auch auf Mengen, Kategorien, Eingaben, Dialoge und Einstellungen.
+- Bei großer Schrift bis 420 Pixel Breite steht die Menge unter dem Namen. Abhaken bleibt auf die eigene Schaltfläche beschränkt.
+- Die Schrift auf den Kategorien wechselt je nach Farbe zwischen Schwarz und Weiß. Die dunklen Designs haben hellere Akzente für Text. „Familie“ ist in der Listenansicht neutral.
+
+## Unreleased – Family 04 · Build 039 · SW v50 · 12.12.2026
+
+- Der Listenname nutzt die Breite der Kopfzeile. „Neue Liste erstellen“ steht in der aufklappbaren Auswahl. Das Plus der Hauptnavigation fügt Artikel hinzu.
+- „Aktive Liste verwalten“ ersetzt die bisherige Einstellungsseite. Löschen erfordert weiterhin eine Bestätigung. Die letzte Liste bleibt geschützt.
+- Lange Listenübersichten scrollen separat. „Listen“ in der unteren Navigation führt zurück zum Listennamen.
+
+## Unreleased – Family 04 · Build 038 · SW v49 · 12.12.2026
+
+- Kategorien lassen sich über die Pfeile sortieren und per Tipp auf den Namen bearbeiten. Der Editor bietet sechs Farbvorschläge und eine freie Farbauswahl.
+- Löschen verlangt eine Zielkategorie und Bestätigung. Bei gleichen Artikeln und Einheiten werden die Kaufhäufigkeiten in der Historie zusammengezählt.
+- Änderungen an Kategorien werden bei Speicherfehlern zurückgenommen.
+
+## Unreleased – Family 04 · Build 037 · SW v47 · 12.12.2026
+
+- Die Favoriten-Unterseite entfällt. Alte Favoriten bleiben in den Vorschlägen und Sicherungen erhalten.
+- Die Artikeleingabe zeigt die Kaufhäufigkeit und bündelt Einheiten je Artikel und Kategorie. Beim Antippen übernimmt sie die letzte Menge, sofern keine Menge eingegeben wurde.
+- Unter „Frühere Einkäufe“ lassen sich ältere Einträge nachladen und einzelne Einträge nach Bestätigung entfernen.
+
+## Unreleased – Family 04 · Build 036 · SW v46 · 12.12.2026
+
+- Einstellungen mit sieben Unterseiten und fester Kopfzeile. Zurück stellt die vorherige Menüposition wieder her.
+- „Über Pantilist“ übernimmt die vorhandene Updateprüfung. „Benachrichtigungen“ führt zum Familienbereich. Die Geräteanmeldung zeigt den Registrierungsstatus ohne veralteten Versandhinweis.
+- Die Favoritenverwaltung bleibt erhalten. Der bekannte Fehler bei abweichender Kategorie bleibt für den nächsten Schritt offen.
+
+## Unreleased – Family 04 · Build 024 bis 035 · Stand 12.12.2026
+
+- Build 035 · Wegen des langen Daumenwegs ersetzt eine aufklappbare Auswahl direkt unter dem Listennamen den unteren Dialog. Der Inhalt rückt nach unten. Auswahl oder Escape schließen das Menü.
+- Build 034 · Die App ersetzt die native Android-Listenauswahl durch einen Dialog am unteren Rand. Der Fokusrahmen bleibt im Feld.
+- Build 033 · Die geöffnete Suche erhält eine eigene Zeile.
+- Build 032 · Listenname, Fortschritt, Suche und Symbole folgen dem kompakten mobilen Entwurf.
+- Build 031 · Nur die eigene Abhakfläche markiert einen privaten Artikel als erledigt. Text und Leerraum lösen das Abhaken nicht mehr aus.
+- Build 030 · Mengen lassen sich direkt in privaten Artikelzeilen ändern.
+- Build 029 · Erledigte Artikel lassen sich einklappen und bleiben über die Suche auffindbar.
+- Build 028 · Eingabefeld und Kategorien haben getrennte Fokusrahmen.
+- Build 027 · Die untere Navigation führt zu Listen, Artikeln, Familie und Einstellungen. Die Artikeleingabe öffnet sich unten.
+- Build 026 · Die Einkaufsansicht wird kompakter und die Kopfzeile erhält optionale Bedienelemente.
+- Build 025 · Das kompakte Pantilist-Original bleibt das Standardlogo. Die Tasche mit Häkchen ist wählbar.
+- Build 024 · Die separate Favoritenleiste entfällt. Beim Tippen schlägt die App passende Favoriten, frühere Käufe und Artikel der Liste vor. Private Artikelzeilen zeigen die Kategoriefarbe.
+
+Build 035 verwendet Service Worker v44. Die mobile Sichtprüfung der geöffneten Einstellungen und der Test der neuen Listenauswahl auf einem Android-Gerät stehen noch aus.
+
+## Unreleased – Family, Build 023 – 10.12.2026
+
+- „Auf diesem Gerät angemeldet bleiben“ ist direkt unter der E-Mail-Adresse sichtbar. Die ganze Zeile lässt sich antippen.
+- Praxistest in Edge bestanden. Nach dem Browserneustart öffnete sich der Haushalt ohne neuen E-Mail-Code.
+
+## Unreleased – Family, Build 022 – 09.12.2026
+
+- Ungültige oder abgelaufene Anmeldecodes erhalten eine eigene Meldung. Bei erneuter Anforderung leert die App das Codefeld.
+
+## Unreleased – Family, Build 021 – 09.12.2026
+
+- Sitzung im Tab wiederherstellen und auf Wunsch im Browserprofil verlängern.
+- Erster bestätigter WNS-Empfang mit Build 020. Pausierte Zeitsteuerung für Pantilist-Dev vorbereitet.
+
+## Unreleased – Family, Build 017 – 08.12.2026
+
+- Push-Grundlage: private Abonnements, generische Gerätewarteschlange, serverseitige Claim-/Validate-/Ack-Logik mit Versandlimits und Ablauf; nur Service-Rolle darf Versandaufträge bearbeiten.
+- Service Worker zeigt ausschließlich generische Push-Ereignisse auf der Entwicklungsadresse. Geräteanmeldung und Versand bleiben deaktiviert; keine echte Push-Zustellung.
+- Stand nach Migrationsabgleich: 69/69 App-Tests, DB-CI und anonymer Cloud-API-Smoke erfolgreich (9abc82d). Kein neuer App-Build durch den reinen Dokumentations-/Migrationsabgleich.
+
+## Unreleased – Family, Build 016
+
+- Haushaltsweites Admin-Anfragezentrum mit offenen/verschobenen Anfragen, direkter Entscheidung und Aufgabenanzahl. Kein Push oder Ungelesen-Status.
+
+## Unreleased – Family, Build 015
+
+- Persistente, konten-/haushalts-/listenbezogene Offline-Outbox für bereits geladene gemeinsame Artikel. Replay bei Verbindung, Konfliktschutz; kein vollständiger Offline-Neustart.
+
+## Unreleased – Family, Build 014
+
+- Gemeinsame Artikel abhaken/wieder öffnen, Fortschritt, Versionskonflikte und automatischer 30-Sekunden-Vordergrundabgleich.
+
+## Unreleased – Family, Build 013
+
+- Separate gemeinsame Listen und Einkaufsanfragen, Admin-Genehmigung/-Verschiebung/-Ablehnung. Atomare Anlage genau eines genehmigten Artikels; keine lokalen Listen übertragen.
+
+## Unreleased – Family, Build 012
+
+- Cloud-Anmeldung ausschließlich am Family-Preview-Host aktiviert. Resend-Testabsender und zwei E-Mail-Code-Vorlagen. Echter Login, Haushaltsgründung und Wiederanmeldung mit einem Konto bestätigt. Zweites Konto/Domain weiterhin offen.
+
+## Unreleased – Family, Build 011
+
+- Separater optionaler Familienbereich, E-Mail-Code-Anmeldung und Haushalts-/Einladungs-API vorbereitet. Zu diesem historischen Stand deaktiviert. Keine Übertragung lokaler Einkaufslisten.
+
+## Shopping, Build 010 – 07.12.2026
 
 - Recovery-Ansicht nach fehlgeschlagenem Start: Originaldaten exportieren und validierte Sicherung explizit wiederherstellen, Original zusätzlich archivieren.
 - Schutz vor veraltetem Speicherstand: Schreibprüfung, Storage-Event/Fokus-Prüfung, Sperrhinweis mit Neuladen. Kein atomarer Mehrtab- oder Cloud-Sync.

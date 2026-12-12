@@ -1,0 +1,33 @@
+name: Family database tests
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  authorization:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: pantilist_test
+        options: >-
+          --health-cmd "pg_isready -U postgres -d pantilist_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply migration and verify real PostgreSQL permissions
+        env:
+          DB_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          for file in tests/family/auth-shim.sql supabase/migrations/*.sql tests/family/authorization.sql tests/family/requests.sql tests/family/completion.sql tests/family/push.sql tests/family/push-dispatch.sql tests/family/push-enrollment.sql; do
+            docker exec -i "$DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d pantilist_test < "$file"
+          done

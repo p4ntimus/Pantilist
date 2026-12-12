@@ -39,7 +39,7 @@ async function fresh(fn) {
     page.setDefaultTimeout(10000);
     try {
         await page.goto(url);
-        await page.locator("#listSelect option").first().waitFor({state:"attached"});
+        await page.locator("#activeListName").waitFor();
         await fn(page,context);
         assert.deepEqual(errors,[]);
     } finally {await context.close();}
@@ -54,10 +54,29 @@ async function dialogClick(page,selector,answer) {
     await modal.waitFor({state:"hidden"});
     return message;
 }
+async function listAction(page, selector, answer) {
+    await page.locator("#listSelect").tap();
+    if (selector !== "#addListBtn") {
+        await page.locator("#listManagement summary").tap();
+        assert.equal(await page.locator("#managedListName").innerText(),(await active(page)).name);
+    }
+    const message = await dialogClick(page,selector,answer);
+    assert.equal(await page.locator("#listPicker").isVisible(),false);
+    return message;
+}
+async function openPreferences(page,key) {
+    await page.locator(".settings-btn").tap();
+    await page.locator('[aria-controls="prefs'+key+'"]').tap();
+}
+async function openComposer(page) {
+    if (!await page.locator("#addItemPanel").isVisible()) await page.locator("#openAddItem").click();
+}
 async function add(page,text) {
+    await openComposer(page);
     await page.locator("#itemInput").fill(text);
     await page.locator(".add-btn").click();
     assert.equal(await page.locator("#itemInput").inputValue(),"");
+    await page.locator("#closeAddItem").click();
 }
 async function controlled(page) {
     await page.evaluate(()=>navigator.serviceWorker.ready);
@@ -65,63 +84,222 @@ async function controlled(page) {
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
 }
 try {
+    await test("mobile: settings navigation, scroll, focus and narrow screens",async()=>fresh(async page=>{
+        for(const [width,height] of [[320,568],[360,740],[430,932]]) {
+            await page.setViewportSize({width,height});
+            await page.locator(".settings-btn").tap();
+            const panel=page.locator("#settingsPanel");
+            const pane=panel.locator(".settings-inner");
+            assert.equal(await panel.locator("#settingsMenu button").count(),5);
+            for(const key of ["Display","Categories","Push","Backup","About"]) {
+                const link=panel.locator('[aria-controls="prefs'+key+'"]');
+                await link.tap();
+                assert.ok(await page.locator("#prefs"+key).isVisible());
+                assert.equal(await panel.locator("section:visible").count(),1);
+                assert.ok(await pane.evaluate(el=>el.scrollWidth<=el.clientWidth),key+" horizontal overflow "+width);
+                if(key==="Push"){
+                    await page.locator("#settingsFamily").tap();
+                    assert.ok(await page.locator("#familyPanel").isVisible());
+                    await page.locator("#familyClose").tap();
+                }
+                if(key==="About") assert.equal(await panel.locator("#appBuild").innerText(),buildLabel);
+                await pane.evaluate(el=>el.scrollTop=el.scrollHeight);
+                for(const selector of ["#settingsBack",".close-btn"]) {
+                    const box=await panel.locator(selector).boundingBox();
+                    assert.ok(box.width>=44 && box.height>=44 && box.y>=0 && box.y+box.height<=height);
+                }
+                if(key==="Categories") await page.keyboard.press("Escape");
+                else await page.locator("#settingsBack").tap();
+                await page.locator("#settingsMenu").waitFor();
+                assert.ok(await link.evaluate(el=>document.activeElement===el));
+            }
+            await page.locator(".close-btn").tap();
+            await page.locator("main #appBuild").waitFor();
+            assert.ok(await page.locator(".settings-btn").evaluate(el=>document.activeElement===el));
+        }
+    }));
     await test("mobile: create, rename, reuse name, cancel deletion, delete, protect last list",async()=>fresh(async page=>{
         assert.equal(await page.locator("#appBuild").innerText(),buildLabel);
-        await page.locator("#addListBtn").click();
+        assert.equal(await page.locator("#addListBtn").isVisible(),false);
+        assert.equal(await page.locator("#prefsList").count(),0);
+        await page.locator("#listSelect").tap();
+        await page.locator("#addListBtn").tap();
         await page.locator("#appDialogInput").fill("Standardliste");
         await page.locator("#appDialogYes").click();
         await page.waitForFunction(()=>document.querySelector("#appDialog").open&&document.querySelector("#appDialogMessage").textContent.includes("existiert bereits"));
         await page.locator("#appDialogYes").click();
         await page.locator("#appDialog").waitFor({state:"hidden"});
-        assert.equal(await page.locator("#listSelect option").count(),1);
-        await dialogClick(page,"#addListBtn","Testliste");
+        await page.locator("#listSelect").tap();
+        const picker = page.locator("#listPickerOptions");
+        assert.equal(await picker.isVisible(),true);
+        assert.equal(await picker.locator("button").count(),1);
+        assert.equal(await picker.locator("[aria-current=true]").innerText(),"Standardliste");
+        const selector = await page.locator("#listSelect").boundingBox();
+        const options = await picker.boundingBox();
+        const list = await page.locator("#shoppingList").boundingBox();
+        assert.ok(options.y >= selector.y + selector.height);
+        assert.ok(options.y - selector.y - selector.height <= 12);
+        assert.ok(list.y >= options.y + options.height);
+        await page.locator("#listSelect").press("Escape");
+        assert.equal(await picker.isVisible(),false);
+        await listAction(page,"#addListBtn","Testliste");
         await add(page,"Kakao");
         const original=(await stored(page)).activeList;
-        await page.locator(".settings-btn").click();
-        await dialogClick(page,"#renameListBtn","Wocheneinkauf");
+        await listAction(page,"#renameListBtn","Wocheneinkauf");
         assert.equal((await stored(page)).activeList,original);
         assert.equal((await active(page)).name,"Wocheneinkauf");
         assert.equal((await active(page)).items[0].text,"Kakao");
-        await page.locator(".close-btn").click();
-        await dialogClick(page,"#addListBtn","Testliste");
+        await listAction(page,"#addListBtn","Testliste");
         assert.notEqual((await stored(page)).activeList,original);
-        await page.locator(".settings-btn").click();
-        await dialogClick(page,"#deleteListBtn",false);
+        await listAction(page,"#deleteListBtn",false);
         assert.equal(Object.keys((await stored(page)).lists).length,3);
-        await dialogClick(page,"#deleteListBtn",true);
+        await listAction(page,"#deleteListBtn",true);
         assert.equal(Object.keys((await stored(page)).lists).length,2);
         // Remove the initial standard list; keep the renamed list and its item.
-        await page.locator(".close-btn").click();
-        await page.locator("#listSelect").selectOption("default");
-        await page.locator(".settings-btn").click();
-        await dialogClick(page,"#deleteListBtn",true);
+        await page.locator("#listSelect").click();
+        await page.locator("#listPickerOptions").getByRole("button",{name:"Standardliste",exact:true}).click();
+        assert.equal(await page.locator("#activeListName").innerText(),"Standardliste");
+        await listAction(page,"#deleteListBtn",true);
         assert.equal((await active(page)).items[0].text,"Kakao");
-        assert.match(await dialogClick(page,"#deleteListBtn",true),/Mindestens eine Einkaufsliste/);
-        await page.locator(".close-btn").click();
+        assert.match(await listAction(page,"#deleteListBtn",true),/Mindestens eine Einkaufsliste/);
         await page.reload();
         assert.equal((await active(page)).name,"Wocheneinkauf");
         assert.equal((await active(page)).items[0].text,"Kakao");
     }));
+    await test("mobile: many lists, long names and independent article action",async()=>fresh(async page=>{
+        await page.setViewportSize({width:320,height:568});
+        await page.evaluate(k=>{
+            const data=JSON.parse(localStorage.getItem(k));
+            for(let i=1;i<=12;i++) data.lists["l"+i]={...data.lists.default,name:"Wochenliste "+i};
+            data.lists.l12.name="Wocheneinkauf".repeat(10);
+            localStorage.setItem(k,JSON.stringify(data));
+        },key);
+        await page.reload();
+        const picker=page.locator("#listPickerOptions");
+        await page.locator("#listSelect").tap();
+        assert.ok(await picker.evaluate(el=>el.scrollHeight>el.clientHeight && el.scrollWidth<=el.clientWidth));
+        await picker.locator("button").last().tap();
+        assert.equal((await stored(page)).activeList,"l12");
+        await page.locator("#listSelect").tap();
+        await page.locator("#listManagement summary").tap();
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+        assert.equal(await page.locator("#managedListName").innerText(),"Wocheneinkauf".repeat(10));
+        await page.locator("#renameListBtn").press("Escape");
+        assert.equal(await page.locator("#listPicker").isVisible(),false);
+        await page.locator("#listSelect").tap();
+        assert.equal(await page.locator("#deleteListBtn").isVisible(),false);
+        await page.locator("#openAddItem").tap();
+        assert.ok(await page.locator("#addItemPanel").isVisible());
+        assert.equal(await page.locator("#listPicker").isVisible(),false);
+        assert.equal(Object.keys((await stored(page)).lists).length,13);
+    }));
+    await test("mobile: category editor fits, cancels and saves changes on small screens",async()=>fresh(async page=>{
+        await page.setViewportSize({width:320,height:568});
+        await openPreferences(page,"Categories");
+        const edit=page.getByRole("button",{name:"Essen bearbeiten"});
+        await edit.tap();
+        const dialog=page.locator("#categoryDialog");
+        assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));
+        for (const selector of ["#categoryName","#categoryEmoji","#categoryColor","#categoryColors button","#categorySave"]) {
+            for (const button of await dialog.locator(selector).all()) {
+                const b=await button.boundingBox();
+                assert.ok(b.width>=44 && b.height>=44 && b.x>=0 && b.x+b.width<=320,selector);
+            }
+        }
+        await page.locator("#categoryName").fill("Probe");
+        await page.locator("#categoryCancel").tap();
+        await edit.tap();
+        assert.equal(await page.locator("#categoryName").inputValue(),"Essen");
+        await page.locator("#categoryName").fill("Obst und Gemüse");
+        await page.locator("#categoryEmoji").fill("🍐");
+        await dialog.getByRole("button",{name:"Grün"}).tap();
+        await page.locator("#categorySave").tap();
+        const row=page.locator(".cat-editor-item").filter({hasText:"Obst und Gemüse"});
+        assert.equal(await row.locator(".category-name").innerText(),"Obst und Gemüse");
+        const left=await row.locator(".category-edit").boundingBox();
+        const right=await row.locator(".cat-up").boundingBox();
+        assert.ok(left.x+left.width<=right.x && right.width>=44);
+        await page.reload();
+        const list=await active(page);
+        assert.deepEqual(list.categoryMeta["obst und gemüse"],{emoji:"🍐",color:"#c7edce",label:"Obst und Gemüse"});
+        assert.ok(!list.categories.includes("essen"));
+        await openComposer(page);
+        assert.ok(await page.locator("#categoryTabs button").filter({hasText:"🍐 Obst und Gemüse"}).isVisible());
+    }));
     await test("mobile: category deletion transfers items and favorites, last category protected",async()=>fresh(async page=>{
-        await dialogClick(page,"#addListBtn","Kategorien");
-        await page.locator(".settings-btn").click();
-        assert.match(await dialogClick(page,".cat-delete",true),/Mindestens eine Kategorie/);
+        await listAction(page,"#addListBtn","Kategorien");
+        await openPreferences(page,"Categories");
+        await page.locator(".category-edit").tap();
+        assert.match(await page.locator("#categoryProtected").innerText(),/Mindestens eine Kategorie/);
+        assert.equal(await page.locator("#categoryRemoval").isVisible(),false);
+        await page.locator("#categoryCancel").tap();
         await page.locator("#catInput").fill("Getränke");
         await page.locator("#catAddBtn").click();
-        await page.locator("#favInput").fill("Wasser");
-        await page.locator("#favCategorySelect").selectOption("getränke");
-        await page.locator("#favAddBtn").click();
         await page.locator(".close-btn").click();
+        // Simulate an existing list from Build 036 before upgrading.
+        await page.evaluate(k=>{
+            const data=JSON.parse(localStorage.getItem(k));
+            data.lists[data.activeList].favorites["getränke"]=[{text:"Wasser",category:"getränke"}];
+            localStorage.setItem(k,JSON.stringify(data));
+        },key);
+        await page.reload();
+        assert.equal(await page.locator("#prefsFavorites").count(),0);
         await add(page,"Saft");
-        await page.locator(".settings-btn").click();
-        await page.locator(".cat-editor-item").filter({hasText:"Getränke"}).locator(".cat-delete").click();
+        await openPreferences(page,"Categories");
+        await page.getByRole("button",{name:"Getränke bearbeiten"}).tap();
+        await page.locator("#categoryRemoval summary").tap();
+        assert.match(await dialogClick(page,".cat-delete",false),/Allgemein/);
+        assert.equal((await active(page)).categories.length,2);
+        await dialogClick(page,".cat-delete",true);
         const list=await active(page);
         assert.deepEqual(list.categories,["allgemein"]);
         assert.equal(list.items[0].category,"allgemein");
         assert.equal(list.favorites.allgemein[0].category,"allgemein");
         await page.locator(".close-btn").click();
-        await page.locator("#favoritesMain button").filter({hasText:"Wasser"}).click();
+        assert.equal(await page.locator("#favoritesMain").count(), 0);
+        await openComposer(page);
+        await page.locator("#itemInput").fill("Wass");
+        await page.locator("#articleSuggestions button").filter({hasText:"Wasser"}).click();
+        await page.locator("#closeAddItem").click();
+        const row = page.locator("#list li[data-index]").filter({hasText:"Wasser"}).first();
+        assert.equal(await row.evaluate(el => getComputedStyle(el).borderInlineStartWidth), "5px");
         assert.ok((await active(page)).items.some(i=>i.text==="Wasser"));
+    }));
+    await test("mobile: remove a single older purchase, preserve favorites and override suggested amount",async()=>fresh(async page=>{
+        await page.setViewportSize({width:320,height:640});
+        await page.evaluate(k=>{
+            const data=JSON.parse(localStorage.getItem(k));
+            const list=data.lists[data.activeList];
+            list.favorites.trinken=[{text:"Wasser",category:"trinken"}];
+            list.history=Array.from({length:13},(_,i)=>({
+                text:i===0?"Saft":"Artikel "+i, category:"trinken",count:2,unit:"l",times:3,lastAt:i+1
+            }));
+            localStorage.setItem(k,JSON.stringify(data));
+        },key);
+        await page.reload();
+        await openComposer(page);
+        await page.locator("#itemInput").fill("3 Flaschen Saf");
+        await page.locator(".article-suggestion").tap();
+        const before=await active(page);
+        assert.equal(before.items[0].count,3);
+        assert.equal(before.items[0].unit,"Flasche");
+        assert.equal(before.items[0].category,"trinken");
+        await page.locator("#closeAddItem").tap();
+        await page.locator(".shopping-history summary").tap();
+        await page.locator("#moreHistory").tap();
+        const remove='.history-remove[aria-label^="Saft"]';
+        await dialogClick(page,remove,false);
+        assert.equal((await active(page)).history.length,13);
+        await dialogClick(page,remove,true);
+        await page.reload();
+        const after=await active(page);
+        assert.equal(after.history.length,12);
+        assert.ok(!after.history.some(item=>item.text==="Saft"));
+        assert.deepEqual(after.favorites,before.favorites);
+        assert.deepEqual(after.items,before.items);
+        await openComposer(page);
+        await page.locator("#itemInput").fill("Wass");
+        assert.match(await page.locator(".article-suggestion").innerText(),/Wasser/);
     }));
     await test("mobile: actual Chromium offline navigation, add item, close and reopen, persistence",async()=>fresh(async (page,context)=>{
         await add(page,"Online Brot");
@@ -166,57 +344,169 @@ try {
         assert.equal(await page.locator("#shoppingCount").innerText(),"0 von 2 erledigt");
         assert.equal(await page.locator(".favorites-section").isVisible(),false);
         assert.equal(await page.locator(".clear-done").isVisible(),false);
-        const item=page.locator(".item-check").filter({hasText:"Brot"});
+        const item=page.getByRole("checkbox",{name:"Brot",exact:true});
         const box=await item.boundingBox();
         assert.ok(box.y+box.height<520,"first article must be visible early on mobile");
-        assert.ok(box.height>=44);
+        assert.ok(box.height>=44 && box.width===44);
+        const itemName = page.locator("#list li[data-index]").filter({hasText:"Brot"}).locator(".item-main");
+        const labelBox = await itemName.boundingBox();
+        await page.mouse.click(labelBox.x + labelBox.width - 4, labelBox.y + labelBox.height / 2);
+        await itemName.locator(".item-text").click();
+        assert.equal(await item.getAttribute("aria-checked"),"false");
         await item.click();
         assert.equal(await page.locator("#shoppingCount").innerText(),"1 von 2 erledigt");
-        assert.equal(await page.locator("#list li").last().getAttribute("class"),"done");
+        const done = page.locator("#shoppingDoneToggle");
+        assert.equal(await done.innerText(),"Erledigt (1)");
+        assert.equal(await done.getAttribute("aria-expanded"),"false");
+        assert.equal(await item.isVisible(),false);
         await page.locator(".search-section summary").click();
+        await page.locator("#searchInput").fill("Brot");
+        assert.equal(await item.isVisible(),true);
         await page.locator("#searchInput").fill("Milch");
         assert.equal(await page.locator("#list li[data-index]:visible").count(),1);
         await add(page,"Apfel");
         assert.equal(await page.locator("#list li[data-index]:visible").count(),1);
         await page.locator("#searchInput").fill("");
+        await page.locator('#shoppingDoneToggle[aria-expanded="false"]').click();
         await page.locator(".clear-done").click();
         assert.equal(await page.locator("#shoppingCount").innerText(),"0 von 2 erledigt");
         assert.equal(await page.locator(".ad-inline").count(),0);
     }));
+    await test("mobile: reading sizes, touch targets and category contrast across all themes",async()=>fresh(async page=>{
+        await page.setViewportSize({width:320,height:568});
+        await add(page,"12 Packungen Vollkornsonnenblumenkernbrot");
+        await openPreferences(page,"Categories");
+        await page.getByRole("button",{name:"Haushalt bearbeiten"}).tap();
+        await page.locator("#categoryColor").evaluate(el=>{
+            el.value="#141414";
+            el.dispatchEvent(new Event("input",{bubbles:true}));
+        });
+        await page.locator("#categorySave").tap();
+        await page.locator(".close-btn").tap();
+        const font=locator=>locator.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+        for(const theme of ["default","forest","diablo","blackfantasy","unicorn","coreblue"]) {
+            let previous=0;
+            for(const size of ["normal","large","xlarge"]) {
+                await openPreferences(page,"Display");
+                await page.locator("#themeSelect").selectOption(theme);
+                await page.locator("#sizeSelect").selectOption(size);
+                const preview=await font(page.locator(".preview-row strong"));
+                assert.ok(preview>previous,theme+" "+size+" preview");
+                previous=preview;
+                assert.ok(await page.locator(".settings-inner").evaluate(el=>el.scrollWidth<=el.clientWidth));
+                await page.locator(".close-btn").tap();
+                assert.equal(await font(page.locator(".item-text")),preview);
+                const quantitySize=await font(page.locator(".item-quantity"));
+                assert.ok(Math.abs(quantitySize-preview*.9)<.1,theme+" "+size+" quantity "+quantitySize+" preview "+preview);
+                const issues=await page.evaluate(()=>{
+                    const errors=[];
+                    if(document.documentElement.scrollWidth>innerWidth)errors.push("page width");
+                    const controls=[...document.querySelectorAll(".item-row button,.shopping-nav button")];
+                    for(const button of controls){
+                        const rect=button.getBoundingClientRect();
+                        if(rect.width<44 || rect.height<44 || rect.left<0 || rect.right>innerWidth+1 ||
+                           button.scrollWidth>button.clientWidth+1)errors.push(button.id||button.className);
+                    }
+                    const name=document.querySelector(".item-main").getBoundingClientRect();
+                    const amount=document.querySelector(".item-quantity").getBoundingClientRect();
+                    if(name.right>amount.left+1 && name.bottom>amount.top+1)errors.push("name/amount overlap");
+                    if(getComputedStyle(document.querySelector("#familyOpen")).backgroundColor!=="rgba(0, 0, 0, 0)")errors.push("family highlight");
+                    return errors;
+                });
+                assert.deepEqual(issues,[],theme+" "+size+": "+issues.join(", "));
+            }
+        }
+        await page.reload();
+        assert.equal(await page.locator("body.size-xlarge[data-theme=coreblue]").count(),1);
+        await openComposer(page);
+        assert.equal(await page.locator("#categoryTabs button").first().evaluate(el=>getComputedStyle(el).color),"rgb(255, 255, 255)");
+        assert.equal(await page.locator("#categoryTabs button").nth(1).evaluate(el=>getComputedStyle(el).color),"rgb(0, 0, 0)");
+        assert.ok(await page.locator("#addItemPanel").evaluate(el=>el.scrollWidth<=el.clientWidth));
+        await page.locator("#closeAddItem").tap();
+        await page.locator(".item-action-btn").tap();
+        assert.ok(await page.locator("#itemActionPanel").evaluate(el=>el.scrollWidth<=el.clientWidth));
+        await page.locator("#itemActionClose").tap();
+        for(const width of [360,390,430]){
+            await page.setViewportSize({width,height:740});
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+        }
+    }));
     await test("mobile: themes and header fit at 320px width",async()=>fresh(async page=>{
         await page.setViewportSize({width:320,height:700});
+        const logo = page.locator("#brandLogo");
+        assert.equal(await logo.getAttribute("data-logo"), "original");
+        const size = await logo.boundingBox();
+        await openPreferences(page,"Display");
+        await page.locator("#brandChoice").selectOption("bag");
+        await page.reload();
+        await page.waitForSelector('#brandLogo[data-logo="bag"]');
+        assert.equal((await logo.boundingBox()).width, size.width);
+        await openPreferences(page,"Display");
+        await page.locator("#brandChoice").selectOption("original");
+        await page.locator(".close-btn").click();
         await add(page,"Ein sehr langer Artikelname für den kleinen Bildschirm");
         for(const theme of ["default","forest","diablo","blackfantasy","unicorn","coreblue"]){
-            await page.locator(".settings-btn").click();
+            await openPreferences(page,"Display");
             await page.locator("#themeSelect").selectOption(theme);
             await page.locator(".close-btn").click();
             assert.equal(await page.locator("body").getAttribute("data-theme"),theme);
             assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"horizontal overflow in "+theme);
-            const left=await page.locator("#listSelect").boundingBox(), right=await page.locator("#addListBtn").boundingBox();
-            assert.ok(left.x+left.width<=right.x+1,"header overlap");
+            const left=await page.locator("#listSelect").boundingBox();
+            assert.ok(left.width>=280 && left.height>=44);
+            assert.equal(await page.locator("#addListBtn").isVisible(),false);
+            await page.locator("#listSelect").tap();
+            assert.ok(await page.locator("#addListBtn").isVisible());
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+            await page.locator("#listSelect").tap();
+            const search = page.locator(".search-section summary");
+            await search.click();
+            const logo = await page.locator(".shopping-brand h1").boundingBox();
+            const searchButton = await search.boundingBox();
+            const searchField = await page.locator("#searchInput").boundingBox();
+            const listSelector = await page.locator("#listSelect").boundingBox();
+            assert.ok(logo.x + logo.width <= searchButton.x, "logo overlaps the search button");
+            assert.ok(searchButton.y + searchButton.height <= searchField.y, "search button overlaps the search field");
+            assert.ok(searchField.y + searchField.height <= listSelector.y, "search field overlaps the list selector");
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"open search overflows the header");
+            await search.click();
         }
     }));
     await test("mobile: quantity parsing, grouped items and local history suggestions",async()=>fresh(async (page,context)=>{
+        assert.equal(await page.locator("#addItemPanel").isVisible(),false);
+        await openComposer(page);
+        const input = page.locator("#itemInput");
+        assert.equal(await input.evaluate(el=>el === document.activeElement),true);
+        const inputBox = await input.boundingBox();
+        const categoryBox = await page.locator('#categoryTabs button[aria-pressed="true"]').boundingBox();
+        assert.ok(categoryBox.y - inputBox.y - inputBox.height >= 8,
+            "The input focus ring needs clearance above the category buttons");
         await page.locator("#categoryTabs button").filter({hasText:"Essen"}).click();
-        await add(page,"500 g Gouda");
+        await page.locator("#itemInput").fill("500 g Gouda");
+        await page.locator("#itemInput").press("Enter");
+        assert.equal(await page.locator("#addItemPanel").isVisible(),true);
         await add(page,"2 x Brot");
+        assert.equal(await page.locator("#openAddItem").evaluate(el=>el === document.activeElement),true);
+        await openComposer(page);
         await page.locator("#categoryTabs button").filter({hasText:"Trinken"}).click();
         await add(page,"1,5 l Milch");
         assert.deepEqual((await active(page)).items.map(i=>[i.text,i.count,i.unit]),[["Brot",2,"Stück"],["Gouda",500,"g"],["Milch",1.5,"l"]]);
         assert.deepEqual(await page.locator(".shopping-group").allTextContents(),["Essen","Trinken"]);
-        await page.locator(".item-check").filter({hasText:"Milch"}).click();
+        await page.getByRole("checkbox",{name:"Milch",exact:true}).click();
+        await page.locator('#shoppingDoneToggle[aria-expanded="false"]').click();
         await page.locator(".clear-done").click();
         assert.equal((await active(page)).history[0].text,"Milch");
         await controlled(page);
         await context.setOffline(true);
         await page.reload();
+        await openComposer(page);
         await page.locator("#itemInput").fill("Mil");
         const suggestion=page.locator(".article-suggestion").filter({hasText:"Milch"});
         await suggestion.waitFor();
-        assert.match(await suggestion.innerText(),/Historie/);
+        assert.match(await suggestion.innerText(),/Trinken · 1,5 l · 1× gekauft/);
         await suggestion.click();
         assert.equal(await page.locator("#itemInput").inputValue(),"");
         assert.ok((await active(page)).items.some(i=>i.text==="Milch"&&i.count===1.5&&i.unit==="l"&&i.category==="trinken"));
+        await page.locator("#closeAddItem").click();
         await page.locator(".shopping-history summary").click();
         await page.locator(".history-item").filter({hasText:"Milch"}).waitFor();
         await dialogClick(page,"#clearHistoryBtn",true);
@@ -225,6 +515,18 @@ try {
     }));
     await test("mobile: edit name, amount, unit, category and cancel changes",async()=>fresh(async page=>{
         await add(page,"Brot");
+        const quantity = page.locator(".item-quantity");
+        await quantity.click();
+        const minus = page.locator(".quantity-minus");
+        const plus = page.locator(".quantity-plus");
+        assert.equal(await minus.isDisabled(),true);
+        await plus.click();
+        await plus.click();
+        await minus.click();
+        assert.equal(await quantity.innerText(),"2 Stück");
+        assert.equal((await active(page)).items[0].done,false);
+        await page.reload();
+        assert.equal(await quantity.innerText(),"2 Stück");
         await page.locator(".item-action-btn").click();
         await page.locator("#itemActionName").fill("Roggenbrot");
         await page.locator("#itemActionCount").fill("1.5");
@@ -249,7 +551,8 @@ try {
         await page.locator("#shoppingUndoBtn").click();
         assert.equal((await active(page)).items.length,3);
         assert.ok((await active(page)).items.some(i=>i.text==="Apfel"));
-        await page.locator(".item-check").filter({hasText:"Brot"}).click();
+        await page.getByRole("checkbox",{name:"Brot",exact:true}).click();
+        await page.locator('#shoppingDoneToggle[aria-expanded="false"]').click();
         await page.locator(".clear-done").click();
         assert.equal((await active(page)).history[0].text,"Brot");
         await page.locator("#shoppingUndoBtn").click();
@@ -258,9 +561,11 @@ try {
         assert.equal(await page.locator("#shoppingUndo").isVisible(),false);
     }));
     await test("mobile: reorder categories with touch buttons and persist",async()=>fresh(async page=>{
+        await openComposer(page);
         await page.locator("#categoryTabs button").filter({hasText:"Essen"}).click();await add(page,"Brot");
+        await openComposer(page);
         await page.locator("#categoryTabs button").filter({hasText:"Trinken"}).click();await add(page,"Milch");
-        await page.locator(".settings-btn").click();
+        await openPreferences(page,"Categories");
         await page.locator(".cat-editor-item").filter({hasText:"Trinken"}).locator(".cat-up").tap();
         await page.locator(".close-btn").click();
         assert.deepEqual(await page.locator(".shopping-group").allTextContents(),["Trinken","Essen"]);
@@ -269,8 +574,10 @@ try {
     }));
     await test("mobile: move edited item to another list",async()=>fresh(async page=>{
         await add(page,"Brot");
-        await dialogClick(page,"#addListBtn","Zweite");
-        await page.locator("#listSelect").selectOption("default");
+        await listAction(page,"#addListBtn","Zweite");
+        await page.locator("#listSelect").click();
+        await page.locator("#listPickerOptions").getByRole("button",{name:"Standardliste",exact:true}).click();
+        assert.equal(await page.locator("#activeListName").innerText(),"Standardliste");
         await page.locator(".item-action-btn").click();
         await page.locator("#itemActionList").selectOption("zweite");
         await page.locator("#itemActionSave").click();
@@ -283,10 +590,11 @@ try {
     await test("mobile: export backup, import copies and reject invalid files offline",async()=>fresh(async(page,context)=>{
         await add(page,"2 x Brot");
         await page.locator(".item-check").click();
+        await page.locator('#shoppingDoneToggle[aria-expanded="false"]').click();
         await page.locator(".clear-done").click();
         await add(page,"1,5 l Milch");
         await controlled(page);await context.setOffline(true);
-        await page.locator(".settings-btn").click();
+        await openPreferences(page,"Backup");
         const downloadPromise=page.waitForEvent("download");
         await page.locator("#exportBackupBtn").click();
         const download=await downloadPromise;
@@ -320,7 +628,7 @@ try {
     await test("mobile: other tab changes lock stale window and reload preserves new items",async()=>fresh(async(page,context)=>{
         await add(page,"Brot");
         const other=await context.newPage();await other.goto(url);
-        await other.locator("#listSelect option").first().waitFor({state:"attached"});
+        await other.locator("#activeListName").waitFor();
         await add(other,"Milch");
         await page.locator("#recoveryPanel").waitFor({state:"visible"});
         assert.match(await page.locator("#recoveryTitle").innerText(),/anderem Fenster/);
@@ -352,6 +660,234 @@ try {
         assert.equal(await page.evaluate(()=>localStorage.getItem("pantilist_recovery_original_v1")),"{broken");
         assert.equal((await active(page)).items.length,1);
     }));
+    await test("mobile: unconfigured family remains optional and local shopping stays offline",async()=>fresh(async(page,context)=>{
+        await add(page,"Privater Einkauf");
+        await controlled(page);await context.setOffline(true);
+        await page.locator("#familyOpen").click();
+        await page.locator("#familyUnavailable").waitFor();
+        assert.equal(await page.locator("#familyEmailForm").isVisible(),false);
+        await page.locator("#familyClose").click();
+        await add(page,"Offline Brot");
+        assert.equal((await active(page)).items.length,2);
+    }));
+    await test("mobile: configured family UI contract with simulated API, multiple households and sign-out",async()=>{
+        const context=await browser.newContext({...mobile,serviceWorkers:"block"});
+        const page=await context.newPage();
+        const errors=[];page.on("pageerror",e=>errors.push(String(e)));
+        const user="00000000-0000-4000-8000-000000000001",home="00000000-0000-4000-8000-000000000002",other="00000000-0000-4000-8000-000000000003",invite="00000000-0000-4000-8000-000000000004";
+        const code="a".repeat(64),rows=[];
+        const sharedList="00000000-0000-4000-8000-000000000005",otherList="00000000-0000-4000-8000-000000000006";
+        const lists=[],requests=[],items=[];let lostResponse=true;
+        const calls=[];
+        await page.route("**/assets/js/family-config.js",r=>r.fulfill({contentType:"text/javascript",body:'export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};'}));
+        await page.route("https://test-project.supabase.co/**",async r=>{
+            const req=r.request(),url=new URL(req.url()),path=url.pathname,headers={"access-control-allow-origin":"*","access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"apikey,authorization,content-type"};
+            if(req.method()==="OPTIONS")return r.fulfill({status:204,headers});
+            calls.push({path,body:req.postDataJSON(),auth:req.headers().authorization});
+            let data=null;
+            if(path.endsWith("/verify"))data={user:{id:user},access_token:"test-only-jwt",refresh_token:"test-only-refresh",expires_in:3600};
+            else if(path.endsWith("/family_create_household")){rows.push({household_id:home,role:"admin",households:{id:home,name:"Unser Haushalt"}});data=home;}
+            else if(path.endsWith("/family_accept_invitation")){rows.push({household_id:other,role:"member",households:{id:other,name:"Zweiter Haushalt"}});data=other;}
+            else if(path.endsWith("/family_create_invitation"))data=[{invitation_id:invite,token:code,expires_at:"2099-01-01T00:00:00Z"}];
+            else if(path.endsWith("/family_create_list")){
+                const b=req.postDataJSON();lists.push({id:sharedList,name:b.p_name,household_id:b.p_household});data=sharedList;
+            }else if(path.endsWith("/family_submit_request")){
+                const b=req.postDataJSON();
+                if(!requests.some(x=>x.id===b.p_request))requests.push({id:b.p_request,household_id:b.p_household,list_id:b.p_list,name:b.p_name,quantity:b.p_quantity,unit:b.p_unit,status:"open",requested_by:user});
+                if(lostResponse){lostResponse=false;return r.fulfill({status:503,headers,body:"{}"});}
+                data=b.p_request;
+            }else if(path.endsWith("/family_decide_request")){
+                const b=req.postDataJSON(),row=requests.find(x=>x.id===b.p_request);
+                row.status=b.p_decision;if(row.status==="approved"&&!items.some(x=>x.id===row.id))items.push({...row,completed:false,version:1});
+                data=row.status==="approved"?row.id:null;
+            }else if(path.endsWith("/family_set_item_completed")){
+                const b=req.postDataJSON(),row=items.find(x=>x.id===b.p_item);
+                if(row.completed!==b.p_completed&&row.version!==b.p_expected_version)return r.fulfill({status:409,headers,body:"{}"});
+                if(row.completed!==b.p_completed){row.completed=b.p_completed;row.version++;}
+                data=row.version;
+            }else if(path.endsWith("/family_lists")){
+                const h=url.searchParams.get("household_id");
+                data=h==="eq."+other?[{id:otherList,name:"Andere Liste"}]:lists.filter(x=>"eq."+x.household_id===h);
+            }else if(path.endsWith("/family_requests")){
+                const l=url.searchParams.get("list_id"),status=url.searchParams.get("status");
+                data=requests.filter(x=>"eq."+x.household_id===url.searchParams.get("household_id")&&(!l||"eq."+x.list_id===l)&&(!status||"eq."+x.status===status)).map(x=>({...x,family_lists:{name:lists.find(l=>l.id===x.list_id)?.name||"Andere Liste"}}));
+            }
+            else if(path.endsWith("/family_list_items"))data=items.filter(x=>"eq."+x.household_id===url.searchParams.get("household_id")&&"eq."+x.list_id===url.searchParams.get("list_id"));
+            else if(path.endsWith("/household_members")){
+                if(url.searchParams.has("user_id"))data=rows;
+                else data=[{user_id:user,role:rows.find(x=>"eq."+x.household_id===url.searchParams.get("household_id"))?.role||"member"}];
+            }
+            await r.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify(data)});
+        });
+        try{
+            await page.goto(url);await page.locator("#activeListName").waitFor();
+            await add(page,"Privates Brot");const before=await stored(page);
+            await page.locator("#familyOpen").click();
+            await page.locator("#familyEmail").fill("test@example.com");await page.locator("#familyEmailForm button").click();
+            await page.locator("#familyOtp").fill("123456");await page.locator("#familyVerifyForm button").click();
+            await page.locator("#familyName").waitFor();
+            await page.reload();
+            await page.locator("#familyOpen").click();
+            // The account form is visible while the initial household sync still holds the busy guard.
+            await page.locator('#familyPanel[open]:not([aria-busy]) #familyName').waitFor();
+            await page.locator("#familyName").fill("Unser Haushalt");await page.locator("#familyCreateForm button").click();
+            await page.locator("#familyCurrent").filter({hasText:"Unser Haushalt"}).waitFor();
+            await page.locator("#familyListName").fill("Wocheneinkauf");await page.locator("#familyListCreateForm button").click();
+            await page.locator("#familyRequestName").fill("Schokolade");
+            await page.locator("#familyRequestQuantity").fill("2");
+            await page.locator("#familyRequestUnit").fill("Packung");
+            await page.locator("#familyRequestForm button").click();
+            await page.locator("#familyShoppingStatus").filter({hasText:"Versand nicht bestätigt"}).waitFor();
+            await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            await page.locator("#familyRequestForm button").click();
+            const request=page.locator(".family-request-card").filter({hasText:"Schokolade"});
+            await request.filter({hasText:"Offen"}).waitFor();
+            assert.equal(requests.length,1);
+            await page.locator("#familyInboxCount").filter({hasText:"1 offen"}).waitFor();
+            assert.equal(await page.locator(".family-inbox-card").filter({hasText:"Wocheneinkauf"}).count(),1);
+            const submissions=calls.filter(c=>c.path.endsWith("/family_submit_request"));
+            assert.equal(submissions.length,2);assert.equal(submissions[0].body.p_request,submissions[1].body.p_request);
+            await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            await request.getByRole("button",{name:"Verschieben"}).click();
+            await page.locator("#appDialogYes").click();
+            await request.filter({hasText:"Verschoben"}).waitFor();
+            await page.locator("#familyInboxCount").filter({hasText:"0 offen · 1 verschoben"}).waitFor();
+            await page.locator("#familyInboxDeferred").click();
+            await page.locator(".family-inbox-card").filter({hasText:"Schokolade"}).waitFor();
+            assert.equal(items.length,0);
+            await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            await page.locator(".family-inbox-card").filter({hasText:"Schokolade"}).getByRole("button",{name:"Genehmigen"}).click();
+            await page.locator("#appDialogYes").click();
+            await page.locator("#familyListItems").filter({hasText:"2 Packung Schokolade"}).waitFor();
+            assert.equal(items.length,1);
+            await page.locator("#familyInboxCount").filter({hasText:"0 offen · 0 verschoben"}).waitFor();
+            await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            const itemCheck=page.locator("#familyListItems input[type=checkbox]");
+            await itemCheck.click();
+            await page.waitForFunction(()=>document.querySelector("#familyListItems input")?.checked===true&&!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            assert.equal(items[0].version,2);
+            // Simulate remote write after we fetched version 2; local reopen is stale.
+            items[0].version=4;
+            await itemCheck.click();
+            await page.locator("#familyShoppingStatus").filter({hasText:"anderen Gerät geändert"}).waitFor();
+            await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            assert.equal(await itemCheck.isChecked(),true);
+            await itemCheck.click();
+            await page.waitForFunction(()=>document.querySelector("#familyListItems input")?.checked===false&&!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            assert.equal(items[0].version,5);
+            // Simulate second device completing the item, then browser online event.
+            // Auto-refresh must preserve the in-progress request draft.
+            await page.locator("#familyRequestName").fill("Noch nicht gesendet");
+            items[0].completed=true;items[0].version=6;
+            await page.evaluate(()=>window.dispatchEvent(new Event("online")));
+            await page.waitForFunction(()=>document.querySelector("#familyListItems input")?.checked===true&&!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            assert.equal(await page.locator("#familyRequestName").inputValue(),"Noch nicht gesendet");
+            // Offline completion persists before any server call. Reconnect safely replays.
+            await context.setOffline(true);
+            await page.evaluate(()=>window.dispatchEvent(new Event("offline")));
+            await itemCheck.click();
+            await page.locator("#familyOutboxStatus").filter({hasText:"1 gespeicherte"}).waitFor();
+            assert.equal(await itemCheck.isChecked(),false);assert.equal(await itemCheck.isDisabled(),true);
+            assert.equal(items[0].completed,true);
+            assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("pantilist_family_outbox_v1:")).length),1);
+            await context.setOffline(false);await page.evaluate(()=>window.dispatchEvent(new Event("online")));
+            await page.waitForFunction(()=>document.querySelector("#familyListItems input")?.checked===false&&!document.querySelector("#familyListItems input")?.disabled&&!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            assert.equal(items[0].completed,false);assert.equal(items[0].version,7);
+            assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("pantilist_family_outbox_v1:")).length),0);
+            // Another list in the same household: central inbox sees the request without switching lists.
+            const extraList="00000000-0000-4000-8000-000000000007";
+            lists.push({id:extraList,name:"Drogerie",household_id:home});
+            requests.push({id:"00000000-0000-4000-8000-000000000008",household_id:home,list_id:extraList,name:"Seife",quantity:1,unit:"",status:"open",requested_by:user});
+            await page.evaluate(()=>window.dispatchEvent(new Event("online")));
+            await page.locator("#familyInboxCount").filter({hasText:"1 offen · 0 verschoben"}).waitFor();
+            await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            await page.locator("#familyInboxOpen").click();
+            const extra=page.locator(".family-inbox-card").filter({hasText:"Seife"});
+            await extra.filter({hasText:"Drogerie"}).waitFor();
+            assert.equal(await page.locator("#familyListSelect").inputValue(),sharedList);
+            assert.equal(await page.locator(".family-request-card").filter({hasText:"Seife"}).count(),0);
+            await extra.getByRole("button",{name:"Ablehnen"}).click();await page.locator("#appDialogYes").click();
+            await page.locator("#familyInboxCount").filter({hasText:"0 offen · 0 verschoben"}).waitFor();
+            await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            assert.equal(requests.find(x=>x.list_id===extraList).status,"rejected");
+            assert.equal(items.length,1);
+            await page.locator("#familyInvite").click();await page.locator("#familyInviteCode").waitFor();
+            assert.equal(await page.locator("#familyInviteCode").inputValue(),code);
+            await page.locator("#familyRevoke").click();await page.locator("#familyInviteResult").waitFor({state:"hidden"});
+            await page.locator("#familyJoinCode").fill(code);await page.locator("#familyJoinForm button").click();
+            await page.locator("#familyCurrent").filter({hasText:"Zweiter Haushalt"}).waitFor();
+            assert.equal(await page.locator("#familyHouseholds option").count(),2);
+            assert.equal(await page.locator("#familyAdmin").isVisible(),false);
+            assert.equal(await page.locator("#familyListCreateForm").isVisible(),false);
+            assert.equal(await page.locator("#familyInbox").isVisible(),false);
+            assert.equal(await page.locator(".family-inbox-card").count(),0);
+            assert.equal(await page.locator("#familyListSelect").inputValue(),otherList);
+            assert.equal(await page.locator(".family-request-card").count(),0);
+            assert.equal(await page.locator(".family-approved-item").count(),0);
+            await page.locator("#familyHouseholds").selectOption(home);
+            await page.locator("#familyInvite").waitFor();
+            await page.locator("#familyLogout").click();await page.locator("#familyEmail").waitFor();
+            assert.equal(await page.locator("#familyAccount").isVisible(),false);
+            assert.deepEqual(await stored(page),before);
+            assert.ok(calls.filter(c=>c.path.startsWith("/rest/")).every(c=>c.auth==="Bearer test-only-jwt"));
+            assert.equal(await page.evaluate(()=>JSON.stringify(localStorage).includes("test-only-jwt")),false);
+            await page.locator("#familyEmail").fill("test@example.com");
+            const remember = page.locator("#familyRemember");
+            assert.equal(await remember.isVisible(), true);
+            assert.equal(await remember.isChecked(), false);
+            assert.equal(await page.locator("#familyVerifyForm").isVisible(), false);
+            await page.locator("label.family-remember span").click();
+            await page.locator("#familyEmailForm button").click();
+            await page.locator("#familyOtp").fill("123456");
+            assert.equal(await remember.isChecked(), true);
+            await page.locator("#familyVerifyForm button").click();
+            await page.locator("#familyAccount").waitFor();
+            await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            const reopened = await context.newPage();
+            await reopened.route("**/assets/js/family-config.js", route => route.fulfill({
+                contentType:"text/javascript",
+                body:'export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};'
+            }));
+            await reopened.route("https://test-project.supabase.co/**", route => route.fulfill({
+                contentType:"application/json",
+                headers:{"access-control-allow-origin":"*","access-control-allow-headers":"apikey,authorization,content-type"},
+                body:"[]"
+            }));
+            await reopened.goto(url);
+            await reopened.locator("#familyOpen").click();
+            await reopened.locator("#familyAccount").waitFor();
+            await page.locator("#familyLogout").click();
+            await reopened.locator("#familyEmail").waitFor();
+            assert.equal(await reopened.evaluate(()=>JSON.stringify(localStorage).includes("test-only-refresh")),false);
+            await reopened.close();
+            assert.deepEqual(errors,[]);
+        }finally{await context.close();}
+    });
+    await test("mobile: push UI shows local progress and safe failure, including busy guard",async()=>fresh(async page=>{
+        await page.evaluate(async()=>{
+            const {bindFamilyPush}=await import("./assets/js/family-push.js");
+            const {getFamilyConfig,developmentHost}=await import("./assets/js/family-config.js");
+            const home="00000000-0000-4000-8000-000000000001";
+            let busy=true;
+            const key=getFamilyConfig(developmentHost).vapidPublicKey;
+            Object.defineProperty(globalThis,"Notification",{configurable:true,value:{permission:"granted"}});
+            Object.defineProperty(globalThis,"PushManager",{configurable:true,value:function(){}});
+            Object.defineProperty(navigator.serviceWorker,"getRegistration",{configurable:true,value:async()=>({active:true,pushManager:{getSubscription:async()=>null,subscribe:async()=>{throw new DOMException("secret endpoint","AbortError");}}})});
+            const api={getSession:()=>({userId:home}),pushDeviceStatus:async()=>({enrollment:true,registered:false})};
+            const p=bindFamilyPush({api,key,run:async fn=>{if(busy){busy=false;return false;}await fn();return true;}});
+            document.querySelector("#familyPanel").showModal();
+            document.querySelector("#familyAccount").hidden=false;
+            document.querySelector("#familySelected").hidden=false;
+            await p.refresh(home,"admin");
+        });
+        await page.locator("#familyPushEnable").click();
+        await page.locator("#familyPushFeedback").filter({hasText:"Automatischer Abgleich läuft"}).waitFor();
+        await page.locator("#familyPushEnable").click();
+        await page.locator("#familyPushFeedback").filter({hasText:"Browser konnte kein Push-Abo erstellen"}).waitFor();
+        assert.match(await page.locator("#familyPushFeedback").innerText(),/AbortError/);
+        assert.doesNotMatch(await page.locator("#familyPushFeedback").innerText(),/secret endpoint/);
+        assert.equal(await page.locator("#familyPushEnable").isEnabled(),true);
+    }));
     await test("mobile: literal HTML input stays text",async()=>fresh(async page=>{
         const text='<img src=x onerror="window.injected=true">';
         await add(page,text);
@@ -369,7 +905,7 @@ try {
             await page.waitForFunction(()=>document.querySelector("#updateAppBtn").textContent==="Update installieren",{},{timeout:20000});
             const other = await page.context().newPage();
             await other.goto(url);
-            await other.locator("#listSelect option").first().waitFor({state:"attached"});
+            await other.locator("#activeListName").waitFor();
             await dialogClick(page,"#updateAppBtn",true);
             await page.waitForFunction(()=>document.querySelector("#updateStatus").textContent.includes("anderen Pantilist-Tabs"));
             assert.equal(await page.locator("#appBuild").innerText(),buildLabel);

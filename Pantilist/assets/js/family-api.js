@@ -1,0 +1,97 @@
+// Small isolated transport for the development prototype. No local shopping-data access.
+import { familySession } from "./family-session.js";
+export function createFamilyApi(config,fetcher=globalThis.fetch){
+    const base=String(config?.url||"").replace(/\/$/,""),key=String(config?.publishableKey||"");
+    const configured=/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(base)&&/^sb_publishable_[A-Za-z0-9_-]+$/.test(key);
+    const session = familySession(configured ? base : "", request);
+    const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const getSession = session.info;
+    async function request(path,{method="GET",body,auth=true,token=null}={}){
+        if(!configured)throw Error("Familienserver ist noch nicht eingerichtet.");
+        if(auth&&!getSession()&&!token)throw Error("Bitte erneut anmelden.");
+        const headers={apikey:key,Accept:"application/json"};
+        const accessToken = auth ? token || await session.access() : null;
+        if(auth)headers.Authorization="Bearer "+accessToken;
+        if(body!==undefined)headers["Content-Type"]="application/json";
+        let result;
+        try{result=await fetcher(base+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(15000)});}
+        catch{const error=Error("Familienserver nicht erreichbar. Bitte Verbindung prüfen.");error.code="network";throw error;}
+        if(!result.ok){
+            if (path === "/auth/v1/verify" && [400, 403].includes(result.status)) {
+                const details = await result.json().catch(() => null);
+                if (details?.error_code === "otp_expired" || details?.code === "otp_expired") {
+                    throw Error("Der Anmeldecode ist ungültig oder abgelaufen. Verwende den Code aus der neuesten E-Mail oder fordere einen neuen an.");
+                }
+                throw Error("Anmeldung fehlgeschlagen. Prüfe die E-Mail-Adresse und den sechsstelligen Code.");
+            }
+            if (auth && result.status === 401 && !token) {
+                if (session.token() === accessToken) session.clear();
+                throw Error("Sitzung abgelaufen. Bitte erneut anmelden.");
+            }
+            if (path.startsWith("/auth/v1/token?") && [400, 401, 403].includes(result.status)) {
+                const error = Error("Sitzung abgelaufen. Bitte erneut anmelden.");
+                error.code = "expired";
+                throw error;
+            }
+            if(result.status===429){const error=Error("Zu viele Anfragen. Bitte später erneut versuchen.");error.code="retry";throw error;}
+            if(result.status===403){const error=Error("Keine Berechtigung für diese Aktion.");error.code="forbidden";throw error;}
+            if(result.status>=500){const error=Error("Familienserver vorübergehend nicht verfügbar.");error.code="retry";throw error;}
+            if(result.status===409&&path.endsWith("/family_set_item_completed")){const error=Error("Artikel wurde inzwischen geändert. Prüfe den aktuellen Stand.");error.code="conflict";throw error;}
+            throw Error("Aktion nicht möglich. Prüfe deine Eingaben oder versuche es erneut.");
+        }
+        if(result.status===204)return null;
+        const text=await result.text();
+        return text?JSON.parse(text):null;
+    }
+    function id(value){if(!uuid.test(value))throw Error("Ungültige Kennung.");return value;}
+    const rpc=(name,body)=>request("/rest/v1/rpc/"+name,{method:"POST",body});
+    return {
+        configured,getSession,onStorageChange:session.onStorageChange,
+        async sendCode(email){
+            email=String(email).trim();
+            if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)throw Error("Bitte gültige E-Mail-Adresse eingeben.");
+            await request("/auth/v1/otp",{method:"POST",body:{email,create_user:true},auth:false});
+        },
+        async verifyCode(email,token,remember=false){
+            if(!/^\d{6}$/.test(token))throw Error("Bitte sechsstelligen E-Mail-Code eingeben.");
+            session.clear();
+            const data=await request("/auth/v1/verify",{method:"POST",body:{email,token,type:"email"},auth:false});
+            session.save(data, remember);
+            return getSession();
+        },
+        async signOut(){
+            const token = session.token();
+            session.clear();
+            if(token)await request("/auth/v1/logout?scope=local",{method:"POST",token});
+        },
+        async households(){
+            const user=getSession();if(!user)throw Error("Bitte erneut anmelden.");
+            const rows=await request("/rest/v1/household_members?select=household_id,role,households(id,name)&user_id=eq."+id(user.userId));
+            return rows.map(row=>({id:id(row.household_id),name:String(row.households.name),role:row.role}));
+        },
+        members:household=>request("/rest/v1/household_members?select=user_id,role&household_id=eq."+id(household)+"&order=joined_at.asc"),
+        createHousehold:name=>rpc("family_create_household",{p_name:String(name).trim()}),
+        createInvitation:household=>rpc("family_create_invitation",{p_household:id(household)}),
+        acceptInvitation:token=>{if(!/^[0-9a-f]{64}$/.test(token))throw Error("Ungültiger Einladungscode.");return rpc("family_accept_invitation",{p_token:token});},
+        revokeInvitation:(household,invitation)=>rpc("family_revoke_invitation",{p_household:id(household),p_invitation:id(invitation)}),
+        setRole:(household,user,role)=>rpc("family_set_member_role",{p_household:id(household),p_user:id(user),p_role:role}),
+        removeMember:(household,user)=>rpc("family_remove_member",{p_household:id(household),p_user:id(user)}),
+        lists:household=>request("/rest/v1/family_lists?select=id,name&household_id=eq."+id(household)+"&order=created_at.asc,id.asc&limit=101"),
+        requests:(household,list)=>request("/rest/v1/family_requests?select=id,name,quantity,unit,status,requested_by&household_id=eq."+id(household)+"&list_id=eq."+id(list)+"&order=created_at.desc,id.asc&limit=101"),
+        inbox:(household,status)=>{
+            if(!["open","deferred"].includes(status))throw Error("Ungültiger Anfragefilter.");
+            return request("/rest/v1/family_requests?select=id,list_id,name,quantity,unit,status,requested_by,family_lists(name)&household_id=eq."+id(household)+"&status=eq."+status+"&order=created_at.asc,id.asc&limit=101");
+        },
+        items:(household,list)=>request("/rest/v1/family_list_items?select=id,name,quantity,unit,completed,version&household_id=eq."+id(household)+"&list_id=eq."+id(list)+"&order=created_at.asc,id.asc&limit=101"),
+        createList:(household,name)=>rpc("family_create_list",{p_household:id(household),p_name:String(name).trim()}),
+        submitRequest:(household,list,requestId,name,quantity,unit)=>rpc("family_submit_request",{p_household:id(household),p_list:id(list),p_request:id(requestId),p_name:String(name).trim(),p_quantity:quantity,p_unit:String(unit).trim()}),
+        decideRequest:(household,requestId,decision)=>rpc("family_decide_request",{p_household:id(household),p_request:id(requestId),p_decision:decision}),
+        pushDeviceStatus:(household,endpoint)=>rpc("family_push_device_status",{p_household:id(household),p_endpoint:endpoint||null}),
+        registerPush:(household,subscription)=>rpc("family_register_push",{p_household:id(household),p_endpoint:subscription.endpoint,p_p256dh:subscription.keys.p256dh,p_auth:subscription.keys.auth}),
+        unregisterPushEndpoint:endpoint=>rpc("family_unregister_push_endpoint",{p_endpoint:endpoint}),
+        setItemCompleted:(household,list,item,completed,version)=>{
+            if(typeof completed!=="boolean"||!Number.isInteger(version)||version<1)throw Error("Ungültiger Artikelstatus.");
+            return rpc("family_set_item_completed",{p_household:id(household),p_list:id(list),p_item:id(item),p_completed:completed,p_expected_version:version});
+        }
+    };
+}
