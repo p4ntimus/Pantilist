@@ -372,6 +372,64 @@ try {
         assert.equal(await page.locator("#shoppingCount").innerText(),"0 von 2 erledigt");
         assert.equal(await page.locator(".ad-inline").count(),0);
     }));
+    await test("mobile: reading sizes, touch targets and category contrast across all themes",async()=>fresh(async page=>{
+        await page.setViewportSize({width:320,height:568});
+        await add(page,"12 Packungen Vollkornsonnenblumenkernbrot");
+        await openPreferences(page,"Categories");
+        await page.getByRole("button",{name:"Haushalt bearbeiten"}).tap();
+        await page.locator("#categoryColor").evaluate(el=>{
+            el.value="#141414";
+            el.dispatchEvent(new Event("input",{bubbles:true}));
+        });
+        await page.locator("#categorySave").tap();
+        await page.locator(".close-btn").tap();
+        const font=locator=>locator.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+        for(const theme of ["default","forest","diablo","blackfantasy","unicorn","coreblue"]) {
+            let previous=0;
+            for(const size of ["normal","large","xlarge"]) {
+                await openPreferences(page,"Display");
+                await page.locator("#themeSelect").selectOption(theme);
+                await page.locator("#sizeSelect").selectOption(size);
+                const preview=await font(page.locator(".preview-row strong"));
+                assert.ok(preview>previous,theme+" "+size+" preview");
+                previous=preview;
+                assert.ok(await page.locator(".settings-inner").evaluate(el=>el.scrollWidth<=el.clientWidth));
+                await page.locator(".close-btn").tap();
+                assert.equal(await font(page.locator(".item-text")),preview);
+                assert.ok(Math.abs(await font(page.locator(".item-quantity"))-preview*.9)<.1);
+                const issues=await page.evaluate(()=>{
+                    const errors=[];
+                    if(document.documentElement.scrollWidth>innerWidth)errors.push("page width");
+                    const controls=[...document.querySelectorAll(".item-row button,.shopping-nav button")];
+                    for(const button of controls){
+                        const rect=button.getBoundingClientRect();
+                        if(rect.width<44 || rect.height<44 || rect.left<0 || rect.right>innerWidth+1 ||
+                           button.scrollWidth>button.clientWidth+1)errors.push(button.id||button.className);
+                    }
+                    const name=document.querySelector(".item-main").getBoundingClientRect();
+                    const amount=document.querySelector(".item-quantity").getBoundingClientRect();
+                    if(name.right>amount.left+1 && name.bottom>amount.top+1)errors.push("name/amount overlap");
+                    if(getComputedStyle(document.querySelector("#familyOpen")).backgroundColor!=="rgba(0, 0, 0, 0)")errors.push("family highlight");
+                    return errors;
+                });
+                assert.deepEqual(issues,[],theme+" "+size+": "+issues.join(", "));
+            }
+        }
+        await page.reload();
+        assert.equal(await page.locator("body.size-xlarge[data-theme=coreblue]").count(),1);
+        await openComposer(page);
+        assert.equal(await page.locator("#categoryTabs button").first().evaluate(el=>getComputedStyle(el).color),"rgb(255, 255, 255)");
+        assert.equal(await page.locator("#categoryTabs button").nth(1).evaluate(el=>getComputedStyle(el).color),"rgb(0, 0, 0)");
+        assert.ok(await page.locator("#addItemPanel").evaluate(el=>el.scrollWidth<=el.clientWidth));
+        await page.locator("#closeAddItem").tap();
+        await page.locator(".item-action-btn").tap();
+        assert.ok(await page.locator("#itemActionPanel").evaluate(el=>el.scrollWidth<=el.clientWidth));
+        await page.locator("#itemActionClose").tap();
+        for(const width of [360,390,430]){
+            await page.setViewportSize({width,height:740});
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+        }
+    }));
     await test("mobile: themes and header fit at 320px width",async()=>fresh(async page=>{
         await page.setViewportSize({width:320,height:700});
         const logo = page.locator("#brandLogo");

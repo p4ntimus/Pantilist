@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased – Family 04 · Build 040 · SW v51 · 12.12.2026
+
+- „Darstellung“ zeigt eine Vorschau. Die Schriftgröße wirkt auch auf Mengen, Kategorien, Eingaben, Dialoge und Einstellungen.
+- Bei großer Schrift bis 420 Pixel Breite steht die Menge unter dem Namen. Abhaken bleibt auf die eigene Schaltfläche beschränkt.
+- Die Schrift auf den Kategorien wechselt je nach Farbe zwischen Schwarz und Weiß. Die dunklen Designs haben hellere Akzente für Text. „Familie“ ist in der Listenansicht neutral.
+
 ## Unreleased – Family 04 · Build 039 · SW v50 · 12.12.2026
 
 - Der Listenname nutzt die Breite der Kopfzeile. „Neue Liste erstellen“ steht in der aufklappbaren Auswahl. Das Plus der Hauptnavigation fügt Artikel hinzu.

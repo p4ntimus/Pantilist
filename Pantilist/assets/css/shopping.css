@@ -1,10 +1,10 @@
 /* Shopping 01 – mobile layout, loaded after theme styles. */
-body.shopping-ui{--shop-bg:#f5f6f9;--shop-surface:#fff;--shop-text:#20283a;--shop-muted:#596477;--shop-border:#dde2ea;--shop-accent:#a52b78;--shop-soft:#f9e9f4;--card:var(--shop-surface);--text:var(--shop-text);--btn-bg:var(--shop-accent);--btn-text:#fff;--input-border:var(--shop-border);background:var(--shop-bg);color:var(--shop-text);font-family:system-ui,sans-serif}
-body.shopping-ui[data-theme="forest"]{--shop-bg:#101a15;--shop-surface:#1b2a21;--shop-text:#e7f2e9;--shop-muted:#b4c7b9;--shop-border:#435749;--shop-accent:#39794b;--shop-soft:#293e30}
-body.shopping-ui[data-theme="diablo"]{--shop-bg:#171317;--shop-surface:#2c2229;--shop-text:#f9ebee;--shop-muted:#d7bfc7;--shop-border:#654b55;--shop-accent:#a63e52;--shop-soft:#49303c}
-body.shopping-ui[data-theme="blackfantasy"]{--shop-bg:#11111a;--shop-surface:#21212f;--shop-text:#f1eef9;--shop-muted:#c6bed7;--shop-border:#514963;--shop-accent:#7651af;--shop-soft:#352c4c}
+body.shopping-ui{font-size:1rem;--shop-ink:var(--shop-accent);color-scheme:light;--shop-bg:#f5f6f9;--shop-surface:#fff;--shop-text:#20283a;--shop-muted:#596477;--shop-border:#dde2ea;--shop-accent:#a52b78;--shop-soft:#f9e9f4;--card:var(--shop-surface);--text:var(--shop-text);--btn-bg:var(--shop-accent);--btn-text:#fff;--input-border:var(--shop-border);background:var(--shop-bg);color:var(--shop-text);font-family:system-ui,sans-serif}
+body.shopping-ui[data-theme="forest"]{--shop-ink:#91e0ab;color-scheme:dark;--shop-bg:#101a15;--shop-surface:#1b2a21;--shop-text:#e7f2e9;--shop-muted:#b4c7b9;--shop-border:#435749;--shop-accent:#39794b;--shop-soft:#293e30}
+body.shopping-ui[data-theme="diablo"]{--shop-ink:#ffadbc;color-scheme:dark;--shop-bg:#171317;--shop-surface:#2c2229;--shop-text:#f9ebee;--shop-muted:#d7bfc7;--shop-border:#654b55;--shop-accent:#a63e52;--shop-soft:#49303c}
+body.shopping-ui[data-theme="blackfantasy"]{--shop-ink:#d5b5ff;color-scheme:dark;--shop-bg:#11111a;--shop-surface:#21212f;--shop-text:#f1eef9;--shop-muted:#c6bed7;--shop-border:#514963;--shop-accent:#7651af;--shop-soft:#352c4c}
 body.shopping-ui[data-theme="unicorn"]{--shop-bg:#fff0fa;--shop-surface:#fff;--shop-text:#392a46;--shop-muted:#6a5677;--shop-border:#e9d1e5;--shop-accent:#a22d8b;--shop-soft:#f9e2f5}
-body.shopping-ui[data-theme="coreblue"]{--shop-bg:#081626;--shop-surface:#152840;--shop-text:#edf5ff;--shop-muted:#b3c9e2;--shop-border:#435d7c;--shop-accent:#2869b7;--shop-soft:#243d5c}
+body.shopping-ui[data-theme="coreblue"]{--shop-ink:#94cbff;color-scheme:dark;--shop-bg:#081626;--shop-surface:#152840;--shop-text:#edf5ff;--shop-muted:#b3c9e2;--shop-border:#435d7c;--shop-accent:#2869b7;--shop-soft:#243d5c}
 body.shopping-ui [hidden]{display:none!important}
 .shopping-ui .app-header.card{display:grid;grid-template-columns:1fr;grid-template-areas:none;grid-template-rows:auto;gap:6px;max-width:760px;margin:0 auto;padding:10px 12px;border:0;border-bottom:1px solid var(--shop-border);border-radius:0;background:var(--shop-surface);box-shadow:none}
 .shopping-brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -20,8 +20,8 @@ body.shopping-ui [hidden]{display:none!important}
 .shopping-ui .input-row input::placeholder,.shopping-ui #searchInput::placeholder{color:var(--shop-muted)}
 .shopping-label{display:block;font-size:.75rem;color:var(--shop-muted);font-weight:600;margin:8px 0 2px}
 .shopping-ui .tabs-container{gap:5px!important;padding:2px!important}
-.shopping-ui .tabs-container button{font-size:.82rem;min-height:44px;margin:0 2px;padding:6px 10px;border-radius:9px;color:#222!important;box-shadow:none}
-.shopping-ui .tabs-container button[aria-pressed="true"]{outline:2px solid #222;outline-offset:-2px}
+.shopping-ui .tabs-container button{font-size:.9rem;min-height:46px;margin:0 2px;padding:6px 10px;border-radius:9px;color:var(--category-ink)!important;box-shadow:none}
+.shopping-ui .tabs-container button[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:-2px}
 /* Keep the exact category color at the edge and preserve theme contrast for text. */
 .shopping-ui #list li[data-index] {
     box-sizing: border-box;
@@ -60,10 +60,10 @@ body.shopping-ui [hidden]{display:none!important}
 .shopping-ui .done .check-mark{background:var(--shop-accent);border-color:var(--shop-accent);color:#fff}
 .shopping-ui .item-main{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
 .shopping-ui #list .item-text{font-size:1rem;line-height:1.2;color:var(--shop-text);overflow-wrap:anywhere;word-break:normal}
-.shopping-ui .item-category{font-size:.72rem;color:var(--shop-muted);display:flex;gap:4px;align-items:center}
+.shopping-ui .item-category{font-size:.82rem;color:var(--shop-muted);display:flex;gap:4px;align-items:center}
 .shopping-ui .item-category::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--category-color)}
 .shopping-ui .done .item-text{text-decoration:line-through;color:var(--shop-muted)}
-.shopping-ui .item-quantity{font-size:.8rem;color:var(--shop-muted);text-align:right;max-width:35%;overflow-wrap:anywhere}
+.shopping-ui .item-quantity{font-size:.9rem;color:var(--shop-muted);text-align:right;max-width:35%;overflow-wrap:anywhere}
 .shopping-ui .item-action-btn{width:44px;min-width:44px;height:44px;background:var(--shop-soft);color:var(--shop-text);border-radius:10px;box-shadow:none}
 .shopping-ui .clear-done{position:static;width:auto;min-width:0;min-height:44px;margin:8px 0 0;padding:8px 12px;background:var(--shop-soft);color:var(--shop-text);box-shadow:none}
 .shopping-done-actions{display:flex;justify-content:flex-end}
@@ -74,8 +74,9 @@ body.shopping-ui [hidden]{display:none!important}
 .shopping-ui #settingsPanel input,.shopping-ui #settingsPanel select{background:var(--shop-bg);color:var(--shop-text);border-color:var(--shop-border)}
 .shopping-ui #settingsPanel .cat-editor-item{background:var(--shop-bg);color:var(--shop-text);border-color:var(--shop-border);box-shadow:none}
 .shopping-ui button:focus-visible,.shopping-ui input:focus-visible,.shopping-ui select:focus-visible,.shopping-ui summary:focus-visible{outline:2px solid var(--shop-text);outline-offset:2px}
-.shopping-ui.size-large #list .item-text{font-size:1.15rem}
-.shopping-ui.size-xlarge #list .item-text{font-size:1.3rem}
+/* Keep the browser's preferred font size as the baseline. */
+html:has(body.shopping-ui.size-large) { font-size: 112.5%; }
+html:has(body.shopping-ui.size-xlarge) { font-size: 125%; }
 @media(min-width:700px){.shopping-ui .app-header.card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:16px;border-radius:0 0 14px 14px}}
 
 /* Shopping 02: suggestions and actual category sections */
@@ -104,7 +105,7 @@ body.shopping-ui [hidden]{display:none!important}
 .shopping-ui #recoveryPanel h3{margin:0 0 12px;}.shopping-ui #recoveryPanel p{font-size:.9rem;overflow-wrap:anywhere;}.shopping-ui #recoveryOptions button,.shopping-ui #recoveryReload{width:100%;margin:6px 0;}.shopping-ui #recoveryRestore:not(:disabled),.shopping-ui #recoveryReload{background:var(--shop-accent);color:#fff;}.shopping-ui .recovery-fallback{position:fixed;inset:12px;z-index:20000;}
 
 /* Family 01: optional separate dialog, no change to local shopping data. */
-.shopping-ui .family-header-actions,.shopping-ui .family-toolbar{display:flex;align-items:center;gap:6px;}.shopping-ui #familyOpen{min-height:44px;background:var(--shop-soft);color:var(--shop-text);padding:8px 12px;}.shopping-ui #familyPanel section,.shopping-ui #familySelected,.shopping-ui #familyAdmin,.shopping-ui #familyInviteResult{display:grid;gap:10px;}.shopping-ui #familyPanel form{margin:8px 0;padding:10px 0;border-top:1px solid var(--shop-border);gap:8px;}.shopping-ui #familyPanel label{display:grid;gap:4px;}.shopping-ui #familyPanel h4{margin:8px 0 0;}.shopping-ui #familyPanel button{overflow-wrap:anywhere;}.shopping-ui #familyPanel input{min-width:0;}.shopping-ui #familyPanel form button{background:var(--shop-accent);color:#fff;}.shopping-ui .family-member{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--shop-border);}.shopping-ui .family-member span{flex:1 1 100%;}.shopping-ui #familyStatus{overflow-wrap:anywhere;font-size:.9rem;}
+.shopping-ui .family-header-actions,.shopping-ui .family-toolbar{display:flex;align-items:center;gap:6px;}.shopping-ui #familyPanel section,.shopping-ui #familySelected,.shopping-ui #familyAdmin,.shopping-ui #familyInviteResult{display:grid;gap:10px;}.shopping-ui #familyPanel form{margin:8px 0;padding:10px 0;border-top:1px solid var(--shop-border);gap:8px;}.shopping-ui #familyPanel label{display:grid;gap:4px;}.shopping-ui #familyPanel h4{margin:8px 0 0;}.shopping-ui #familyPanel button{overflow-wrap:anywhere;}.shopping-ui #familyPanel input{min-width:0;}.shopping-ui #familyPanel form button{background:var(--shop-accent);color:#fff;}.shopping-ui .family-member{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--shop-border);}.shopping-ui .family-member span{flex:1 1 100%;}.shopping-ui #familyStatus{overflow-wrap:anywhere;font-size:.9rem;}
 
 /* Family 02: separate request inbox and shared shopping list. */
 .shopping-ui #familyShopping{padding:10px 0;border-top:2px solid var(--shop-border);}.shopping-ui .family-quantity-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;}.shopping-ui #familyRequests,.shopping-ui #familyListItems{display:grid;gap:8px;}.shopping-ui .family-request-card{display:grid;gap:6px;border:1px solid var(--shop-border);border-radius:10px;padding:10px;overflow-wrap:anywhere;}.shopping-ui .family-request-state,.shopping-ui .family-request-card small{color:var(--shop-muted);font-size:.82rem;}.shopping-ui .family-request-actions{display:flex;flex-wrap:wrap;gap:6px;}.shopping-ui .family-request-actions button{flex:1 1 90px;}.shopping-ui .family-approved-item{margin:0;padding:10px;background:var(--shop-soft);border-radius:8px;overflow-wrap:anywhere;}.shopping-ui #familyShoppingStatus{font-size:.9rem;overflow-wrap:anywhere;}.shopping-ui #familyPanel [hidden]{display:none!important;}
@@ -134,7 +135,7 @@ body.shopping-ui [hidden]{display:none!important}
     min-height: 24px;
     margin: 0;
     padding: 0;
-    accent-color: var(--shop-accent);
+    accent-color: var(--shop-ink);
 }
 
 .shopping-ui .shopping-brand h1 {
@@ -152,7 +153,7 @@ body.shopping-ui [hidden]{display:none!important}
 }
 #brandLogo[data-logo="bag"] {
     background: none;
-    color: var(--shop-accent);
+    color: var(--shop-ink);
 }
 #brandLogo[data-logo="bag"]::before {
     content: "";
@@ -167,7 +168,7 @@ body.shopping-ui [hidden]{display:none!important}
     inset: 8px 2px 0;
     background: var(--shop-accent);
     border-radius: 3px;
-    color: var(--shop-surface);
+    color: white;
     font: bold 18px/22px system-ui, sans-serif;
     text-align: center;
 }
@@ -233,7 +234,7 @@ body.shopping-ui [hidden]{display:none!important}
     font-weight: 800;
 }
 .shopping-ui main {
-    padding: 0 0 calc(90px + env(safe-area-inset-bottom, 0px));
+    padding: 0 0 calc(80px + 1.5rem + env(safe-area-inset-bottom, 0px));
 }
 .shopping-ui main .list-section.card {
     padding: 0 16px 12px;
@@ -270,7 +271,7 @@ body.shopping-ui [hidden]{display:none!important}
 }
 .shopping-ui #list li.shopping-group {
     padding-block: 12px 4px;
-    font-size: .94rem;
+    font-size: 1rem;
     color: var(--shop-text);
 }
 .shopping-ui #list .item-text {
@@ -306,7 +307,7 @@ body.shopping-ui [hidden]{display:none!important}
     z-index: 4;
     inset: auto 0 0;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.38fr);
     width: min(100%, 760px);
     margin-inline: auto;
     padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px));
@@ -329,7 +330,8 @@ body.shopping-ui [hidden]{display:none!important}
     background: transparent;
     color: var(--shop-text);
     font: inherit;
-    font-size: .73rem;
+    font-size: min(.78rem, 3.8vw);
+    line-height: 1.25;
     text-decoration: none;
     box-shadow: none;
 }
@@ -338,7 +340,7 @@ body.shopping-ui [hidden]{display:none!important}
     line-height: 1;
 }
 .shopping-ui .shopping-nav button[aria-current] {
-    color: var(--shop-accent);
+    color: var(--shop-ink);
     font-weight: 700;
 }
 .shopping-ui #openAddItem span {
@@ -530,7 +532,7 @@ body.shopping-ui [hidden]{display:none!important}
     transform: translateY(2px) rotate(225deg);
 }
 .shopping-ui #listPickerOptions [aria-current] {
-    color: var(--shop-accent);
+    color: var(--shop-ink);
     font-weight: 700;
 }
 .shopping-ui #listPickerOptions [aria-current]::after {
@@ -786,3 +788,110 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 #listManagement button { background: var(--shop-soft); box-shadow: none; }
 #listManagement #deleteListBtn { background: var(--shop-surface); border: 1px solid var(--shop-border); }
 #listPickerOptions button:focus-visible { outline-offset: -3px; }
+
+/* Reading sizes, touch targets and narrow displays */
+.shopping-ui .shopping-dialog, .shopping-ui .shopping-dialog form,
+.shopping-ui .shopping-dialog section, .shopping-ui .shopping-dialog label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.shopping-ui .shopping-dialog form { grid-template-columns: minmax(0, 1fr); }
+.shopping-ui .shopping-dialog :is(input:not([type=checkbox]), select),
+.shopping-ui #settingsPanel select {
+    min-width: 0;
+    max-width: 100%;
+    font-size: max(1rem, 16px);
+    min-height: max(48px, 2.6rem);
+}
+.shopping-ui .shopping-dialog button,
+.shopping-ui .shopping-undo button,
+.shopping-ui :is(#shoppingDoneToggle, .clear-done, #clearHistoryBtn, #moreHistory, .history-item, .app-build-bar button) {
+    font-size: .94rem;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.shopping-ui .item-action-header { gap: 8px; }
+.shopping-ui .item-action-header button {
+    flex: 0 0 46px;
+    min-width: 46px;
+    min-height: 46px;
+    padding: 0;
+}
+.shopping-ui .item-action-header :is(h2,h3) { min-width: 0; line-height: 1.25; }
+.shopping-ui #addItemPanel .tabs-container button {
+    max-width: calc(100% - 6px);
+    font-size: .9rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.shopping-ui .shopping-dialog .article-suggestion small, .shopping-ui .history-item small { font-size: .84rem; }
+.shopping-ui .shopping-history summary, .shopping-ui #shoppingCount { font-size: .92rem; }
+.shopping-ui .shopping-undo, .shopping-ui .family-toolbar, .shopping-ui .family-inbox-tabs { flex-wrap: wrap; }
+.shopping-ui .shopping-undo span, .shopping-ui .item-category, .shopping-ui #list .shopping-group {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.shopping-ui #list .item-main, .shopping-ui #list .item-text { min-width: 0; max-width: 100%; }
+.shopping-ui #list .item-text { line-height: 1.32; }
+.shopping-ui #list .item-check { flex-shrink: 0; box-shadow: none; }
+.shopping-ui .check-mark { width: 1.4rem; height: 1.4rem; }
+.shopping-ui #list .item-action-btn { padding: 0; }
+.shopping-ui #list .item-quantity { font-variant-numeric: tabular-nums; white-space: normal; }
+.shopping-ui .item-quantity-controls button { min-width: 48px; min-height: 48px; }
+.shopping-ui #list .item-row { min-width: 0; }
+.shopping-ui #list li.done .item-category { color: var(--shop-text); }
+.shopping-ui #list li.done .item-category::before { flex: none; }
+.shopping-ui :is(button,input,select,summary):focus-visible {
+    outline: 2px solid var(--shop-ink);
+    outline-offset: -2px;
+}
+.shopping-ui #addItemPanel .tabs-container button:focus-visible { outline: 3px double currentColor; }
+.shopping-ui .shopping-nav button { overflow-wrap: anywhere; min-height: 56px; }
+.shopping-ui .shopping-nav #openAddItem span { width: 44px; height: 44px; font-size: 1.65rem; }
+.shopping-ui .shopping-nav button[aria-current] svg { stroke-width: 2.2; }
+.shopping-ui .shopping-nav button:active { background: var(--shop-soft); }
+.shopping-ui #listPickerOptions [aria-current] { color: var(--shop-ink); }
+.shopping-ui #settingsPanel .settings-bar button { min-height: 44px; }
+#settingsPanel .display-preview {
+    padding: 14px;
+    background: var(--shop-surface);
+    border: 1px solid var(--shop-border);
+    border-radius: 16px;
+}
+.display-preview small { color: var(--shop-muted); font-size: .85rem; }
+.preview-category { margin: 10px 0 6px; font-weight: 700; }
+.preview-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 10px;
+    border-radius: 8px;
+    border-inline-start: 5px solid #87bf7c;
+    background: color-mix(in srgb, #87bf7c 22%, var(--shop-surface));
+}
+.preview-quantity { margin-inline-start: auto; font-size: .9rem; }
+
+/* Leave the middle column for the full article name and its amount. */
+@media (max-width: 420px) {
+    .shopping-ui:is(.size-large,.size-xlarge) #list .item-row {
+        display: grid;
+        grid-template-columns: 48px minmax(0,1fr) 48px;
+        grid-template-areas: "check name menu" "check amount menu";
+        row-gap: 0;
+        padding-top: 6px;
+    }
+    .shopping-ui:is(.size-large,.size-xlarge) #list .item-main { grid-area: name; }
+    .shopping-ui:is(.size-large,.size-xlarge) #list .item-check { grid-area: check; min-height: 48px; }
+    .shopping-ui:is(.size-large,.size-xlarge) #list .item-action-btn { grid-area: menu; width: 48px; height: 48px; }
+    .shopping-ui:is(.size-large,.size-xlarge) #list .item-quantity {
+        grid-area: amount;
+        justify-self: start;
+        justify-content: flex-start;
+        padding-inline: 0 6px;
+        max-width: 100%;
+        text-align: left;
+    }
+}

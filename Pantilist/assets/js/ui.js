@@ -165,6 +165,15 @@ export function renderListSelector() {
 //
 // KATEGORIEN ALS TABS
 //
+// Pick the higher-contrast text color for the user's own background.
+function categoryInk(hex) {
+    const [r, g, b] = [1,3,5].map(i => {
+        const c = parseInt(hex.slice(i,i+2),16) / 255;
+        return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+    });
+    return .2126*r + .7152*g + .0722*b > .179 ? "#000" : "#fff";
+}
+
 export function renderCategoryTabs() {
     const container = els.categoryTabs;
     if (!container) return;
@@ -185,6 +194,7 @@ export function renderCategoryTabs() {
         btn.textContent = emoji ? `${emoji} ${categoryLabel(list, cat)}` : categoryLabel(list, cat);
 
         btn.style.backgroundColor = color;
+        btn.style.setProperty("--category-ink", categoryInk(color));
 
         btn.setAttribute("aria-pressed", String(cat === state.activeCategory));
         if (cat === state.activeCategory) {
@@ -453,6 +463,7 @@ export function renderCategoryEditor() {
             </div>`;
         const symbol = row.querySelector(".category-symbol");
         symbol.style.backgroundColor = safeColor(meta.color);
+        symbol.style.color = categoryInk(safeColor(meta.color));
         symbol.textContent = meta.emoji || "📦";
         row.querySelector(".category-name").textContent = name;
         const edit = row.querySelector(".category-edit");

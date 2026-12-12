@@ -83,7 +83,7 @@ export function changeTheme() {
     // PWA Farbe setzen
     const meta = document.getElementById("theme-color-meta");
     if (meta) {
-        meta.setAttribute("content", PWA_COLORS[theme] || "#000000");
+        meta.setAttribute("content", getComputedStyle(document.body).getPropertyValue("--shop-surface").trim() || "#ffffff");
     }
 
     saveTheme();
@@ -126,15 +126,3 @@ export function applySavedSettings() {
     // Größe anwenden
     changeSize();
 }
-
-//
-// PWA Farben
-//
-const PWA_COLORS = {
-    default: "#ff8ac2",
-    forest: "#4caf50",
-    diablo: "#dba0ff",
-    blackfantasy: "#9b59b6",
-    unicorn: "#ff8ac2",
-    coreblue: "#3b82f6"
-};

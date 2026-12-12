@@ -70,7 +70,7 @@
       <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
       <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="moreHistory" type="button" hidden>Weitere anzeigen</button><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
     </section>
-    <div class="app-build-bar"><span id="appBuild">Family 04 · Build 039</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+    <div class="app-build-bar"><span id="appBuild">Family 04 · Build 040</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
   </main>
 
   <nav class="shopping-nav" aria-label="Hauptnavigation">
@@ -255,12 +255,21 @@
           </select>
         </div>
         <div class="form-row">
-          <label for="sizeSelect">Schriftgröße der Artikelnamen</label>
+          <label for="sizeSelect">Schriftgröße</label>
           <select id="sizeSelect">
             <option value="normal">Normal</option>
             <option value="large">Groß</option>
             <option value="xlarge">Extra groß</option>
           </select>
+        </div>
+        <div class="display-preview" aria-label="Beispiel für die Einkaufsliste" role="group">
+          <small>Vorschau</small>
+          <div class="preview-category">Obst und Gemüse</div>
+          <div class="preview-row">
+            <span class="check-mark" aria-hidden="true"></span>
+            <strong>Äpfel</strong>
+            <span class="preview-quantity">1,5 kg</span>
+          </div>
         </div>
       </section>
       <section id="prefsCategories" hidden>
