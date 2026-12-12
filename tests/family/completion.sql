@@ -59,6 +59,36 @@ do $$declare h uuid:=(select v::uuid from f3 where k='h');begin
  begin perform public.family_send_wish(h,gen_random_uuid(),'x',1,'','');raise exception 'revoked wish';exception when insufficient_privilege then null;end;
 end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+-- Deletion is separate from edit and check, with atomic batch conflict checks.
+do $$
+declare h uuid:=(select v::uuid from f3 where k='h'); l uuid:=(select v::uuid from f3 where k='l');
+ i uuid:=(select v::uuid from f3 where k='i'); j uuid; batch uuid; u uuid:='00000000-0000-4000-8000-000000000002';
+begin
+ j:=public.family_add_item(h,l,gen_random_uuid(),'Testkaffee',1,'kg');
+ if public.family_step_quantity(h,l,i,3,1)<>2 then raise exception 'step failed';end if;
+ begin perform public.family_step_quantity(h,l,i,3,-1);raise exception 'stale step';exception when sqlstate 'PT409' then null;end;
+ perform public.family_set_item_completed(h,l,i,true,4);
+ perform public.family_set_item_completed(h,l,j,true,1);
+ perform public.family_set_permissions(h,u,array['read','edit','check']);
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ begin perform public.family_remove_items(h,l,jsonb_build_array(jsonb_build_object('id',i,'version',5)),false);raise exception 'delete without grant';exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+ perform public.family_set_permissions(h,u,array['read','delete']);
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ begin perform public.family_step_quantity(h,l,i,5,1);raise exception 'delete grants edit';exception when insufficient_privilege then null;end;
+ begin perform public.family_remove_items(h,l,jsonb_build_array(jsonb_build_object('id',i,'version',5),jsonb_build_object('id',j,'version',1)),true);
+ raise exception 'stale batch';exception when sqlstate 'PT409' then null;end;
+ if (select count(*) from public.family_list_items where id in (i,j))<>2 then raise exception 'partial deletion';end if;
+ batch:=public.family_remove_items(h,l,jsonb_build_array(jsonb_build_object('id',i,'version',5),jsonb_build_object('id',j,'version',2)),true);
+ if exists(select from public.family_list_items where id in (i,j)) then raise exception 'removed visible';end if;
+ perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+ begin perform public.family_restore_items(h,l,batch);raise exception 'foreign undo';exception when sqlstate 'PT409' then null;end;
+ begin perform public.family_set_item_completed(h,l,i,false,6);raise exception 'offline resurrection';exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ if public.family_restore_items(h,l,batch)<>2 then raise exception 'restore failed';end if;
+ if not exists(select from public.family_list_items where id=i and completed and quantity=2 and version=7) then raise exception 'restore changed values';end if;
+ perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+end$$;
 select public.family_remove_member((select v::uuid from f3 where k='h'),'00000000-0000-4000-8000-000000000002');
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 do $$begin
