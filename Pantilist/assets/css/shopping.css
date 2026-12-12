@@ -960,3 +960,8 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
     #sharedForm .shopping-dialog-actions {display:grid;grid-template-columns:minmax(0,1fr)}
     #sharedSend {grid-row:1}
 }
+
+.family-edit-row {display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:center;gap:6px}
+.family-edit-row button {min-height:46px;padding:0;font-size:1.3rem}
+.family-edit-row span {overflow-wrap:anywhere}
+#familyPanel .family-approved-item {padding-inline-start:6px}

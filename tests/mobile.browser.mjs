@@ -751,10 +751,10 @@ try {
             await page.locator("#familyRequestQuantity").fill("2");
             await page.locator("#familyRequestUnit").selectOption("Packung");
             await page.locator('#familyRequestDetails button[value="Essen"]').click();
-            await page.locator("#familyRequestForm button").click();
+            await page.locator("#familyRequestForm button[type=submit]").click();
             await page.locator("#familyShoppingStatus").filter({hasText:"Versand nicht bestätigt"}).waitFor();
             await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
-            await page.locator("#familyRequestForm button").click();
+            await page.locator("#familyRequestForm button[type=submit]").click();
             const request=page.locator(".family-request-card").filter({hasText:"Schokolade"});
             await request.filter({hasText:"Offen"}).waitFor();
             assert.equal(requests.length,1);
@@ -836,7 +836,12 @@ try {
                 assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
             };
             const idle=()=>page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            await page.getByRole("button",{name:"Schokolade bearbeiten"}).click();
+            assert.equal(await page.locator("#sharedUnit").inputValue(),"Packung");
+            assert.equal(await page.locator('#sharedDetails button[aria-pressed=true]').getAttribute("value"),"Essen");
+            await page.locator("#sharedCancel").click();
             await chooseShared("Wocheneinkauf");
+            await page.setViewportSize({width:320,height:640});
             await page.locator("#openAddItem").click();
             await page.locator("#sharedName").fill("Reis");
             await page.locator('#sharedDetails button[value="Essen"]').click();
@@ -860,6 +865,7 @@ try {
             await idle();
             assert.equal(await rice.evaluate(e=>e.style.getPropertyValue("--article-color")),"#7744bb");
             assert.match(await rice.innerText(),/3 kg/);
+            await page.setViewportSize(mobile.viewport);
             await rice.locator("span").click();
             assert.equal(await rice.locator("input").isChecked(),false);
             await rice.locator("input").click();

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 043 · SW v56 · 12.12.2026
+## Unreleased – Family 04 · Build 043 · SW v57 · 12.12.2026
 
 - Familienartikel und Wünsche mit Kategorie, Farbe, Menge und Einheit. Freigaben übernehmen diese Angaben.
 - Admins können über „⋯“ vorhandene Artikel bearbeiten. Versionsprüfung schützt vor Überschreiben neuerer Änderungen.

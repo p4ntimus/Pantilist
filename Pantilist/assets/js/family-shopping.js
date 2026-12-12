@@ -164,6 +164,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         show("familyShoppingLimit",false);show("familyShoppingContent",false);
     }
     function clear(resetSession=false){
+        if(composer.open)composer.close();
         if(resetSession)el("listPickerOptions").querySelector(".shared-options")?.remove();
         leave();
         household="";list="";role="";lists=[];listLimit=false;listSnapshot=null;syncStatus("");
@@ -239,7 +240,17 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
                 });
             };
             check.onchange=change;
-            p.append(check,name);root.append(p);
+            p.append(check,name);
+            const editButton=()=>{
+                const edit=document.createElement("button");edit.type="button";edit.textContent="⋯";
+                edit.setAttribute("aria-label",row.name+" bearbeiten");edit.disabled=row.waiting;
+                edit.onclick=()=>compose(row);
+                return edit;
+            };
+            if(role==="admin"){
+                const entry=document.createElement("div");entry.className="family-edit-row";
+                entry.append(p,editButton());root.append(entry);
+            }else root.append(p);
             if(active){
                 const line=document.createElement("div");
                 const toggle=document.createElement("input");
@@ -258,12 +269,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
                 content.append(text,category);
                 if(!row.unit)amount.textContent+="Stück";
                 line.append(toggle,content,amount);
-                if(role==="admin"){
-                    const edit=document.createElement("button");edit.type="button";edit.textContent="⋯";
-                    edit.setAttribute("aria-label",row.name+" bearbeiten");edit.disabled=row.waiting;
-                    edit.onclick=()=>compose(row);
-                    line.append(edit);
-                }
+                if(role==="admin")line.append(editButton());
                 el("sharedItems").append(line);
             }
         }
@@ -347,7 +353,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
     };
     const composer=el("sharedComposer");
     function compose(row=null){
-        if(!active||!api.getSession())return;
+        if((!active&&!(row&&el("familyPanel").open))||!api.getSession())return;
         const admin=role==="admin";
         editing=row;
         el("sharedForm").reset();
@@ -355,7 +361,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         el("sharedName").value=row?.name||"";
         el("sharedQuantity").value=row?.quantity??1;
         el("sharedTitle").textContent=row?"Artikel bearbeiten":admin?"Artikel hinzufügen":"Einkaufswunsch";
-        el("sharedTarget").textContent=el("familyCurrent").textContent+" · "+el("activeListName").textContent;
+        el("sharedTarget").textContent=el("familyCurrent").textContent+" · "+lists.find(x=>x.id===list)?.name;
         el("sharedSend").textContent=row?"Speichern":admin?"Hinzufügen":"Anfragen";
         el("sharedError").textContent="";
         composer.showModal();el("sharedName").focus();
@@ -363,7 +369,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
     el("sharedCancel").onclick=()=>composer.close();
     el("sharedForm").onsubmit=event=>{
         event.preventDefault();
-        if(!active||!composer.open)return;
+        if(!composer.open||(!active&&!editing))return;
         run(async()=>{
             const user=api.getSession()?.userId;
             const name=el("sharedName").value.trim(),quantity=el("sharedQuantity").valueAsNumber;
@@ -384,7 +390,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             if(!editing)pending.delete(key);
             editing=null;
             el("sharedForm").reset();composer.close();
-            feedback(mode==="edit"?"Artikel geändert.":direct?"Artikel hinzugefügt.":"Wunsch gesendet. Nach der Freigabe erscheint er hier.");
+            message(mode==="edit"?"Artikel geändert.":direct?"Artikel hinzugefügt.":"Wunsch gesendet. Nach der Freigabe erscheint er hier.");
             try{await refreshRows();await inbox.refresh();}
             catch{syncStatus("Gespeichert. Ansicht konnte noch nicht aktualisiert werden.");}
         });

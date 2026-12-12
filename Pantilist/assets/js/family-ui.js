@@ -12,7 +12,7 @@ export function bindFamily(){
     let pendingEmail="",selected="",households=[],invitation=null,busy=false,timer=null,pollTimer=null,lastAutomatic=0;
     const status=message=>{
         el("familyStatus").textContent=message;
-        if(!panel.open)shopping.feedback(message);
+        if(!panel.open||el("sharedComposer").open)shopping.feedback(message);
     };
     const show=(id,visible)=>el(id).hidden=!visible;
     const shopping=bindFamilyShopping({api,run,confirm:askConfirm,
