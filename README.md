@@ -12,7 +12,9 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 044 (umgesetzt) · Gemeinsame Listen nach Kategorien gruppieren und innerhalb jeder Gruppe alphabetisch sortieren. Erledigte Artikel einklappen und bei der Suche berücksichtigen. Ein Familiensymbol kennzeichnet die gemeinsame Liste.
 
-045 · Admins verwalten Kategorien, Farben und Reihenfolge je Familienliste. Alle Geräte übernehmen Änderungen. Bestehende Zuordnungen bei der Umstellung erhalten.
+045a · Individuelle Rechte für Familienmitglieder und Wünsche ohne Listenzugriff.
+
+045b · Admins verwalten Kategorien, Farben und Reihenfolge je Familienliste. Alle Geräte übernehmen Änderungen. Bestehende Zuordnungen bei der Umstellung erhalten.
 
 046 · Mengen direkt ändern, Bearbeiten und Löschen mit Rückgängig-Funktion gemäß Rolle. Bei möglichen Duplikaten nachfragen, bevor Mengen zusammengeführt werden. Unterschiedliche Einheiten oder Kategorien bleiben getrennt.
 
@@ -21,6 +23,18 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 048 · Glocke mit Zahl offener Anfragen und direktem Zugang zum Anfragezentrum, auch über Push.
 
 049 · Praxistest mit zwei Smartphones und beiden Rollen. Anmeldung, Wünsche, Freigabe, Push, Abhaken, Offline-Abgleich und Listenwechsel prüfen.
+
+## Geplante Rechte für Familienmitglieder
+
+Entscheidung für Build 045a · Admins legen die Rechte für jedes Familienmitglied einzeln fest. „Nur Wünsche“ und „Gemeinsam einkaufen“ sind mögliche Voreinstellungen. Einzelne Rechte lassen sich nachträglich ändern. Private Listen bleiben unabhängig.
+
+Wer nur Wünsche senden darf, erreicht „Wunsch senden“ direkt im Familienbereich. Artikel und optional Menge, Einheit und Hinweis genügen. Die App verlangt keine Listenauswahl und lädt keine Listeninhalte oder daraus abgeleiteten Vorschläge. Der Admin entscheidet über Freigabe, Zielliste und Kategorie. Build 044 verlangt noch eine Zielliste beim Einreichen. Dafür müssen Datenmodell, API und Oberfläche angepasst werden.
+
+Wer gemeinsam einkauft, kann die freigegebene Liste sehen, Artikel abhaken und wieder öffnen. Abhaken setzt Leserechte voraus. Der Entzug des Leserechts entzieht auch das Abhaken. Daraus folgen keine Rechte zum Bearbeiten, Löschen, Freigeben oder Verwalten der Kategorien.
+
+Vorschlag für die Oberfläche · Familie → Mitglieder → Person → Rechte. „Nur Wünsche“ als Startwert für neue Mitglieder. Für bestehende Mitglieder ist die Übernahme bisheriger Rechte vor der Umstellung festzulegen.
+
+Prüfkriterien · Der Server prüft jede Freigabe beim Lesen und Schreiben. Nach einem Entzug werden auch vorgemerkte Offline-Änderungen beim Abgleich neu geprüft. Tests mit zwei unterschiedlich berechtigten Mitgliedern müssen zeigen, dass sich ihre Rechte unabhängig ändern lassen und Wünsche ohne Listenzugriff beim Admin ankommen.
 
 ## Entwicklung
 
