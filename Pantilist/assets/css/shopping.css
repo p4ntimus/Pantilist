@@ -73,8 +73,6 @@ body.shopping-ui [hidden]{display:none!important}
 .shopping-ui #settingsPanel h2,.shopping-ui #settingsPanel h3,.shopping-ui #settingsPanel label{color:var(--shop-text)}
 .shopping-ui #settingsPanel input,.shopping-ui #settingsPanel select{background:var(--shop-bg);color:var(--shop-text);border-color:var(--shop-border)}
 .shopping-ui #settingsPanel .cat-editor-item{background:var(--shop-bg);color:var(--shop-text);border-color:var(--shop-border);box-shadow:none}
-.shopping-ui #settingsPanel .cat-delete{min-width:44px;min-height:44px}
-.shopping-ui #settingsPanel .cat-editor-add{flex-wrap:wrap}
 .shopping-ui button:focus-visible,.shopping-ui input:focus-visible,.shopping-ui select:focus-visible,.shopping-ui summary:focus-visible{outline:2px solid var(--shop-text);outline-offset:2px}
 .shopping-ui.size-large #list .item-text{font-size:1.15rem}
 .shopping-ui.size-xlarge #list .item-text{font-size:1.3rem}
@@ -99,7 +97,6 @@ body.shopping-ui [hidden]{display:none!important}
 .shopping-ui .shopping-dialog #itemActionSave{background:var(--shop-accent);color:#fff;}
 .shopping-ui .shopping-dialog-actions{display:flex;gap:8px;flex-wrap:wrap;}.shopping-ui .shopping-dialog-actions button{flex:1 1 125px;}
 .shopping-ui .shopping-undo{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--shop-soft);padding:4px 8px;border-radius:8px;margin:6px 0;font-size:.85rem;}
-.shopping-ui #settingsPanel .cat-editor-item{display:flex;flex-wrap:wrap!important;gap:6px;}.shopping-ui #settingsPanel .cat-text{flex:1 1 80px!important;white-space:normal!important;overflow-wrap:anywhere;}
 .shopping-ui .cat-order-actions{display:flex;gap:4px;}.shopping-ui .cat-order-actions button{width:44px;min-width:44px;padding:0;}.shopping-ui .cat-order-actions button:disabled{opacity:.35;}
 
 .shopping-ui #appDialog h3{margin:0;font-size:1.15rem;}.shopping-ui #appDialog p{margin:0;overflow-wrap:anywhere;}.shopping-ui #appDialog p:empty{display:none;}.shopping-ui #appDialogYes{background:var(--shop-accent);color:#fff;}
@@ -651,7 +648,7 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 #settingsPanel .form-row { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; margin: 4px 0 20px; }
 #settingsPanel .form-row label { min-width: 0; margin: 0; }
 .shopping-ui #settingsPanel .form-row select,
-.shopping-ui #settingsPanel .settings-inner section input:not([type=color]):not(.cat-emoji-input) {
+.shopping-ui #settingsPanel .settings-inner section input:not([type=color]) {
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
@@ -670,10 +667,6 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 }
 #settingsPanel #deleteListBtn { background: var(--shop-surface); color: var(--shop-text); border: 1px solid var(--shop-border); }
 #settingsPanel .app-build-bar { display: grid; gap: 12px; font-size: 1rem; padding: 0; }
-#settingsPanel .cat-editor-add {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-}
 
 .shopping-ui .history-row {
     display: grid;
@@ -690,3 +683,74 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 }
 .shopping-ui .history-remove { width: 44px; padding: 0; font-size: 1.4rem; }
 .shopping-ui #moreHistory { width: 100%; margin-top: 6px; }
+
+/* Mobile Kategorienverwaltung */
+#settingsPanel #prefsCategories .cat-editor-add {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px;
+    gap: 8px;
+    margin: 0;
+}
+#settingsPanel #catAddBtn { font-size: 1.5rem; padding: 0; }
+#settingsPanel #prefsCategories .category-hint {
+    margin: 12px 0;
+    font-size: .88rem;
+    color: var(--shop-muted);
+}
+#categoryEditor { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+.shopping-ui #settingsPanel #categoryEditor .cat-editor-item {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    margin: 0;
+    border-radius: 14px;
+    background: var(--shop-surface);
+}
+#categoryEditor .category-edit {
+    display: grid;
+    grid-template-columns: 36px minmax(0,1fr);
+    gap: 8px;
+    padding: 4px;
+    min-width: 0;
+    min-height: 48px;
+    background: transparent;
+    color: var(--shop-text);
+    font: 600 1rem/1.3 system-ui,sans-serif;
+    text-align: left;
+    box-shadow: none;
+}
+.category-name { overflow-wrap: anywhere; }
+.category-symbol {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-content: center;
+    border-radius: 11px;
+    font-size: 1.15rem;
+    overflow: hidden;
+}
+#categoryEditor .cat-order-actions button { font-size: 1.25rem; border-radius: 12px; }
+#categoryStatus { color: var(--shop-muted); font-size: .88rem; margin-top: 8px; }
+#categoryDialog { overscroll-behavior: contain; }
+#categoryTitle { font: 700 1.16rem/1.3 system-ui,sans-serif; margin: 0 0 4px; outline: none; }
+#categoryDialog form, #categoryDialog .category-fields {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    gap: 12px;
+}
+#categoryDialog .category-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+#categoryDialog label { display: grid; gap: 6px; min-width: 0; color: var(--shop-text); }
+#categoryDialog input, #categoryDialog select { min-width: 0; height: 48px; font-size: 1rem; }
+#categoryDialog #categoryEmoji { font-size: 1.3rem; text-align: center; }
+#categoryDialog #categoryColor { padding: 4px; }
+#categoryColors { display: grid; grid-template-columns: repeat(6,minmax(44px,1fr)); gap: 6px; }
+@media (max-width: 367px) { #categoryColors { grid-template-columns: repeat(3,minmax(44px,1fr)); } }
+#categoryColors button { border-radius: 12px; color: #20283a; box-shadow: none; padding: 0; }
+#categoryColors button[aria-pressed=true]::before { content: "✓"; font-size: 1.2rem; }
+#categoryDialog #categorySave { background: var(--shop-accent); color: white; }
+#categoryDialog .shopping-dialog-actions button { flex-basis: 110px; min-height: 48px; }
+#categoryRemoval, #categoryProtected { border-top: 1px solid var(--shop-border); margin: 16px 0 0; padding-top: 8px; }
+#categoryRemoval summary { min-height: 48px; padding: 12px 0; cursor: pointer; }
+#categoryDialog .cat-delete { width: 100%; margin-top: 12px; background: #a72338; color: white; }

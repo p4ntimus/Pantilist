@@ -159,10 +159,45 @@ try {
         assert.equal((await active(page)).name,"Wocheneinkauf");
         assert.equal((await active(page)).items[0].text,"Kakao");
     }));
+    await test("mobile: category editor fits, cancels and saves changes on small screens",async()=>fresh(async page=>{
+        await page.setViewportSize({width:320,height:568});
+        await openPreferences(page,"Categories");
+        const edit=page.getByRole("button",{name:"Essen bearbeiten"});
+        await edit.tap();
+        const dialog=page.locator("#categoryDialog");
+        assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));
+        for (const selector of ["#categoryName","#categoryEmoji","#categoryColor","#categoryColors button","#categorySave"]) {
+            for (const button of await dialog.locator(selector).all()) {
+                const b=await button.boundingBox();
+                assert.ok(b.width>=44 && b.height>=44 && b.x>=0 && b.x+b.width<=320,selector);
+            }
+        }
+        await page.locator("#categoryName").fill("Probe");
+        await page.locator("#categoryCancel").tap();
+        await edit.tap();
+        assert.equal(await page.locator("#categoryName").inputValue(),"essen");
+        await page.locator("#categoryName").fill("Obst und Gemüse");
+        await page.locator("#categoryEmoji").fill("🍐");
+        await dialog.getByRole("button",{name:"Grün"}).tap();
+        await page.locator("#categorySave").tap();
+        const row=page.locator(".cat-editor-item").filter({hasText:"Obst und Gemüse"});
+        const left=await row.locator(".category-edit").boundingBox();
+        const right=await row.locator(".cat-up").boundingBox();
+        assert.ok(left.x+left.width<=right.x && right.width>=44);
+        await page.reload();
+        const list=await active(page);
+        assert.deepEqual(list.categoryMeta["obst und gemüse"],{emoji:"🍐",color:"#c7edce"});
+        assert.ok(!list.categories.includes("essen"));
+        await openComposer(page);
+        assert.ok(await page.locator("#categoryTabs button").filter({hasText:"🍐 Obst und Gemüse"}).isVisible());
+    }));
     await test("mobile: category deletion transfers items and favorites, last category protected",async()=>fresh(async page=>{
         await dialogClick(page,"#addListBtn","Kategorien");
         await openPreferences(page,"Categories");
-        assert.match(await dialogClick(page,".cat-delete",true),/Mindestens eine Kategorie/);
+        await page.locator(".category-edit").tap();
+        assert.match(await page.locator("#categoryProtected").innerText(),/Mindestens eine Kategorie/);
+        assert.equal(await page.locator("#categoryRemoval").isVisible(),false);
+        await page.locator("#categoryCancel").tap();
         await page.locator("#catInput").fill("Getränke");
         await page.locator("#catAddBtn").click();
         await page.locator(".close-btn").click();
@@ -176,7 +211,11 @@ try {
         assert.equal(await page.locator("#prefsFavorites").count(),0);
         await add(page,"Saft");
         await openPreferences(page,"Categories");
-        await page.locator(".cat-editor-item").filter({hasText:"Getränke"}).locator(".cat-delete").click();
+        await page.getByRole("button",{name:"Getränke bearbeiten"}).tap();
+        await page.locator("#categoryRemoval summary").tap();
+        assert.match(await dialogClick(page,".cat-delete",false),/Allgemein/);
+        assert.equal((await active(page)).categories.length,2);
+        await dialogClick(page,".cat-delete",true);
         const list=await active(page);
         assert.deepEqual(list.categories,["allgemein"]);
         assert.equal(list.items[0].category,"allgemein");

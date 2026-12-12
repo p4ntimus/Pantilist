@@ -316,7 +316,7 @@ window.addEventListener("DOMContentLoaded", () => {
     // --- Kategorien ---
     const catInput = document.getElementById("catInput");
     catInput.addEventListener("keydown", e => {
-        if (e.key === "Enter") saveNewCategory();
+        if (e.key === "Enter" && !e.isComposing) saveNewCategory();
     });
 
     document.getElementById("catAddBtn").onclick = saveNewCategory;

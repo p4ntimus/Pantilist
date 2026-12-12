@@ -56,7 +56,7 @@
       <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
       <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="moreHistory" type="button" hidden>Weitere anzeigen</button><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
     </section>
-    <div class="app-build-bar"><span id="appBuild">Family 04 · Build 037</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+    <div class="app-build-bar"><span id="appBuild">Family 04 · Build 038</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
   </main>
 
   <nav class="shopping-nav" aria-label="Hauptnavigation">
@@ -261,11 +261,13 @@
         </div>
       </section>
       <section id="prefsCategories" hidden>
-        <div id="categoryEditor"></div>
         <div class="cat-editor-add">
-          <input id="catInput" aria-label="Neue Kategorie" placeholder="Neue Kategorie">
-          <button id="catAddBtn">Hinzufügen</button>
+          <input maxlength="80" id="catInput" aria-label="Neue Kategorie" placeholder="Neue Kategorie">
+          <button type="button" aria-label="Kategorie hinzufügen" id="catAddBtn">+</button>
         </div>
+        <p class="category-hint">Zum Bearbeiten auf den Namen tippen. Mit den Pfeilen änderst du die Reihenfolge.</p>
+        <div id="categoryEditor"></div>
+        <div role="status" id="categoryStatus"></div>
       </section>
       <section id="prefsPush" hidden>
         <p>Als Admin kannst du unter „Familie“ deinen Haushalt auswählen und dieses Gerät für neue Einkaufsanfragen an- oder abmelden.</p>
@@ -280,6 +282,30 @@
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>
+  </dialog>
+
+  <dialog id="categoryDialog" class="shopping-dialog" aria-labelledby="categoryTitle">
+    <form id="categoryForm">
+      <h2 id="categoryTitle" tabindex="-1" autofocus>Kategorie bearbeiten</h2>
+      <label>Name<input id="categoryName" required maxlength="80" autocomplete="off"></label>
+      <div class="category-fields">
+        <label>Symbol<input id="categoryEmoji" maxlength="24" autocomplete="off" placeholder="📦"></label>
+        <label>Farbe<input type="color" id="categoryColor"></label>
+      </div>
+      <div id="categoryColors" role="group" aria-label="Farbvorschläge"></div>
+      <div class="shopping-dialog-actions">
+        <button type="button" id="categoryCancel">Abbrechen</button>
+        <button type="submit" id="categorySave">Speichern</button>
+      </div>
+    </form>
+    <details id="categoryRemoval">
+      <summary>Kategorie löschen</summary>
+      <label>Artikel und frühere Einkäufe verschieben nach
+        <select id="categoryDestination"></select>
+      </label>
+      <button type="button" class="cat-delete">Weiter zum Löschen</button>
+    </details>
+    <p id="categoryProtected">Mindestens eine Kategorie muss erhalten bleiben.</p>
   </dialog>
 
   <!-- JS -->

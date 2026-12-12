@@ -3,7 +3,7 @@ import { saveLists } from "./storage.js";
 import { askConfirm, notify } from "./dialogs.js";
 import { addItem, deleteArticle, updateArticle, getPendingUndo, undoDeletion } from "./list.js";
 import { suggestions, normalizeHistory, parseArticle } from "./history.js";
-import { saveNewCategory, deleteCategory } from "./categories.js";
+import { editCategory, deleteCategory } from "./categories.js";
 import { 
     onCatDragStart, onCatDragOver, onCatDrop, moveCategory
 } from "./dragdrop.js";
@@ -429,67 +429,103 @@ export function renderCategoryEditor() {
 
     const list = state.lists[state.activeList];
     const categories = list.categories;
-    const meta = list.categoryMeta || {};
-
-    container.innerHTML = categories
-        .map((cat, index) => {
-            const m = meta[cat] || {};
-            const color = safeColor(m.color);
-            const emoji = m.emoji || "📦";
-
-            return `
-                <div class="cat-editor-item" draggable="true" data-index="${index}">
-                    <span class="cat-drag-handle">☰</span>
-
-                    <input type="color" class="cat-color-input" value="${color}">
-                    <input type="text" class="cat-emoji-input" value="${escapeHTML(emoji)}" maxlength="4">
-
-                    <span class="cat-text">${escapeHTML(capitalize(cat))}</span>
-                    <div class="cat-order-actions"><button type="button" class="cat-up" aria-label="${escapeHTML(capitalize(cat))} nach oben" ${index===0?"disabled":""}>↑</button><button type="button" class="cat-down" aria-label="${escapeHTML(capitalize(cat))} nach unten" ${index===categories.length-1?"disabled":""}>↓</button></div>
-
-                    <button class="cat-delete">
-                        <svg viewBox="0 0 24 24" class="trash-icon" fill="none" stroke="currentColor">
-                            <path d="M3 6h18" stroke-width="2" stroke-linecap="round"/>
-                            <path d="M9 6V4h6v2" stroke-width="2" stroke-linecap="round"/>
-                            <path d="M10 10v8" stroke-width="2" stroke-linecap="round"/>
-                            <path d="M14 10v8" stroke-width="2" stroke-linecap="round"/>
-                            <path d="M5 6l1 14h12l1-14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </button>
-                </div>
-            `;
-        })
-        .join("");
-
-    container.querySelectorAll(".cat-editor-item").forEach((row, index) => {
-        const cat = categories[index];
-
+    document.getElementById("categoryStatus").textContent = "";
+    container.replaceChildren();
+    categories.forEach((cat, index) => {
+        const name = capitalize(cat);
+        const meta = list.categoryMeta[cat] || {};
+        const row = document.createElement("div");
+        row.className = "cat-editor-item";
+        row.dataset.index = index;
+        row.draggable = true;
         row.addEventListener("dragstart", onCatDragStart);
         row.addEventListener("dragover", onCatDragOver);
         row.addEventListener("drop", onCatDrop);
-
-        const colorInput = row.querySelector(".cat-color-input");
-        colorInput.addEventListener("input", () => {
-            list.categoryMeta[cat].color = colorInput.value;
-            saveLists();
-            renderCategoryTabs();
-            renderList();
-            renderSuggestions();
-        });
-
-        const emojiInput = row.querySelector(".cat-emoji-input");
-        emojiInput.addEventListener("input", () => {
-            list.categoryMeta[cat].emoji = emojiInput.value;
-            saveLists();
-            renderCategoryTabs();
-            renderList();
-            renderSuggestions();
-        });
-
-        row.querySelector(".cat-up").onclick=()=>moveCategory(index,index-1);
-        row.querySelector(".cat-down").onclick=()=>moveCategory(index,index+1);
-        row.querySelector(".cat-delete").onclick = () => deleteCategory(cat);
+        row.innerHTML = `
+            <button type="button" class="category-edit" aria-haspopup="dialog">
+                <span class="category-symbol" aria-hidden="true"></span>
+                <span class="category-name"></span>
+            </button>
+            <div class="cat-order-actions">
+                <button type="button" class="cat-up">↑</button>
+                <button type="button" class="cat-down">↓</button>
+            </div>`;
+        const symbol = row.querySelector(".category-symbol");
+        symbol.style.backgroundColor = safeColor(meta.color);
+        symbol.textContent = meta.emoji || "📦";
+        row.querySelector(".category-name").textContent = name;
+        const edit = row.querySelector(".category-edit");
+        edit.setAttribute("aria-label", name + " bearbeiten");
+        edit.onclick = () => openCategoryEditor(list, cat, index);
+        for (const [direction, step, label] of [["up",-1,"oben"],["down",1,"unten"]]) {
+            const button = row.querySelector(".cat-" + direction);
+            const target = index + step;
+            button.disabled = target < 0 || target >= categories.length;
+            button.setAttribute("aria-label", name + " nach " + label);
+            button.onclick = () => {
+                if (!moveCategory(index, target)) return;
+                const moved = container.children[target];
+                const next = moved.querySelector(".cat-" + direction);
+                (next.disabled ? moved.querySelector(".category-edit") : next).focus();
+                document.getElementById("categoryStatus").textContent =
+                    name + " · Position " + (target + 1) + " von " + categories.length;
+            };
+        }
+        container.appendChild(row);
     });
+}
+
+function openCategoryEditor(list, cat, index) {
+    const el = id => document.getElementById(id);
+    const dialog = el("categoryDialog");
+    const meta = list.categoryMeta[cat] || {};
+    const color = el("categoryColor");
+    const emoji = el("categoryEmoji");
+    const name = el("categoryName");
+    name.value = cat;
+    emoji.value = meta.emoji || "📦";
+    color.value = safeColor(meta.color);
+    const palette = el("categoryColors");
+    palette.replaceChildren();
+    for (const [label, value] of [["Blau","#c9e6ff"],["Grün","#c7edce"],["Gelb","#ffe398"],
+        ["Orange","#ffc69f"],["Rosa","#fac4dc"],["Lila","#dbceff"]]) {
+        const swatch = document.createElement("button");
+        swatch.type = "button";
+        swatch.style.backgroundColor = value;
+        swatch.setAttribute("aria-label", label);
+        swatch.onclick = () => { color.value = value; color.oninput(); };
+        palette.appendChild(swatch);
+        swatch.dataset.color = value;
+    }
+    color.oninput = () => {
+        for (const button of palette.children) {
+            button.setAttribute("aria-pressed", String(button.dataset.color === color.value));
+        }
+    };
+    color.oninput();
+    const removal = el("categoryRemoval");
+    const destination = el("categoryDestination");
+    removal.open = false;
+    removal.hidden = list.categories.length === 1;
+    el("categoryProtected").hidden = !removal.hidden;
+    destination.replaceChildren(...list.categories.filter(c => c !== cat).map(c => new Option(capitalize(c), c)));
+    const finish = () => {
+        dialog.close();
+        const rows = els.categoryEditor.children;
+        rows[Math.min(index, rows.length-1)].querySelector(".category-edit").focus();
+    };
+    el("categoryCancel").onclick = () => dialog.close();
+    el("categoryForm").onsubmit = event => {
+        event.preventDefault();
+        if (editCategory(cat, name.value, color.value, emoji.value)) finish();
+    };
+    removal.querySelector(".cat-delete").onclick = async () => {
+        const target = destination.value;
+        if (!target || !await askConfirm("„" + capitalize(cat) + "“ löschen? Artikel, frühere Einkäufe und gespeicherte Favoriten wechseln zu „" + capitalize(target) + "“.", "Kategorie löschen?")) return;
+        if (deleteCategory(cat, target)) finish();
+    };
+    dialog.showModal();
+    dialog.scrollTop = 0;
 }
 
 //

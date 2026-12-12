@@ -32,7 +32,7 @@ Buildkennung in `Pantilist/index.html`, Cache-Version in `Pantilist/service-work
 
 ## Entwicklungsstand vom 12.12.2026
 
-[Family 04 · Build 037 · SW v47](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
+[Family 04 · Build 038 · SW v48](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
 
 Nach Auswahl der Option unter der E-Mail-Adresse blieb der Haushalt im Praxistest nach vollständigem Neustart von Microsoft Edge ohne neuen Code erreichbar. Die Erneuerung nach Ablauf des Zugangstokens ist noch im Alltag zu prüfen.
 
@@ -48,11 +48,13 @@ Die Einstellungen haben sechs Unterseiten. Zurück führt zur Übersicht, das Kr
 
 Die Listenauswahl öffnet sich direkt unter dem Listennamen. In privaten Listen markiert nur die Abhakfläche einen Artikel als erledigt. Die Menge lässt sich in der Zeile ändern.
 
+Unter „Einstellungen → Kategorien“ ordnen die Pfeile die Kategorien der aktiven privaten Liste. Antippen öffnet den Editor für Name, Symbol und Farbe. Beim Löschen wählst du zuerst die Zielkategorie für vorhandene Artikel, frühere Käufe und gespeicherte Favoriten. Die letzte Kategorie bleibt geschützt.
+
 Seit Build 037 gibt es weder eine Favoritenleiste noch eine Favoriten-Unterseite. Bestehende Favoriten aus lokalen Listen und Sicherungen bleiben als Vorschläge erhalten. Beim Tippen zeigt die App je privater Liste bis zu fünf Treffer. Exakte Namen stehen vor Wortanfängen und sonstigen Treffern. Innerhalb dieser Gruppen zählen zuerst die Kaufhäufigkeit und dann der letzte Kauf.
 
 „Erledigte löschen“ übernimmt abgehakte Artikel in die lokale Historie. Ein bloßes Abhaken zählt noch keinen Kauf. Pro Name und Kategorie erscheint ein Vorschlag mit der zuletzt gekauften Menge und Einheit. Eine ausdrücklich eingegebene Menge wie „2 l Milch“ hat Vorrang. Unter „Frühere Einkäufe“ entfernt × nach Bestätigung nur den jeweiligen Verlaufseintrag. Artikel der aktuellen Liste und alte Favoriten können weiterhin als Vorschläge erscheinen.
 
-Die [Änderungshistorie](CHANGELOG.md) fasst Build 024 bis 037 zusammen. Die [Roadmap](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält die offenen mobilen Prüfungen und die nächsten Vorschläge.
+Die [Änderungshistorie](CHANGELOG.md) fasst Build 024 bis 038 zusammen. Die [Roadmap](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält die offenen mobilen Prüfungen und die nächsten Vorschläge.
 
 ## Historischer Stand – 08.12.2026
 
