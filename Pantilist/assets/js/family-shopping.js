@@ -16,7 +16,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
     const message=text=>{el("familyShoppingStatus").textContent=text;feedback(text);};
     const pending=new Map(); // request retry IDs remain memory-only.
     const outbox=createFamilyOutbox({get length(){return localStorage.length;},key:i=>localStorage.key(i),getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)});
-    let lastItems=[];
+    let lastItems=[],catalog=null,managed=false,inlineCategory=false;
     // Only shared rows contribute additional categories. Private lists never leave the device.
     const defaults=[
         ["Essen","#d9f4d8","🍎"],["Trinken","#dceefc","🥤"],["Drogerie","#f4d9ee","🧴"],
@@ -25,6 +25,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
     // Map only the original pale presets to stronger list accents. Preserve custom colors.
     const accents=new Map([["Haushalt","#df2929"],["Essen","#36b82e"],["Trinken","#138de5"],["Drogerie","#dd579d"],["Sonstiges","#efb925"]]);
     function listColor(row){
+        if(managed)return catalog?.find(([name])=>name===row.category)?.[1]||row.category_color;
         const preset=defaults.find(([name])=>name===row.category);
         if(preset&&(!row.category_color||row.category_color.toLowerCase()===preset[1]))return accents.get(row.category);
         return row.category_color;
@@ -52,8 +53,9 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             unit.value=units.includes(value)?value:"";
             custom.value=unit.value?"":value;unit.onchange();
             category.value="";
-            const palette=new Map(defaults.map(([name,hex,icon])=>[name,{hex,icon}]));
-            for(const item of lastItems){
+            const palette=new Map((catalog||defaults).map(([name,hex,icon])=>[name,{hex,icon}]));
+            color.hidden=!inlineCategory;
+            for(const item of catalog?[]:lastItems){
                 if(item.category&&validColor(item.category_color)&&!palette.has(item.category))
                     palette.set(item.category,{hex:item.category_color,icon:""});
             }
@@ -65,7 +67,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
                 color.value=palette.get(name)?.hex||"#ffd966";
                 for(const button of choices.children)button.setAttribute("aria-pressed",String(name===button.value));
             }
-            for(const [name,{hex,icon}] of [...palette,["",{hex:"#e1e9fa",icon:"+"}]]){
+            for(const [name,{hex,icon}] of (inlineCategory?[...palette,["",{hex:"#e1e9fa",icon:"+"}]]:palette)){
                 const b=document.createElement("button");b.type="button";b.value=name;
                 b.textContent=(icon?icon+" ":"")+(name||"Eigene");
                 b.style.backgroundColor=hex;
@@ -75,7 +77,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
                 choices.append(b);
             }
             choose(row.category||"Sonstiges");
-            if(validColor(row.category_color))color.value=row.category_color;
+            if(inlineCategory&&validColor(row.category_color))color.value=row.category_color;
         }
         reset();
         return {reset,read(){
@@ -94,7 +96,93 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
     const syncStatus=text=>{if(active)el("sharedSync").textContent=syncHint(text);const target=el("familySyncState");if(target.textContent!==text)target.textContent=text;};
     const statusNames={open:"Offen",deferred:"Verschoben",approved:"Genehmigt",rejected:"Abgelehnt"};
     const decisions=[["approved","Genehmigen"],["deferred","Verschieben"],["rejected","Ablehnen"]];
-    const inbox=bindFamilyInbox({api,run,confirm,targets:()=>lists,categories:()=>defaults,afterDecision:async()=>{await inbox.refresh();await refreshRows();message("Entscheidung gespeichert.");}});
+    const configFor=id=>lists.find(row=>row.id===id);
+    const paletteFor=id=>configFor(id)?.category_config||defaults;
+    let selectedCategory="",categorySnapshot="";
+    const editor=el("categoryEditor"),notice=el("categoryNotice");
+    function editCategory(entry){
+        selectedCategory=entry?.[0]||"";
+        const reserved=selectedCategory==="Sonstiges";
+        el("categoryTitle").value=selectedCategory;
+        el("categoryTitle").readOnly=reserved;
+        el("categoryIcon").value=entry?.[2]||"";
+        el("categoryTint").value=entry?.[1]||"#36b82e";
+        el("categoryHeading").textContent=entry?"Kategorie bearbeiten":"Neue Kategorie";
+        el("categorySave").textContent=entry?"Änderungen speichern":"Kategorie hinzufügen";
+        show("categoryCancel",!!entry);show("categoryRemove",!!entry&&!reserved);
+        for(const b of el("categoryRows").querySelectorAll("[data-title]"))b.setAttribute("aria-pressed",String(b.dataset.title===selectedCategory));
+    }
+    function renderCategories(){
+        const current=configFor(list);
+        const snapshot=JSON.stringify([list,current?.category_revision,current?.category_config,role]);
+        if(snapshot===categorySnapshot)return;
+        const changed=!!categorySnapshot;
+        categorySnapshot=snapshot;
+        catalog=current?.category_config||null;
+        managed=!!current?.category_revision;
+        inlineCategory=role==="admin"&&!managed;
+        itemSnapshot=null;
+        if(changed&&composer.open){
+            composer.close();message("Kategorien aktualisiert. Bitte den Artikel erneut öffnen.");
+        }
+        requestDetails.reset();
+        const root=el("categoryRows");root.replaceChildren();
+        const admin=role==="admin"&&!!current;
+        show("familyCategories",admin);
+        notice.textContent=changed?"Kategorien aktualisiert.":"";
+        editCategory();
+        if(!admin)return;
+        for(const [index,entry] of paletteFor(list).entries()){
+            const [name,hex,icon]=entry,line=document.createElement("div");
+            line.className="category-line";line.style.setProperty("--tint",hex);
+            function button(label,title,click){
+                const b=document.createElement("button");b.type="button";b.textContent=label;
+                b.setAttribute("aria-label",title);b.onclick=click;line.append(b);return b;
+            }
+            const select=button((icon?icon+" ":"")+name,name+" bearbeiten",()=>{
+                editCategory(entry);notice.textContent="";
+                editor.scrollIntoView({block:"nearest"});
+            });
+            select.dataset.title=name;select.setAttribute("aria-pressed","false");
+            if(name!=="Sonstiges"){
+                if(index>0)button("↑",name+" nach oben",()=>changeCategory("up",name)).style.gridColumn="2";
+                if(index<paletteFor(list).length-2)button("↓",name+" nach unten",()=>changeCategory("down",name)).style.gridColumn="3";
+            }
+            root.append(line);
+        }
+    }
+    function changeCategory(action,old=selectedCategory){
+        const h=household,l=list,rev=configFor(l)?.category_revision||0;
+        const name=el("categoryTitle").value.trim(),icon=el("categoryIcon").value.trim(),color=el("categoryTint").value;
+        if(!l||role!=="admin")return;
+        if(["add","edit"].includes(action)){
+            if(!name){notice.textContent="Bitte einen Namen eingeben.";return;}
+            if(paletteFor(l).some(([title])=>title!==old&&title.toLowerCase()===name.toLowerCase())){
+                notice.textContent="Diese Kategorie gibt es bereits.";return;
+            }
+        }
+        run(async()=>{
+            if(action==="delete"&&!await confirm("„"+old+"“ löschen? Artikel, Anfragen, frühere Käufe und Favoriten wechseln zu „Sonstiges“."))return;
+            if(h!==household||l!==list)return;
+            notice.textContent="Wird gespeichert …";
+            try{
+                await api.changeCategory(h,l,rev,action,old,name,color,icon);
+            }catch(error){
+                if(error.code==="conflict"){
+                    await sync();
+                    notice.textContent="Bitte die aktuelle Reihenfolge prüfen. Beim Löschen dürfen keine gleichnamigen Favoriten in „Sonstiges“ entstehen.";
+                }else notice.textContent="Nicht gespeichert. Bitte Verbindung und Rechte prüfen.";
+                return;
+            }
+            if(h!==household||l!==list)return;
+            notice.textContent="Gespeichert. Ansicht wird aktualisiert …";
+            await sync();notice.textContent="Gespeichert.";
+        });
+    }
+    editor.onsubmit=e=>{e.preventDefault();changeCategory(selectedCategory?"edit":"add");};
+    el("categoryCancel").onclick=()=>{editCategory();notice.textContent="";};
+    el("categoryRemove").onclick=()=>changeCategory("delete");
+    const inbox=bindFamilyInbox({api,run,confirm,targets:()=>lists,categories:paletteFor,afterDecision:async()=>{await inbox.refresh();await refreshRows();message("Entscheidung gespeichert.");}});
     function leave(switching=false){
         if(active&&!switching)el("listPickerOptions").querySelector(".shared-options")?.remove();
         if(active&&!switching){
@@ -180,6 +268,9 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         }
     }
     function clearRows(){
+        categorySnapshot="";catalog=null;managed=false;inlineCategory=false;
+        el("familyCategories").open=false;show("familyCategories",false);
+        el("categoryRows").replaceChildren();editCategory();notice.textContent="";
         favorites=[];purchases=[];pastLimit=12;
         el("sharedPast").open=false;
         for(const id of ["sharedPurchases","familyRequestSuggestions","sharedSuggestions"])el(id).replaceChildren();
@@ -334,7 +425,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         el("familyItemsProgress").textContent=visible.filter(x=>x.completed).length+" von "+visible.length+" angezeigten Artikeln erledigt"+(ops.size?" · "+ops.size+" ausstehend":"");
         show("familyClear",can("delete")&&visible.some(row=>row.completed));
         el("familyClear").disabled=visible.some(row=>row.completed&&row.waiting);
-        const order=["Haushalt","Essen","Trinken","Drogerie"];
+        const order=catalog?catalog.map(x=>x[0]).filter(n=>n!=="Sonstiges"):["Haushalt","Essen","Trinken","Drogerie"];
         const names=new Map([...order,"Sonstiges"].map(name=>[name.toLocaleLowerCase("de-DE"),name]));
         for(const row of visible){
             const name=row.category?.trim()||"Sonstiges";
@@ -354,6 +445,10 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             const items=visible.map(row=>({text:row.name,category:row.category,color:listColor(row),
                 count:String(row.quantity).replace(".",","),unit:row.unit,done:row.completed}));
             renderShoppingRows(shared,{categories},items,done,true,can("edit"),can("delete"));
+            for(const heading of shared.querySelectorAll(".shopping-group:not(.shopping-done-group)")){
+                const icon=catalog?.find(([name])=>name===heading.textContent)?.[2];
+                if(icon)heading.dataset.icon=icon;
+            }
             const doneToggle=el("sharedDoneToggle");
             if(doneToggle)doneToggle.onclick=()=>{doneOpen=!doneOpen;filter();};
         }
@@ -465,6 +560,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         }
         list=lists.some(row=>row.id===preferred)?preferred:(lists[0]?.id||"");el("familyListSelect").value=list;
         if(old!==list){leave();el("familyRequestForm").reset();clearRows();}
+        renderCategories();
         if(active)heading();
         show("familyListCreateForm",can("create"));show("familyShoppingEmpty",!list);
         if(list){if(queued().length)await flush();await refreshRows();}else{pendingNotice();syncStatus("Mit Server abgeglichen · noch keine gemeinsame Liste.");}
@@ -513,7 +609,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
     });};
     async function selectList(chosen){
         list=chosen;el("familyListSelect").value=list;
-        el("familyRequestForm").reset();clearRows();message("");
+        el("familyRequestForm").reset();clearRows();renderCategories();message("");
         if(queued().length)await flush();
         await refreshRows();
     }

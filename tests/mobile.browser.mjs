@@ -723,6 +723,17 @@ try {
                 const b=req.postDataJSON(),row=requests.find(x=>x.id===b.p_request);
                 row.status=b.p_decision;if(row.status==="approved"&&!items.some(x=>x.id===row.id))items.push({...row,completed:false,version:1});
                 data=row.status==="approved"?row.id:null;
+            }else if(path.endsWith("/family_change_category")){
+                const b=req.postDataJSON(),target=lists.find(x=>x.id===b.p_list);
+                assert.equal(b.p_revision,target.category_revision||0);
+                const cfg=target.category_config??=[["Essen","#d9f4d8","🍎"],["Sonstiges","#ffd966","📦"]];
+                const index=cfg.findIndex(x=>x[0]===b.p_old);
+                const entry=[b.p_name,b.p_color,b.p_icon];
+                if(b.p_action==="add")cfg.splice(-1,0,entry);
+                if(b.p_action==="up")cfg.splice(index-1,0,...cfg.splice(index,1));
+                if(b.p_action==="edit")cfg[index]=entry;
+                if(b.p_action==="delete")cfg.splice(index,1);
+                target.category_revision=b.p_revision+1;
             }else if(path.endsWith("/family_article_sources")){
                 const b=req.postDataJSON();
                 data={favorites:templates.filter(x=>x.list_id===b.p_list),history:items.filter(x=>x.list_id===b.p_list&&x.purchased&&x.removed).map(x=>({...x,times:1,last_at:"2026-12-12T12:00:00Z"}))};
@@ -1011,6 +1022,27 @@ try {
             await page.locator("#listPickerOptions > button").filter({hasText:"Privat B"}).click();
             await page.locator("#list .item-text").filter({hasText:"Privates Brot"}).waitFor();
             await page.locator("#familyOpen").click();await idle();
+            await page.setViewportSize({width:320,height:680});
+            await page.locator("#familyListSelect").selectOption(extraList);await idle();
+            await page.locator("#familyCategories summary").click();
+            const groups=page.locator("#categoryRows");
+            await page.locator("#categoryTitle").fill("Backwaren");
+            await page.locator("#categoryIcon").fill("🥖");
+            await page.locator("#categoryTint").fill("#112233");
+            await page.locator("#categorySave").click();await idle();
+            await groups.getByLabel("Backwaren nach oben").click();await idle();
+            assert.match(await groups.locator(".category-line").first().innerText(),/Backwaren/);
+            await groups.getByLabel("Backwaren bearbeiten").click();
+            assert.equal(await page.locator("#categoryTint").inputValue(),"#112233");
+            await page.locator("#categoryTitle").fill("Brot");
+            await page.locator("#categorySave").click();await idle();
+            assert.ok(await groups.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+            await groups.getByLabel("Brot bearbeiten").click();
+            await dialogClick(page,"#categoryRemove",true);await idle();
+            assert.equal(await groups.getByLabel("Brot bearbeiten").count(),0);
+            assert.equal(lists.find(x=>x.id===sharedList).category_revision,undefined);
+            await page.locator("#familyCategories summary").click();
+            await page.setViewportSize(mobile.viewport);
             await page.locator("#familyInvite").click();await page.locator("#familyInviteCode").waitFor();
             assert.equal(await page.locator("#familyInviteCode").inputValue(),code);
             await page.locator("#familyRevoke").click();await page.locator("#familyInviteResult").waitFor({state:"hidden"});
@@ -1045,6 +1077,7 @@ try {
             assert.equal(await page.locator(".family-approved-item").count(),0);
             items.push({id:crypto.randomUUID(),household_id:other,list_id:otherList,name:"Zucker",quantity:1,unit:"kg",version:1,completed:false});
             await page.locator("#familyRefresh").click();await idle();
+            assert.equal(await page.locator("#familyCategories").isVisible(),false);
             await chooseShared("Andere Liste");
             assert.ok(await page.locator("#sharedItems .item-check").isDisabled());
             assert.equal(await page.locator("#sharedItems button.item-quantity").count(),0);

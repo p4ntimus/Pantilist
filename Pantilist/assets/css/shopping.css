@@ -965,3 +965,17 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 #sharedForm #sharedFavorite {background:var(--shop-soft);color:var(--shop-ink);font-weight:600}
 #sharedPast .history-item {overflow-wrap:anywhere;white-space:normal}
 #sharedPast button {min-height:46px}
+
+#familyCategories {padding:.6rem 0; min-width:0}
+#familyCategories summary {cursor:pointer; padding:.75rem 0; font-weight:650}
+#familyCategories p,#categoryNotice {font-size:.9rem;overflow-wrap:anywhere}
+#familyCategories .category-line {display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px;margin-bottom:6px}
+#familyCategories .category-line button {padding:4px;min-width:0;min-height:44px;width:100%;margin:0}
+#familyCategories .category-line button:first-child {text-align:left;padding-left:9px;overflow-wrap:anywhere;white-space:normal;border-inline-start:7px solid var(--tint)}
+#familyCategories .category-line button[aria-pressed=true] {outline:2px solid currentColor;outline-offset:-2px}
+#categoryEditor {display:grid;gap:8px;margin:12px 0;scroll-margin:20px}
+#categoryEditor .category-pair {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#categoryEditor input {min-height:44px;min-width:0;width:100%;box-sizing:border-box;font-size:16px}
+#categoryRemove {color:#991932;background:#ffe9ef}
+
+#sharedItems .shopping-group[data-icon]::before {content:attr(data-icon) " ";}

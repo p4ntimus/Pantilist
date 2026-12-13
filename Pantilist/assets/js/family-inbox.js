@@ -41,8 +41,12 @@ export function bindFamilyInbox({api,run,confirm,targets,categories,afterDecisio
             category.setAttribute("aria-label","Kategorie für "+row.name);
             if(!row.list_id){
                 for(const list of targets())destination.add(new Option(list.name,list.id));
-                for(const [title,hex,icon] of categories())category.add(new Option(icon+" "+title,title));
-                category.value="Sonstiges";
+                destination.onchange=()=>{
+                    category.replaceChildren();
+                    for(const [title,hex,icon] of categories(destination.value))category.add(new Option(icon+" "+title,title));
+                    category.value="Sonstiges";
+                };
+                destination.onchange();
             }
             const actions=document.createElement("div");actions.className="family-request-actions";
             for(const [decision,label] of decisions){
@@ -56,7 +60,7 @@ export function bindFamilyInbox({api,run,confirm,targets,categories,afterDecisio
                     if(!await confirm(label+" – "+name.textContent+detail+"?"))return;
                     if(g!==generation||!valid())return;
                     try{
-                        if(route)await api.routeWish(h,row.id,destination.value,category.value,categories().find(([key])=>key===category.value)[1]);
+                        if(route)await api.routeWish(h,row.id,destination.value,category.value,categories(destination.value).find(([key])=>key===category.value)[1]);
                         else await api.decideRequest(h,row.id,decision);
                     }
                     catch(error){state("Entscheidung nicht bestätigt. Bitte aktualisieren.");throw error;}

@@ -84,7 +84,7 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
         routeWish:(household,request,list,category,color)=>rpc("family_route_wish",{p_household:id(household),p_request:id(request),p_list:id(list),p_category:category,p_color:color}),
         setRole:(household,user,role)=>rpc("family_set_member_role",{p_household:id(household),p_user:id(user),p_role:role}),
         removeMember:(household,user)=>rpc("family_remove_member",{p_household:id(household),p_user:id(user)}),
-        lists:household=>request("/rest/v1/family_lists?select=id,name&household_id=eq."+id(household)+"&order=created_at.asc,id.asc&limit=101"),
+        lists:household=>request("/rest/v1/family_lists?select=id,name,category_config,category_revision&household_id=eq."+id(household)+"&order=created_at.asc,id.asc&limit=101"),
         requests:(household,list)=>request("/rest/v1/family_requests?select=id,category,category_color,name,quantity,unit,status,requested_by&household_id=eq."+id(household)+"&list_id=eq."+id(list)+"&order=created_at.desc,id.asc&limit=101"),
         inbox:(household,status)=>{
             if(!["open","deferred"].includes(status))throw Error("Ungültiger Anfragefilter.");
@@ -102,6 +102,7 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
         pushDeviceStatus:(household,endpoint)=>rpc("family_push_device_status",{p_household:id(household),p_endpoint:endpoint||null}),
         registerPush:(household,subscription)=>rpc("family_register_push",{p_household:id(household),p_endpoint:subscription.endpoint,p_p256dh:subscription.keys.p256dh,p_auth:subscription.keys.auth}),
         unregisterPushEndpoint:endpoint=>rpc("family_unregister_push_endpoint",{p_endpoint:endpoint}),
+        changeCategory:(h,l,rev,action,old,name,color,icon)=>rpc("family_change_category",{p_household:id(h),p_list:id(l),p_revision:rev,p_action:action,p_old:old,p_name:name,p_color:color,p_icon:icon}),
         sources:(h,l)=>rpc("family_article_sources",{p_household:id(h),p_list:id(l)}),
         favorite:(h,l,row,enabled)=>rpc("family_set_favorite",{p_household:id(h),p_list:id(l),p_name:row.name,p_quantity:row.quantity,p_unit:row.unit,p_category:row.category,p_color:row.category_color,p_enabled:enabled}),
         forgetPurchase:(h,l,item)=>rpc("family_forget_purchase",{p_household:id(h),p_list:id(l),p_item:id(item)}),

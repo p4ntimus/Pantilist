@@ -233,6 +233,22 @@
           <p id="familyShoppingEmpty" hidden>Noch keine gemeinsame Liste. Ein Administrator kann eine anlegen.</p>
           <div id="familyShoppingContent" hidden>
             <label>Einkaufsliste<select id="familyListSelect"></select></label>
+            <details id="familyCategories" hidden>
+              <summary>Kategorien verwalten</summary>
+              <p>Für alle Mitglieder dieser Liste. „Sonstiges“ bleibt am Ende.</p>
+              <div id="categoryRows"></div>
+              <form id="categoryEditor">
+                <label><span id="categoryHeading">Neue Kategorie</span><input id="categoryTitle" maxlength="60" placeholder="z. B. Obst" required></label>
+                <div class="category-pair">
+                  <label>Symbol<input id="categoryIcon" maxlength="16" placeholder="🍓"></label>
+                  <label>Farbe<input id="categoryTint" type="color" value="#36b82e"></label>
+                </div>
+                <button id="categorySave" type="submit">Kategorie hinzufügen</button>
+                <button id="categoryCancel" type="button" hidden>Abbrechen</button>
+                <button id="categoryRemove" type="button" hidden>Kategorie löschen</button>
+              </form>
+              <small id="categoryNotice" role="status"></small>
+            </details>
             <form id="familyRequestForm">
               <h4>Einkaufswunsch einreichen</h4>
               <label>Artikel<input id="familyRequestName" maxlength="200" required placeholder="Schokolade"></label>
@@ -345,7 +361,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 047</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 047a</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>
