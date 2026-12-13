@@ -62,11 +62,15 @@ export function suggestions(list, raw) {
     for (const item of savedFavorites(list)) add(item, "Favorit");
     for (const item of list.items || []) add(item, "Liste");
 
+    return rankSuggestions([...choices.values()],query);
+}
+
+export function rankSuggestions(entries,query) {
     const match = item => {
         const name = normalizeText(item.text);
         return name === query ? 2 : Number(name.startsWith(query));
     };
-    return [...choices.values()].sort((a,b) =>
+    return entries.sort((a,b) =>
         match(b) - match(a) || b.times - a.times || b.lastAt - a.lastAt ||
         Number(b.source === "Favorit") - Number(a.source === "Favorit") ||
         a.text.localeCompare(b.text, "de")

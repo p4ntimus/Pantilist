@@ -959,3 +959,9 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 }
 .shopping-ui #familyUndo {bottom:4px}
 .shopping-ui #sharedUndo button,.shopping-ui #familyUndo button {color:var(--shop-ink);font-weight:700}
+
+#sharedSuggestions,#familyRequestSuggestions {max-height: min(28dvh,230px);overflow-y:auto;min-width:0;overscroll-behavior:contain}
+.shopping-ui :is(#sharedForm,#familyRequestForm) .article-suggestion {min-height:54px;width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;padding:8px 10px;background:var(--shop-soft);color:var(--shop-text)}
+#sharedForm #sharedFavorite {background:var(--shop-soft);color:var(--shop-ink);font-weight:600}
+#sharedPast .history-item {overflow-wrap:anywhere;white-space:normal}
+#sharedPast button {min-height:46px}

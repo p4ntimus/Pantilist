@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 046 · SW v63 · 12.12.2026
+## Unreleased – Family 04 · Build 047 · SW v64 · 13.12.2026
+
+- Familienfavoriten je Liste speichern, beim Hinzufügen und bei Anfragen auswählen. Eine eingegebene Menge wie „4 kg Rei“ hat Vorrang vor der Vorlage.
+- „Erledigte löschen“ merkt sich Käufe ab diesem Stand. Rückgängig entfernt den Kauf wieder aus der Historie. Einzelne Löschungen zählen nicht.
+- Keine Übernahme privater Artikel. Mitglieder mit reinem Wunschrecht erhalten keine Listenvorschläge.
+
+## Family 04 · Build 046 · SW v63 · 12.12.2026
 
 - Familienartikel über „⋯“ oder gesammelt unter „Erledigt“ löschen. Die letzte Aktion lässt sich 15 Sekunden lang rückgängig machen. Löschrecht unabhängig vom Abhaken und Bearbeiten.
 - Mengen direkt über − und + ändern. Versionsprüfung bei gleichzeitigen Änderungen.

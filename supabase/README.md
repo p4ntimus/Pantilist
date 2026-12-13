@@ -1,5 +1,9 @@
 # Pantilist Family – Datenbank und Cloud-Entwicklung
 
+## Build 047 · 13.12.2026
+
+20261212214500_family_suggestions.sql vor dem Frontend ausrollen. family_article_sources liefert Favoriten und die letzten 200 unterschiedlichen Einkäufe je Liste mit Leserecht. family_set_favorite benötigt Bearbeitungsrecht, family_forget_purchase Löschrecht. Nur neue Sammellöschungen abgeschlossener Artikel markieren Einkäufe. Keine nachträgliche Auswertung älterer Löschungen. Tests in tests/family/completion.sql.
+
 ## Build 046 · 12.12.2026
 
 Die Migration 20261212213000_family_item_actions.sql entspricht Dev 20261212211006. Die Funktionen family_step_quantity, family_remove_items und family_restore_items prüfen Haushalt, Liste und Berechtigungen. Das zusätzliche Recht delete setzt read voraus. Geänderte Versionen verhindern die gesamte Löschung. Bis zu 100 angezeigte Einträge können gemeinsam entfernt werden. Die App bietet 15 Sekunden lang Rückgängig an. Der Server akzeptiert für die ausführende Person bis zu 30 Sekunden, einschließlich Netzlaufzeit. Gelöschte Zeilen bleiben für die Zuordnung zur genehmigten Anfrage intern gespeichert und sind über die Leseregeln ausgeblendet.

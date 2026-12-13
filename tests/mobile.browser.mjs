@@ -679,11 +679,11 @@ try {
         const user="00000000-0000-4000-8000-000000000001",home="00000000-0000-4000-8000-000000000002",other="00000000-0000-4000-8000-000000000003",invite="00000000-0000-4000-8000-000000000004";
         const code="a".repeat(64),rows=[];
         const sharedList="00000000-0000-4000-8000-000000000005",otherList="00000000-0000-4000-8000-000000000006";
-        const lists=[],requests=[],items=[];let lostResponse=true;
+        const lists=[],requests=[],items=[],templates=[];let lostResponse=true;
         let rights=["wish"],savedRights=["wish"];
         const calls=[];
         await page.route("**/assets/js/family-config.js",r=>r.fulfill({contentType:"text/javascript",body:'export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};'}));
-        await page.route("https://test-project.supabase.co/**",async r=>{
+        const respond=async r=>{
             const req=r.request(),url=new URL(req.url()),path=url.pathname,headers={"access-control-allow-origin":"*","access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"apikey,authorization,content-type"};
             if(req.method()==="OPTIONS")return r.fulfill({status:204,headers});
             calls.push({path,body:req.postDataJSON(),auth:req.headers().authorization});
@@ -723,6 +723,14 @@ try {
                 const b=req.postDataJSON(),row=requests.find(x=>x.id===b.p_request);
                 row.status=b.p_decision;if(row.status==="approved"&&!items.some(x=>x.id===row.id))items.push({...row,completed:false,version:1});
                 data=row.status==="approved"?row.id:null;
+            }else if(path.endsWith("/family_article_sources")){
+                const b=req.postDataJSON();
+                data={favorites:templates.filter(x=>x.list_id===b.p_list),history:items.filter(x=>x.list_id===b.p_list&&x.purchased&&x.removed).map(x=>({...x,times:1,last_at:"2026-12-12T12:00:00Z"}))};
+            }else if(path.endsWith("/family_set_favorite")){
+                const b=req.postDataJSON();
+                if(b.p_enabled)templates.push({list_id:b.p_list,name:b.p_name,quantity:b.p_quantity,unit:b.p_unit,category:b.p_category,category_color:b.p_color});
+                else templates.splice(0,1);
+                data=true;
             }else if(path.endsWith("/family_step_quantity")){
                 const b=req.postDataJSON(),row=items.find(x=>x.id===b.p_item);
                 if(row.version!==b.p_version)return r.fulfill({status:409,headers,body:"{}"});
@@ -733,11 +741,11 @@ try {
                     const item=items.find(x=>x.id===ref.id);
                     assert.equal(item.version,ref.version);
                     assert.ok(!b.p_done_only||item.completed);
-                    item.removed=data;item.version++;
+                    item.purchased=b.p_done_only;item.removed=data;item.version++;
                 }
             }else if(path.endsWith("/family_restore_items")){
                 const b=req.postDataJSON();data=0;
-                for(const item of items.filter(x=>x.removed===b.p_batch)){item.removed=null;item.version++;data++;}
+                for(const item of items.filter(x=>x.removed===b.p_batch)){item.purchased=false;item.removed=null;item.version++;data++;}
             }else if(path.endsWith("/family_set_item_completed")){
                 const b=req.postDataJSON(),row=items.find(x=>x.id===b.p_item);
                 if(row.completed!==b.p_completed&&row.version!==b.p_expected_version)return r.fulfill({status:409,headers,body:"{}"});
@@ -757,7 +765,8 @@ try {
                 else data=[{user_id:user,role:"member",permissions:rights}];
             }
             await r.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify(data)});
-        });
+        };
+        await page.route("https://test-project.supabase.co/**",respond);
         try{
             await page.goto(url);await page.locator("#activeListName").waitFor();
             await listAction(page,"#addListBtn","Privat B");
@@ -885,10 +894,17 @@ try {
             assert.ok(await page.locator("#sharedIcon").isVisible());
             await page.setViewportSize({width:320,height:640});
             await page.locator("#openAddItem").click();
+            const suggestions=page.locator("#sharedSuggestions button");
+            await page.locator("#sharedName").fill("Scho");
+            assert.match(await suggestions.first().innerText(),/Schokolade/);
+            await page.locator("#sharedName").fill("Privates Brot");
+            assert.equal(await suggestions.count(),0);
             await page.locator("#sharedName").fill("Reis");
             await page.locator('#sharedDetails button[value="Essen"]').click();
             await page.locator("#sharedUnit").selectOption("kg");
             await page.locator("#sharedQuantity").fill("2");
+            await page.locator("#sharedFavorite").click();await idle();
+            assert.equal(templates[0].name,"Reis");
             assert.ok(await page.locator("#sharedForm").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
             await page.locator("#sharedSend").click();
             await page.locator("#sharedItems .item-text").filter({hasText:"Reis"}).waitFor();
@@ -936,11 +952,14 @@ try {
             await completed.click();
             assert.ok(await rice.isVisible());
             await dialogClick(page,"#sharedClear",true);await idle();
+            await page.locator("#sharedPast summary").click();
+            assert.match(await page.locator("#sharedPurchases").innerText(),/Reis/);
             assert.equal(await rice.count(),0);
             assert.ok(await page.locator("#sharedItems .item-text").filter({hasText:"Cola"}).isVisible());
             await page.locator("#sharedUndo button").tap();await idle();
             assert.equal(await rice.locator(".item-check").getAttribute("aria-checked"),"true");
             await completed.click();
+            assert.doesNotMatch(await page.locator("#sharedPurchases").textContent(),/Reis/);
             await page.locator(".search-section summary").click();
             await page.locator("#searchInput").fill("Reis");
             assert.ok(await rice.isVisible());
@@ -949,9 +968,40 @@ try {
             assert.equal(await rice.isVisible(),false);
             await page.locator(".search-section summary").click();
             assert.deepEqual(await stored(page),before);
+            const second=await browser.newContext({...mobile,serviceWorkers:"block"});
+            try{
+                const phone=await second.newPage();
+                await phone.route("**/assets/js/family-config.js",r=>r.fulfill({contentType:"text/javascript",body:'export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};'}));
+                await phone.route("https://test-project.supabase.co/**",respond);
+                await phone.goto(url);
+                await phone.locator("#familyOpen").click();
+                await phone.locator("#familyEmail").fill("test@example.com");
+                await phone.locator("#familyEmailForm button").click();
+                await phone.locator("#familyOtp").fill("123456");
+                await phone.locator("#familyVerifyForm button").click();
+                await phone.locator('#familyPanel[open]:not([aria-busy]) #familyCurrent').filter({hasText:"Unser Haushalt"}).waitFor();
+                await phone.locator("#familyClose").click();
+                await phone.locator("#listSelect").click();
+                await phone.locator(".shared-options button").filter({hasText:"Wocheneinkauf"}).click();
+                await phone.locator("#sharedView").waitFor();
+                await phone.locator("#openAddItem").click();
+                await phone.locator("#sharedSuggestions button").filter({hasText:"Reis"}).click();
+                assert.equal(await phone.locator("#sharedQuantity").inputValue(),"2");
+                assert.equal(await phone.locator("#sharedUnit").inputValue(),"kg");
+                assert.equal(await phone.locator('#sharedDetails button[aria-pressed=true]').getAttribute("value"),"Essen");
+            }finally{await second.close();}
+            await page.locator("#openAddItem").click();
+            await page.locator("#sharedName").fill("4 kg Rei");
+            await suggestions.filter({hasText:"★"}).click();
+            assert.equal(await page.locator("#sharedQuantity").inputValue(),"4");
+            await page.locator("#sharedCancel").click();
             await page.locator("#listSelect").click();
             await page.locator(".shared-options button").filter({hasText:"Drogerie"}).click();
             await page.locator("#activeListName").filter({hasText:"Drogerie"}).waitFor();
+            await page.locator("#openAddItem").click();
+            await page.locator("#sharedName").fill("Rei");
+            assert.equal(await suggestions.count(),0);
+            await page.locator("#sharedCancel").click();
             assert.equal(await page.locator("#sharedItems span").count(),0);
             await page.locator("#listSelect").click();
             await page.locator("#listPickerOptions > button").first().click();
@@ -986,7 +1036,7 @@ try {
             await page.locator("#wishNote").fill("Im Angebot");
             await page.locator("#wishForm button").click();
             await page.locator("#wishResult").filter({hasText:"Wunsch gesendet"}).waitFor();
-            assert.ok(!calls.slice(start).some(c=>/family_(lists|requests|list_items)$/.test(c.path)));
+            assert.ok(!calls.slice(start).some(c=>/family_(lists|requests|list_items|article_sources)$/.test(c.path)));
             assert.equal(requests.at(-1).note,"Im Angebot");
             rights=["wish","read"];
             await page.locator("#familyRefresh").click();await idle();

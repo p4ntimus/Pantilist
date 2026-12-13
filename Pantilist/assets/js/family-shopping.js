@@ -1,4 +1,5 @@
 // Family 03b: separate cloud lists and a scoped durable mutation outbox.
+import {parseArticle,normalizeText,rankSuggestions} from "./history.js";
 import {renderShoppingRows,filterShoppingRows} from "./ui.js";
 import {createFamilyOutbox} from "./family-outbox.js";
 import {bindFamilyInbox} from "./family-inbox.js";
@@ -179,6 +180,10 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         }
     }
     function clearRows(){
+        favorites=[];purchases=[];pastLimit=12;
+        el("sharedPast").open=false;
+        for(const id of ["sharedPurchases","familyRequestSuggestions","sharedSuggestions"])el(id).replaceChildren();
+        for(const id of ["sharedPast","familyRequestSuggestions","sharedSuggestions"])show(id,false);
         clearUndo();openQuantity="";show("familyClear",false);show("sharedClear",false);
         el("familyRequests").replaceChildren();el("familyListItems").replaceChildren();
         requestSnapshot=null;itemSnapshot=null;lastItems=[];details.reset();requestDetails.reset();el("familyItemsProgress").textContent="";
@@ -424,18 +429,27 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
     async function refreshRows(){
         if(!list){clearRows();return;}
         const h=household,l=list,u=api.getSession()?.userId;
-        const [requests,items]=await Promise.all([api.requests(h,l),api.items(h,l)]);
+        const [requests,items,sources]=await Promise.all([api.requests(h,l),api.items(h,l),api.sources(h,l).catch(()=>null)]);
         if(!u||api.getSession()?.userId!==u||household!==h||list!==l)return;
         if(!Array.isArray(requests)||!Array.isArray(items))throw Error("Gemeinsame Liste konnte nicht geladen werden.");
         const rs=JSON.stringify(requests),is=JSON.stringify(items);
         if(rs!==requestSnapshot){renderRequests(requests);requestSnapshot=rs;}
         if(itemSnapshot===null&&!lastItems.length){lastItems=items;requestDetails.reset();}
         lastItems=items;
+        if(Array.isArray(sources?.favorites)&&Array.isArray(sources?.history)){
+            const changed=JSON.stringify([favorites,purchases])!==JSON.stringify([sources.favorites,sources.history]);
+            favorites=sources.favorites;purchases=sources.history;
+            if(changed||el("sharedPast").hidden)renderPurchases();
+            if(changed||is!==itemSnapshot){
+                if(composer.open)suggest("shared");
+                if(!el("familyRequestForm").hidden)suggest("familyRequest");
+            }
+        }
         if(is!==itemSnapshot){renderItems(items);itemSnapshot=is;}
         pendingNotice();
         el("familyRequestsHint").textContent=can("decide")?"Alle sichtbaren Anfragen dieser Liste.":"Deine Anfragen an den Haushalt.";
         show("familyShoppingLimit",listLimit||requests.length>100||items.length>100);
-        show("familyShoppingContent",true);syncStatus("Mit Server abgeglichen · automatisch alle 30 Sekunden, solange geöffnet.");
+        show("familyShoppingContent",true);syncStatus(!sources?"Favoriten und Verlauf konnten nicht aktualisiert werden.":"Mit Server abgeglichen · automatisch alle 30 Sekunden, solange geöffnet.");
     }
     async function syncLists(preferred=list){
         const h=household,u=api.getSession()?.userId;
@@ -508,6 +522,122 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         run(async()=>{leave();await selectList(chosen);});
     };
     const composer=el("sharedComposer");
+    let favorites=[],purchases=[],pastLimit=12;
+    const favoriteKey=row=>JSON.stringify([normalizeText(row.name),normalizeText(row.category||"Sonstiges")]);
+    const favoriteFor=row=>favorites.find(entry=>favoriteKey(entry)===favoriteKey(row));
+    function formArticle(prefix){
+        const raw=el(prefix+"Name").value.trim();
+        const parsed=prefix==="shared"&&editing?{text:raw}:parseArticle(raw);
+        const data=(prefix==="shared"?details:requestDetails).read();
+        const explicit=parsed.text!==raw;
+        const quantity=explicit?parsed.count:el(prefix+"Quantity").valueAsNumber;
+        if(!parsed.text||!Number.isFinite(quantity)||quantity<0.001||quantity>999999||Math.round(quantity*1000)/1000!==quantity)
+            throw Error("Bitte Artikel und gültige Menge eingeben.");
+        return {name:parsed.text,quantity,unit:explicit?parsed.unit:data.unit,category:data.category,category_color:data.color};
+    }
+    function star(){
+        const button=el("sharedFavorite");
+        button.hidden=!can("edit")||!el("sharedName").value.trim();
+        if(button.hidden)return;
+        let saved=false;
+        try{saved=!!favoriteFor(formArticle("shared"));}catch{}
+        button.textContent=saved?"★ Aus Familienfavoriten entfernen":"☆ Als Familienfavorit speichern";
+        button.setAttribute("aria-pressed",String(saved));
+    }
+    function useArticle(prefix,row){
+        el(prefix+"Name").value=row.name;
+        el(prefix+"Quantity").value=row.quantity;
+        (prefix==="shared"?details:requestDetails).reset(row);
+        const root=el(prefix+"Suggestions");
+        root.replaceChildren();root.hidden=true;
+        if(prefix==="shared"){star();el("sharedError").textContent="";}
+    }
+    function suggest(prefix){
+        const root=el(prefix+"Suggestions"),raw=el(prefix+"Name").value.trim();
+        root.replaceChildren();root.hidden=true;
+        if(prefix==="shared")star();
+        if(!can("read")||!list||(prefix==="shared"&&editing))return;
+        const parsed=parseArticle(raw),query=normalizeText(parsed.text);
+        const choices=new Map();
+        function add(row,source){
+            if(!normalizeText(row.name).includes(query))return;
+            const key=favoriteKey(row);
+            if(!choices.has(key))choices.set(key,{text:row.name,source,row,times:0,lastAt:0});
+            const entry=choices.get(key);
+            if(source==="Historie"){
+                entry.times+=Number(row.times);
+                entry.lastAt=Math.max(entry.lastAt,Date.parse(row.last_at)||0);
+            }
+        }
+        for(const row of favorites)add(row,"Favorit");
+        if(query){
+            for(const row of purchases)add(row,"Historie");
+            for(const row of lastItems)add(row,"Liste");
+        }
+        for(const entry of rankSuggestions([...choices.values()],query)){
+            const row={...entry.row};
+            if(raw!==parsed.text){row.quantity=parsed.count;row.unit=parsed.unit;}
+            const b=document.createElement("button");b.type="button";b.className="article-suggestion";
+            const name=document.createElement("span"),info=document.createElement("small");
+            name.textContent=(entry.source==="Favorit"?"★ ":"")+row.name;
+            const source=entry.times?entry.times+"× gekauft":entry.source;
+            info.textContent=(row.category||"Sonstiges")+" · "+Number(row.quantity).toLocaleString("de-DE")+" "+(row.unit||"Stück")+" · "+source;
+            b.style.borderInlineStart="5px solid "+(validColor(row.category_color)?row.category_color:"#ffd966");
+            b.append(name,info);
+            b.onclick=()=>useArticle(prefix,row);
+            root.append(b);
+        }
+        root.hidden=!root.children.length;
+    }
+    for(const prefix of ["shared","familyRequest"]){
+        el(prefix+"Name").addEventListener("input",()=>suggest(prefix));
+    }
+    el("sharedDetails").addEventListener("click",star);
+    el("sharedForm").addEventListener("input",star);
+    el("sharedFavorite").onclick=()=>run(async()=>{
+        if(!can("edit")||!list)return;
+        const row=formArticle("shared"),existing=favoriteFor(row),h=household,l=list;
+        const root=el("sharedError");
+        if(!existing&&favorites.length>=200)throw Error("Bitte zuerst einen Familienfavoriten entfernen.");
+        await mutate(()=>api.favorite(h,l,existing||row,!existing));
+        if(h!==household||l!==list)return;
+        favorites=existing?favorites.filter(x=>x!==existing):[row,...favorites];
+        star();suggest("familyRequest");
+        el("sharedSuggestions").replaceChildren();show("sharedSuggestions",false);
+        root.textContent=existing?"Familienfavorit entfernt.":"Familienfavorit gespeichert.";
+    });
+    function renderPurchases(){
+        const root=el("sharedPurchases");
+        root.replaceChildren();
+        const usable=can("add")||can("wish");
+        show("sharedPast",can("read"));
+        if(!purchases.length)empty(root,"Nach „Erledigte löschen“ erscheinen eure Einkäufe hier.");
+        for(const row of purchases.slice(0,pastLimit)){
+            const line=document.createElement("div");line.className="history-row";
+            const b=document.createElement(usable?"button":"div");b.className="history-item";
+            if(usable){
+                b.type="button";
+                b.onclick=()=>{compose();useArticle("shared",row);};
+            }
+            const info=document.createElement("small");
+            info.textContent=Number(row.quantity).toLocaleString("de-DE")+" "+(row.unit||"Stück")+" · "+row.category+" · "+row.times+"× gekauft";
+            b.append((usable?"+ ":"")+row.name,info);line.append(b);
+            if(can("delete")){
+                const forget=document.createElement("button");forget.type="button";forget.className="history-remove";
+                forget.textContent="×";forget.setAttribute("aria-label",row.name+" aus dem Familienverlauf entfernen");
+                forget.onclick=()=>run(async()=>{
+                    if(!await confirm("„"+row.name+"“ für alle aus dem Verlauf entfernen? Die Favoriten bleiben erhalten."))return;
+                    await mutate(()=>api.forgetPurchase(household,list,row.id));
+                    await reloadRows();
+                });
+                line.append(forget);
+            }
+            root.append(line);
+        }
+        show("moreSharedPurchases",purchases.length>pastLimit);
+    }
+    el("moreSharedPurchases").onclick=()=>{pastLimit+=12;renderPurchases();};
+
     function compose(row=null){
         if((!active&&!(row&&el("familyPanel").open))||!api.getSession())return;
         if(row?!can("edit"):!can("add")&&!can("wish"))return;
@@ -522,7 +652,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         el("sharedTarget").textContent=el("familyCurrent").textContent+" · "+lists.find(x=>x.id===list)?.name;
         el("sharedSend").textContent=row?"Speichern":admin?"Hinzufügen":"Anfragen";
         el("sharedError").textContent="";
-        composer.showModal();el("sharedName").focus();
+        suggest("shared");composer.showModal();el("sharedName").focus();
     }
     el("sharedCancel").onclick=()=>composer.close();
     el("sharedForm").onsubmit=event=>{
@@ -530,8 +660,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         if(!composer.open||(!active&&!editing))return;
         run(async()=>{
             const user=api.getSession()?.userId;
-            const name=el("sharedName").value.trim(),quantity=el("sharedQuantity").valueAsNumber;
-            const {unit,category,color}=details.read();
+            const {name,quantity,unit,category,category_color:color}=formArticle("shared");
             if(!user||!household||!list||!name||!Number.isFinite(quantity))throw Error("Bitte Artikel und Menge eingeben.");
             if(!navigator.onLine)throw Error("Zum Senden bitte online gehen.");
             const direct=can("add");
@@ -554,8 +683,8 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         });
     };
     el("familyRequestForm").onsubmit=e=>{e.preventDefault();run(async()=>{
-        const user=api.getSession(),name=el("familyRequestName").value.trim(),quantity=el("familyRequestQuantity").valueAsNumber;
-        const {unit,category,color}=requestDetails.read();
+        const user=api.getSession();
+        const {name,quantity,unit,category,category_color:color}=formArticle("familyRequest");
         if(!user||!household||!list||!name||!Number.isFinite(quantity)||quantity<0.001||quantity>999999)throw Error("Bitte Artikel und gültige Menge eingeben.");
         if(!navigator.onLine)throw Error("Neue Einkaufsanfragen benötigen eine Internetverbindung.");
         const fingerprint=JSON.stringify([user.userId,household,list,name,quantity,unit,category,color]);
@@ -567,7 +696,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         message("");
         try{await api.saveArticle(household,list,id,name,quantity,unit,category,color,"request");}
         catch(error){message("Versand nicht bestätigt. Mit unveränderten Angaben erneut versuchen.");throw error;}
-        pending.delete(fingerprint);el("familyRequestForm").reset();requestDetails.reset();message("Einkaufsanfrage gesendet.");
+        pending.delete(fingerprint);el("familyRequestForm").reset();requestDetails.reset();suggest("familyRequest");message("Einkaufsanfrage gesendet.");
         await inbox.refresh();await refreshRows();
     });};
     window.addEventListener("storage",event=>{if(event.key?.startsWith("pantilist_family_outbox_v1:")&&household&&list&&api.getSession()){try{rerender();}catch{message("Offline-Speicher konnte nicht gelesen werden.");}}});

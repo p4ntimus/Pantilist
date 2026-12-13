@@ -20,7 +20,7 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 Nach 045b · Bei möglichen Duplikaten nachfragen, bevor Mengen zusammengeführt werden. Unterschiedliche Einheiten oder Kategorien bleiben getrennt.
 
-047 · Frühere Einkäufe, Vorschläge und automatische Kategoriezuordnung aus der jeweiligen Familienliste. Private Daten bleiben auf dem Gerät.
+047 · „Artikel hinzufügen“ zeigt bis zu fünf Familienfavoriten. Beim Tippen kommen frühere Einkäufe und aktuelle Artikel derselben Liste dazu. Antippen übernimmt Kategorie, Farbe, Menge und Einheit. Mit „Bearbeiten“ lässt sich ein Favorit über den Stern im Formular speichern oder entfernen. Private Daten bleiben lokal.
 
 048 · Glocke mit Zahl offener Anfragen und direktem Zugang zum Anfragezentrum, auch über Push.
 
@@ -68,7 +68,7 @@ Buildkennung in `Pantilist/index.html`, Cache-Version in `Pantilist/service-work
 
 ## Entwicklungsstand vom 12.12.2026
 
-[Family 04 · Build 046 · SW v63](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
+[Family 04 · Build 047 · SW v64](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
 
 Nach Auswahl der Option unter der E-Mail-Adresse blieb der Haushalt im Praxistest nach vollständigem Neustart von Microsoft Edge ohne neuen Code erreichbar. Die Erneuerung nach Ablauf des Zugangstokens ist noch im Alltag zu prüfen.
 
