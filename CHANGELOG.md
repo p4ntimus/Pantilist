@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 047 · SW v64 · 13.12.2026
+## Unreleased – Family 04 · Build 047a · SW v67 · 13.12.2026
+
+- Gemeinsame Kategorien bleiben auch ohne Artikel erhalten. Nur Admins ändern Namen, Farbe, Symbol und Reihenfolge der ausgewählten Liste.
+- Beim Löschen wechseln Artikel, frühere Käufe, Anfragen und Favoriten in die gewählte Zielkategorie. „Sonstiges“ ist vorausgewählt und bleibt erhalten.
+- Beim Freigeben eines Wunsches bestimmt die Zielliste die verfügbaren Kategorien.
+
+## Family 04 · Build 047 · SW v64 · 13.12.2026
 
 - Familienfavoriten je Liste speichern, beim Hinzufügen und bei Anfragen auswählen. Eine eingegebene Menge wie „4 kg Rei“ hat Vorrang vor der Vorlage.
 - „Erledigte löschen“ merkt sich Käufe ab diesem Stand. Rückgängig entfernt den Kauf wieder aus der Historie. Einzelne Löschungen zählen nicht.

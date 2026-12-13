@@ -14,7 +14,7 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 045a (umgesetzt) · Individuelle Rechte für Familienmitglieder und Wünsche ohne Listenzugriff.
 
-045b · Admins verwalten Kategorien, Farben und Reihenfolge je Familienliste. Alle Geräte übernehmen Änderungen. Bestehende Zuordnungen bei der Umstellung erhalten.
+045b (umgesetzt in 047a) · Familie → Einkaufsliste → Kategorien verwalten. Als Admin Namen, Symbol und Farbe bearbeiten, über die Pfeile verschieben und beim Löschen ein Ziel wählen. Bei gleichnamigen Favoriten in der Zielkategorie wird der Vorgang abgebrochen.
 
 046 (vorgezogen) · Auf die Menge tippen und über − oder + ändern. Zum Löschen „⋯“ öffnen. „Erledigte löschen“ steht unter den aufgeklappten erledigten Artikeln. Die letzte Löschung lässt sich 15 Sekunden lang in der Ansicht rückgängig machen. Bearbeiten und Löschen sind getrennte Rechte. Diese Aktionen benötigen eine Verbindung.
 
@@ -25,6 +25,18 @@ Nach 045b · Bei möglichen Duplikaten nachfragen, bevor Mengen zusammengeführt
 048 · Glocke mit Zahl offener Anfragen und direktem Zugang zum Anfragezentrum, auch über Push.
 
 049 · Praxistest mit zwei Smartphones und beiden Rollen. Anmeldung, Wünsche, Freigabe, Push, Abhaken, Offline-Abgleich und Listenwechsel prüfen.
+
+## Vergleich der Einkaufslisten · Build 047a
+
+| Funktion | Privat | Familie |
+| --- | --- | --- |
+| Anzeige | Suche, Fortschritt, Gruppierung, erledigte Artikel | Gleiche Ansicht, zusätzlich Rechte und Abgleich. Derzeit maximal 100 Artikel in der Ansicht. |
+| Hinzufügen | Texteingabe, Mengen und Einheiten, Vorschläge | Direkte Eingabe oder Anfrage je nach Berechtigung. Vorschläge greifen nur auf die gewählte Familienliste zu. |
+| Artikel | Abhaken, Menge ändern, bearbeiten, löschen, rückgängig machen, zwischen privaten Listen verschieben | Abhaken, Menge ändern, bearbeiten, löschen und rückgängig machen je nach Recht. Noch kein Verschieben zwischen Familienlisten. |
+| Kategorien | Name, Farbe, Symbol, Reihenfolge und Ziel beim Löschen | Verwaltung durch Admins je Liste. „Sonstiges“ bleibt am Ende. Kategorieänderungen gelten für alle Mitglieder. |
+| Früher gekauft | Einzelne Käufe entfernen oder Historie leeren | Einzelne Käufe mit Löschrecht entfernen. Kein vollständiges Leeren. |
+| Doppelte Artikel | Gleicher Name, Kategorie und Einheit werden zusammengefasst | Derzeit separate Artikel. Rückfrage vor dem Zusammenführen ist geplant. |
+| Speicherung | Lokal, Sicherung und Import von privaten Listen | Cloud, Offline-Abhaken für geladene Artikel. Familienlisten sind nicht in der privaten Sicherung enthalten. |
 
 ## Rechte für Familienmitglieder
 
@@ -68,7 +80,7 @@ Buildkennung in `Pantilist/index.html`, Cache-Version in `Pantilist/service-work
 
 ## Entwicklungsstand vom 12.12.2026
 
-[Family 04 · Build 047 · SW v64](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
+[Family 04 · Build 047a · SW v67](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
 
 Nach Auswahl der Option unter der E-Mail-Adresse blieb der Haushalt im Praxistest nach vollständigem Neustart von Microsoft Edge ohne neuen Code erreichbar. Die Erneuerung nach Ablauf des Zugangstokens ist noch im Alltag zu prüfen.
 

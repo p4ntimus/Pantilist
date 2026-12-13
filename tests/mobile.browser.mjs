@@ -1034,6 +1034,10 @@ try {
             assert.equal(await page.locator("#familyCategoryTint").inputValue(),"#112233");
             await page.locator("#familyCategoryTitle").fill("Brot");
             await page.locator("#familyCategorySave").click();await idle();
+            assert.deepEqual(await groups.evaluate(e=>[...e.querySelectorAll("button")].filter(b=>{
+                const r=b.getBoundingClientRect(),area=e.getBoundingClientRect();
+                return r.left<area.left-1||r.right>area.right+1||r.width<43||r.height<43;
+            }).map(b=>[b.textContent,b.offsetWidth,b.offsetHeight,e.clientWidth])),[]);
             assert.ok(await groups.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
             await groups.getByLabel("Brot bearbeiten").click();
             assert.equal(await page.locator("#familyCategoryDestination").inputValue(),"Sonstiges");

@@ -966,16 +966,17 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 #sharedPast .history-item {overflow-wrap:anywhere;white-space:normal}
 #sharedPast button {min-height:46px}
 
+#familyCategoryRows {min-width:0;box-sizing:border-box;padding-inline:3px}
 #familyCategories {padding:.6rem 0; min-width:0}
 #familyCategories summary {cursor:pointer; padding:.75rem 0; font-weight:650}
 #familyCategories p,#familyCategoryNotice {font-size:.9rem;overflow-wrap:anywhere}
-#familyCategories .category-line {display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px;margin-bottom:6px}
-#familyCategories .category-line button {padding:4px;min-width:0;min-height:44px;width:100%;margin:0}
-#familyCategories .category-line button:first-child {text-align:left;padding-left:9px;overflow-wrap:anywhere;white-space:normal;border-inline-start:7px solid var(--tint)}
-#familyCategories .category-line button[aria-pressed=true] {outline:2px solid currentColor;outline-offset:-2px}
-#familyCategoryEditor {display:grid;gap:8px;margin:12px 0;scroll-margin:20px}
+.shopping-ui #familyPanel #familyCategoryRows .category-line {display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px;margin-bottom:6px}
+.shopping-ui #familyPanel #familyCategoryRows .category-line button {box-sizing:border-box;transform:none;padding:4px;min-width:0;min-height:44px;width:auto;justify-self:stretch;margin:0}
+.shopping-ui #familyPanel #familyCategoryRows .category-line button:first-child {text-align:left;padding-left:9px;overflow-wrap:anywhere;white-space:normal;border-inline-start:7px solid var(--tint)}
+.shopping-ui #familyPanel #familyCategoryRows .category-line button[aria-pressed=true] {outline:2px solid currentColor;outline-offset:-2px}
+#familyCategoryEditor {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:12px 0;scroll-margin:20px}
 #familyCategoryEditor .category-pair {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-#familyCategoryEditor input {min-height:44px;min-width:0;width:100%;box-sizing:border-box;font-size:16px}
+#familyCategoryEditor input,#familyCategoryEditor select {min-height:44px;min-width:0;width:100%;box-sizing:border-box;font-size:16px}
 #familyCategoryRemove {color:#991932;background:#ffe9ef}
 
 #sharedItems .shopping-group[data-icon]::before {content:attr(data-icon) " ";}
