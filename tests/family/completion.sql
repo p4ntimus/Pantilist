@@ -160,4 +160,50 @@ begin
 end$$;
 reset role;
 rollback;
+-- Duplicate handling for new items, list requests and unassigned wishes.
+begin;
+create temp table t47 as select '00000000-0000-4000-8000-000000000001'::uuid a,'00000000-0000-4000-8000-000000000002'::uuid b;
+grant select on t47 to authenticated;
+set local role authenticated;
+do $$
+declare a1 uuid:=(select a from t47); b1 uuid:=(select b from t47); h uuid; l uuid; other uuid; i uuid; tok text; batch uuid; m jsonb; op uuid:=gen_random_uuid(); w uuid:=gen_random_uuid(); r uuid:=gen_random_uuid();
+begin
+ perform set_config('request.jwt.claim.sub',a1::text,true);
+ h:=public.family_create_household('Pantilist rollback 047');
+ l:=public.family_create_list(h,'Test');other:=public.family_create_list(h,'Other');
+ select token into tok from public.family_create_invitation(h);
+ i:=public.family_save_article(h,l,gen_random_uuid(),'Milch',2,'l','Trinken','#dceefc','add',null);
+ m:=public.family_place_article(h,l,op,'add','milch',0.5,'l','Trinken','#dceefc','check',null,null);
+ if m->>'status' is distinct from 'duplicate' or (m->>'total')::numeric<>2.5 or exists(select from public.family_requests where id=op) then raise exception 'preflight %',m;end if;
+ begin perform public.family_place_article(h,l,op,'add','milch',0.5,'l','Trinken','#dceefc','merge',i,2);raise exception 'stale';exception when sqlstate 'PT409' then null;end;
+ perform public.family_place_article(h,l,op,'add','milch',0.5,'l','Trinken','#dceefc','merge',i,1);
+ perform public.family_place_article(h,l,op,'add','milch',0.5,'l','Trinken','#dceefc','merge',i,1);
+ if (select count(*) from public.family_list_items where list_id=l)<>1 or not exists(select from public.family_list_items where id=i and quantity=2.5 and version=2) then raise exception 'repeat failed';end if;
+ perform set_config('request.jwt.claim.sub',b1::text,true);
+ perform public.family_accept_invitation(tok);
+ perform public.family_send_wish(h,w,'Milch',1,'l','');
+ perform set_config('request.jwt.claim.sub',a1::text,true);
+ perform public.family_set_permissions(h,b1,array['read','wish','add']);
+ perform set_config('request.jwt.claim.sub',b1::text,true);
+ begin perform public.family_place_article(h,l,gen_random_uuid(),'add','Milch',1,'l','Trinken','#dceefc','merge',i,2);raise exception 'no edit';exception when insufficient_privilege then null;end;
+ perform public.family_save_article(h,l,r,'Milch',1,'l','Trinken','#dceefc','request',null);
+ perform set_config('request.jwt.claim.sub',a1::text,true);
+ m:=public.family_place_article(h,l,w,'route',null,null,null,'Trinken','#dceefc','check',null,null);
+ if m->>'status' is distinct from 'duplicate' or not exists(select from public.family_requests where id=w and status='open' and list_id is null) then raise exception 'wish changed';end if;
+ perform public.family_place_article(h,l,w,'route',null,null,null,'Trinken','#dceefc','merge',i,2);
+ perform public.family_place_article(h,l,w,'route',null,null,null,'Trinken','#dceefc','merge',i,2);
+ m:=public.family_place_article(h,l,r,'approve',null,null,null,null,null,'check',null,null);
+ if (m->>'total')::numeric is distinct from 4.5 then raise exception 'wrong approval %',m;end if;
+ perform public.family_place_article(h,l,r,'approve',null,null,null,null,null,'separate',null,null);
+ if (select count(*) from public.family_list_items where list_id=l)<>2 then raise exception 'separate failed';end if;
+ if public.family_place_article(h,l,gen_random_uuid(),'add','Milch',1,'ml','Trinken','#dceefc','check',null,null)->>'status'<>'saved' then raise exception 'unit';end if;
+ if public.family_place_article(h,l,gen_random_uuid(),'add','Milch',1,'l','Essen','#d9f4d8','check',null,null)->>'status'<>'saved' then raise exception 'category';end if;
+ if public.family_place_article(h,other,gen_random_uuid(),'add','Milch',1,'l','Trinken','#dceefc','check',null,null)->>'status'<>'saved' then raise exception 'other';end if;
+ perform public.family_set_item_completed(h,l,i,true,3);
+ m:=public.family_place_article(h,l,gen_random_uuid(),'add','Milch',1,'l','Trinken','#dceefc','check',null,null);
+ if (m->>'quantity')::numeric is distinct from 1 then raise exception 'completed';end if;
+end$$;
+reset role;
+select 'ok' as result;
+rollback;
 \echo 'Family 03 item completion, replay, version conflicts and permission scenarios passed.'
