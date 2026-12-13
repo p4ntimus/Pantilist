@@ -236,18 +236,19 @@
             <details id="familyCategories" hidden>
               <summary>Kategorien verwalten</summary>
               <p>Für alle Mitglieder dieser Liste. „Sonstiges“ bleibt am Ende.</p>
-              <div id="categoryRows"></div>
-              <form id="categoryEditor">
-                <label><span id="categoryHeading">Neue Kategorie</span><input id="categoryTitle" maxlength="60" placeholder="z. B. Obst" required></label>
+              <div id="familyCategoryRows"></div>
+              <form id="familyCategoryEditor">
+                <label><span id="familyCategoryHeading">Neue Kategorie</span><input id="familyCategoryTitle" maxlength="60" placeholder="z. B. Obst" required></label>
                 <div class="category-pair">
-                  <label>Symbol<input id="categoryIcon" maxlength="16" placeholder="🍓"></label>
-                  <label>Farbe<input id="categoryTint" type="color" value="#36b82e"></label>
+                  <label>Symbol<input id="familyCategoryIcon" maxlength="16" placeholder="🍓"></label>
+                  <label>Farbe<input id="familyCategoryTint" type="color" value="#36b82e"></label>
                 </div>
-                <button id="categorySave" type="submit">Kategorie hinzufügen</button>
-                <button id="categoryCancel" type="button" hidden>Abbrechen</button>
-                <button id="categoryRemove" type="button" hidden>Kategorie löschen</button>
+                <button id="familyCategorySave" type="submit">Kategorie hinzufügen</button>
+                <button id="familyCategoryCancel" type="button" hidden>Abbrechen</button>
+                <label id="familyCategoryTransfer" hidden>Beim Löschen verschieben nach<select id="familyCategoryDestination"></select></label>
+                <button id="familyCategoryRemove" type="button" hidden>Kategorie löschen</button>
               </form>
-              <small id="categoryNotice" role="status"></small>
+              <small id="familyCategoryNotice" role="status"></small>
             </details>
             <form id="familyRequestForm">
               <h4>Einkaufswunsch einreichen</h4>

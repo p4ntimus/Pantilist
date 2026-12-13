@@ -134,11 +134,13 @@ begin
  perform public.family_change_category(h,l,1,'up','Obst','','','');
  perform public.family_change_category(h,l,2,'edit','Essen','Speisen','#113355','🍲');
  if not exists(select from public.family_list_items where id=i and category='Speisen' and category_color='#113355') then raise exception 'rename';end if;
- perform public.family_change_category(h,l,3,'delete','Speisen','','','');
+ perform public.family_change_category(h,l,3,'transfer','Speisen','Obst','','');
+ if public.family_article_sources(h,l)#>>'{favorites,0,category}' is distinct from 'Obst' then raise exception 'transfer';end if;
+ perform public.family_change_category(h,l,4,'delete','Obst','','','');
  if public.family_article_sources(h,l)#>>'{favorites,0,category}' <> 'Sonstiges' then raise exception 'fallback';end if;
  begin perform public.family_change_category(h,l,0,'delete','Obst','','','');raise exception 'stale';exception when sqlstate 'PT409' then null;end;
- perform public.family_set_item_completed(h,l,i,true,3);
- batch:=public.family_remove_items(h,l,jsonb_build_array(jsonb_build_object('id',i,'version',4)),true);
+ perform public.family_set_item_completed(h,l,i,true,4);
+ batch:=public.family_remove_items(h,l,jsonb_build_array(jsonb_build_object('id',i,'version',5)),true);
  perform set_config('request.jwt.claim.sub',b1::text,true);
  perform public.family_accept_invitation(tok);
  begin perform public.family_article_sources(h,l);raise exception 'wish-only leak';exception when insufficient_privilege then null;end;

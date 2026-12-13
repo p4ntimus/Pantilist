@@ -702,7 +702,7 @@ try {
             }
             else if(path.endsWith("/family_create_invitation"))data=[{invitation_id:invite,token:code,expires_at:"2099-01-01T00:00:00Z"}];
             else if(path.endsWith("/family_create_list")){
-                const b=req.postDataJSON();lists.push({id:sharedList,name:b.p_name,household_id:b.p_household});data=sharedList;
+                const b=req.postDataJSON();lists.push({id:sharedList,name:b.p_name,household_id:b.p_household,category_revision:0,category_config:[["Haushalt","#e1e9fa","🧽"],["Essen","#d9f4d8","🍎"],["Trinken","#dceefc","🥤"],["Drogerie","#f4d9ee","🧴"],["Vorrat","#7744bb","🍯"],["Sonstiges","#ffd966","📦"]]});data=sharedList;
             }else if(path.endsWith("/family_save_article")){
                 const b=req.postDataJSON();
                 const row={id:b.p_operation,household_id:b.p_household,list_id:b.p_list,name:b.p_name,quantity:b.p_quantity,unit:b.p_unit,category:b.p_category,category_color:b.p_color};
@@ -732,7 +732,7 @@ try {
                 if(b.p_action==="add")cfg.splice(-1,0,entry);
                 if(b.p_action==="up")cfg.splice(index-1,0,...cfg.splice(index,1));
                 if(b.p_action==="edit")cfg[index]=entry;
-                if(b.p_action==="delete")cfg.splice(index,1);
+                if(b.p_action==="transfer")cfg.splice(index,1);
                 target.category_revision=b.p_revision+1;
             }else if(path.endsWith("/family_article_sources")){
                 const b=req.postDataJSON();
@@ -930,9 +930,7 @@ try {
             await rice.getByRole("button",{name:"Reis bearbeiten"}).click();
             assert.equal(await page.locator("#sharedUnit").inputValue(),"kg");
             await page.locator("#sharedQuantity").fill("3");
-            await page.locator('#sharedDetails button[value=""]').click();
-            await page.locator('#sharedDetails [aria-label="Eigene Kategorie"]').fill("Vorrat");
-            await page.locator('#sharedDetails input[type=color]').fill("#7744bb");
+            await page.locator('#sharedDetails button[value="Vorrat"]').click();
             await page.locator("#sharedSend").click();
             await page.locator("#sharedItems .shopping-group").filter({hasText:"Vorrat"}).waitFor();
             await idle();
@@ -1025,22 +1023,24 @@ try {
             await page.setViewportSize({width:320,height:680});
             await page.locator("#familyListSelect").selectOption(extraList);await idle();
             await page.locator("#familyCategories summary").click();
-            const groups=page.locator("#categoryRows");
-            await page.locator("#categoryTitle").fill("Backwaren");
-            await page.locator("#categoryIcon").fill("🥖");
-            await page.locator("#categoryTint").fill("#112233");
-            await page.locator("#categorySave").click();await idle();
+            const groups=page.locator("#familyCategoryRows");
+            await page.locator("#familyCategoryTitle").fill("Backwaren");
+            await page.locator("#familyCategoryIcon").fill("🥖");
+            await page.locator("#familyCategoryTint").fill("#112233");
+            await page.locator("#familyCategorySave").click();await idle();
             await groups.getByLabel("Backwaren nach oben").click();await idle();
             assert.match(await groups.locator(".category-line").first().innerText(),/Backwaren/);
             await groups.getByLabel("Backwaren bearbeiten").click();
-            assert.equal(await page.locator("#categoryTint").inputValue(),"#112233");
-            await page.locator("#categoryTitle").fill("Brot");
-            await page.locator("#categorySave").click();await idle();
+            assert.equal(await page.locator("#familyCategoryTint").inputValue(),"#112233");
+            await page.locator("#familyCategoryTitle").fill("Brot");
+            await page.locator("#familyCategorySave").click();await idle();
             assert.ok(await groups.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
             await groups.getByLabel("Brot bearbeiten").click();
-            await dialogClick(page,"#categoryRemove",true);await idle();
+            assert.equal(await page.locator("#familyCategoryDestination").inputValue(),"Sonstiges");
+            await page.locator("#familyCategoryDestination").selectOption("Essen");
+            await dialogClick(page,"#familyCategoryRemove",true);await idle();
             assert.equal(await groups.getByLabel("Brot bearbeiten").count(),0);
-            assert.equal(lists.find(x=>x.id===sharedList).category_revision,undefined);
+            assert.equal(lists.find(x=>x.id===sharedList).category_revision,0);
             await page.locator("#familyCategories summary").click();
             await page.setViewportSize(mobile.viewport);
             await page.locator("#familyInvite").click();await page.locator("#familyInviteCode").waitFor();
