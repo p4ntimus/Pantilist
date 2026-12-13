@@ -115,4 +115,47 @@ do $$begin
  if exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname like 'family_%' and p.prosecdef) then raise exception 'privileged public function';end if;
 end$$;
 rollback;
+
+-- Category order, renaming, fallback, cross-list isolation, history and permissions.
+begin;
+create temp table t47 as select '00000000-0000-4000-8000-000000000001'::uuid a,'00000000-0000-4000-8000-000000000002'::uuid b;
+grant select on t47 to authenticated;
+set local role authenticated;
+do $
+declare a1 uuid:=(select a from t47); b1 uuid:=(select b from t47); h uuid; l uuid; other uuid; i uuid; tok text; batch uuid; sources jsonb;
+begin
+ perform set_config('request.jwt.claim.sub',a1::text,true);
+ h:=public.family_create_household('Pantilist rollback 047');
+ l:=public.family_create_list(h,'Test');other:=public.family_create_list(h,'Other');
+ select token into tok from public.family_create_invitation(h);
+ perform public.family_set_favorite(h,l,'Reis',2,'kg','Essen','#d9f4d8',true);
+ i:=public.family_save_article(h,l,gen_random_uuid(),'Reis',3,'kg','Essen','#d9f4d8','add',null);
+ perform public.family_change_category(h,l,0,'add','','Obst','#123456','🍒');
+ perform public.family_change_category(h,l,1,'up','Obst','','','');
+ perform public.family_change_category(h,l,2,'edit','Essen','Speisen','#113355','🍲');
+ if not exists(select from public.family_list_items where id=i and category='Speisen' and category_color='#113355') then raise exception 'rename';end if;
+ perform public.family_change_category(h,l,3,'delete','Speisen','','','');
+ if public.family_article_sources(h,l)#>>'{favorites,0,category}' <> 'Sonstiges' then raise exception 'fallback';end if;
+ begin perform public.family_change_category(h,l,0,'delete','Obst','','','');raise exception 'stale';exception when sqlstate 'PT409' then null;end;
+ perform public.family_set_item_completed(h,l,i,true,3);
+ batch:=public.family_remove_items(h,l,jsonb_build_array(jsonb_build_object('id',i,'version',4)),true);
+ perform set_config('request.jwt.claim.sub',b1::text,true);
+ perform public.family_accept_invitation(tok);
+ begin perform public.family_article_sources(h,l);raise exception 'wish-only leak';exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub',a1::text,true);
+ perform public.family_set_permissions(h,b1,array['read','wish']);
+ perform set_config('request.jwt.claim.sub',b1::text,true);
+ begin perform public.family_change_category(h,l,4,'delete','Obst','','','');raise exception 'member';exception when insufficient_privilege then null;end;
+ sources:=public.family_article_sources(h,l);
+ if sources#>>'{favorites,0,name}' is distinct from 'Reis' or (sources#>>'{history,0,quantity}')::numeric is distinct from 3 then raise exception 'shared missing';end if;
+ if public.family_article_sources(h,other)<>'{"favorites":[],"history":[]}'::jsonb then raise exception 'wrong list';end if;
+ begin perform public.family_set_favorite(h,l,'Reis',2,'kg','Sonstiges','#efb925',false);raise exception 'read-only write';exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub',a1::text,true);
+ perform public.family_restore_items(h,l,batch);
+ if jsonb_array_length(public.family_article_sources(h,l)->'history')<>0 then raise exception 'undo failed';end if;
+ perform public.family_set_favorite(h,l,'Reis',2,'kg','Sonstiges','#efb925',false);
+ if jsonb_array_length(public.family_article_sources(h,l)->'favorites')<>0 then raise exception 'favorite remains';end if;
+end$;
+reset role;
+rollback;
 \echo 'Family 03 item completion, replay, version conflicts and permission scenarios passed.'
