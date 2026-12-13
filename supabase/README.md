@@ -2,7 +2,7 @@
 
 ## Build 047 · 13.12.2026
 
-20261212214500_family_suggestions.sql vor dem Frontend ausrollen. family_article_sources liefert Favoriten und die letzten 200 unterschiedlichen Einkäufe je Liste mit Leserecht. family_set_favorite benötigt Bearbeitungsrecht, family_forget_purchase Löschrecht. Nur neue Sammellöschungen abgeschlossener Artikel markieren Einkäufe. Keine nachträgliche Auswertung älterer Löschungen. Tests in tests/family/completion.sql.
+20261212214500_family_suggestions.sql entspricht Dev 20261212211945. Vor dem Frontend ausrollen. family_article_sources liefert Favoriten und die letzten 200 unterschiedlichen Einkäufe je Liste mit Leserecht. family_set_favorite benötigt Bearbeitungsrecht, family_forget_purchase Löschrecht. Nur neue Sammellöschungen abgeschlossener Artikel markieren Einkäufe. Keine nachträgliche Auswertung älterer Löschungen. Tests in tests/family/completion.sql.
 
 ## Build 046 · 12.12.2026
 

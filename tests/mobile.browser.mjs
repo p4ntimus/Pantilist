@@ -287,7 +287,7 @@ try {
         assert.equal(before.items[0].unit,"Flasche");
         assert.equal(before.items[0].category,"trinken");
         await page.locator("#closeAddItem").tap();
-        await page.locator(".shopping-history summary").tap();
+        await page.locator("#shoppingList .shopping-history summary").tap();
         await page.locator("#moreHistory").tap();
         const remove='.history-remove[aria-label^="Saft"]';
         await dialogClick(page,remove,false);
@@ -509,7 +509,7 @@ try {
         assert.equal(await page.locator("#itemInput").inputValue(),"");
         assert.ok((await active(page)).items.some(i=>i.text==="Milch"&&i.count===1.5&&i.unit==="l"&&i.category==="trinken"));
         await page.locator("#closeAddItem").click();
-        await page.locator(".shopping-history summary").click();
+        await page.locator("#shoppingList .shopping-history summary").click();
         await page.locator(".history-item").filter({hasText:"Milch"}).waitFor();
         await dialogClick(page,"#clearHistoryBtn",true);
         assert.equal((await active(page)).history.length,0);
