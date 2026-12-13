@@ -121,7 +121,7 @@ begin;
 create temp table t47 as select '00000000-0000-4000-8000-000000000001'::uuid a,'00000000-0000-4000-8000-000000000002'::uuid b;
 grant select on t47 to authenticated;
 set local role authenticated;
-do $
+do $$
 declare a1 uuid:=(select a from t47); b1 uuid:=(select b from t47); h uuid; l uuid; other uuid; i uuid; tok text; batch uuid; sources jsonb;
 begin
  perform set_config('request.jwt.claim.sub',a1::text,true);
@@ -155,7 +155,7 @@ begin
  if jsonb_array_length(public.family_article_sources(h,l)->'history')<>0 then raise exception 'undo failed';end if;
  perform public.family_set_favorite(h,l,'Reis',2,'kg','Sonstiges','#efb925',false);
  if jsonb_array_length(public.family_article_sources(h,l)->'favorites')<>0 then raise exception 'favorite remains';end if;
-end$;
+end$$;
 reset role;
 rollback;
 \echo 'Family 03 item completion, replay, version conflicts and permission scenarios passed.'
