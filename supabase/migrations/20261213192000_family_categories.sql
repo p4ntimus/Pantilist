@@ -1,7 +1,7 @@
 -- Ordered [name, color, icon] tuples are read with the existing list RLS.
 alter table public.family_lists
  add column category_revision integer not null default 0,
- add column category_config jsonb not null default '[["Haushalt","#df2929","🧽"],["Essen","#36b82e","🍎"],["Trinken","#138de5","🥤"],["Drogerie","#dd579d","🧴"],["Sonstiges","#efb925","📦"]]';
+ add column category_config jsonb not null default '[["Haushalt","#e1e9fa","🧽"],["Essen","#d9f4d8","🍎"],["Trinken","#dceefc","🥤"],["Drogerie","#f4d9ee","🧴"],["Sonstiges","#ffd966","📦"]]';
 revoke update,insert on public.family_lists from anon,authenticated;
 
 -- Keep previously used names, including archived articles and saved templates.
