@@ -267,6 +267,7 @@ window.addEventListener("DOMContentLoaded", () => {
             state.activeCategory = "allgemein";
 
             try{saveLists();}catch{delete state.lists[id];state.activeList=previousList;state.activeCategory=previousCategory;return;}
+            family?.leave();
             renderUI();
         };
     }
@@ -310,6 +311,7 @@ window.addEventListener("DOMContentLoaded", () => {
             state.activeCategory = previousCategory;
             return;
         }
+        family?.leave();
         renderUI();
     };
 

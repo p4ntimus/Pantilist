@@ -278,7 +278,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         el("sharedSync").textContent=syncHint(el("familySyncState").textContent);
         el("sharedFeedback").textContent="";
         renderItems(lastItems);
-        onActive(true);
+        onActive(true,household,list);
     }
     function options(group,close){
         const h=household;
@@ -846,5 +846,10 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         await inbox.refresh();await refreshRows();
     });};
     window.addEventListener("storage",event=>{if(event.key?.startsWith("pantilist_family_outbox_v1:")&&household&&list&&api.getSession()){try{rerender();}catch{message("Offline-Speicher konnte nicht gelesen werden.");}}});
-    return {canRead:()=>can("read"),active:()=>active,ready:()=>!!household&&listSnapshot!==null,options,leave,compose,feedback,filter,clear,load,sync,syncStatus,offlineStatus,selection:()=>list};
+    function reopen(h,id){
+        if(!api.getSession()||h!==household||!can("read")||id!==list||itemSnapshot===null||
+            !lists.some(row=>row.id===id)||el("familyShoppingContent").hidden)return false;
+        enter();return true;
+    }
+    return {reopen,canRead:()=>can("read"),active:()=>active,ready:()=>!!household&&listSnapshot!==null,options,leave,compose,feedback,filter,clear,load,sync,syncStatus,offlineStatus,selection:()=>list};
 }

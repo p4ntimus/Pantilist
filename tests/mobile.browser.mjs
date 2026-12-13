@@ -11,13 +11,14 @@ const releaseWorker = await readFile(resolve(root,"service-worker.js"),"utf8");
 const buildLabel = releaseHtml.match(/id="appBuild">([^<]+)</)[1];
 const versionDeclaration = releaseWorker.match(/const CACHE_VERSION = "[^"]+";/)[0];
 const types = {".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json",".png":"image/png"};
-let nextBuild = false;
+let nextBuild = false, familyBuild=false;
 const server = createServer(async (req,res) => {
     try {
         const pathname = decodeURIComponent(new URL(req.url,"http://localhost").pathname);
         const file = resolve(root, "." + (pathname === "/" ? "/index.html" : pathname));
         if (!file.startsWith(root+sep)) {res.writeHead(403).end();return;}
         let data = await readFile(file);
+        if(familyBuild&&pathname==="/assets/js/family-config.js")data='export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};';
         // Controlled second release on the SAME origin, to test the real update lifecycle.
         if (nextBuild && pathname === "/service-worker.js") data = data.toString().replace(versionDeclaration,'const CACHE_VERSION = "browser-test-next"');
         if (nextBuild && (pathname === "/" || pathname === "/index.html")) data = data.toString().replace(buildLabel,"Browser test next build");
@@ -1060,6 +1061,9 @@ try {
             await page.locator("#listSelect").click();
             await page.locator(".shared-options button").filter({hasText:"Drogerie"}).click();
             await page.locator("#activeListName").filter({hasText:"Drogerie"}).waitFor();
+            await page.reload();
+            await page.locator("#sharedView").waitFor({timeout:8000});
+            assert.equal(await page.locator("#activeListName").innerText(),"Drogerie");
             await page.locator("#openAddItem").click();
             await page.locator("#sharedName").fill("Rei");
             assert.equal(await suggestions.count(),0);
@@ -1239,6 +1243,78 @@ try {
         assert.equal(await page.locator("#list img").count(),0);
         assert.equal(await page.evaluate(()=>window.injected),undefined);
     }));
+    await test("mobile: family selection survives a new tab and a real update; revocation and explicit private selection win",async()=>{
+        familyBuild=true;nextBuild=false;
+        const ctx=await browser.newContext(mobile);
+        const user=crypto.randomUUID(),home=crypto.randomUUID(),first=crypto.randomUUID(),last=crypto.randomUUID();
+        let readable=true;
+        const errors=[];
+        const route=async r=>{
+            const req=r.request(),url=new URL(req.url()),path=url.pathname;
+            const headers={"access-control-allow-origin":"*","access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"apikey,authorization,content-type"};
+            if(req.method()==="OPTIONS")return r.fulfill({status:204,headers});
+            let data=[];
+            if(path.endsWith("/verify"))data={user:{id:user},access_token:"test-only",refresh_token:"test-refresh",expires_in:3600};
+            if(path.endsWith("/household_members"))data=url.searchParams.has("user_id")?
+                [{household_id:home,role:"member",households:{id:home,name:"Testfamilie"}}]:
+                [{user_id:user,role:"member",permissions:readable?["read","wish"]:["wish"]}];
+            if(path.endsWith("/family_lists"))data=[{id:first,name:"Erste"},{id:last,name:"Wochenende"}];
+            if(path.endsWith("/family_article_sources"))data={history:[],favorites:[]};
+            if(path.endsWith("/family_list_items")&&url.searchParams.get("list_id")==="eq."+last)
+                data=[{id:crypto.randomUUID(),name:"Kartoffeln",quantity:2,unit:"kg",version:1,completed:false}];
+            await r.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify(data)});
+        };
+        try{
+            await ctx.route("https://test-project.supabase.co/**",route);
+            let page=await ctx.newPage();
+            ctx.on("weberror",e=>errors.push(String(e.error())));
+            const restored=async()=>{
+                await page.locator("#sharedView").waitFor({timeout:10000});
+                assert.equal(await page.locator("#activeListName").innerText(),"Wochenende");
+                assert.match(await page.locator("#sharedItems").innerText(),/Kartoffeln/);
+                assert.equal(await page.locator("#shoppingList").isVisible(),false);
+            };
+            const selectFamily=async()=>{
+                await page.locator("#listSelect").click();
+                await page.locator(".shared-options button").filter({hasText:"Wochenende"}).click();
+                await restored();
+            };
+            await page.goto(url);await controlled(page);
+            await page.locator("#familyOpen").click();
+            await page.locator("#familyEmail").fill("test@example.com");await page.locator("#familyEmailForm button").click();
+            await page.locator("#familyOtp").fill("123456");await page.locator("#familyRemember").check();
+            await page.locator("#familyVerifyForm button").click();
+            await page.locator("#familyPanel:not([aria-busy]) #familyShoppingContent").waitFor();
+            await page.locator("#familyClose").click();
+            await selectFamily();
+            const before=await stored(page);
+            await page.close();
+            page=await ctx.newPage();await page.goto(url);await restored();
+            await openPreferences(page,"About");
+            nextBuild=true;
+            await page.locator("#updateAppBtn").click();
+            await page.waitForFunction(()=>document.querySelector("#updateAppBtn").textContent==="Update installieren",{},{timeout:20000});
+            await dialogClick(page,"#updateAppBtn",true);
+            await page.locator("#appBuild").filter({hasText:"Browser test next build"}).waitFor({state:"attached",timeout:20000});
+            await restored();
+            await ctx.setOffline(true);await page.reload();
+            await page.locator("#listResume").filter({hasText:"Offline"}).waitFor({timeout:5000});
+            assert.equal(await page.locator("#sharedView").isVisible(),false);
+            await ctx.setOffline(false);await restored();
+            await page.locator("#listSelect").click();
+            await page.locator("#listPickerOptions > button").first().click();
+            await page.reload();await page.locator("#shoppingList").waitFor();
+            assert.equal(await page.locator("#listResume").isVisible(),false);
+            assert.equal(await page.locator("#sharedView").isVisible(),false);
+            await selectFamily();
+            readable=false;await page.reload();
+            await page.locator("#listResume").filter({hasText:"nicht mehr verfügbar"}).waitFor({timeout:5000});
+            assert.equal(await page.locator("#sharedItems li").count(),0);
+            assert.ok(await page.locator("#shoppingList").isVisible());
+            assert.deepEqual(await stored(page),before);
+            assert.deepEqual(errors,[]);
+        }finally{await ctx.close();familyBuild=false;nextBuild=false;}
+    });
     await test("mobile: real service worker update, preserved data on same origin",async()=>{
         nextBuild=false;
         try {await fresh(async page=>{

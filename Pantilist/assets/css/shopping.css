@@ -1003,3 +1003,7 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 .shopping-ui #familyPanel.inbox-only #inboxNavigation select {min-width:0;max-width:100%}
 .shopping-ui #familyPanel.inbox-only .family-inbox-tabs button {min-width:0;padding-inline:4px;white-space:normal}
 .shopping-ui #familyPanel.inbox-only .item-action-header {position:sticky;top:0;background:var(--shop-surface);z-index:2}
+
+.shopping-ui #listResume:not([hidden]) {display:grid;gap:12px;padding:20px 16px;background:var(--shop-surface);color:var(--shop-text);overflow-wrap:anywhere}
+.shopping-ui #resumePrivate {min-height:46px;background:var(--shop-soft);color:var(--shop-text)}
+.shopping-ui.resuming-list :is(#shoppingList,#listSelect,#openAddItem,.search-section) {visibility:hidden}
