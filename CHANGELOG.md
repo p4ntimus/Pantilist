@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 047a · SW v67 · 13.12.2026
+## Unreleased – Family 04 · Build 047b · SW v68 · 13.12.2026
+
+- Beim Hinzufügen und Genehmigen gleicher Artikel die Mengen vergleichen und wahlweise zusammenführen. Abbrechen erhält die Eingabe oder die offene Anfrage.
+- Andere Einheiten, Kategorien, erledigte und entfernte Artikel bleiben getrennt. Das Zusammenführen setzt Bearbeitungsrecht voraus.
+- Versionsprüfung bei gleichzeitigen Änderungen und Schutz vor doppelter Addition beim erneuten Senden derselben Operation.
+
+## Family 04 · Build 047a · SW v67 · 13.12.2026
 
 - Gemeinsame Kategorien bleiben auch ohne Artikel erhalten. Nur Admins ändern Namen, Farbe, Symbol und Reihenfolge der ausgewählten Liste.
 - Beim Löschen wechseln Artikel, frühere Käufe, Anfragen und Favoriten in die gewählte Zielkategorie. „Sonstiges“ ist vorausgewählt und bleibt erhalten.

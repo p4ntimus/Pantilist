@@ -1,5 +1,9 @@
 # Pantilist Family – Datenbank und Cloud-Entwicklung
 
+## Build 047b · 13.12.2026
+
+20261213200000_family_place_article.sql entspricht Dev 20261213191643. Vor dem Frontend anwenden. family_place_article prüft die Liste unter einer Sperre und nutzt die bestehenden Schreibfunktionen. Bei einem Treffer wird die vorläufige Änderung zurückgerollt. Die Bestätigung prüft Artikel, Version und Rechte erneut. Beim Zusammenführen bleibt die zur Anfrage gehörende Zeile für Wiederholungen intern erhalten. Sie ist von Liste, Historie und Wiederherstellung ausgeschlossen. Tests in tests/family/completion.sql.
+
 ## Build 047a · 13.12.2026
 
 20261213192000_family_categories.sql und 20261213193000_family_category_destination.sql entsprechen Dev 20261213190503 und 20261213190650. Beide vor dem Frontend anwenden. family_lists liefert category_config und category_revision mit der vorhandenen Leseberechtigung. family_change_category prüft Adminrolle und Revision. Die Aktion transfer verwendet p_name als Zielkategorie. delete behält „Sonstiges“ als Ziel. Konflikte brechen die gesamte Änderung ab. Der nächste Listenabgleich übernimmt die Konfiguration. Tests in tests/family/completion.sql.
