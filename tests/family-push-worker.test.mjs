@@ -25,14 +25,15 @@ test("push worker only shows a generic known event on development origin",async(
  await prod.dispatch("push",{data:{json:()=>({kind:"family-request"})}});
  assert.equal(prod.notifications.length,0);
 });
-test("notification click focuses only a known same-origin app or opens fixed app root",async()=>{
+test("notification click focuses only a known same-origin app or opens fixed inbox fragment",async()=>{
  const w=worker();let closed=0;
  const notification={tag:"pantilist-family-request",data:{url:"https://evil.example"},close:()=>closed++};
  w.windows.push({url:"https://evil.example/",focus:async()=>w.focused.push("foreign")});
  w.windows.push({url:scope+"other",focus:async()=>w.focused.push("other")});
- await w.dispatch("notificationclick",{notification});assert.deepEqual(w.opened,[scope]);assert.deepEqual(w.focused,[]);
- w.windows.push({url:scope+"index.html?test=1",focus:async()=>w.focused.push("app")});
- await w.dispatch("notificationclick",{notification});assert.deepEqual(w.focused,["app"]);assert.equal(closed,2);
+ await w.dispatch("notificationclick",{notification});assert.deepEqual(w.opened,[scope+"#anfragen"]);assert.deepEqual(w.focused,[]);
+ const messages=[];
+ w.windows.push({url:scope+"index.html?test=1",focus:async()=>w.focused.push("app"),postMessage:m=>messages.push(JSON.stringify(m))});
+ await w.dispatch("notificationclick",{notification});assert.deepEqual(w.focused,["app"]);assert.deepEqual(messages,[JSON.stringify({type:"OPEN_FAMILY_INBOX"})]);assert.equal(closed,2);
  await w.dispatch("notificationclick",{notification:{...notification,tag:"other"}});
  assert.equal(closed,2);assert.equal(w.opened.length,1);
 });

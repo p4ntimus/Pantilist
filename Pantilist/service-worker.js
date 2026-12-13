@@ -1,5 +1,5 @@
 // Bei jeder Veröffentlichung mit geänderten App-Dateien die Version erhöhen.
-const CACHE_VERSION = "v68";
+const CACHE_VERSION = "v69";
 const CACHE_PREFIX = "pantilist-" + self.registration.scope + "-";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const ASSETS = [
@@ -108,7 +108,13 @@ self.addEventListener("notificationclick",event=>{
             try{const u=new URL(c.url);return u.origin===root.origin&&(u.pathname===root.pathname||u.pathname===index.pathname);}
             catch{return false;}
         });
-        if(app&&typeof app.focus==="function")await app.focus();
-        else await self.clients.openWindow(root.href);
+        if(app&&typeof app.focus==="function"&&typeof app.postMessage==="function"){
+            try{
+                await app.focus();
+                app.postMessage({type:"OPEN_FAMILY_INBOX"});
+                return;
+            }catch{}
+        }
+        await self.clients.openWindow(new URL("#anfragen",root).href);
     })());
 });

@@ -90,6 +90,7 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
         removeMember:(household,user)=>rpc("family_remove_member",{p_household:id(household),p_user:id(user)}),
         lists:household=>request("/rest/v1/family_lists?select=id,name,category_config,category_revision&household_id=eq."+id(household)+"&order=created_at.asc,id.asc&limit=101"),
         requests:(household,list)=>request("/rest/v1/family_requests?select=id,category,category_color,name,quantity,unit,status,requested_by&household_id=eq."+id(household)+"&list_id=eq."+id(list)+"&order=created_at.desc,id.asc&limit=101"),
+        inboxCounts:()=>rpc("family_inbox_counts",{}),
         inbox:(household,status)=>{
             if(!["open","deferred"].includes(status))throw Error("Ungültiger Anfragefilter.");
             return request("/rest/v1/family_requests?select=id,note,category,category_color,list_id,name,quantity,unit,status,requested_by,family_lists(name)&household_id=eq."+id(household)+"&status=eq."+status+"&order=created_at.asc,id.asc&limit=101");

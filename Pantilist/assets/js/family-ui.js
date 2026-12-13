@@ -19,6 +19,106 @@ export function bindFamily(){
         onActive:active=>{if(active)startPolling();else if(!panel.open)stopPolling();}
     });
     const push=bindFamilyPush({api,key:familyConfig.vapidPublicKey,run});
+    const bell=el("inboxBell"),badge=el("inboxBadge"),picker=el("inboxHousehold");
+    let bellGeneration=0,waiting=false,afterLogin=false;
+    const direct=()=>panel.classList.contains("inbox-only");
+    function directView(enabled){
+        panel.classList.toggle("inbox-only",enabled);
+        show("inboxNavigation",enabled);
+        el("familyTitle").textContent=enabled?"Anfragezentrum":"Pantilist Family";
+        el("familyClose").setAttribute("aria-label",enabled?"Anfragezentrum schließen":"Familienbereich schließen");
+        if(!enabled)picker.replaceChildren();
+    }
+    function resetBell(){
+        bellGeneration++;bell.hidden=true;badge.hidden=true;badge.textContent="";
+        bell.setAttribute("aria-label","Anfragezentrum");
+        directView(false);
+    }
+    async function countOpen(){
+        const user=api.getSession()?.userId,g=++bellGeneration;
+        if(!user){resetBell();return [];}
+        let rows;
+        try{
+            if(!navigator.onLine)throw Error();
+            rows=await api.inboxCounts();
+            if(!Array.isArray(rows))throw Error();
+        }catch{
+            if(g===bellGeneration){
+                badge.hidden=true;badge.textContent="";
+                bell.setAttribute("aria-label","Anfragezentrum – Anzahl unbekannt");
+            }
+            return null;
+        }
+        if(g!==bellGeneration||api.getSession()?.userId!==user)return null;
+        const total=rows.reduce((n,r)=>n+Number(r.open_count),0);
+        bell.hidden=!rows.length;badge.hidden=!total;
+        badge.textContent=total>99?"99+":total?String(total):"";
+        bell.setAttribute("aria-label","Anfragezentrum – "+total+(total===1?" offene Anfrage":" offene Anfragen"));
+        if(direct()){
+            const options=rows.map(r=>new Option(r.name+" ("+r.open_count+")",r.household_id));
+            picker.replaceChildren(...options);picker.value=selected;
+        }
+        return rows;
+    }
+    function openInbox(preferred=""){
+        if(busy||document.querySelector("dialog[open]:not(#familyPanel)")){
+            waiting=true;return;
+        }
+        waiting=false;
+        if(!panel.open)panel.showModal();
+        view();startPolling();
+        if(!api.getSession()){
+            afterLogin=true;status("Bitte anmelden, um die Anfragen zu öffnen.");
+            el("familyEmail").focus();return;
+        }
+        afterLogin=false;
+        directView(true);panel.scrollTop=0;el("familyClose").focus();
+        run(async()=>{
+            status("Anfragen werden geladen …");
+            const rows=await countOpen();
+            if(!panel.open||!direct())return;
+            if(!rows){shopping.offlineStatus();status("Anfragen konnten nicht geladen werden. Bitte Verbindung prüfen und aktualisieren.");return;}
+            if(!rows.length){
+                directView(false);await refresh();
+                status("Keine Berechtigung zum Entscheiden über Anfragen.");return;
+            }
+            const target=rows.find(r=>r.household_id===preferred)||
+                rows.find(r=>r.household_id===selected&&Number(r.open_count)>0)||rows[0];
+            const h=target.household_id;
+            picker.value=h;
+            if(selected===h&&shopping.ready()){
+                if(await sameRights())await shopping.sync();
+            }else await refresh(h);
+            if(!panel.open||!direct())return;
+            if(selected!==h||el("familyInbox").hidden){
+                status("Anfragezentrum derzeit nicht verfügbar.");return;
+            }
+            el("familyInboxOpen").click();status("");panel.scrollTop=0;
+        });
+    }
+    function resumeInbox(){
+        if(waiting&&!busy&&!document.querySelector("dialog[open]:not(#familyPanel)"))openInbox();
+    }
+    bell.onclick=()=>openInbox();
+    el("inboxReload").onclick=()=>openInbox(selected);
+    picker.onchange=()=>{const h=picker.value;picker.value=selected;if(!busy)openInbox(h);};
+    document.addEventListener("close",resumeInbox,true);
+    navigator.serviceWorker?.addEventListener("message",event=>{
+        if(event.data?.type==="OPEN_FAMILY_INBOX")openInbox();
+    });
+    function checkFragment(){
+        if(location.hash!=="#anfragen")return;
+        history.replaceState(history.state,"",location.pathname+location.search);
+        openInbox();
+    }
+    window.addEventListener("hashchange",checkFragment);
+    function backgroundCount(){
+        if(!document.hidden&&!busy&&!panel.open&&!shopping.active()&&api.getSession())countOpen();
+    }
+    setInterval(backgroundCount,30000);
+    window.addEventListener("online",backgroundCount);
+    document.addEventListener("visibilitychange",backgroundCount);
+    window.addEventListener("offline",()=>{if(api.getSession())countOpen();});
     function clearInvite(){invitation=null;el("familyInviteCode").value="";show("familyInviteResult",false);}
     function view(){
         const user=api.getSession();
@@ -26,7 +126,7 @@ export function bindFamily(){
         show("familyAuth",api.configured&&!user);
         show("familyAccount",api.configured&&!!user);
         show("familyVerifyForm",!!pendingEmail&&!user);
-        if(!user){households=[];selected="";el("familyHouseholds").replaceChildren();el("familyMembers").replaceChildren();show("familySelected",false);clearInvite();shopping.clear(true);push.clear();}
+        if(!user){resetBell();households=[];selected="";el("familyHouseholds").replaceChildren();el("familyMembers").replaceChildren();show("familySelected",false);clearInvite();shopping.clear(true);push.clear();}
         clearTimeout(timer);
         if(user && user.expiresAt > Date.now())timer=setTimeout(()=>{if(!api.getSession()){view();status("Sitzung abgelaufen. Bitte erneut anmelden.");}},Math.min(2147483647,Math.max(1,user.expiresAt-Date.now()+30)));
     }
@@ -37,7 +137,12 @@ export function bindFamily(){
             if(automatic)shopping.syncStatus("Abgleich nicht möglich – Stand möglicherweise veraltet.");
             else status(error.message||"Aktion nicht möglich.");
         }
-        finally{busy=false;panel.removeAttribute("aria-busy");view();}
+        finally{
+            busy=false;panel.removeAttribute("aria-busy");view();
+            if(waiting)resumeInbox();
+            else if(afterLogin&&api.getSession()&&panel.open)openInbox();
+            else if(api.getSession())countOpen();
+        }
         return true;
     }
     function automaticRefresh(force=false){
@@ -63,8 +168,9 @@ export function bindFamily(){
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)automaticRefresh();});
     window.addEventListener("storage", event => {
         if (api.onStorageChange(event)) {
+            resetBell();shopping.clear(true);selected="";households=[];
             view();
-            status("Anmeldung in einem anderen Tab geändert.");
+            status("Anmeldung in einem anderen Tab geändert.");backgroundCount();
         }
     });
     window.addEventListener("focus",()=>automaticRefresh());
@@ -156,7 +262,7 @@ export function bindFamily(){
     function form(id,fn){el(id).onsubmit=event=>{event.preventDefault();run(fn);};}
     open.onclick=()=>{if(!panel.showModal){status("Familienbereich benötigt einen aktuellen Browser.");return;}panel.showModal();view();startPolling();if(api.getSession()){if(!navigator.onLine&&selected&&shopping.selection())shopping.offlineStatus();else if(shopping.active())automaticRefresh(true);else run(()=>refresh());}};
     el("familyClose").onclick=()=>panel.close();
-    panel.addEventListener("close",()=>{if(!shopping.active())stopPolling();clearInvite();pendingEmail="";el("familyRemember").checked=false;el("familyEmail").value="";el("familyOtp").value="";el("familyJoinCode").value="";status("");});
+    panel.addEventListener("close",()=>{directView(false);afterLogin=false;if(!shopping.active())stopPolling();clearInvite();pendingEmail="";el("familyRemember").checked=false;el("familyEmail").value="";el("familyOtp").value="";el("familyJoinCode").value="";status("");});
     form("familyEmailForm", async () => {
         const email = el("familyEmail").value.trim();
         await api.sendCode(email);
@@ -174,6 +280,7 @@ export function bindFamily(){
     el("familyRevoke").onclick=()=>run(async()=>{if(!invitation)return;await api.revokeInvitation(selected,invitation.invitation_id);clearInvite();status("Einladung widerrufen.");});
     el("familyLeave").onclick=()=>run(async()=>{if(!await askConfirm("Diesen Haushalt verlassen?"))return;await api.removeMember(selected,api.getSession().userId);await refresh("");status("Haushalt verlassen.");});
     view();
+    checkFragment();backgroundCount();
     return {
         ...shopping,
         async options(root,close){

@@ -695,6 +695,8 @@ try {
             else if(path.endsWith("/family_send_wish")){
                 const b=req.postDataJSON();data=b.p_request;
                 requests.push({id:data,household_id:b.p_household,list_id:null,status:"open",name:b.p_name,quantity:b.p_quantity,unit:b.p_unit,note:b.p_note});
+            }else if(path.endsWith("/family_inbox_counts")){
+                data=rows.filter(x=>x.role==="admin").map(x=>({household_id:x.household_id,name:x.households.name,open_count:requests.filter(r=>r.household_id===x.household_id&&r.status==="open").length}));
             }else if(path.endsWith("/family_place_article")){
                 const b=req.postDataJSON(),request=requests.find(x=>x.id===b.p_operation);
                 const row=request?{...request,list_id:b.p_list,category:b.p_category||request.category,category_color:b.p_color||request.category_color}:
@@ -835,10 +837,29 @@ try {
             const submissions=calls.filter(c=>c.path.endsWith("/family_save_article"));
             assert.equal(submissions.length,2);assert.equal(submissions[0].body.p_operation,submissions[1].body.p_operation);
             await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            await page.locator("#familyClose").click();
+            const bell=page.locator("#inboxBell"),badge=page.locator("#inboxBadge");
+            await badge.filter({hasText:"1"}).waitFor();
+            await page.setViewportSize({width:320,height:680});
+            const bellBox=await bell.boundingBox(),searchBox=await page.locator(".search-section summary").boundingBox();
+            assert.ok(bellBox.width>=44&&bellBox.x+bellBox.width<=searchBox.x+1);
+            await bell.tap();
+            await page.locator("#familyPanel.inbox-only:not([aria-busy]) #familyInbox").waitFor();
+            assert.equal(await page.locator("#familyCreateForm").isVisible(),false);
+            assert.ok(await page.locator("#familyPanel").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+            await page.locator("#familyClose").click();
+            await page.evaluate(()=>navigator.serviceWorker.dispatchEvent(new MessageEvent("message",{data:{type:"OPEN_FAMILY_INBOX"}})));
+            await page.locator("#familyPanel.inbox-only:not([aria-busy]) #familyInbox").waitFor();
+            await page.locator("#familyClose").click();
+            await page.setViewportSize(mobile.viewport);
+            await page.locator("#familyOpen").click();
+            await page.locator("#familyPanel[open]:not([aria-busy]) .family-request-card").filter({hasText:"Schokolade"}).waitFor();
             await request.getByRole("button",{name:"Verschieben"}).click();
             await page.locator("#appDialogYes").click();
             await request.filter({hasText:"Verschoben"}).waitFor();
             await page.locator("#familyInboxCount").filter({hasText:"0 offen · 1 verschoben"}).waitFor();
+            await badge.waitFor({state:"hidden"});
+            assert.ok(await bell.isVisible()||await page.locator("#familyPanel").isVisible());
             await page.locator("#familyInboxDeferred").click();
             await page.locator(".family-inbox-card").filter({hasText:"Schokolade"}).waitFor();
             assert.equal(items.length,0);
@@ -1011,13 +1032,14 @@ try {
                 const phone=await second.newPage();
                 await phone.route("**/assets/js/family-config.js",r=>r.fulfill({contentType:"text/javascript",body:'export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};'}));
                 await phone.route("https://test-project.supabase.co/**",respond);
-                await phone.goto(url);
-                await phone.locator("#familyOpen").click();
+                await phone.goto(url+"#anfragen");
+                await phone.locator("#familyEmail").waitFor();
+                assert.equal(new URL(phone.url()).hash,"");
                 await phone.locator("#familyEmail").fill("test@example.com");
                 await phone.locator("#familyEmailForm button").click();
                 await phone.locator("#familyOtp").fill("123456");
                 await phone.locator("#familyVerifyForm button").click();
-                await phone.locator('#familyPanel[open]:not([aria-busy]) #familyCurrent').filter({hasText:"Unser Haushalt"}).waitFor();
+                await phone.locator('#familyPanel[open].inbox-only:not([aria-busy]) #familyInbox').waitFor();
                 await phone.locator("#familyClose").click();
                 await phone.locator("#listSelect").click();
                 await phone.locator(".shared-options button").filter({hasText:"Wocheneinkauf"}).click();
@@ -1146,6 +1168,7 @@ try {
             assert.equal(items.filter(x=>x.name==="Tee").length,2);
             assert.ok(items.some(x=>x.name==="Tee"&&x.category==="Trinken"&&x.list_id===sharedList));
             await page.locator("#familyLogout").click();await page.locator("#familyEmail").waitFor();
+            assert.equal(await bell.isVisible(),false);
             assert.equal(await page.locator("#familyAccount").isVisible(),false);
             assert.deepEqual(await stored(page),before);
             assert.ok(calls.filter(c=>c.path.startsWith("/rest/")).every(c=>c.auth==="Bearer test-only-jwt"));

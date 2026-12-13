@@ -989,3 +989,17 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 .shopping-ui #familyDuplicate button {margin:0;min-height:48px;white-space:normal}
 .shopping-ui #familyDuplicate #duplicateMerge {background:var(--shop-accent);color:white}
 .shopping-ui #familyDuplicate #duplicateCancel {background:transparent}
+
+.shopping-ui #inboxBell:not([hidden]) {display:grid;place-items:center;position:relative;flex:0 0 44px;width:44px;height:44px;margin:0;padding:0;background:transparent;color:var(--shop-text);border:0;box-shadow:none}
+.shopping-ui #inboxBadge {position:absolute;top:0;right:0;min-width:19px;line-height:19px;border-radius:20px;padding:0 4px;box-sizing:border-box;font-size:12px;font-weight:700;color:white;background:var(--shop-accent)}
+.shopping-ui #inboxBell[hidden],.shopping-ui #inboxBadge[hidden] {display:none!important}
+.shopping-ui #familyPanel.inbox-only > :not(.item-action-header,#inboxNavigation,#familyAccount,#familyStatus),
+.shopping-ui #familyPanel.inbox-only #familyAccount > :not(#familySelected),
+.shopping-ui #familyPanel.inbox-only #familySelected > :not(#familyShopping),
+.shopping-ui #familyPanel.inbox-only #familyShopping > :not(#familyInbox),
+.shopping-ui #familyPanel.inbox-only #familyInboxTitle {display:none!important}
+.shopping-ui #familyPanel.inbox-only :is(#familyAccount,#familySelected,#familyShopping,#familyInbox,#inboxNavigation) {grid-template-columns:minmax(0,1fr);min-width:0;padding:0;border:0;background:transparent}
+.shopping-ui #familyPanel.inbox-only #inboxNavigation {display:grid;gap:8px;margin-bottom:12px}
+.shopping-ui #familyPanel.inbox-only #inboxNavigation select {min-width:0;max-width:100%}
+.shopping-ui #familyPanel.inbox-only .family-inbox-tabs button {min-width:0;padding-inline:4px;white-space:normal}
+.shopping-ui #familyPanel.inbox-only .item-action-header {position:sticky;top:0;background:var(--shop-surface);z-index:2}
