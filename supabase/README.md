@@ -1,5 +1,11 @@
 # Pantilist Family – Datenbank und Cloud-Entwicklung
 
+## Build 048a · 13.12.2026
+
+Für die Wiederöffnung der Familienliste ist keine neue Datenbankmigration nötig. Die App speichert die Kennungen von Haushalt und Liste pro Konto und Browserprofil. Sie prüft Mitgliedschaft, Leserecht und Verfügbarkeit vor dem Öffnen. Die letzte Änderung am Datenbankschema für diese Vorschau ist family_inbox_counts aus Build 048.
+
+Die Rechteprüfung und die Browserabläufe wurden automatisiert getestet. Für den [Praxistest 049](../README.md#praxistest-049) sind zwei getrennte Testkonten nötig. Vorab den Empfang der Anmeldecodes für beide Adressen prüfen. Der manuelle Empfang unter Windows belegt noch keine automatische Zustellung auf einem Smartphone.
+
 ## Build 048 · 13.12.2026
 
 20261213210000_family_inbox_counts.sql entspricht Dev 20261213192222. Vor der App ausrollen. family_inbox_counts liefert je berechtigtem Haushalt ID, Name und Anzahl offener Anfragen. Die App aktualisiert die Glocke bei sichtbarer Seite regelmäßig sowie nach Aktionen. Beim Abmelden wird sie geleert. Der Worker verwendet auf dem Vorschauhost OPEN_FAMILY_INBOX für laufende App-Fenster und #anfragen für den Start. Das Fragment wird vor der Anmeldung entfernt. Der allgemeine Push enthält keine Haushalts-ID. Bei mehreren Haushalten wird bevorzugt der aktuelle mit offenen Anfragen angezeigt, sonst der mit den meisten offenen Anfragen.

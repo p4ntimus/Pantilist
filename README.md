@@ -2,6 +2,9 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
+**Vorschau vom 13.12.2026 · Family 04 · Build 048a · SW v71**  
+[App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
+
 ## Gemeinsam einkaufen
 
 Unter Familie → Mitglieder → Rechte vergeben Admins für jedes Mitglied die Rechte im aktuellen Haushalt. Neue Mitglieder können zunächst nur Wünsche senden. Die Zielliste und die Kategorie wählt eine entscheidungsberechtigte Person. Mit Leserecht erscheinen gemeinsame Listen in der Hauptansicht. Abhaken, direktes Hinzufügen, Bearbeiten, Entscheiden und Erstellen von Listen sind separat schaltbar. Private Listen bleiben lokal.
@@ -28,7 +31,7 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 049 · Praxistest mit zwei Smartphones und beiden Rollen. Anmeldung, Wünsche, Freigabe, Push, Abhaken, Offline-Abgleich und Listenwechsel prüfen.
 
-## Vergleich der Einkaufslisten · Build 047a
+## Vergleich der Einkaufslisten · Build 048a
 
 | Funktion | Privat | Familie |
 | --- | --- | --- |
@@ -39,6 +42,26 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 | Früher gekauft | Einzelne Käufe entfernen oder Historie leeren | Einzelne Käufe mit Löschrecht entfernen. Kein vollständiges Leeren. |
 | Doppelte Artikel | Gleicher Name, Kategorie und Einheit werden zusammengefasst | Rückfrage vor dem Zusammenführen offener Artikel. |
 | Speicherung | Lokal, Sicherung und Import von privaten Listen | Cloud, Offline-Abhaken für geladene Artikel. Familienlisten sind nicht in der privaten Sicherung enthalten. |
+
+## Praxistest 049
+
+**Status offen.** Getestete Vorschau ist Build 048a. 049 bezeichnet den nächsten Testschritt.
+
+Vorbereitung · Auf beiden Smartphones dieselbe Vorschau öffnen und die Buildnummer prüfen. Der Testmailversand ist eingeschränkt. Vorab klären, ob beide Testkonten einen Anmeldecode erhalten. Gerät A nutzt ein Admin-Konto, Gerät B ein eigenes Mitgliedskonto.
+
+1. Gerät B tritt der Familie bei. Mit „Nur Wünsche“ darf es einen Wunsch senden, aber keine Listen oder Familienfavoriten sehen.
+
+2. Gerät A registriert Push und schließt die App. Gerät B wünscht sich 1 l Milch. Auf A muss eine allgemeine Nachricht ohne Artikeldaten erscheinen. Antippen öffnet die Anfrage. Verschieben und Genehmigen aktualisieren die Glocke.
+
+3. In der Zielliste stehen bereits 2 l Milch. Bei gleicher Kategorie und Einheit müssen nach bestätigtem Zusammenführen genau 3 l auf der Liste stehen. Erneutes Laden darf die Menge nicht erhöhen.
+
+4. Gerät A erlaubt B das Lesen und Abhaken. B hakt einen geladenen Artikel offline ab. Nach der Wiederverbindung muss A den Haken sehen. B darf weiterhin keine Kategorien verwalten.
+
+5. Beide Geräte wählen die Familienliste und öffnen die App nach vollständigem Schließen erneut. Bei gültiger Sitzung soll dieselbe Liste erscheinen. Den Test bei einem verfügbaren Update wiederholen. Danach eine private Liste auswählen und den Neustart prüfen.
+
+6. A entzieht B das Leserecht. Nach dem Abgleich und einem Neustart darf B keine Familienartikel mehr sehen. Die private Liste bleibt erhalten.
+
+Pro Fall Datum, Build, Gerät, Browser oder installierte App, Rolle, Soll, Ist und Fehler dokumentieren. Keine Anmeldecodes oder privaten Einkaufsdaten erfassen.
 
 ## Rechte für Familienmitglieder
 
@@ -80,9 +103,11 @@ Auf Linux können zusätzliche Chromium-Systembibliotheken nötig sein (`npx pla
 
 Buildkennung in `Pantilist/index.html`, Cache-Version in `Pantilist/service-worker.js`. Beide bei Änderungen am App-Shell gemeinsam erhöhen. Versionswechsel im Browser testen; keine Browserdaten zur Aktualisierung löschen. Preview-Deployments dienen der Prüfung, `main` ist der Produktionsbranch. Merge erst nach Freigabe.
 
-## Entwicklungsstand vom 12.12.2026
+## Entwicklungsstand vom 13.12.2026
 
 [Family 04 · Build 048a · SW v71](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
+
+Für [0686f8b](https://github.com/p4ntimus/Pantilist/commit/0686f8b50ef15e0744ceae591d6b354d252da851) sind [75 Funktions- und 25 mobile Chromium-Tests](https://github.com/p4ntimus/Pantilist/actions/runs/49153988710) sowie die [Datenbanktests](https://github.com/p4ntimus/Pantilist/actions/runs/49153988768) bestanden. Der Test zur Wiederöffnung umfasst einen neuen Tab, ein echtes Service-Worker-Update, Offline-Start und Wiederverbindung, private Auswahl und Rechteentzug. Das Familienkonto wurde im Browser simuliert.
 
 Nach Auswahl der Option unter der E-Mail-Adresse blieb der Haushalt im Praxistest nach vollständigem Neustart von Microsoft Edge ohne neuen Code erreichbar. Die Erneuerung nach Ablauf des Zugangstokens ist noch im Alltag zu prüfen.
 

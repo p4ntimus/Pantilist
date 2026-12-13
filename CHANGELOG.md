@@ -6,6 +6,8 @@
 - Vor der Anzeige die Zugriffsrechte prüfen. Bei fehlendem Zugriff bleibt die private Liste sichtbar. Bei einem Offline-Start kann die Auswahl nach der Rückkehr ins Netz wiederhergestellt werden.
 - Eine bewusste private Listenauswahl und das Abmelden entfernen die Vormerkung. Für einen Neustart ohne erneute Anmeldung ist eine gültige Sitzung im selben Browserprofil erforderlich.
 
+Prüfstand vom 13.12.2026 · 75 Funktionstests, 25 mobile Chromium-Tests und die Datenbanktests bestanden. Der Praxistest mit zwei Smartphones und getrennten Konten ist noch offen. [Testablauf 049](README.md#praxistest-049)
+
 ## Family 04 · Build 048 · SW v70 · 13.12.2026
 
 - Die Glocke im Kopfbereich zählt offene Anfragen in Haushalten mit Entscheidungsrecht. Der sichtbare Zähler entfällt bei null und bei unbekanntem Stand.
