@@ -1,6 +1,6 @@
 // Central actionable inbox for administrators of the selected household.
 // RLS and the existing decision RPC remain the authority for access and writes.
-export function bindFamilyInbox({api,run,confirm,targets,categories,afterDecision}){
+export function bindFamilyInbox({api,run,confirm,place,targets,categories,afterDecision}){
     const el=id=>document.getElementById(id);
     const root=el("familyInboxRows"),panel=el("familyInbox");
     let household="",user="",mode="open",data={open:[],deferred:[]},signature="",generation=0,stale=true;
@@ -60,8 +60,10 @@ export function bindFamilyInbox({api,run,confirm,targets,categories,afterDecisio
                     if(!await confirm(label+" – "+name.textContent+detail+"?"))return;
                     if(g!==generation||!valid())return;
                     try{
-                        if(route)await api.routeWish(h,row.id,destination.value,category.value,categories(destination.value).find(([key])=>key===category.value)[1]);
-                        else await api.decideRequest(h,row.id,decision);
+                        if(decision==="approved"){
+                            const data=route?{category:category.value,category_color:categories(destination.value).find(([key])=>key===category.value)[1]}:{};
+                            if(!await place(h,route?destination.value:row.list_id,row.id,route?"route":"approve",data))return;
+                        }else await api.decideRequest(h,row.id,decision);
                     }
                     catch(error){state("Entscheidung nicht bestätigt. Bitte aktualisieren.");throw error;}
                     state("Entscheidung gespeichert – Ansicht wird aktualisiert.");

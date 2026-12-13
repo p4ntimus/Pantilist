@@ -695,6 +695,21 @@ try {
             else if(path.endsWith("/family_send_wish")){
                 const b=req.postDataJSON();data=b.p_request;
                 requests.push({id:data,household_id:b.p_household,list_id:null,status:"open",name:b.p_name,quantity:b.p_quantity,unit:b.p_unit,note:b.p_note});
+            }else if(path.endsWith("/family_place_article")){
+                const b=req.postDataJSON(),request=requests.find(x=>x.id===b.p_operation);
+                const row=request?{...request,list_id:b.p_list,category:b.p_category||request.category,category_color:b.p_color||request.category_color}:
+                    {id:b.p_operation,household_id:b.p_household,list_id:b.p_list,name:b.p_name,quantity:b.p_quantity,unit:b.p_unit,category:b.p_category,category_color:b.p_color};
+                const match=items.find(x=>!x.completed&&!x.removed&&x.list_id===b.p_list&&x.name.toLowerCase()===row.name.toLowerCase()&&x.unit===row.unit&&x.category===row.category);
+                if(match&&b.p_choice==="check"){
+                    data={...match,status:"duplicate",target:match.id,editable:true,extra:row.quantity,total:match.quantity+row.quantity};
+                }else{
+                    if(request)Object.assign(request,row,{status:"approved"});
+                    if(b.p_choice==="merge"){
+                        assert.equal(b.p_target,match.id);assert.equal(b.p_version,match.version);
+                        match.quantity+=row.quantity;match.version++;
+                    }else items.push({...row,completed:false,version:1});
+                    data={status:b.p_choice==="merge"?"merged":"saved"};
+                }
             }else if(path.endsWith("/family_route_wish")){
                 const b=req.postDataJSON(),row=requests.find(x=>x.id===b.p_request);
                 Object.assign(row,{list_id:b.p_list,status:"approved",category:b.p_category,category_color:b.p_color});
@@ -927,6 +942,20 @@ try {
             assert.equal(await rice.evaluate(e=>e.style.getPropertyValue("--category-color")),"#36b82e");
             assert.deepEqual(await measure("#sharedItems li[data-index]"),baseline[0]);
             assert.match(await rice.innerText(),/2 kg/);
+            await page.locator("#openAddItem").click();
+            await suggestions.filter({hasText:"Reis"}).click();
+            await page.locator("#sharedQuantity").fill("1");
+            await page.locator("#sharedSend").click();
+            await page.locator("#familyDuplicate").waitFor();
+            assert.equal(await page.locator("#duplicateAmount").innerText(),"2 kg + 1 kg = 3 kg");
+            assert.ok(await page.locator("#familyDuplicate").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+            await page.locator("#duplicateCancel").click();await idle();
+            assert.equal(await page.locator("#sharedQuantity").inputValue(),"1");
+            assert.equal(items.find(x=>x.name==="Reis").quantity,2);
+            await page.locator("#sharedSend").click();
+            await page.locator("#duplicateMerge").click();await idle();
+            assert.match(await rice.innerText(),/3 kg/);
+            assert.equal(await rice.count(),1);
             await rice.getByRole("button",{name:"Reis bearbeiten"}).click();
             assert.equal(await page.locator("#sharedUnit").inputValue(),"kg");
             await page.locator("#sharedQuantity").fill("3");
@@ -1106,12 +1135,15 @@ try {
             await page.locator("#familyHouseholds").selectOption(home);
             await page.locator("#familyInvite").waitFor();
             await idle();
+            items.push({id:crypto.randomUUID(),household_id:home,list_id:sharedList,name:"Tee",quantity:1,unit:"Packung",category:"Trinken",completed:false,version:1});
             requests.push({id:crypto.randomUUID(),household_id:home,list_id:null,name:"Tee",quantity:2,unit:"Packung",note:"Grün",status:"open"});
             await page.locator("#familyRefresh").click();await idle();
             const wish=page.locator(".family-inbox-card").filter({hasText:"Tee"});
             await wish.locator("select").nth(1).selectOption("Trinken");
             await wish.getByRole("button",{name:"Genehmigen"}).click();
-            await page.locator("#appDialogYes").click();await idle();
+            await page.locator("#appDialogYes").click();
+            await page.locator("#duplicateSeparate").click();await idle();
+            assert.equal(items.filter(x=>x.name==="Tee").length,2);
             assert.ok(items.some(x=>x.name==="Tee"&&x.category==="Trinken"&&x.list_id===sharedList));
             await page.locator("#familyLogout").click();await page.locator("#familyEmail").waitFor();
             assert.equal(await page.locator("#familyAccount").isVisible(),false);

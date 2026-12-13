@@ -980,3 +980,12 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 #familyCategoryRemove {color:#991932;background:#ffe9ef}
 
 #sharedItems .shopping-group[data-icon]::before {content:attr(data-icon) " ";}
+
+.shopping-ui #familyDuplicate {box-sizing:border-box;overflow-wrap:anywhere}
+.shopping-ui #familyDuplicate form {grid-template-columns:minmax(0,1fr)}
+.shopping-ui #familyDuplicate :is(h3,p) {margin:0}
+.shopping-ui #familyDuplicate small {color:var(--shop-muted)}
+.shopping-ui #familyDuplicate strong {padding:12px;background:var(--shop-bg);border-radius:10px;font-size:1.15rem}
+.shopping-ui #familyDuplicate button {margin:0;min-height:48px;white-space:normal}
+.shopping-ui #familyDuplicate #duplicateMerge {background:var(--shop-accent);color:white}
+.shopping-ui #familyDuplicate #duplicateCancel {background:transparent}

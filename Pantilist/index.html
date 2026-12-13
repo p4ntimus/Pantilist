@@ -138,6 +138,17 @@
     </form>
   </dialog>
 
+  <dialog id="familyDuplicate" class="shopping-dialog" aria-labelledby="duplicateTitle" aria-describedby="duplicateAmount duplicateHint">
+    <form method="dialog">
+      <h3 id="duplicateTitle"></h3>
+      <small id="duplicateList"></small>
+      <strong id="duplicateAmount"></strong>
+      <p id="duplicateHint"></p>
+      <button value="merge" id="duplicateMerge" type="submit">Zusammenführen</button>
+      <button value="separate" id="duplicateSeparate" type="submit">Separat hinzufügen</button>
+      <button value="cancel" id="duplicateCancel" type="submit" autofocus>Abbrechen</button>
+    </form>
+  </dialog>
   <dialog id="appDialog" class="shopping-dialog" aria-labelledby="appDialogTitle" aria-describedby="appDialogMessage">
     <form id="appDialogForm">
       <h3 id="appDialogTitle"></h3><p id="appDialogMessage"></p>
@@ -362,7 +373,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 047a</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 047b</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

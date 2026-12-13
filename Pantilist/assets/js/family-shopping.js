@@ -188,7 +188,45 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
     editor.onsubmit=e=>{e.preventDefault();changeCategory(selectedCategory?"edit":"add");};
     el("familyCategoryCancel").onclick=()=>{editCategory();notice.textContent="";};
     el("familyCategoryRemove").onclick=()=>changeCategory("transfer");
-    const inbox=bindFamilyInbox({api,run,confirm,targets:()=>lists,categories:paletteFor,afterDecision:async()=>{await inbox.refresh();await refreshRows();message("Entscheidung gespeichert.");}});
+    const duplicate=el("familyDuplicate");
+    function askDuplicate(l,match){
+        const amount=n=>Number(n).toLocaleString("de-DE",{maximumFractionDigits:3})+" "+match.unit;
+        el("duplicateTitle").textContent=match.name+" steht schon auf der Liste";
+        el("duplicateList").textContent=configFor(l).name+" · "+match.category;
+        el("duplicateAmount").textContent=amount(match.quantity)+" + "+amount(match.extra)+" = "+amount(match.total);
+        const reason=!match.editable?"Zum Zusammenführen brauchst du das Recht „Bearbeiten“.":
+            match.total>999999?"Die Gesamtmenge wäre zu groß.":"Soll die Menge des vorhandenen Artikels erhöht werden?";
+        show("duplicateMerge",match.editable&&match.total<=999999);
+        el("duplicateHint").textContent=reason;
+        duplicate.returnValue="cancel";
+        return new Promise(resolve=>{
+            duplicate.onclose=()=>resolve(duplicate.returnValue);
+            duplicate.showModal();
+        });
+    }
+    async function place(h,l,op,mode,row){
+        const user=api.getSession()?.userId;
+        const valid=()=>user&&user===api.getSession()?.userId&&h===household&&!!configFor(l);
+        if(!valid())throw Error("Bitte die Familienliste erneut öffnen.");
+        try{
+            let result=await api.placeArticle(h,l,op,mode,row);
+            if(result?.status==="duplicate"){
+                if(!valid())return false;
+                const choice=await askDuplicate(l,result);
+                if(!valid()||!["merge","separate"].includes(choice))return false;
+                result=await api.placeArticle(h,l,op,mode,row,choice,result);
+            }
+            if(!["saved","merged"].includes(result?.status))throw Error("Speichern nicht bestätigt. Bitte erneut versuchen.");
+            return result.status;
+        }catch(error){
+            if(error.code==="conflict"&&valid()){
+                try{await refreshRows();await inbox.refresh();}catch{}
+            }
+            if(composer.open)el("sharedError").textContent=error.message;
+            throw error;
+        }
+    }
+    const inbox=bindFamilyInbox({api,run,confirm,place,targets:()=>lists,categories:paletteFor,afterDecision:async()=>{await inbox.refresh();await refreshRows();message("Entscheidung gespeichert.");}});
     function leave(switching=false){
         if(active&&!switching)el("listPickerOptions").querySelector(".shared-options")?.remove();
         if(active&&!switching){
@@ -287,6 +325,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         show("familyShoppingLimit",false);show("familyShoppingContent",false);
     }
     function clear(resetSession=false){
+        if(duplicate.open)duplicate.close("cancel");
         if(composer.open)composer.close();
         if(resetSession)el("listPickerOptions").querySelector(".shared-options")?.remove();
         leave();
@@ -319,7 +358,9 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
                     b.onclick=()=>run(async()=>{
                         if(!navigator.onLine)throw Error("Entscheidungen benötigen eine Internetverbindung.");
                         if(!await confirm(title+" – "+label(row)+"?"))return;
-                        await api.decideRequest(household,row.id,decision);
+                        if(decision==="approved"){
+                            if(!await place(household,list,row.id,"approve",{}))return;
+                        }else await api.decideRequest(household,row.id,decision);
                         message("Anfrage "+statusNames[decision].toLowerCase()+".");
                         await inbox.refresh();await refreshRows();
                     });
@@ -774,7 +815,10 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             const mode=editing?"edit":direct?"add":"request";
             el("sharedSend").disabled=true;
             try{
-                await api.saveArticle(household,list,editing?.id||pending.get(key),name,quantity,unit,category,color,mode,editing?.version);
+                if(mode==="add"){
+                    const result=await place(household,list,pending.get(key),mode,{name,quantity,unit,category,category_color:color});
+                    if(!result){pending.delete(key);return;}
+                }else await api.saveArticle(household,list,editing?.id||pending.get(key),name,quantity,unit,category,color,mode,editing?.version);
             }finally{el("sharedSend").disabled=false;}
             if(!editing)pending.delete(key);
             editing=null;

@@ -36,6 +36,10 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
             if(result.status===429){const error=Error("Zu viele Anfragen. Bitte später erneut versuchen.");error.code="retry";throw error;}
             if(result.status===403){const error=Error("Keine Berechtigung für diese Aktion.");error.code="forbidden";throw error;}
             if(result.status>=500){const error=Error("Familienserver vorübergehend nicht verfügbar.");error.code="retry";throw error;}
+            if(result.status===409&&path.endsWith("/family_place_article")){
+                const error=Error("Die Liste wurde inzwischen geändert. Bitte erneut prüfen.");
+                error.code="conflict";throw error;
+            }
             if(result.status===409&&/family_(step_quantity|remove_items|restore_items)$/.test(path)){
                 const error=Error(path.endsWith("restore_items")?"Wiederherstellung nicht mehr möglich.":"Liste inzwischen geändert. Bitte erneut prüfen.");
                 error.code="conflict";throw error;
@@ -92,6 +96,11 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
         },
         items:(household,list)=>request("/rest/v1/family_list_items?select=id,category,category_color,name,quantity,unit,completed,version&household_id=eq."+id(household)+"&list_id=eq."+id(list)+"&order=created_at.asc,id.asc&limit=101"),
         createList:(household,name)=>rpc("family_create_list",{p_household:id(household),p_name:String(name).trim()}),
+        placeArticle:(h,l,op,mode,row,choice="check",match=null)=>rpc("family_place_article",{
+            p_household:id(h),p_list:id(l),p_operation:id(op),p_mode:mode,p_name:row.name??null,
+            p_quantity:row.quantity??null,p_unit:row.unit??null,p_category:row.category??null,
+            p_color:row.category_color??null,p_choice:choice,p_target:match?.target??null,p_version:match?.version??null
+        }),
         saveArticle:(household,list,operation,name,quantity,unit,category,color,mode,version=null)=>rpc("family_save_article",{
             p_household:id(household),p_list:id(list),p_operation:id(operation),p_name:name,p_quantity:quantity,
             p_unit:unit,p_category:category,p_color:color,p_mode:mode,p_version:version
