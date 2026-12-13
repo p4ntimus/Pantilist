@@ -206,4 +206,37 @@ end$$;
 reset role;
 select 'ok' as result;
 rollback;
+-- Header counts include unassigned wishes but never deferred requests.
+begin;
+create temp table t47 as select '00000000-0000-4000-8000-000000000001'::uuid a,'00000000-0000-4000-8000-000000000002'::uuid b;
+grant select on t47 to authenticated;
+set local role authenticated;
+do $$
+declare a1 uuid:=(select a from t47); b1 uuid:=(select b from t47); h uuid; l uuid; other uuid; i uuid; tok text; batch uuid; m jsonb; op uuid:=gen_random_uuid(); w uuid:=gen_random_uuid(); r uuid:=gen_random_uuid();
+begin
+ perform set_config('request.jwt.claim.sub',a1::text,true);
+ h:=public.family_create_household('Pantilist rollback 047');
+ l:=public.family_create_list(h,'Test');other:=public.family_create_list(h,'Other');
+ select token into tok from public.family_create_invitation(h);
+ perform set_config('request.jwt.claim.sub',b1::text,true);
+ perform public.family_accept_invitation(tok);
+ perform public.family_send_wish(h,w,'Milch',1,'l','');
+ if exists(select from public.family_inbox_counts()) then raise exception 'wish only';end if;
+ perform set_config('request.jwt.claim.sub',a1::text,true);
+ perform public.family_submit_request(h,l,r,'Salz',1,'kg');
+ if (select open_count from public.family_inbox_counts() where household_id=h) is distinct from 2::bigint then raise exception 'missing count';end if;
+ perform public.family_decide_request(h,r,'deferred');
+ perform public.family_set_permissions(h,b1,array['read','decide','wish']);
+ perform set_config('request.jwt.claim.sub',b1::text,true);
+ if (select open_count from public.family_inbox_counts() where household_id=h) is distinct from 1::bigint then raise exception 'deferred counted';end if;
+ perform public.family_decide_request(h,w,'rejected');
+ if (select open_count from public.family_inbox_counts() where household_id=h) is distinct from 0::bigint then raise exception 'wrong zero';end if;
+ perform set_config('request.jwt.claim.sub',a1::text,true);
+ perform public.family_set_permissions(h,b1,array['read','wish']);
+ perform set_config('request.jwt.claim.sub',b1::text,true);
+ if exists(select from public.family_inbox_counts()) then raise exception 'revoked';end if;
+end$$;
+reset role;
+select 'ok' as result;
+rollback;
 \echo 'Family 03 item completion, replay, version conflicts and permission scenarios passed.'
