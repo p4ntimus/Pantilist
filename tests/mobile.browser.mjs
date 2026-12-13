@@ -849,6 +849,8 @@ try {
             assert.ok(await page.locator("#familyPanel").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
             await page.locator("#familyClose").click();
             await page.evaluate(()=>navigator.serviceWorker.dispatchEvent(new MessageEvent("message",{data:{type:"OPEN_FAMILY_INBOX"}})));
+            await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            assert.deepEqual(await page.locator("#familyPanel").evaluate(p=>[p.open,p.classList.contains("inbox-only"),document.querySelector("#familyInbox").hidden]),[true,true,false]);
             await page.locator("#familyPanel.inbox-only:not([aria-busy]) #familyInbox").waitFor();
             await page.locator("#familyClose").click();
             await page.setViewportSize(mobile.viewport);
@@ -859,7 +861,7 @@ try {
             await request.filter({hasText:"Verschoben"}).waitFor();
             await page.locator("#familyInboxCount").filter({hasText:"0 offen · 1 verschoben"}).waitFor();
             await badge.waitFor({state:"hidden"});
-            assert.ok(await bell.isVisible()||await page.locator("#familyPanel").isVisible());
+            assert.equal(await bell.getAttribute("aria-label"),"Anfragezentrum – 0 offene Anfragen");
             await page.locator("#familyInboxDeferred").click();
             await page.locator(".family-inbox-card").filter({hasText:"Schokolade"}).waitFor();
             assert.equal(items.length,0);

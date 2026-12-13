@@ -260,9 +260,9 @@ export function bindFamily(){
         finally{el("familyCurrent").textContent=household.name;show("familySelected",true);}
     }
     function form(id,fn){el(id).onsubmit=event=>{event.preventDefault();run(fn);};}
-    open.onclick=()=>{if(!panel.showModal){status("Familienbereich benötigt einen aktuellen Browser.");return;}panel.showModal();view();startPolling();if(api.getSession()){if(!navigator.onLine&&selected&&shopping.selection())shopping.offlineStatus();else if(shopping.active())automaticRefresh(true);else run(()=>refresh());}};
+    open.onclick=()=>{directView(false);if(!panel.showModal){status("Familienbereich benötigt einen aktuellen Browser.");return;}panel.showModal();view();startPolling();if(api.getSession()){if(!navigator.onLine&&selected&&shopping.selection())shopping.offlineStatus();else if(shopping.active())automaticRefresh(true);else run(()=>refresh());}};
     el("familyClose").onclick=()=>panel.close();
-    panel.addEventListener("close",()=>{directView(false);afterLogin=false;if(!shopping.active())stopPolling();clearInvite();pendingEmail="";el("familyRemember").checked=false;el("familyEmail").value="";el("familyOtp").value="";el("familyJoinCode").value="";status("");});
+    panel.addEventListener("close",()=>{if(panel.open)return;directView(false);afterLogin=false;if(!shopping.active())stopPolling();clearInvite();pendingEmail="";el("familyRemember").checked=false;el("familyEmail").value="";el("familyOtp").value="";el("familyJoinCode").value="";status("");});
     form("familyEmailForm", async () => {
         const email = el("familyEmail").value.trim();
         await api.sendCode(email);

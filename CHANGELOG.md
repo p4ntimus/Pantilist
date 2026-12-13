@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 047b · SW v68 · 13.12.2026
+## Unreleased – Family 04 · Build 048 · SW v70 · 13.12.2026
+
+- Die Glocke im Kopfbereich zählt offene Anfragen in Haushalten mit Entscheidungsrecht. Der sichtbare Zähler entfällt bei null und bei unbekanntem Stand.
+- Direkter Zugang zu offenen und verschobenen Anfragen über die Glocke oder über die allgemeine Push-Nachricht. Nach einer nötigen Anmeldung wird das Anfragezentrum geöffnet.
+- Die Benachrichtigung enthält keine Zieladresse aus fremden Daten. Auf dem Vorschauhost werden nur das feste App-Ziel und ein festes Signal verwendet.
+
+## Family 04 · Build 047b · SW v68 · 13.12.2026
 
 - Beim Hinzufügen und Genehmigen gleicher Artikel die Mengen vergleichen und wahlweise zusammenführen. Abbrechen erhält die Eingabe oder die offene Anfrage.
 - Andere Einheiten, Kategorien, erledigte und entfernte Artikel bleiben getrennt. Das Zusammenführen setzt Bearbeitungsrecht voraus.

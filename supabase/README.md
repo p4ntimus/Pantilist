@@ -1,5 +1,9 @@
 # Pantilist Family – Datenbank und Cloud-Entwicklung
 
+## Build 048 · 13.12.2026
+
+20261213210000_family_inbox_counts.sql entspricht Dev 20261213192222. Vor der App ausrollen. family_inbox_counts liefert je berechtigtem Haushalt ID, Name und Anzahl offener Anfragen. Die App aktualisiert die Glocke bei sichtbarer Seite regelmäßig sowie nach Aktionen. Beim Abmelden wird sie geleert. Der Worker verwendet auf dem Vorschauhost OPEN_FAMILY_INBOX für laufende App-Fenster und #anfragen für den Start. Das Fragment wird vor der Anmeldung entfernt. Der allgemeine Push enthält keine Haushalts-ID. Bei mehreren Haushalten wird bevorzugt der aktuelle mit offenen Anfragen angezeigt, sonst der mit den meisten offenen Anfragen.
+
 ## Build 047b · 13.12.2026
 
 20261213200000_family_place_article.sql entspricht Dev 20261213191643. Vor dem Frontend anwenden. family_place_article prüft die Liste unter einer Sperre und nutzt die bestehenden Schreibfunktionen. Bei einem Treffer wird die vorläufige Änderung zurückgerollt. Die Bestätigung prüft Artikel, Version und Rechte erneut. Beim Zusammenführen bleibt die zur Anfrage gehörende Zeile für Wiederholungen intern erhalten. Sie ist von Liste, Historie und Wiederherstellung ausgeschlossen. Tests in tests/family/completion.sql.

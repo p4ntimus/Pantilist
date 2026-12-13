@@ -22,7 +22,7 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 047 · „Artikel hinzufügen“ zeigt bis zu fünf Familienfavoriten. Beim Tippen kommen frühere Einkäufe und aktuelle Artikel derselben Liste dazu. Antippen übernimmt Kategorie, Farbe, Menge und Einheit. Mit „Bearbeiten“ lässt sich ein Favorit über den Stern im Formular speichern oder entfernen. Private Daten bleiben lokal.
 
-048 · Glocke mit Zahl offener Anfragen und direktem Zugang zum Anfragezentrum, auch über Push.
+048 (umgesetzt) · Die Glocke neben der Suche öffnet die offenen Anfragen. Sie zählt alle Haushalte mit Entscheidungsrecht und zeigt bis 99 die genaue Anzahl, darüber 99+. Bei null bleibt die Glocke ohne Zahl. Verschobene Anfragen zählen nicht mit. Die Auswahl im Anfragezentrum zeigt die Zahl pro Haushalt. Eine Push-Nachricht öffnet dieselbe Ansicht, bei Bedarf nach der Anmeldung. Die Nachricht selbst enthält keine Haushalts- oder Einkaufsdaten.
 
 049 · Praxistest mit zwei Smartphones und beiden Rollen. Anmeldung, Wünsche, Freigabe, Push, Abhaken, Offline-Abgleich und Listenwechsel prüfen.
 
@@ -80,7 +80,7 @@ Buildkennung in `Pantilist/index.html`, Cache-Version in `Pantilist/service-work
 
 ## Entwicklungsstand vom 12.12.2026
 
-[Family 04 · Build 047b · SW v68](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
+[Family 04 · Build 048 · SW v70](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
 
 Nach Auswahl der Option unter der E-Mail-Adresse blieb der Haushalt im Praxistest nach vollständigem Neustart von Microsoft Edge ohne neuen Code erreichbar. Die Erneuerung nach Ablauf des Zugangstokens ist noch im Alltag zu prüfen.
 
