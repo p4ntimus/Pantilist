@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 048 · SW v70 · 13.12.2026
+## Unreleased – Family 04 · Build 048a · SW v71 · 13.12.2026
+
+- Die zuletzt im Listenkopf gewählte Familienliste nach Neuladen, erneutem Öffnen und App-Update wiederherstellen. Dafür werden pro Konto und Browserprofil nur die Kennungen von Haushalt und Liste gespeichert.
+- Vor der Anzeige die Zugriffsrechte prüfen. Bei fehlendem Zugriff bleibt die private Liste sichtbar. Bei einem Offline-Start kann die Auswahl nach der Rückkehr ins Netz wiederhergestellt werden.
+- Eine bewusste private Listenauswahl und das Abmelden entfernen die Vormerkung. Für einen Neustart ohne erneute Anmeldung ist eine gültige Sitzung im selben Browserprofil erforderlich.
+
+## Family 04 · Build 048 · SW v70 · 13.12.2026
 
 - Die Glocke im Kopfbereich zählt offene Anfragen in Haushalten mit Entscheidungsrecht. Der sichtbare Zähler entfällt bei null und bei unbekanntem Stand.
 - Direkter Zugang zu offenen und verschobenen Anfragen über die Glocke oder über die allgemeine Push-Nachricht. Nach einer nötigen Anmeldung wird das Anfragezentrum geöffnet.
