@@ -39,7 +39,35 @@ do $$begin
  begin perform public.family_accept_invitation((select v from fixture where k='revoked_token'));raise exception 'revoked invite accepted';exception when invalid_parameter_value then null;end;
  begin perform public.family_accept_invitation((select v from fixture where k='expired_token'));raise exception 'expired invite accepted';exception when invalid_parameter_value then null;end;
 end$$;
+do $begin
+ begin perform public.family_save_profile((select v::uuid from fixture where k='a'),auth.uid(),'Outsider',null);
+ raise exception 'nonmember profile allowed';exception when insufficient_privilege then null;end;
+end$;
 select public.family_accept_invitation((select v from fixture where k='token'));
+do $profile$
+declare
+ h uuid:=(select v::uuid from fixture where k='a');
+ admin_id uuid:='00000000-0000-4000-8000-000000000001';
+ member_id uuid:=auth.uid();
+begin
+ begin perform public.family_save_profile(h,admin_id,'Other',null);
+ raise exception 'member edited admin';exception when insufficient_privilege then null;end;
+ begin perform public.family_save_profile(h,member_id,'Test','invalid');
+ raise exception 'invalid picture';exception when check_violation then null;end;
+ perform set_config('request.jwt.claim.sub',admin_id::text,true);
+ perform public.family_save_profile(h,member_id,'Einkauf',repeat('A',36864));
+ perform set_config('request.jwt.claim.sub',member_id::text,true);
+ if not exists(select 1 from public.household_members where user_id=member_id and profile_name='Einkauf' and length(profile_photo)=36864) then raise exception 'admin defaults missing';end if;
+ perform public.family_save_profile(h,member_id,'Alex',repeat('B',36864));
+ perform set_config('request.jwt.claim.sub',admin_id::text,true);
+ begin perform public.family_save_profile(h,member_id,'Name',null);
+ raise exception 'admin changed personal name';exception when insufficient_privilege then null;end;
+ begin perform public.family_save_profile(h,member_id,null,'');
+ raise exception 'admin changed personal photo';exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub',member_id::text,true);
+ perform public.family_save_profile(h,member_id,null,'');
+ if not exists(select 1 from public.household_members where user_id=member_id and profile_name='Alex' and profile_photo is null and not photo_by_member) then raise exception 'photo not removed';end if;
+end$profile$;
 do $$begin
  if (select count(*) from public.households)<>1 or (select count(*) from public.household_members)<>2 then raise exception 'membership missing';end if;
  if (select role from public.household_members where user_id=auth.uid())<>'member' then raise exception 'invite elevated privilege';end if;
