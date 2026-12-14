@@ -1014,3 +1014,53 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 .shopping-ui #listResume:not([hidden]) {display:grid;gap:12px;padding:20px 16px;background:var(--shop-surface);color:var(--shop-text);overflow-wrap:anywhere}
 .shopping-ui #resumePrivate {min-height:46px;background:var(--shop-soft);color:var(--shop-text)}
 .shopping-ui.resuming-list :is(#shoppingList,#listSelect,#openAddItem,.search-section) {visibility:hidden}
+
+/* Family 048c: one inbox, compact household controls, on-demand history. */
+.shopping-ui #familyPanel { scroll-padding-block: 74px 16px; }
+.shopping-ui #familyPanel > .item-action-header {
+    position:sticky; top:-18px; z-index:3; background:var(--shop-surface);
+    padding-block:8px; border-bottom:1px solid var(--shop-border); margin-bottom:12px;
+}
+.shopping-ui #familyPanel :is(p,h4) { margin:0; line-height:1.4; overflow-wrap:anywhere; }
+.shopping-ui #familyPanel :is(p, #familyRequests):empty {display:none}
+.shopping-ui #familyPanel #familyCurrent {font-size:1.18rem; color:var(--shop-ink)}
+.shopping-ui #familyPanel #familyShopping {border:0; padding:0}
+.shopping-ui #familyPanel :is(#familyAccount,#familySelected,#familyShopping,#familyShoppingContent,#familyInbox) {
+    grid-template-columns:minmax(0,1fr); min-width:0; gap:8px;
+}
+.shopping-ui #familyShoppingContent { display:grid; }
+.shopping-ui #familyPanel #familyInboxCount {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+}
+.shopping-ui #familyPanel .family-inbox-tabs button {min-width:0;padding-inline:4px;white-space:normal}
+.shopping-ui #familyPanel .family-fold {
+    margin:0; min-width:0; padding:0 12px; background:var(--shop-surface);
+    border:1px solid var(--shop-border); border-radius:12px; overflow-wrap:anywhere;
+}
+.shopping-ui #familyPanel .family-fold > summary {
+    cursor:pointer; padding:14px 0; min-height:48px; box-sizing:border-box;
+    font-weight:600; line-height:1.35; color:var(--shop-text);
+}
+.shopping-ui #familyPanel .family-fold > summary::marker {color:var(--shop-ink)}
+.shopping-ui #familyPanel .family-fold[open] {padding-bottom:12px}
+.shopping-ui #familyPanel .family-fold[open] > summary {color:var(--shop-ink)}
+.shopping-ui #familyPanel .family-fold button {max-width:100%; min-height:44px}
+.shopping-ui #familyPanel #familyPush button,.shopping-ui #familyPanel #familyAdmin button,
+.shopping-ui #familyPanel #familyLeave {width:100%; margin-top:8px}
+.shopping-ui #familyPanel #familyLeave {background:transparent; color:var(--shop-text);border:1px solid var(--shop-border)}
+.shopping-ui #familyPanel #familyHistoryRows article {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+    padding:8px 0; border-bottom:1px solid var(--shop-border); gap:4px 8px;
+}
+.shopping-ui #familyHistoryRows button {grid-area:1/2/3/3; font-size:.84rem; padding:4px 8px}
+.shopping-ui #familyHistory small {color:var(--shop-muted);line-height:1.4}
+.shopping-ui #familyPanel #familyHistoryPager {justify-content:space-between;margin-top:8px;font-size:.88rem}
+.shopping-ui #familyHistoryPager button:disabled {opacity:.55}
+.shopping-ui #familyHistoryRestore {width:100%;margin-top:8px}
+.shopping-ui #familyAccount > .family-toolbar button {flex:1}
+.shopping-ui #familyPanel #familyItemsProgress {font-weight:400;margin-left:4px}
+.shopping-ui #familyPanel #familyAuth {margin-block:12px}
+@media (max-width:360px) {
+    .shopping-ui #familyPanel #familyHistoryRows article {grid-template-columns:minmax(0,1fr)}
+    .shopping-ui #familyHistoryRows button {grid-area:auto;justify-self:start}
+}

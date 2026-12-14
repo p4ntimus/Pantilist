@@ -197,6 +197,7 @@ export function bindFamily(){
         const user=api.getSession();
         show("familyUnavailable",!api.configured);
         show("familyAuth",api.configured&&!user);
+        show("familyPrivacy",!user);
         show("familyAccount",api.configured&&!!user);
         show("familyVerifyForm",!!pendingEmail&&!user);
         if(!user){resetBell();households=[];selected="";el("familyHouseholds").replaceChildren();el("familyMembers").replaceChildren();show("familySelected",false);clearInvite();shopping.clear(true);push.clear();}
@@ -258,7 +259,8 @@ export function bindFamily(){
         const select=el("familyHouseholds");select.replaceChildren();
         for(const h of households){const option=document.createElement("option");option.value=h.id;option.textContent=h.name+" · "+(h.role==="admin"?"Admin":"Mitglied");select.appendChild(option);}
         selected=households.some(h=>h.id===preferred)?preferred:(households[0]?.id||"");select.value=selected;
-        show("familyHouseholdChoice",!!selected);
+        show("familyHouseholdChoice",households.length>1);
+        el("familySetup").open=!selected;
         if(selected)await refreshMembers(selected===preferred&&resumeList?resumeList:selected===previous?preferredList:"");
         if(wasActive&&!resumeList&&selected===previous)shopping.reopen(previous,preferredList);
     }
@@ -305,6 +307,7 @@ export function bindFamily(){
         return box;
     }
     async function refreshMembers(preferredList=""){
+        el("familyPeople").open=false;el("familyPush").open=false;
         clearInvite();show("familySelected",false);el("familyMembers").replaceChildren();shopping.clear();push.clear();
         const household=households.find(h=>h.id===selected),user=api.getSession();
         if(!household||!user)return;
@@ -349,7 +352,7 @@ export function bindFamily(){
         }catch{ /* E-Mail bleibt unabhängig verfügbar. */ }
     }
     el("familyGoogle").onclick=()=>run(()=>api.startGoogle(el("familyRemember").checked,afterLogin));
-    open.onclick=()=>{directView(false);if(!panel.showModal){status("Familienbereich benötigt einen aktuellen Browser.");return;}panel.showModal();view();startPolling();checkGoogle();if(api.getSession()){if(!navigator.onLine&&selected&&shopping.selection())shopping.offlineStatus();else if(shopping.active())automaticRefresh(true);else run(()=>refresh());}};
+    open.onclick=()=>{directView(false);if(!panel.showModal){status("Familienbereich benötigt einen aktuellen Browser.");return;}panel.showModal();panel.scrollTop=0;view();startPolling();checkGoogle();if(api.getSession()){if(!navigator.onLine&&selected&&shopping.selection())shopping.offlineStatus();else if(shopping.active())automaticRefresh(true);else run(()=>refresh());}};
     el("familyClose").onclick=()=>panel.close();
     panel.addEventListener("close",()=>{if(panel.open)return;directView(false);afterLogin=false;if(!shopping.active())stopPolling();clearInvite();pendingEmail="";el("familyRemember").checked=false;el("familyEmail").value="";el("familyOtp").value="";el("familyJoinCode").value="";status("");});
     form("familyEmailForm", async () => {

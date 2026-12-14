@@ -88,7 +88,7 @@ export function bindFamilyInbox({api,run,confirm,place,targets,categories,afterD
             const [open,deferred]=await Promise.all([api.inbox(h,"open"),api.inbox(h,"deferred")]);
             if(g!==generation||!valid())return;
             if(!Array.isArray(open)||!Array.isArray(deferred))throw Error("Anfragezentrum konnte nicht geladen werden.");
-            data={open,deferred};stale=false;el("familyInboxState").textContent="Mit Server abgeglichen";render();
+            data={open,deferred};stale=false;el("familyInboxState").textContent="";render();
         }catch(error){if(g===generation&&valid())state("Abgleich nicht möglich – bitte aktualisieren.");throw error;}
     }
     async function load(h,role){

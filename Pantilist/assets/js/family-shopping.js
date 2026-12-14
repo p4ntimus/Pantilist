@@ -93,9 +93,8 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
     function rerender(){renderItems(lastItems);itemSnapshot=null;pendingNotice();}
     function offlineStatus(){syncStatus("Offline – zuletzt geladener Stand. Abhaken wird lokal vorgemerkt.");inbox.state("Offline – zuletzt geladener Stand.");}
     let household="",list="",role="",lists=[],listLimit=false,requestSnapshot=null,itemSnapshot=null,listSnapshot=null;
-    const syncStatus=text=>{if(active)el("sharedSync").textContent=syncHint(text);const target=el("familySyncState");if(target.textContent!==text)target.textContent=text;};
+    const syncStatus=text=>{if(active)el("sharedSync").textContent=syncHint(text);const target=el("familySyncState");if(target.textContent!==syncHint(text))target.textContent=syncHint(text);};
     const statusNames={open:"Offen",deferred:"Verschoben",approved:"Genehmigt",rejected:"Abgelehnt"};
-    const decisions=[["approved","Genehmigen"],["deferred","Verschieben"],["rejected","Ablehnen"]];
     const configFor=id=>lists.find(row=>row.id===id);
     const paletteFor=id=>configFor(id)?.category_config||defaults;
     let selectedCategory="",categorySnapshot="";
@@ -226,7 +225,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             throw error;
         }
     }
-    const inbox=bindFamilyInbox({api,run,confirm,place,targets:()=>lists,categories:paletteFor,afterDecision:async()=>{await inbox.refresh();await refreshRows();message("Entscheidung gespeichert.");}});
+    const inbox=bindFamilyInbox({api,run,confirm,place,targets:()=>lists,categories:paletteFor,afterDecision:async()=>{await inbox.refresh();await refreshRows();if(el("familyHistory").open)loadHistory(0);message("Entscheidung gespeichert.");}});
     function leave(switching=false){
         if(active&&!switching)el("listPickerOptions").querySelector(".shared-options")?.remove();
         if(active&&!switching){
@@ -320,7 +319,8 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         for(const id of ["sharedPurchases","familyRequestSuggestions","sharedSuggestions"])el(id).replaceChildren();
         for(const id of ["sharedPast","familyRequestSuggestions","sharedSuggestions"])show(id,false);
         clearUndo();openQuantity="";show("familyClear",false);show("sharedClear",false);
-        el("familyRequests").replaceChildren();el("familyListItems").replaceChildren();
+        resetHistory();show("familyRequestsHint",false);el("familyNewRequest").open=false;
+        el("familyItemsFold").open=false;el("familyRequests").replaceChildren();el("familyListItems").replaceChildren();
         requestSnapshot=null;itemSnapshot=null;lastItems=[];details.reset();requestDetails.reset();el("familyItemsProgress").textContent="";
         show("familyShoppingLimit",false);show("familyShoppingContent",false);
     }
@@ -332,6 +332,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         permissions=[];show("wishOnly",false);show("familyRestricted",false);
         el("wishForm").reset();el("wishResult").textContent="";
         household="";list="";role="";lists=[];listLimit=false;listSnapshot=null;syncStatus("");
+        show("familyNewList",false);el("familyNewList").open=false;
         show("familyShopping",false);show("familyListCreateForm",false);show("familyShoppingEmpty",false);
         el("familyListSelect").replaceChildren();el("familyListCreateForm").reset();el("familyRequestForm").reset();
         clearRows();inbox.clear();message("");el("familyOutboxStatus").textContent="";if(resetSession)pending.clear();
@@ -340,9 +341,84 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         return String(row.quantity)+" "+(row.unit?row.unit+" ":"")+row.name;
     }
     function empty(parent,text){const p=document.createElement("p");p.textContent=text;parent.append(p);}
+    // Household-wide history is fetched only while expanded. Store only dismissed IDs.
+    const historyPanel=el("familyHistory"),historyRows=el("familyHistoryRows");
+    const historyState=el("familyHistoryState");
+    let historyVersion=0,historyPage=0;
+    function resetHistory(){
+        historyVersion++;historyPanel.open=false;historyRows.replaceChildren();
+        historyState.textContent="";show("familyHistoryPager",false);show("familyHistoryRestore",false);
+    }
+    el("familyPanel").addEventListener("close",resetHistory);
+    historyPanel.ontoggle=()=>{if(historyPanel.open)loadHistory(0);else resetHistory();};
+    el("familyHistoryBack").onclick=()=>loadHistory(Math.max(0,historyPage-1));
+    el("familyHistoryNext").onclick=()=>loadHistory(historyPage+1);
+    async function loadHistory(page){
+        const h=household,u=api.getSession()?.userId,version=++historyVersion;
+        const current=()=>version===historyVersion&&historyPanel.open&&household===h&&
+            u&&h&&can("read")&&api.getSession()?.userId===u;
+        if(!current())return;
+        const key="pantilist:family:hidden-decisions:"+u+":"+h;
+        const readHidden=()=>{
+            try{
+                const ids=JSON.parse(localStorage.getItem(key));
+                return new Set(Array.isArray(ids)?ids.filter(id=>typeof id==="string"):[]);
+            }catch{return new Set();}
+        };
+        historyRows.replaceChildren();show("familyHistoryPager",false);show("familyHistoryRestore",false);
+        historyState.textContent="Verlauf wird geladen …";
+        let rows;
+        try{
+            rows=await api.requestHistory(h,page);
+            if(!Array.isArray(rows))throw Error();
+        }catch{
+            if(current())historyState.textContent="Verlauf nicht verfügbar. Zum erneuten Laden schließen und wieder öffnen.";
+            return;
+        }
+        if(!current())return;
+        historyPage=page;
+        const hidden=readHidden();
+        const update=()=>{
+            const count=historyRows.childElementCount;
+            historyState.textContent=count?"":rows.length?"Alle Anfragen dieser Seite sind ausgeblendet.":"Keine Entscheidungen vorhanden.";
+            show("familyHistoryRestore",hidden.size>0);
+        };
+        el("familyHistoryRestore").onclick=()=>{
+            if(!current())return;
+            try{localStorage.removeItem(key);loadHistory(page);}
+            catch{historyState.textContent="Einblenden fehlgeschlagen. Gerätespeicher prüfen.";}
+        };
+        for(const row of rows.slice(0,5)){
+            if(hidden.has(row.id))continue;
+            const card=document.createElement("article"),name=document.createElement("strong");
+            const detail=document.createElement("small"),dismiss=document.createElement("button");
+            name.textContent=label(row);
+            const date=new Date(row.created_at);
+            detail.textContent=[statusNames[row.status],row.family_lists?.name,
+                Number.isFinite(date.getTime())?"Anfrage vom "+date.toLocaleDateString("de-DE"):""].filter(Boolean).join(" · ");
+            dismiss.type="button";dismiss.textContent="Ausblenden";
+            dismiss.setAttribute("aria-label",row.name+" ausblenden");
+            dismiss.onclick=()=>{
+                if(!current())return;
+                try{localStorage.setItem(key,JSON.stringify([...readHidden().add(row.id)]));}
+                catch{historyState.textContent="Ausblenden fehlgeschlagen. Gerätespeicher prüfen.";return;}
+                hidden.add(row.id);
+                const next=card.nextElementSibling||card.previousElementSibling;
+                card.remove();update();
+                (next?.querySelector("button")||el("familyHistoryRestore")).focus({preventScroll:true});
+            };
+            card.append(name,detail,dismiss);historyRows.append(card);
+        }
+        update();
+        el("familyHistoryPage").textContent="Seite "+(page+1);
+        el("familyHistoryBack").disabled=page===0;
+        el("familyHistoryNext").disabled=rows.length<=5;
+        show("familyHistoryPager",page>0||rows.length>5);
+        if(page>0)historyPanel.querySelector("summary").scrollIntoView({block:"nearest"});
+    }
     function renderRequests(rows){
         const root=el("familyRequests");root.replaceChildren();
-        if(!rows.length)empty(root,"Noch keine Anfragen.");
+        show("familyRequestsHint",rows.length>0);
         for(const row of rows.slice(0,100)){
             const card=document.createElement("article");card.className="family-request-card";
             if(validColor(row.category_color))card.style.borderInlineStart="6px solid "+row.category_color;
@@ -350,24 +426,6 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             const state=document.createElement("span");state.className="family-request-state";state.textContent=statusNames[row.status]||"Unbekannt";
             const who=document.createElement("small");who.textContent=row.requested_by===api.getSession()?.userId?"Deine Anfrage":row.requested_by?"Mitglied "+String(row.requested_by).slice(0,8):"Ehemaliges Mitglied";
             card.append(name,state,who);
-            if(can("decide")&&(row.status==="open"||row.status==="deferred")){
-                const actions=document.createElement("div");actions.className="family-request-actions";
-                for(const [decision,title] of decisions){
-                    if(row.status===decision)continue;
-                    const b=document.createElement("button");b.type="button";b.textContent=title;
-                    b.onclick=()=>run(async()=>{
-                        if(!navigator.onLine)throw Error("Entscheidungen benötigen eine Internetverbindung.");
-                        if(!await confirm(title+" – "+label(row)+"?"))return;
-                        if(decision==="approved"){
-                            if(!await place(household,list,row.id,"approve",{}))return;
-                        }else await api.decideRequest(household,row.id,decision);
-                        message("Anfrage "+statusNames[decision].toLowerCase()+".");
-                        await inbox.refresh();await refreshRows();
-                    });
-                    actions.append(b);
-                }
-                card.append(actions);
-            }
             root.append(card);
         }
     }
@@ -469,7 +527,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         const root=el("familyListItems");root.replaceChildren();
         const ops=new Map(queued().map(x=>[x.item,x]));
         const visible=rows.slice(0,100).map(row=>({...row,waiting:ops.has(row.id),completed:ops.get(row.id)?.completed??row.completed}));
-        el("familyItemsProgress").textContent=visible.filter(x=>x.completed).length+" von "+visible.length+" angezeigten Artikeln erledigt"+(ops.size?" · "+ops.size+" ausstehend":"");
+        el("familyItemsProgress").textContent=visible.filter(x=>x.completed).length+" von "+visible.length+" erledigt"+(ops.size?" · "+ops.size+" ausstehend":"");
         show("familyClear",can("delete")&&visible.some(row=>row.completed));
         el("familyClear").disabled=visible.some(row=>row.completed&&row.waiting);
         const order=catalog?catalog.map(x=>x[0]).filter(n=>n!=="Sonstiges"):["Haushalt","Essen","Trinken","Drogerie"];
@@ -571,7 +629,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
     async function refreshRows(){
         if(!list){clearRows();return;}
         const h=household,l=list,u=api.getSession()?.userId;
-        const [requests,items,sources]=await Promise.all([api.requests(h,l),api.items(h,l),api.sources(h,l).catch(()=>null)]);
+        const [requests,items,sources]=await Promise.all([can("decide")?[]:api.requests(h,l),api.items(h,l),api.sources(h,l).catch(()=>null)]);
         if(!u||api.getSession()?.userId!==u||household!==h||list!==l)return;
         if(!Array.isArray(requests)||!Array.isArray(items))throw Error("Gemeinsame Liste konnte nicht geladen werden.");
         const rs=JSON.stringify(requests),is=JSON.stringify(items);
@@ -589,7 +647,6 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         }
         if(is!==itemSnapshot){renderItems(items);itemSnapshot=is;}
         pendingNotice();
-        el("familyRequestsHint").textContent=can("decide")?"Alle sichtbaren Anfragen dieser Liste.":"Deine Anfragen an den Haushalt.";
         show("familyShoppingLimit",listLimit||requests.length>100||items.length>100);
         show("familyShoppingContent",true);syncStatus(!sources?"Favoriten und Verlauf konnten nicht aktualisiert werden.":"Mit Server abgeglichen · automatisch alle 30 Sekunden, solange geöffnet.");
     }
@@ -609,6 +666,8 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         if(old!==list){leave();el("familyRequestForm").reset();clearRows();}
         renderCategories();
         if(active)heading();
+        show("familyNewList",can("create"));
+        if(!list)el("familyNewList").open=true;
         show("familyListCreateForm",can("create"));show("familyShoppingEmpty",!list);
         if(list){if(queued().length)await flush();await refreshRows();}else{pendingNotice();syncStatus("Mit Server abgeglichen · noch keine gemeinsame Liste.");}
     }
@@ -617,7 +676,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
         show("wishOnly",can("wish")&&role!=="admin");
         show("familyRestricted",!can("read")&&!can("wish"));
         if(!can("read")){listSnapshot="[]";return;}
-        show("familyRequestForm",role==="admin");
+        show("familyNewRequest",role==="admin");show("familyRequestForm",role==="admin");
         show("familyShopping",true);
         await syncLists(preferred);
         await inbox.load(h,can("decide")?"admin":"member");

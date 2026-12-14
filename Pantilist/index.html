@@ -184,7 +184,7 @@
       <label>Haushalt<select id="inboxHousehold"></select></label>
       <button type="button" id="inboxReload">Aktualisieren</button>
     </div>
-    <p>Deine lokalen Einkaufslisten bleiben privat und ohne Anmeldung nutzbar. Gemeinsame Listen werden separat im Familienbereich angelegt.</p>
+    <p id="familyPrivacy">Deine privaten Listen bleiben auf diesem Gerät.</p>
     <p id="familyUnavailable" hidden>Familienbereich in Entwicklung. Diese Version ist nicht für die Cloud-Anmeldung freigeschaltet. Du kannst Pantilist wie gewohnt lokal nutzen.</p>
     <section id="familyAuth" hidden>
       <h4>Anmelden oder Konto erstellen</h4>
@@ -204,22 +204,9 @@
       <form id="familyVerifyForm" hidden><label>E-Mail-Code<input id="familyOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button type="submit">Anmelden</button></form>
     </section>
     <section id="familyAccount" hidden>
-      <div class="family-toolbar"><button id="familyRefresh" type="button">Aktualisieren</button><button id="familyLogout" type="button">Abmelden</button></div>
-      <form id="familyCreateForm"><label>Eigenen Haushalt gründen<input id="familyName" maxlength="100" required placeholder="Unser Haushalt"></label><button type="submit">Haushalt erstellen</button></form>
-      <form id="familyJoinForm"><label>Haushalt beitreten<input id="familyJoinCode" maxlength="64" required autocomplete="off" placeholder="Einladungscode"></label><button type="submit">Einladung annehmen</button></form>
       <div id="familyHouseholdChoice" hidden><label>Meine Haushalte<select id="familyHouseholds"></select></label></div>
-      <div id="familySelected" hidden><h4 id="familyCurrent"></h4><div id="familyMembers"></div>
-        <div id="familyAdmin" hidden><button id="familyInvite" type="button">Einladung erstellen</button>
-          <div id="familyInviteResult" hidden><label>Privater Einladungscode<input id="familyInviteCode" readonly autocomplete="off"></label><button id="familyRevoke" type="button">Einladung widerrufen</button></div>
-        </div><button id="familyLeave" type="button">Haushalt verlassen</button>
-        <section id="familyPush" hidden>
-          <h4>Push-Benachrichtigungen</h4>
-          <p>Freiwillig: Dieses Browserprofil für einen Haushalt registrieren. Auf dem Sperrbildschirm erscheint nur ein allgemeiner Hinweis. Beim ausdrücklichen Abmelden wird das Gerät nach Möglichkeit abgemeldet.</p>
-          <p id="familyPushState" role="status" aria-live="polite"></p>
-          <button id="familyPushEnable" type="button" disabled>Dieses Gerät registrieren</button>
-          <button id="familyPushDisable" type="button" disabled>Benachrichtigungen deaktivieren</button>
-          <p id="familyPushFeedback" role="status" aria-live="polite"></p>
-        </section>
+      <div id="familySelected" hidden><h4 id="familyCurrent"></h4>
+
         <section id="wishOnly" hidden>
           <h4>Wunsch senden</h4>
           <form id="wishForm">
@@ -235,15 +222,14 @@
         </section>
         <p id="familyRestricted" hidden>Für diesen Haushalt hast du aktuell keine Einkaufsrechte.</p>
         <section id="familyShopping" hidden>
-          <h4>Gemeinsame Einkaufslisten</h4>
-          <p>Nur für diesen Haushalt. Private Listen werden nicht übertragen.</p>
+
           <p id="familySyncState" role="status" aria-live="polite"></p>
           <p id="familyOutboxStatus" role="status" aria-live="polite"></p>
           <section id="familyInbox" hidden aria-labelledby="familyInboxTitle">
-            <h4 id="familyInboxTitle">Anfragezentrum</h4>
-            <p>Alle offenen und verschobenen Einkaufswünsche dieses Haushalts, auch aus anderen Listen.</p>
+            <h4 id="familyInboxTitle">Anfragen im Haushalt</h4>
+
             <p id="familyInboxCount" role="status" aria-live="polite"></p>
-            <p>Push-Versand noch nicht aktiviert.</p>
+
             <div class="family-inbox-tabs" role="group" aria-label="Anfragen filtern">
               <button id="familyInboxOpen" type="button" aria-pressed="true">Offen</button>
               <button id="familyInboxDeferred" type="button" aria-pressed="false">Verschoben</button>
@@ -252,15 +238,23 @@
             <div id="familyInboxRows"></div>
             <p id="familyInboxLimit" hidden>Die ältesten 100 Anfragen dieser Ansicht werden angezeigt. Weitere folgen nach Bearbeitung.</p>
           </section>
-          <p>Offline: Bereits geladene Artikel können vorgemerkt werden. Nach einem Neustart ist eine Online-Anmeldung nötig. Warte auf die Bestätigung, bevor du denselben Artikel erneut änderst.</p>
-          <form id="familyListCreateForm" hidden>
-            <label>Neue gemeinsame Liste<input id="familyListName" maxlength="100" required placeholder="Wocheneinkauf"></label>
-            <button type="submit">Liste erstellen</button>
-          </form>
+          <details class="family-fold" id="familyHistory">
+            <summary>Entschiedene Anfragen</summary>
+            <small>Alle Listen dieses Haushalts · Ausblenden gilt nur für dich auf diesem Gerät.</small>
+            <div id="familyHistoryRows"></div>
+            <p role="status" id="familyHistoryState"></p>
+            <div class="family-toolbar" id="familyHistoryPager" hidden>
+              <button type="button" id="familyHistoryBack">Zurück</button>
+              <span id="familyHistoryPage"></span>
+              <button type="button" id="familyHistoryNext">Weiter</button>
+            </div>
+            <button type="button" id="familyHistoryRestore" hidden>Alle wieder einblenden</button>
+          </details>
+
           <p id="familyShoppingEmpty" hidden>Noch keine gemeinsame Liste. Ein Administrator kann eine anlegen.</p>
           <div id="familyShoppingContent" hidden>
             <label>Einkaufsliste<select id="familyListSelect"></select></label>
-            <details id="familyCategories" hidden>
+            <details class="family-fold" id="familyCategories" hidden>
               <summary>Kategorien verwalten</summary>
               <p>Für alle Mitglieder dieser Liste. „Sonstiges“ bleibt am Ende.</p>
               <div id="familyCategoryRows"></div>
@@ -277,8 +271,8 @@
               </form>
               <small id="familyCategoryNotice" role="status"></small>
             </details>
+            <details class="family-fold" id="familyNewRequest" hidden><summary>Wunsch senden</summary>
             <form id="familyRequestForm">
-              <h4>Einkaufswunsch einreichen</h4>
               <label>Artikel<input id="familyRequestName" maxlength="200" required placeholder="Schokolade"></label>
               <div class="article-suggestions" id="familyRequestSuggestions" aria-label="Artikelvorschläge" hidden></div>
               <div class="family-quantity-row">
@@ -287,20 +281,46 @@
               </div>
               <div id="familyRequestDetails" class="article-details"></div>
               <button type="submit">Anfrage senden</button>
-            </form>
-            <h4>Einkaufsanfragen</h4>
-            <p id="familyRequestsHint"></p>
+            </form></details>
+            <h4 id="familyRequestsHint" hidden>Meine offenen und verschobenen Wünsche</h4>
             <div id="familyRequests"></div>
-            <h4>Gemeinsame Einkaufsliste</h4>
-            <p id="familyItemsProgress"></p>
+            <details class="family-fold" id="familyItemsFold">
+            <summary>Artikel <span id="familyItemsProgress"></span></summary>
             <div id="familyListItems"></div>
             <button type="button" class="family-clear" id="familyClear" hidden>Erledigte löschen</button>
             <div id="familyUndo" class="shopping-undo" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
+            </details>
             <p id="familyShoppingLimit" hidden>Es werden die ersten 100 Einträge je Bereich angezeigt. Weitere Seiten folgen in einer späteren Version.</p>
           </div>
+          <details class="family-fold" id="familyNewList" hidden><summary>Neue Liste erstellen</summary>
+          <form id="familyListCreateForm" hidden>
+            <label>Neue gemeinsame Liste<input id="familyListName" maxlength="100" required placeholder="Wocheneinkauf"></label>
+            <button type="submit">Liste erstellen</button>
+          </form></details>
           <p id="familyShoppingStatus" role="status" aria-live="polite"></p>
         </section>
+        <details class="family-fold" id="familyPeople">
+          <summary>Mitglieder &amp; Einladungen</summary>
+          <div id="familyMembers"></div>
+        <div id="familyAdmin" hidden><button id="familyInvite" type="button">Einladung erstellen</button>
+          <div id="familyInviteResult" hidden><label>Privater Einladungscode<input id="familyInviteCode" readonly autocomplete="off"></label><button id="familyRevoke" type="button">Einladung widerrufen</button></div>
+        </div><button id="familyLeave" type="button">Haushalt verlassen</button>
+        </details>
+        <details class="family-fold" id="familyPush" hidden>
+          <summary>Benachrichtigungen</summary>
+          <p>Freiwillig: Dieses Browserprofil für einen Haushalt registrieren. Auf dem Sperrbildschirm erscheint nur ein allgemeiner Hinweis. Beim ausdrücklichen Abmelden wird das Gerät nach Möglichkeit abgemeldet.</p>
+          <p id="familyPushState" role="status" aria-live="polite"></p>
+          <button id="familyPushEnable" type="button" disabled>Dieses Gerät registrieren</button>
+          <button id="familyPushDisable" type="button" disabled>Benachrichtigungen deaktivieren</button>
+          <p id="familyPushFeedback" role="status" aria-live="polite"></p>
+        </details>
       </div>
+      <details class="family-fold" id="familySetup">
+        <summary>Haushalt gründen oder beitreten</summary>
+      <form id="familyCreateForm"><label>Eigenen Haushalt gründen<input id="familyName" maxlength="100" required placeholder="Unser Haushalt"></label><button type="submit">Haushalt erstellen</button></form>
+      <form id="familyJoinForm"><label>Haushalt beitreten<input id="familyJoinCode" maxlength="64" required autocomplete="off" placeholder="Einladungscode"></label><button type="submit">Einladung annehmen</button></form>
+      </details>
+      <div class="family-toolbar"><button id="familyRefresh" type="button">Aktualisieren</button><button id="familyLogout" type="button">Abmelden</button></div>
     </section>
     <p id="familyStatus" role="status" aria-live="polite"></p>
   </dialog>
@@ -389,7 +409,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048b</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048c</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>
