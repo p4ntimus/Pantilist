@@ -734,7 +734,7 @@ try {
         const user="00000000-0000-4000-8000-000000000001",home="00000000-0000-4000-8000-000000000002",other="00000000-0000-4000-8000-000000000003",invite="00000000-0000-4000-8000-000000000004";
         const code="a".repeat(64),rows=[];
         const sharedList="00000000-0000-4000-8000-000000000005",otherList="00000000-0000-4000-8000-000000000006";
-        const lists=[],requests=[],items=[],templates=[],profiles=new Map();let lostResponse=true;
+        const lists=[],requests=[],items=[],templates=[],profiles=new Map(),extraPeople=[];let lostResponse=true;
         let rights=["wish"],savedRights=["wish"];
         const calls=[];
         await page.route("**/assets/js/family-config.js",r=>r.fulfill({contentType:"text/javascript",body:'export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};'}));
@@ -851,7 +851,7 @@ try {
             else if(path.endsWith("/family_list_items"))data=items.filter(x=>!x.removed&&"eq."+x.household_id===url.searchParams.get("household_id")&&"eq."+x.list_id===url.searchParams.get("list_id"));
             else if(path.endsWith("/household_members")){
                 if(url.searchParams.has("user_id"))data=rows;
-                else if(url.searchParams.get("household_id")==="eq."+home)data=[{user_id:user,role:"admin",...profiles.get(user)},{user_id:invite,role:"member",permissions:savedRights,...profiles.get(invite)}];
+                else if(url.searchParams.get("household_id")==="eq."+home)data=[{user_id:user,role:"admin",...profiles.get(user)},{user_id:invite,role:"member",permissions:savedRights,...profiles.get(invite)},...extraPeople];
                 else data=[{user_id:user,role:"member",permissions:rights}];
             }
             await r.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify(data)});
@@ -1202,7 +1202,7 @@ try {
             const mine=profilesUI.first(),theirs=profilesUI.nth(1);
             assert.doesNotMatch(await page.locator("#familyMembers").innerText(),/00000000/);
             await page.setViewportSize({width:320,height:680});
-            await mine.locator("summary").click();
+            await mine.locator(".profile-head").click();
             await mine.getByLabel("Anzeigename").fill("Alex");
             const imageData=await page.evaluate(()=>{
                 const c=document.createElement("canvas");c.width=60;c.height=40;
@@ -1215,14 +1215,15 @@ try {
             await mine.getByText("Profil speichern").click();await idle();
             await mine.getByText("Alex (Du)").waitFor();
             assert.equal(profiles.get(user).profile_photo.length,36864);
-            await theirs.locator("summary").click();
+            await theirs.locator(".profile-head").click();
+            await theirs.locator(".profile-editor summary").click();
             await theirs.getByLabel("Anzeigename").fill("Sam");
             await theirs.getByText("Profil speichern").click();await idle();
             assert.equal(profiles.get(invite).profile_name,"Sam");
             await page.locator("#familyRefresh").click();await idle();
             await page.locator("#familyPeople > summary").click();
             await mine.locator(".profile-head canvas").waitFor();
-            await mine.locator("summary").click();
+            await mine.locator(".profile-head").click();
             await mine.getByText("Bild entfernen").click();
             await mine.getByText("Profil speichern").click();await idle();
             assert.equal(profiles.get(user).profile_photo,"");
@@ -1231,13 +1232,16 @@ try {
             await page.locator("#familyInvite").click();await page.locator("#familyInviteCode").waitFor();
             assert.equal(await page.locator("#familyInviteCode").inputValue(),code);
             await page.locator("#familyRevoke").click();await page.locator("#familyInviteResult").waitFor({state:"hidden"});
-            const editor=page.locator(".member-permissions");
+            await theirs.locator(".profile-head").click();
+            const editor=theirs.locator(".member-permissions");
             await editor.locator("summary").click();
             assert.ok(await editor.locator('[value="check"]').isDisabled());
             await editor.locator("select").selectOption("Gemeinsam einkaufen");
             assert.ok(await editor.locator('[value="check"]').isChecked());
             await editor.locator("button").click();await idle();
             assert.deepEqual(savedRights,["wish","read","check"]);
+            await theirs.locator(".profile-head").filter({hasText:"Gemeinsam einkaufen"}).waitFor();
+            assert.equal(await editor.isVisible(),false);
             const start=calls.length;
             await page.locator("#familySetup summary").click();
             await page.locator("#familyJoinCode").fill(code);await page.locator("#familyJoinForm button").click();
@@ -1300,6 +1304,32 @@ try {
             await page.locator("#duplicateSeparate").click();await idle();
             assert.equal(items.filter(x=>x.name==="Tee").length,2);
             assert.ok(items.some(x=>x.name==="Tee"&&x.category==="Trinken"&&x.list_id===sharedList));
+            // Compact people list, own card first and independently protected role controls.
+            for(const [profile_name,role,permissions] of [
+                ["Zweiter Admin","admin",[]],["Ada","member",["wish"]],
+                ["B".repeat(32),"member",["read","wish"]],["Leo","member",["read","add"]]
+            ])extraPeople.push({user_id:crypto.randomUUID(),role,permissions,profile_name});
+            await page.locator("#familyRefresh").click();await idle();
+            await page.setViewportSize({width:320,height:660});
+            await page.locator("#familyPeople > summary").click();
+            assert.equal(await page.locator("#familyMemberCount").innerText(),"6");
+            assert.equal(await profilesUI.count(),6);
+            const heads=profilesUI.locator(".profile-head");
+            assert.deepEqual(await heads.locator("strong").allTextContents(),["Alex (Du)","Zweiter Admin","Ada","B".repeat(32),"Leo","Sam"]);
+            assert.deepEqual(await heads.locator(".profile-role").allTextContents(),["Admin","Admin","Nur Wünsche","Lesen","Individuelle Rechte","Gemeinsam einkaufen"]);
+            assert.equal(await page.locator(".member-management button:visible").count(),0);
+            assert.ok(await heads.evaluateAll(rows=>rows.every(r=>r.offsetHeight>=48)));
+            assert.ok(await page.locator("#familyPanel").evaluate(p=>p.scrollWidth<=p.clientWidth+1));
+            await heads.nth(2).tap();
+            await heads.nth(3).tap();
+            assert.equal(await page.locator("#familyMembers > details[open]").count(),1);
+            const management=profilesUI.nth(3).locator(".member-management");
+            await management.locator("summary").click();
+            await management.getByText("Entfernen").click();
+            await page.locator("#appDialogMessage").filter({hasText:"B".repeat(32)}).waitFor();
+            await page.locator("#appDialogNo").click();await idle();
+            assert.equal(await profilesUI.count(),6);
+            await page.setViewportSize(mobile.viewport);
             await page.locator("#familyLogout").click();await page.locator("#familyEmail").waitFor();
             assert.equal(await bell.isVisible(),false);
             assert.equal(await page.locator("#familyAccount").isVisible(),false);

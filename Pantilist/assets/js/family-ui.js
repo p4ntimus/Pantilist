@@ -1,4 +1,4 @@
-import {profileCard,displayName} from "./family-profile.js";
+import {profileHead,profileEditor,displayName} from "./family-profile.js";
 import { familyConfig } from "./family-config.js";
 import { createFamilyApi } from "./family-api.js";
 import { askConfirm } from "./dialogs.js";
@@ -195,7 +195,7 @@ export function bindFamily(){
     window.addEventListener("online",backgroundCount);
     document.addEventListener("visibilitychange",backgroundCount);
     window.addEventListener("offline",()=>{if(api.getSession())countOpen();});
-    function clearInvite(){invitation=null;el("familyInviteCode").value="";show("familyInviteResult",false);}
+    function clearInvite(){el("familyInvite").hidden=false;invitation=null;el("familyInviteCode").value="";show("familyInviteResult",false);}
     function view(){
         const user=api.getSession();
         show("familyUnavailable",!api.configured);
@@ -272,7 +272,13 @@ export function bindFamily(){
         ["add","Artikel direkt hinzufügen"],["edit","Artikel bearbeiten"],["delete","Artikel löschen"],["decide","Anfragen entscheiden"],["create","Listen erstellen"]
     ];
     const presets=[["Nur Wünsche",["wish"]],["Lesen",["wish","read"]],["Gemeinsam einkaufen",["wish","read","check"]]];
-    function permissionsEditor(member){
+    function accessLabel(member){
+        if(member.role==="admin")return "Admin";
+        const keys=member.permissions||["wish"];
+        if(!keys.length)return "Keine Einkaufsrechte";
+        return presets.find(([,preset])=>keys.length===preset.length&&preset.every(key=>keys.includes(key)))?.[0]||"Individuelle Rechte";
+    }
+    function permissionsEditor(member,onSaved){
         const h=selected;
         const box=document.createElement("details");box.className="member-permissions";
         const title=document.createElement("summary");title.textContent="Rechte";
@@ -304,8 +310,11 @@ export function bindFamily(){
         preset.onchange=()=>{const p=presets.find(([name])=>name===preset.value);if(p)apply(p[1]);};
         box.append(button("Rechte speichern",()=>run(async()=>{
             if(selected!==h)return;
-            await api.setPermissions(h,member.user_id,values());
-            await refreshMembers(shopping.selection());status("Rechte gespeichert.");
+            const chosen=values();
+            await api.setPermissions(h,member.user_id,chosen);
+            if(selected!==h||!box.isConnected)return;
+            member.permissions=chosen;
+            apply(chosen);box.open=false;onSaved();
         })));
         return box;
     }
@@ -324,36 +333,72 @@ export function bindFamily(){
         household.role=own.role;household.permissions=own.permissions||[];
         show("familyAdmin",own.role==="admin");
         const list=el("familyMembers");
-        for(const member of members){
-            const row=document.createElement("div");row.className="family-member";
-            const self=member.user_id===user.userId;
-            const makeProfile=()=>profileCard({member,index:members.indexOf(member),self,admin:own.role==="admin",
-                suggestion:api.profileSuggestion(),
+        el("familyMemberCount").textContent=String(members.length);
+        const admin=own.role==="admin";
+        const ordered=[own,...members.filter(m=>m!==own).sort((a,b)=>
+            Number(b.role==="admin")-Number(a.role==="admin")||
+            memberName(a.user_id).localeCompare(memberName(b.user_id),"de",{numeric:true,sensitivity:"base"}))];
+        for(const member of ordered){
+            const self=member===own;
+            const row=document.createElement(self||admin?"details":"div");
+            row.className="family-member profile-card";
+            if(self||admin)row.setAttribute("name","family-member-card");
+            const options={member,index:members.indexOf(member),self,admin};
+            const head=()=>profileHead({...options,access:accessLabel(member)});
+            row.append(head());
+            const saved=message=>{
+                row.firstElementChild.replaceWith(head());
+                row.open=false;
+                row.firstElementChild.focus({preventScroll:true});
+                row.firstElementChild.scrollIntoView({block:"nearest"});
+                el("familyProfileStatus").textContent=message;
+                status(message);
+            };
+            const makeEditor=()=>profileEditor({...options,suggestion:api.profileSuggestion(),
                 save:(name,photo)=>run(async()=>{
                     if(h!==selected||user.userId!==api.getSession()?.userId||!row.isConnected)return;
                     await api.saveProfile(h,member.user_id,name,photo);
-                    if(h!==selected||user.userId!==api.getSession()?.userId)return;
+                    if(h!==selected||user.userId!==api.getSession()?.userId||!row.isConnected)return;
                     if(name!==null){member.profile_name=name;member.name_by_member=self&&!!name;}
                     if(photo!==null){member.profile_photo=photo;member.photo_by_member=self&&!!photo;}
-                    names.set(member.user_id,displayName(member,members.indexOf(member)));
-                    row.firstElementChild.replaceWith(makeProfile());
+                    names.set(member.user_id,displayName(member,options.index));
+                    row.querySelector(".profile-editor").replaceWith(makeEditor());
                     for(const author of el("familyInboxRows").querySelectorAll("[data-author]")){
                         if(author.dataset.author===member.user_id)author.textContent=memberName(member.user_id);
                     }
-                    el("familyProfileStatus").textContent="Profil gespeichert.";
-                    el("familyProfileStatus").scrollIntoView({block:"nearest"});
+                    saved("Profil gespeichert.");
                 })
             });
-            row.append(makeProfile());
-            if(own.role==="admin"&&member.user_id!==user.userId){
-                if(member.role==="member")row.append(permissionsEditor(member));
-                row.append(button(member.role==="admin"?"Zum Mitglied":"Zum Admin",()=>run(async()=>{
-                    if(!await askConfirm("Rolle von „"+memberName(member.user_id)+"“ ändern?"))return;
-                    await api.setRole(selected,member.user_id,member.role==="admin"?"member":"admin");await refresh();
+            if(admin&&!self&&member.role==="member"){
+                row.append(permissionsEditor(member,()=>saved("Rechte gespeichert.")));
+            }
+            if(self&&member.role!=="admin"){
+                const granted=rights.filter(([key])=>(member.permissions||["wish"]).includes(key));
+                if(granted.length){
+                    const info=document.createElement("small");
+                    info.className="my-permissions";
+                    info.textContent="Deine Rechte · "+granted.map(([,text])=>text).join(", ");
+                    row.append(info);
+                }
+            }
+            const editor=makeEditor();
+            if(editor)row.append(editor);
+            if(admin&&!self){
+                const manage=document.createElement("details"),more=document.createElement("summary");
+                manage.className="member-management";more.textContent="Rolle und Mitgliedschaft";
+                const demote=member.role==="admin";
+                const valid=()=>h===selected&&user.userId===api.getSession()?.userId&&row.isConnected;
+                manage.append(more,button(demote?"Zum Mitglied":"Zum Admin",()=>run(async()=>{
+                    const question=demote?" die Adminrechte entziehen?":" zum Admin machen? Damit kann die Person Mitglieder und Rechte verwalten.";
+                    if(!await askConfirm("„"+memberName(member.user_id)+"“"+question)||!valid())return;
+                    await api.setRole(h,member.user_id,demote?"member":"admin");await refresh();
+                    el("familyPeople").open=true;
                 })),button("Entfernen",()=>run(async()=>{
-                    if(!await askConfirm("„"+memberName(member.user_id)+"“ aus der Familie entfernen?"))return;
-                    await api.removeMember(selected,member.user_id);await refresh();
+                    if(!await askConfirm("„"+memberName(member.user_id)+"“ aus der Familie entfernen?")||!valid())return;
+                    await api.removeMember(h,member.user_id);await refresh();
+                    el("familyPeople").open=true;
                 })));
+                row.append(manage);
             }
             list.append(row);
         }
@@ -392,7 +437,7 @@ export function bindFamily(){
     form("familyCreateForm",async()=>{const name=el("familyName").value.trim();if(!name)throw Error("Bitte einen Namen für die Familie eingeben.");const id=await api.createHousehold(name);el("familyName").value="";await refresh(id);status("Familie erstellt.");});
     form("familyJoinForm",async()=>{const token=el("familyJoinCode").value.trim();el("familyJoinCode").value="";const id=await api.acceptInvitation(token);await refresh(id);status("Familie beigetreten.");});
     el("familyHouseholds").onchange=()=>{const chosen=el("familyHouseholds").value;el("familyHouseholds").value=selected;run(async()=>{selected=chosen;el("familyHouseholds").value=selected;await refreshMembers();});};
-    el("familyInvite").onclick=()=>run(async()=>{clearInvite();const rows=await api.createInvitation(selected);invitation=rows[0];el("familyInviteCode").value=invitation.token;show("familyInviteResult",true);status("Einmaliger Code, 48 Stunden gültig. Nur privat weitergeben.");});
+    el("familyInvite").onclick=()=>run(async()=>{clearInvite();const rows=await api.createInvitation(selected);invitation=rows[0];el("familyInviteCode").value=invitation.token;show("familyInvite",false);show("familyInviteResult",true);status("Einmaliger Code, 48 Stunden gültig. Nur privat weitergeben.");});
     el("familyRevoke").onclick=()=>run(async()=>{if(!invitation)return;await api.revokeInvitation(selected,invitation.invitation_id);clearInvite();status("Einladung widerrufen.");});
     el("familyLeave").onclick=()=>run(async()=>{if(!await askConfirm("Diese Familie verlassen?"))return;await api.removeMember(selected,api.getSession().userId);await refresh("");status("Familie verlassen.");});
     view();

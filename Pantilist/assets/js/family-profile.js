@@ -44,19 +44,26 @@ async function thumbnail(file){
     }catch{throw Error("Bild konnte nicht geladen werden. Bitte ein anderes Foto wählen.");}
     finally{bitmap?.close();}
 }
-export function profileCard({member,index,self,admin,suggestion,save}){
-    const card=node("div");card.className="profile-card";
+export function profileHead({member,index,self,admin,access}){
+    const interactive=self||admin;
     const title=member.profile_name||(self?"Du":displayName(member,index));
     const info=node("div"),name=node("strong",title+(self&&member.profile_name?" (Du)":""));
     name.dir="auto";
-    const role=member.role==="admin"?"Admin":"Mitglied";
-    info.append(name,node("small",role));
-    const head=node("div");head.className="profile-head";
-    head.append(avatar(title,member.profile_photo,member.user_id),info);card.append(head);
+    const role=node("small",access);
+    role.className="profile-role";
+    if(member.role==="admin")role.classList.add("is-admin");
+    info.append(name,role);
+    const head=node(interactive?"summary":"div");head.className="profile-head";
+    head.append(avatar(title,member.profile_photo,member.user_id),info);
+    return head;
+}
+export function profileEditor({member,index,self,admin,suggestion,save}){
+    const title=member.profile_name||(self?"Du":displayName(member,index));
     const changeName=self||!member.name_by_member,changePhoto=self||!member.photo_by_member;
-    if(!self&&(!admin||(!changeName&&!changePhoto)))return card;
-    const editor=node("details"),form=node("form");
-    editor.append(node("summary",self?"Mein Profil bearbeiten":"Familienprofil ergänzen"),form);
+    if(!self&&(!admin||(!changeName&&!changePhoto)))return null;
+    const editor=node(self?"div":"details"),form=node("form");
+    editor.className="profile-editor";
+    editor.append(node(self?"strong":"summary",self?"Mein Profil bearbeiten":"Familienprofil ergänzen"),form);
     const hint=node("small",self?"Name und Bild sind nur in dieser Familie sichtbar.":"Eigene Angaben des Mitglieds haben Vorrang. Verwende Fotos nur mit Zustimmung.");
     const label=node("label","Anzeigename"),input=node("input");
     input.type="text";input.maxLength=32;input.autocomplete="off";input.placeholder="z. B. Papa";
@@ -97,12 +104,13 @@ export function profileCard({member,index,self,admin,suggestion,save}){
         }
         const nextName=changeName&&value!==(member.profile_name||"")?value:null;
         const nextPhoto=changePhoto&&photo!==(member.profile_photo||"")?photo:null;
-        if(nextName===null&&nextPhoto===null){editor.open=false;return;}
+        if(nextName===null&&nextPhoto===null){note.textContent="Keine Änderungen.";return;}
         submit.disabled=true;
         note.textContent="Wird gespeichert …";
-        try{await save(nextName,nextPhoto);if(card.isConnected)note.textContent="Bitte erneut versuchen oder Familie aktualisieren.";}
+        try{await save(nextName,nextPhoto);if(editor.isConnected)note.textContent="Bitte erneut versuchen oder Familie aktualisieren.";}
         finally{submit.disabled=false;}
     };
-    editor.ontoggle=()=>{if(editor.open)draw();else preview.replaceChildren();};
-    card.append(editor);return card;
+    if(self)draw();
+    else editor.ontoggle=()=>{if(editor.open)draw();else preview.replaceChildren();};
+    return editor;
 }

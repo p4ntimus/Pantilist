@@ -300,12 +300,13 @@
           <p id="familyShoppingStatus" role="status" aria-live="polite"></p>
         </section>
         <details class="family-fold" id="familyPeople">
-          <summary>Mitglieder &amp; Einladungen</summary>
+          <summary>Mitglieder &amp; Einladungen <span id="familyMemberCount"></span></summary>
           <p id="familyProfileStatus" role="status"></p>
+        <div id="familyAdmin" hidden><button id="familyInvite" type="button">＋ Mitglied einladen</button>
+          <div id="familyInviteResult" hidden><small>Einmal gültig für 48 Stunden. Nur privat teilen.</small><label>Privater Einladungscode<input id="familyInviteCode" readonly autocomplete="off"></label><button id="familyRevoke" type="button">Einladung widerrufen</button></div>
+        </div>
           <div id="familyMembers"></div>
-        <div id="familyAdmin" hidden><button id="familyInvite" type="button">Einladung erstellen</button>
-          <div id="familyInviteResult" hidden><label>Privater Einladungscode<input id="familyInviteCode" readonly autocomplete="off"></label><button id="familyRevoke" type="button">Einladung widerrufen</button></div>
-        </div><button id="familyLeave" type="button">Familie verlassen</button>
+          <button id="familyLeave" type="button">Familie verlassen</button>
         </details>
         <details class="family-fold" id="familyPush" hidden>
           <summary>Benachrichtigungen</summary>
@@ -410,7 +411,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048d</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048e</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>
