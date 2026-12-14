@@ -2,12 +2,24 @@
 
 ## Google-Anmeldung in der Vorschau
 
-Build 048b · 14.12.2026 · Keine Datenbankmigration. Die Google-Anmeldung ist für die Webvorschau vorbereitet. Die Konfiguration und der echte Login stehen noch aus.
+Build 048b · 14.12.2026 · Keine Datenbankmigration. Die folgenden Einstellungen hat der Projektleiter im Chat bestätigt. Der echte Anmeldeablauf steht noch aus.
 
-1. In Google Auth Platform für das Testprojekt beide Google-Adressen als Testnutzer hinterlegen und einen OAuth-Client vom Typ Webanwendung anlegen. Ursprung ist `https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app`. Als autorisierte Weiterleitung bei Google ausschließlich `https://qnmehyuqbiaeyayyplcp.supabase.co/auth/v1/callback` für diesen Client eintragen.
-2. In Supabase Auth unter URL Configuration die exakte Rückkehradresse `https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/` erlauben. Google unter Sign In / Providers mit Client-ID und Secret aktivieren. Das Secret bleibt im Dashboard. [Anleitung von Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
-3. Unter Familie muss die Google-Schaltfläche sichtbar sein. Ein Abbruch lässt die private Liste unverändert. Nur der startende Tab tauscht den Code mit einem einmaligen PKCE-Verifier aus. Ohne ausdrückliche Auswahl bleibt die Sitzung tabgebunden.
-4. Vorhandenes Admin-Konto beibehalten. Bei einer abweichenden Google-Adresse kein automatisches Übernehmen der Adminrolle erwarten. Mit dem zweiten Konto über Einladung beitreten und die Rechte „Nur Wünsche“ prüfen. Im Anschluss Praxistest 049 durchführen.
+| Einstellung | Wert |
+| --- | --- |
+| Google-Projekt und Webclient | `pantilist` · Pantilist Web |
+| JavaScript-Ursprung | `https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app` |
+| Google-Weiterleitung an Supabase | `https://qnmehyuqbiaeyayyplcp.supabase.co/auth/v1/callback` |
+| Supabase Auth | Google als Anbieter gespeichert |
+| Erlaubte Rückkehr zur App | `https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/` |
+
+[Anleitung von Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google). Den geheimen Clientschlüssel ausschließlich im Anbieter-Dashboard verwalten.
+
+### Nächste Prüfung
+
+1. Vercel hat den Zugriff im privaten Fenster vor dem Laden von Pantilist abgefangen. Vor einer neuen Freigabe unter Deployment Protection → Access → All Access → Shareable Links prüfen, welchem Projekt eine bestehende Freigabe dient. Keine bestehende Freigabe ohne Klärung widerrufen. Den Freigabelink vertraulich behandeln.
+2. Prüfen, ob die freigegebene Vorschau auf dem oben genannten Host ohne Vercel-Konto lädt. Nur dieser Host aktiviert die Familienfunktionen. Unter Familie die Google-Schaltfläche und den Abbruch testen. Die private Liste muss erhalten bleiben.
+3. Im selben Tab anmelden und die Rückkehr zur App ohne erneute Vercel-Abfrage prüfen. Falls Google den Zugang einschränkt, Zielgruppe und Testnutzer im Projekt `pantilist` prüfen. Ohne „Angemeldet bleiben“ gilt die Sitzung nur im Tab.
+4. Bestehendes Admin-Konto beibehalten. Das zweite Konto per Einladung aufnehmen und zunächst „Nur Wünsche“ prüfen. Danach [Praxistest 049](../README.md#praxistest-049) mit zwei Smartphones durchführen.
 
 ## Build 048a · 13.12.2026
 

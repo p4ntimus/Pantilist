@@ -7,7 +7,9 @@ Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Them
 
 ## Anmeldung für den Familientest
 
-Private Listen funktionieren ohne Konto. Für „Familie“ braucht jede Person ein eigenes Konto. Google ist in der Vorschau vorbereitet. Die Schaltfläche erscheint, sobald Supabase den Anbieter als aktiv meldet. [Einrichtung und Test](supabase/README.md#google-anmeldung-in-der-vorschau).
+Private Listen funktionieren ohne Konto. Für „Familie“ braucht jede Person ein eigenes Konto. Der Projektleiter hat den Google-Webclient erstellt und die Einstellungen in Supabase gespeichert. Der erste echte Anmeldeversuch in einem privaten Browserfenster endete vor dem Öffnen der App an der Vercel-Anmeldung. [Einrichtung und Test](supabase/README.md#google-anmeldung-in-der-vorschau).
+
+**Wiedereinstieg am 14.12.2026** · Zuerst den bestehenden Vercel-Freigabelink prüfen. Der Hobby-Tarif warnt vor dem Widerruf einer vorhandenen Freigabe. Eine neue Freigabe wurde im Chat nicht bestätigt. Den Vorschau-Schutz aktiv lassen. Anschließend die Vorschau ohne Vercel-Konto öffnen, die Google-Anmeldung einschließlich Rückkehr testen und erst dann Praxistest 049 starten.
 
 ## Gemeinsam einkaufen
 
@@ -51,7 +53,7 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 **Status offen.** Vorschau ist Build 048b. 049 bezeichnet den nächsten Testschritt.
 
-Vorbereitung · Auf beiden Smartphones dieselbe Vorschau öffnen. Gerät A behält das bisherige Admin-Konto. Gerät B meldet sich nach Freischaltung mit einem eigenen Google-Konto an und tritt über eine Einladung bei. Die E-Mail-Alternative ist auf die Resend-Testadresse beschränkt.
+Vorbereitung · Auf beiden Smartphones dieselbe Vorschau öffnen. Gerät A behält das bisherige Admin-Konto. Gerät B meldet sich mit einem eigenen Google-Konto an und tritt über eine Einladung bei. Die E-Mail-Alternative ist auf die Resend-Testadresse beschränkt.
 
 1. Gerät B tritt der Familie bei. Mit „Nur Wünsche“ darf es einen Wunsch senden, aber keine Listen oder Familienfavoriten sehen.
 

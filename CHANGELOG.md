@@ -5,6 +5,8 @@
 - Google-Anmeldung für die Familienvorschau mit PKCE und optionalem „Angemeldet bleiben“ vorbereitet. Der bisherige E-Mail-Code bleibt verfügbar.
 - Mobiler Browsertest mit simuliertem Anbieter für Freischaltung, Abbruch, fehlenden Verifier, Codeaustausch und Neustart. Echter Google-Login mit zwei Konten bleibt offen.
 - Private Listen, Haushaltseinladungen und Rechte bleiben unverändert.
+- Teststand am 14.12.2026 · 75 Regressionstests und 26 mobile Chromium-Tests bestanden. Datenbank- und Push-Prüfungen erfolgreich. Der Google-Anbieter wurde im Browsertest simuliert.
+- Google-Webclient und Supabase-Rückkehradresse laut Projektleiter eingerichtet. Vercel verlangt im privaten Fenster eine Anmeldung. Echte Google-Rückkehr und Zwei-Geräte-Test 049 stehen aus.
 
 ## Family 04 · Build 048a · SW v71 · 13.12.2026
 
