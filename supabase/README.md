@@ -2,7 +2,7 @@
 
 ## Google-Anmeldung in der Vorschau
 
-Build 048b · 14.12.2026 · Keine Datenbankmigration. Die folgenden Einstellungen hat der Projektleiter im Chat bestätigt. Der echte Anmeldeablauf steht noch aus.
+Build 048b · 14.12.2026 · Keine Datenbankmigration. Die folgenden Einstellungen hat der Projektleiter im Chat bestätigt. Google-Anmeldung und Neuladen wurden mit dem vorhandenen Admin-Konto in Edge InPrivate bestätigt.
 
 | Einstellung | Wert |
 | --- | --- |
@@ -14,12 +14,13 @@ Build 048b · 14.12.2026 · Keine Datenbankmigration. Die folgenden Einstellunge
 
 [Anleitung von Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google). Den geheimen Clientschlüssel ausschließlich im Anbieter-Dashboard verwalten.
 
-### Nächste Prüfung
+### Stand und weitere Prüfung
 
-1. Vercel hat den Zugriff im privaten Fenster vor dem Laden von Pantilist abgefangen. Vor einer neuen Freigabe unter Deployment Protection → Access → All Access → Shareable Links prüfen, welchem Projekt eine bestehende Freigabe dient. Keine bestehende Freigabe ohne Klärung widerrufen. Den Freigabelink vertraulich behandeln.
-2. Prüfen, ob die freigegebene Vorschau auf dem oben genannten Host ohne Vercel-Konto lädt. Nur dieser Host aktiviert die Familienfunktionen. Unter Familie die Google-Schaltfläche und den Abbruch testen. Die private Liste muss erhalten bleiben.
-3. Im selben Tab anmelden und die Rückkehr zur App ohne erneute Vercel-Abfrage prüfen. Falls Google den Zugang einschränkt, Zielgruppe und Testnutzer im Projekt `pantilist` prüfen. Ohne „Angemeldet bleiben“ gilt die Sitzung nur im Tab.
-4. Bestehendes Admin-Konto beibehalten. Das zweite Konto per Einladung aufnehmen und zunächst „Nur Wünsche“ prüfen. Danach [Praxistest 049](../README.md#praxistest-049) mit zwei Smartphones durchführen.
+Der befristete Vercel-Freigabelink öffnete die Vorschau nach Einfügen der vollständigen Adresse in Edge InPrivate. Die Rückkehr von Google und das Neuladen mit F5 haben funktioniert. Das Konto blieb mit E-Mail und Google verknüpft. Haushalt, Admin-Rolle und Familienliste blieben erhalten. Den Freigabelink vertraulich behandeln. Offen sind der Neustart im normalen Browserprofil mit „Angemeldet bleiben“ und der [Praxistest 049](../README.md#praxistest-049).
+
+### Verlauf ab Build 048c
+
+Keine Schemaänderung. Die Richtlinie `family_requests_read` verlangt Leserecht und begrenzt die Sicht auf eigene Anfragen oder Mitglieder mit Entscheidungsrecht. Der Verlauf lädt nur genehmigte und abgelehnte Anfragen des gewählten Haushalts. Fünf Zeilen werden angezeigt, die sechste dient als Hinweis auf die nächste Seite. Beim Ausblenden speichert der Browser pro Konto und Haushalt lediglich die Anfragen-IDs. Keine Änderung an Anfragen oder Artikeln auf dem Server.
 
 ## Build 048a · 13.12.2026
 

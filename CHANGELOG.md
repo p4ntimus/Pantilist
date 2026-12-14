@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 048b · SW v72 · 14.12.2026
+## Unreleased – Family 04 · Build 048c · SW v73 · 14.12.2026
+
+- Im Familienbereich stehen offene und verschobene Anfragen im Vordergrund. Mitglieder, Einladungen, Push, Listenverwaltung und Artikel lassen sich aufklappen.
+- Genehmigungen und Ablehnungen werden erst beim Öffnen des Verlaufs geladen. Pro Seite erscheinen höchstens fünf Einträge, sortiert nach dem Datum der Anfrage. Ausblenden und Wiederherstellen ändern nur die persönliche Ansicht im jeweiligen Browserprofil.
+- Mobiler Testfall mit 50 Entscheidungen bei 320 Pixel Breite. Geprüft werden das Blättern, das Ausblenden, das Wiederherstellen und der Erhalt des Einkaufsartikels.
+- Google-Anmeldung und F5 mit bestehendem Admin-Konto in Edge InPrivate bestätigt. Zwei-Geräte-Test und vollständiger Browserneustart stehen aus.
+
+## Family 04 · Build 048b · SW v72 · 14.12.2026
 
 - Google-Anmeldung für die Familienvorschau mit PKCE und optionalem „Angemeldet bleiben“ vorbereitet. Der bisherige E-Mail-Code bleibt verfügbar.
 - Mobiler Browsertest mit simuliertem Anbieter für Freischaltung, Abbruch, fehlenden Verifier, Codeaustausch und Neustart. Echter Google-Login mit zwei Konten bleibt offen.

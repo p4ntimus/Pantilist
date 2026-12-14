@@ -2,18 +2,22 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 14.12.2026 · Family 04 · Build 048b · SW v72**  
+**Vorschau vom 14.12.2026 · Family 04 · Build 048c · SW v73**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Anmeldung für den Familientest
 
-Private Listen funktionieren ohne Konto. Für „Familie“ braucht jede Person ein eigenes Konto. Der Projektleiter hat den Google-Webclient erstellt und die Einstellungen in Supabase gespeichert. Der erste echte Anmeldeversuch in einem privaten Browserfenster endete vor dem Öffnen der App an der Vercel-Anmeldung. [Einrichtung und Test](supabase/README.md#google-anmeldung-in-der-vorschau).
+Private Listen funktionieren ohne Konto. Für „Familie“ braucht jede Person ein eigenes Konto. Der Projektleiter hat den Google-Webclient erstellt und die Einstellungen in Supabase gespeichert. Die Google-Anmeldung in Edge InPrivate und das Neuladen per F5 wurden mit dem bisherigen Admin-Konto und seiner Familienliste bestätigt. [Einrichtung und Test](supabase/README.md#google-anmeldung-in-der-vorschau).
 
-**Wiedereinstieg am 14.12.2026** · Zuerst den bestehenden Vercel-Freigabelink prüfen. Der Hobby-Tarif warnt vor dem Widerruf einer vorhandenen Freigabe. Eine neue Freigabe wurde im Chat nicht bestätigt. Den Vorschau-Schutz aktiv lassen. Anschließend die Vorschau ohne Vercel-Konto öffnen, die Google-Anmeldung einschließlich Rückkehr testen und erst dann Praxistest 049 starten.
+## Familienbereich auf dem Smartphone
+
+Offene und verschobene Anfragen erscheinen für Personen mit Entscheidungsrecht einmal im Anfragezentrum. Unter **Familie → Entschiedene Anfragen** stehen genehmigte und abgelehnte Anfragen aller Listen des ausgewählten Haushalts. Mit Leserecht sieht jedes Mitglied die eigenen Anfragen, mit Entscheidungsrecht auch die der anderen. „Nur Wünsche“ erhält weiterhin keinen Listenzugriff.
+
+Der Verlauf ist beim Öffnen geschlossen und lädt fünf Einträge pro Seite. **Ausblenden** merkt sich die Entscheidung nur im aktuellen Browserprofil für dieses Konto und diesen Haushalt. **Alle wieder einblenden** setzt diese Auswahl zurück. Die Einkaufsliste und der Verlauf der anderen bleiben unverändert. Im privaten Browserfenster endet die Speicherung mit der privaten Sitzung.
 
 ## Gemeinsam einkaufen
 
-Unter Familie → Mitglieder → Rechte vergeben Admins für jedes Mitglied die Rechte im aktuellen Haushalt. Neue Mitglieder können zunächst nur Wünsche senden. Die Zielliste und die Kategorie wählt eine entscheidungsberechtigte Person. Mit Leserecht erscheinen gemeinsame Listen in der Hauptansicht. Abhaken, direktes Hinzufügen, Bearbeiten, Entscheiden und Erstellen von Listen sind separat schaltbar. Private Listen bleiben lokal.
+Unter Familie → Mitglieder & Einladungen → Rechte vergeben Admins für jedes Mitglied die Rechte im aktuellen Haushalt. Neue Mitglieder können zunächst nur Wünsche senden. Die Zielliste und die Kategorie wählt eine entscheidungsberechtigte Person. Mit Leserecht erscheinen gemeinsame Listen in der Hauptansicht. Abhaken, direktes Hinzufügen, Bearbeiten, Entscheiden und Erstellen von Listen sind separat schaltbar. Private Listen bleiben lokal.
 
 ## Arbeitsplan für Build 044 bis 049
 
@@ -51,7 +55,7 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 ## Praxistest 049
 
-**Status offen.** Vorschau ist Build 048b. 049 bezeichnet den nächsten Testschritt.
+**Status offen.** Vorschau ist Build 048c. 049 bezeichnet den nächsten Testschritt.
 
 Vorbereitung · Auf beiden Smartphones dieselbe Vorschau öffnen. Gerät A behält das bisherige Admin-Konto. Gerät B meldet sich mit einem eigenen Google-Konto an und tritt über eine Einladung bei. Die E-Mail-Alternative ist auf die Resend-Testadresse beschränkt.
 
@@ -111,7 +115,7 @@ Buildkennung in `Pantilist/index.html`, Cache-Version in `Pantilist/service-work
 
 ## Entwicklungsstand vom 13.12.2026
 
-[Family 04 · Build 048b · SW v72](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
+[Family 04 · Build 048c · SW v73](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
 
 Für [0686f8b](https://github.com/p4ntimus/Pantilist/commit/0686f8b50ef15e0744ceae591d6b354d252da851) sind [75 Funktions- und 25 mobile Chromium-Tests](https://github.com/p4ntimus/Pantilist/actions/runs/49153988710) sowie die [Datenbanktests](https://github.com/p4ntimus/Pantilist/actions/runs/49153988768) bestanden. Der Test zur Wiederöffnung umfasst einen neuen Tab, ein echtes Service-Worker-Update, Offline-Start und Wiederverbindung, private Auswahl und Rechteentzug. Das Familienkonto wurde im Browser simuliert.
 
