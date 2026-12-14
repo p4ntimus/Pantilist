@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 048c · SW v73 · 14.12.2026
+## Unreleased – Family 04 · Build 048d · SW v74 · 14.12.2026
+
+- Pro Familie lassen sich Anzeigename und Foto setzen. Ohne Foto zeigt die App Initialen. Bei der Google-Anmeldung kann ein Vorname als ungespeicherter Vorschlag erscheinen.
+- In der Mitgliederübersicht und im Anfragezentrum ersetzen Namen die gekürzten Kontokennungen. Rollen bleiben separat sichtbar.
+- Admins können Profile ergänzen. Selbst gesetzte Namen und Fotos sind unabhängig voneinander vor Überschreiben durch andere Mitglieder geschützt.
+- PostgreSQL-Test für Rechte, Fremdzugriff und Bildformat. Mobiler Test für Fotoauswahl, Wiederladen, Entfernen, Initialen und Namensanzeige bei Anfragen.
+
+## Family 04 · Build 048c · SW v73 · 14.12.2026
 
 - Im Familienbereich stehen offene und verschobene Anfragen im Vordergrund. Mitglieder, Einladungen, Push, Listenverwaltung und Artikel lassen sich aufklappen.
 - Genehmigungen und Ablehnungen werden erst beim Öffnen des Verlaufs geladen. Pro Seite erscheinen höchstens fünf Einträge, sortiert nach dem Datum der Anfrage. Ausblenden und Wiederherstellen ändern nur die persönliche Ansicht im jeweiligen Browserprofil.

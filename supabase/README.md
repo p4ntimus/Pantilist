@@ -1,5 +1,13 @@
 # Pantilist Family – Datenbank und Cloud-Entwicklung
 
+## Familienprofile · Build 048d
+
+Die Migration `20261214223000_family_member_profiles.sql` entspricht der Dev-Migration `20261214213012_family_member_profiles`. Sie erweitert `household_members` um Name und Bild sowie je ein Kennzeichen für eigene Angaben. Die bestehende Leseregel beschränkt den Zugriff auf Mitglieder derselben Familie. Beim Löschen der Mitgliedschaft verschwindet auch das Profil.
+
+Die Funktion `family_save_profile` prüft Mitgliedschaft und gegebenenfalls Adminrolle. Null lässt einen Wert unverändert, ein leerer String entfernt ihn. Eigene Angaben sind pro Feld geschützt. Die Datenbank erlaubt angemeldeten Clients keine direkten Tabellenänderungen. Die Tests in `tests/family/authorization.sql` prüfen die Grenzen mit getrennten Konten.
+
+Der Browser schneidet die Bildmitte quadratisch zu und sendet ausschließlich 96 × 96 RGB-Pixel als Base64 mit 36.864 Zeichen. Die App speichert weder Originaldatei noch EXIF-Daten. Bilder und Namen werden mit den Mitgliedern geladen. Die regelmäßige Rechteprüfung lädt keine Bilder.
+
 ## Google-Anmeldung in der Vorschau
 
 Build 048b · 14.12.2026 · Keine Datenbankmigration. Die folgenden Einstellungen hat der Projektleiter im Chat bestätigt. Google-Anmeldung und Neuladen wurden mit dem vorhandenen Admin-Konto in Edge InPrivate bestätigt.
