@@ -1,6 +1,6 @@
 // Central actionable inbox for administrators of the selected household.
 // RLS and the existing decision RPC remain the authority for access and writes.
-export function bindFamilyInbox({api,run,confirm,place,targets,categories,afterDecision}){
+export function bindFamilyInbox({api,run,confirm,place,memberName,targets,categories,afterDecision}){
     const el=id=>document.getElementById(id);
     const root=el("familyInboxRows"),panel=el("familyInbox");
     let household="",user="",mode="open",data={open:[],deferred:[]},signature="",generation=0,stale=true;
@@ -34,7 +34,11 @@ export function bindFamilyInbox({api,run,confirm,place,targets,categories,afterD
             const card=document.createElement("article");card.className="family-inbox-card";
             if(/^#[0-9a-f]{6}$/i.test(row.category_color))card.style.borderInlineStart="6px solid "+row.category_color;
             const name=document.createElement("strong");name.textContent=String(row.quantity)+" "+(row.unit?row.unit+" ":"")+row.name;
-            const meta=document.createElement("small");meta.textContent=(row.list_id?(row.family_lists?.name||"Gemeinsame Liste"):"Wunsch ohne Zielliste")+" · "+(row.category?row.category+" · ":"")+(row.requested_by===user?"Deine Anfrage":row.requested_by?"Mitglied "+String(row.requested_by).slice(0,8):"Ehemaliges Mitglied");
+            const meta=document.createElement("small");meta.textContent=(row.list_id?(row.family_lists?.name||"Gemeinsame Liste"):"Wunsch ohne Zielliste")+" · "+(row.category?row.category+" · ":"");
+            const author=document.createElement("span");
+            if(row.requested_by&&row.requested_by!==user)author.dataset.author=row.requested_by;
+            author.textContent=row.requested_by===user?"Deine Anfrage":memberName(row.requested_by);
+            meta.append(author);
             const status=document.createElement("span");status.className="family-request-state";status.textContent=titles[row.status]||"Unbekannt";
             const destination=document.createElement("select"),category=document.createElement("select");
             destination.setAttribute("aria-label","Zielliste für "+row.name);

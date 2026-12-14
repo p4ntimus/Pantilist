@@ -6,6 +6,7 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
     const session = familySession(configured ? base : "", request);
     const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const getSession = session.info;
+    let googleSuggestion=null;
     async function request(path,{method="GET",body,auth=true,token=null}={}){
         if(!configured)throw Error("Familienserver ist noch nicht eingerichtet.");
         if(auth&&!getSession()&&!token)throw Error("Bitte erneut anmelden.");
@@ -95,6 +96,9 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
                     body:{auth_code:code,code_verifier:pending.verifier}});
                 if(getSession())throw Error("Bereits angemeldet.");
                 session.save(data,pending.remember===true);
+                const meta=data.user?.user_metadata;
+                const first=meta?.given_name||meta?.full_name;
+                googleSuggestion={user:data.user.id,name:typeof first==="string"&&!first.includes("@")?first.trim().split(/\s+/)[0].slice(0,32):""};
                 return pending.inbox===true;
             };
         },
@@ -111,6 +115,7 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
             return getSession();
         },
         async signOut(){
+            googleSuggestion=null;
             const token = session.token();
             session.clear();
             if(token)await request("/auth/v1/logout?scope=local",{method:"POST",token});
@@ -120,7 +125,10 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
             const rows=await request("/rest/v1/household_members?select=household_id,role,households(id,name)&user_id=eq."+id(user.userId));
             return rows.map(row=>({id:id(row.household_id),name:String(row.households.name),role:row.role}));
         },
-        members:household=>request("/rest/v1/household_members?select=user_id,role,permissions&household_id=eq."+id(household)+"&order=joined_at.asc"),
+        profileSuggestion:()=>googleSuggestion?.user===getSession()?.userId?googleSuggestion?.name||"":"",
+        saveProfile:(household,user,name,photo)=>rpc("family_save_profile",{p_household:id(household),p_user:id(user),p_name:name,p_photo:photo}),
+        members:(household,profiles=false)=>request("/rest/v1/household_members?select=user_id,role,permissions"+
+            (profiles?",profile_name,profile_photo,name_by_member,photo_by_member":"")+"&household_id=eq."+id(household)+"&order=joined_at.asc,user_id.asc"),
         createHousehold:name=>rpc("family_create_household",{p_name:String(name).trim()}),
         createInvitation:household=>rpc("family_create_invitation",{p_household:id(household)}),
         acceptInvitation:token=>{if(!/^[0-9a-f]{64}$/.test(token))throw Error("Ungültiger Einladungscode.");return rpc("family_accept_invitation",{p_token:token});},

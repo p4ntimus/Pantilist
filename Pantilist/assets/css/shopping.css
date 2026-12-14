@@ -1064,3 +1064,21 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
     .shopping-ui #familyPanel #familyHistoryRows article {grid-template-columns:minmax(0,1fr)}
     .shopping-ui #familyHistoryRows button {grid-area:auto;justify-self:start}
 }
+
+/* Family profiles. */
+.shopping-ui #familyPanel .family-member {padding:14px 0; gap:8px; min-width:0}
+.shopping-ui #familyPanel .profile-card {flex:1 0 100%;min-width:0;max-width:100%}
+.shopping-ui #familyPanel .profile-head {display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}
+.shopping-ui #familyPanel .profile-head > div:last-child {min-width:0;display:grid;gap:3px}
+.shopping-ui #familyPanel .profile-card small {display:block;line-height:1.45;color:var(--shop-muted);overflow-wrap:anywhere}
+.shopping-ui #familyPanel .profile-picture {
+    border-radius:50%;width:48px;height:48px;display:grid;place-items:center;
+    flex:none;overflow:hidden;color:white;font-size:1.05rem;font-weight:650;
+}
+.shopping-ui #familyPanel .profile-picture canvas {width:100%;height:100%;display:block}
+.shopping-ui #familyPanel .profile-card form .profile-picture {width:76px;height:76px;margin:auto;font-size:1.45rem}
+.shopping-ui #familyPanel .profile-card summary {cursor:pointer;padding:12px 0;line-height:1.4;min-height:44px;box-sizing:border-box;color:var(--shop-ink);font-weight:600}
+.shopping-ui #familyPanel .profile-actions {display:flex;flex-wrap:wrap;gap:6px}
+.shopping-ui #familyPanel .profile-actions button {background:var(--shop-soft);color:var(--shop-text);flex:1 1 98px}
+.shopping-ui #familyPanel .family-member > button {flex:1 1 94px}
+.shopping-ui #familyPanel #familyProfileStatus {color:var(--shop-ink);font-weight:600}

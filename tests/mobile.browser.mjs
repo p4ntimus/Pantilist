@@ -734,7 +734,7 @@ try {
         const user="00000000-0000-4000-8000-000000000001",home="00000000-0000-4000-8000-000000000002",other="00000000-0000-4000-8000-000000000003",invite="00000000-0000-4000-8000-000000000004";
         const code="a".repeat(64),rows=[];
         const sharedList="00000000-0000-4000-8000-000000000005",otherList="00000000-0000-4000-8000-000000000006";
-        const lists=[],requests=[],items=[],templates=[];let lostResponse=true;
+        const lists=[],requests=[],items=[],templates=[],profiles=new Map();let lostResponse=true;
         let rights=["wish"],savedRights=["wish"];
         const calls=[];
         await page.route("**/assets/js/family-config.js",r=>r.fulfill({contentType:"text/javascript",body:'export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};'}));
@@ -746,6 +746,13 @@ try {
             if(path.endsWith("/verify"))data={user:{id:user},access_token:"test-only-jwt",refresh_token:"test-only-refresh",expires_in:3600};
             else if(path.endsWith("/family_create_household")){rows.push({household_id:home,role:"admin",households:{id:home,name:"Unser Haushalt"}});data=home;}
             else if(path.endsWith("/family_accept_invitation")){rows.push({household_id:other,role:"member",households:{id:other,name:"Zweiter Haushalt"}});data=other;}
+            else if(path.endsWith("/family_save_profile")){
+                const b=req.postDataJSON(),profile=profiles.get(b.p_user)||{};
+                assert.equal(b.p_household,home);
+                if(b.p_name!==null){profile.profile_name=b.p_name;profile.name_by_member=b.p_user===user&&!!b.p_name;}
+                if(b.p_photo!==null){profile.profile_photo=b.p_photo;profile.photo_by_member=b.p_user===user&&!!b.p_photo;}
+                profiles.set(b.p_user,profile);
+            }
             else if(path.endsWith("/family_set_permissions"))savedRights=req.postDataJSON().p_permissions;
             else if(path.endsWith("/family_send_wish")){
                 const b=req.postDataJSON();data=b.p_request;
@@ -844,7 +851,7 @@ try {
             else if(path.endsWith("/family_list_items"))data=items.filter(x=>!x.removed&&"eq."+x.household_id===url.searchParams.get("household_id")&&"eq."+x.list_id===url.searchParams.get("list_id"));
             else if(path.endsWith("/household_members")){
                 if(url.searchParams.has("user_id"))data=rows;
-                else if(url.searchParams.get("household_id")==="eq."+home)data=[{user_id:user,role:"admin"},{user_id:invite,role:"member",permissions:savedRights}];
+                else if(url.searchParams.get("household_id")==="eq."+home)data=[{user_id:user,role:"admin",...profiles.get(user)},{user_id:invite,role:"member",permissions:savedRights,...profiles.get(invite)}];
                 else data=[{user_id:user,role:"member",permissions:rights}];
             }
             await r.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify(data)});
@@ -1191,6 +1198,36 @@ try {
             await page.locator("#familyCategories summary").click();
             await page.setViewportSize(mobile.viewport);
             await page.locator("#familyPeople > summary").click();
+            const profilesUI=page.locator("#familyMembers .profile-card");
+            const mine=profilesUI.first(),theirs=profilesUI.nth(1);
+            assert.doesNotMatch(await page.locator("#familyMembers").innerText(),/00000000/);
+            await page.setViewportSize({width:320,height:680});
+            await mine.locator("summary").click();
+            await mine.getByLabel("Anzeigename").fill("Alex");
+            const imageData=await page.evaluate(()=>{
+                const c=document.createElement("canvas");c.width=60;c.height=40;
+                const ctx=c.getContext("2d");ctx.fillStyle="#884422";ctx.fillRect(0,0,60,40);
+                return c.toDataURL("image/png").split(",")[1];
+            });
+            await mine.locator('input[type=file]').setInputFiles({name:"test.png",mimeType:"image/png",buffer:Buffer.from(imageData,"base64")});
+            await mine.locator("form canvas").waitFor();
+            assert.ok(await page.locator("#familyPanel").evaluate(p=>p.scrollWidth<=p.clientWidth+1));
+            await mine.getByText("Profil speichern").click();await idle();
+            await mine.getByText("Alex (Du)").waitFor();
+            assert.equal(profiles.get(user).profile_photo.length,36864);
+            await theirs.locator("summary").click();
+            await theirs.getByLabel("Anzeigename").fill("Sam");
+            await theirs.getByText("Profil speichern").click();await idle();
+            assert.equal(profiles.get(invite).profile_name,"Sam");
+            await page.locator("#familyRefresh").click();await idle();
+            await page.locator("#familyPeople > summary").click();
+            await mine.locator(".profile-head canvas").waitFor();
+            await mine.locator("summary").click();
+            await mine.getByText("Bild entfernen").click();
+            await mine.getByText("Profil speichern").click();await idle();
+            assert.equal(profiles.get(user).profile_photo,"");
+            assert.equal(await mine.locator(".profile-head .profile-picture").innerText(),"A");
+            await page.setViewportSize(mobile.viewport);
             await page.locator("#familyInvite").click();await page.locator("#familyInviteCode").waitFor();
             assert.equal(await page.locator("#familyInviteCode").inputValue(),code);
             await page.locator("#familyRevoke").click();await page.locator("#familyInviteResult").waitFor({state:"hidden"});
@@ -1253,9 +1290,10 @@ try {
             await page.locator("#familyInvite").waitFor();
             await idle();
             items.push({id:crypto.randomUUID(),household_id:home,list_id:sharedList,name:"Tee",quantity:1,unit:"Packung",category:"Trinken",completed:false,version:1});
-            requests.push({id:crypto.randomUUID(),household_id:home,list_id:null,name:"Tee",quantity:2,unit:"Packung",note:"Grün",status:"open"});
+            requests.push({id:crypto.randomUUID(),household_id:home,list_id:null,requested_by:invite,name:"Tee",quantity:2,unit:"Packung",note:"Grün",status:"open"});
             await page.locator("#familyRefresh").click();await idle();
             const wish=page.locator(".family-inbox-card").filter({hasText:"Tee"});
+            await wish.filter({hasText:"Sam"}).waitFor();
             await wish.locator("select").nth(1).selectOption("Trinken");
             await wish.getByRole("button",{name:"Genehmigen"}).click();
             await page.locator("#appDialogYes").click();

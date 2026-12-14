@@ -3,7 +3,7 @@ import {parseArticle,normalizeText,rankSuggestions} from "./history.js";
 import {renderShoppingRows,filterShoppingRows} from "./ui.js";
 import {createFamilyOutbox} from "./family-outbox.js";
 import {bindFamilyInbox} from "./family-inbox.js";
-export function bindFamilyShopping({api,run,confirm,onActive}){
+export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
     const el=id=>document.getElementById(id);
     const show=(id,visible)=>el(id).hidden=!visible;
     let active=false,doneOpen=false,permissions=[];
@@ -225,7 +225,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             throw error;
         }
     }
-    const inbox=bindFamilyInbox({api,run,confirm,place,targets:()=>lists,categories:paletteFor,afterDecision:async()=>{await inbox.refresh();await refreshRows();if(el("familyHistory").open)loadHistory(0);message("Entscheidung gespeichert.");}});
+    const inbox=bindFamilyInbox({api,run,confirm,place,memberName,targets:()=>lists,categories:paletteFor,afterDecision:async()=>{await inbox.refresh();await refreshRows();if(el("familyHistory").open)loadHistory(0);message("Entscheidung gespeichert.");}});
     function leave(switching=false){
         if(active&&!switching)el("listPickerOptions").querySelector(".shared-options")?.remove();
         if(active&&!switching){
@@ -424,7 +424,7 @@ export function bindFamilyShopping({api,run,confirm,onActive}){
             if(validColor(row.category_color))card.style.borderInlineStart="6px solid "+row.category_color;
             const name=document.createElement("strong");name.textContent=label(row)+(row.category?" · "+row.category:"");
             const state=document.createElement("span");state.className="family-request-state";state.textContent=statusNames[row.status]||"Unbekannt";
-            const who=document.createElement("small");who.textContent=row.requested_by===api.getSession()?.userId?"Deine Anfrage":row.requested_by?"Mitglied "+String(row.requested_by).slice(0,8):"Ehemaliges Mitglied";
+            const who=document.createElement("small");who.textContent=row.requested_by===api.getSession()?.userId?"Deine Anfrage":memberName(row.requested_by);
             card.append(name,state,who);
             root.append(card);
         }

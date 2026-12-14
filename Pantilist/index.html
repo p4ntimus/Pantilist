@@ -181,7 +181,7 @@
   <dialog id="familyPanel" class="shopping-dialog" aria-labelledby="familyTitle">
     <div class="item-action-header"><h3 id="familyTitle">Pantilist Family</h3><button id="familyClose" type="button" aria-label="Familienbereich schließen">✕</button></div>
     <div id="inboxNavigation" hidden>
-      <label>Haushalt<select id="inboxHousehold"></select></label>
+      <label>Familie<select id="inboxHousehold"></select></label>
       <button type="button" id="inboxReload">Aktualisieren</button>
     </div>
     <p id="familyPrivacy">Deine privaten Listen bleiben auf diesem Gerät.</p>
@@ -204,7 +204,7 @@
       <form id="familyVerifyForm" hidden><label>E-Mail-Code<input id="familyOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button type="submit">Anmelden</button></form>
     </section>
     <section id="familyAccount" hidden>
-      <div id="familyHouseholdChoice" hidden><label>Meine Haushalte<select id="familyHouseholds"></select></label></div>
+      <div id="familyHouseholdChoice" hidden><label>Meine Familien<select id="familyHouseholds"></select></label></div>
       <div id="familySelected" hidden><h4 id="familyCurrent"></h4>
 
         <section id="wishOnly" hidden>
@@ -220,13 +220,13 @@
           </form>
           <p id="wishResult" role="status"></p>
         </section>
-        <p id="familyRestricted" hidden>Für diesen Haushalt hast du aktuell keine Einkaufsrechte.</p>
+        <p id="familyRestricted" hidden>Für diese Familie hast du aktuell keine Einkaufsrechte.</p>
         <section id="familyShopping" hidden>
 
           <p id="familySyncState" role="status" aria-live="polite"></p>
           <p id="familyOutboxStatus" role="status" aria-live="polite"></p>
           <section id="familyInbox" hidden aria-labelledby="familyInboxTitle">
-            <h4 id="familyInboxTitle">Anfragen im Haushalt</h4>
+            <h4 id="familyInboxTitle">Anfragen der Familie</h4>
 
             <p id="familyInboxCount" role="status" aria-live="polite"></p>
 
@@ -240,7 +240,7 @@
           </section>
           <details class="family-fold" id="familyHistory">
             <summary>Entschiedene Anfragen</summary>
-            <small>Alle Listen dieses Haushalts · Ausblenden gilt nur für dich auf diesem Gerät.</small>
+            <small>Alle Listen dieser Familie · Ausblenden gilt nur für dich auf diesem Gerät.</small>
             <div id="familyHistoryRows"></div>
             <p role="status" id="familyHistoryState"></p>
             <div class="family-toolbar" id="familyHistoryPager" hidden>
@@ -301,14 +301,15 @@
         </section>
         <details class="family-fold" id="familyPeople">
           <summary>Mitglieder &amp; Einladungen</summary>
+          <p id="familyProfileStatus" role="status"></p>
           <div id="familyMembers"></div>
         <div id="familyAdmin" hidden><button id="familyInvite" type="button">Einladung erstellen</button>
           <div id="familyInviteResult" hidden><label>Privater Einladungscode<input id="familyInviteCode" readonly autocomplete="off"></label><button id="familyRevoke" type="button">Einladung widerrufen</button></div>
-        </div><button id="familyLeave" type="button">Haushalt verlassen</button>
+        </div><button id="familyLeave" type="button">Familie verlassen</button>
         </details>
         <details class="family-fold" id="familyPush" hidden>
           <summary>Benachrichtigungen</summary>
-          <p>Freiwillig: Dieses Browserprofil für einen Haushalt registrieren. Auf dem Sperrbildschirm erscheint nur ein allgemeiner Hinweis. Beim ausdrücklichen Abmelden wird das Gerät nach Möglichkeit abgemeldet.</p>
+          <p>Freiwillig: Dieses Browserprofil für eine Familie registrieren. Auf dem Sperrbildschirm erscheint nur ein allgemeiner Hinweis. Beim ausdrücklichen Abmelden wird das Gerät nach Möglichkeit abgemeldet.</p>
           <p id="familyPushState" role="status" aria-live="polite"></p>
           <button id="familyPushEnable" type="button" disabled>Dieses Gerät registrieren</button>
           <button id="familyPushDisable" type="button" disabled>Benachrichtigungen deaktivieren</button>
@@ -316,9 +317,9 @@
         </details>
       </div>
       <details class="family-fold" id="familySetup">
-        <summary>Haushalt gründen oder beitreten</summary>
-      <form id="familyCreateForm"><label>Eigenen Haushalt gründen<input id="familyName" maxlength="100" required placeholder="Unser Haushalt"></label><button type="submit">Haushalt erstellen</button></form>
-      <form id="familyJoinForm"><label>Haushalt beitreten<input id="familyJoinCode" maxlength="64" required autocomplete="off" placeholder="Einladungscode"></label><button type="submit">Einladung annehmen</button></form>
+        <summary>Familie gründen oder beitreten</summary>
+      <form id="familyCreateForm"><label>Eigene Familie gründen<input id="familyName" maxlength="100" required placeholder="Unsere Familie"></label><button type="submit">Familie erstellen</button></form>
+      <form id="familyJoinForm"><label>Einer Familie beitreten<input id="familyJoinCode" maxlength="64" required autocomplete="off" placeholder="Einladungscode"></label><button type="submit">Einladung annehmen</button></form>
       </details>
       <div class="family-toolbar"><button id="familyRefresh" type="button">Aktualisieren</button><button id="familyLogout" type="button">Abmelden</button></div>
     </section>
@@ -342,7 +343,7 @@
         </button>
         <button type="button" aria-controls="prefsPush">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 2 4 0"/></svg>
-          <span><strong>Benachrichtigungen</strong><small>Push für deinen Haushalt</small></span>
+          <span><strong>Benachrichtigungen</strong><small>Push für deine Familie</small></span>
         </button>
         <button type="button" aria-controls="prefsBackup">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
@@ -400,7 +401,7 @@
         <div role="status" id="categoryStatus"></div>
       </section>
       <section id="prefsPush" hidden>
-        <p>Als Admin kannst du unter „Familie“ deinen Haushalt auswählen und dieses Gerät für neue Einkaufsanfragen an- oder abmelden.</p>
+        <p>Als Admin kannst du unter „Familie“ deine Familie auswählen und dieses Gerät für neue Einkaufsanfragen an- oder abmelden.</p>
         <button type="button" id="settingsFamily">Familienbereich öffnen</button>
       </section>
       <section id="prefsBackup" hidden>
@@ -409,7 +410,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048c</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048d</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>
