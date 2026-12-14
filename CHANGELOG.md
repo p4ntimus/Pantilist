@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 048a · SW v71 · 13.12.2026
+## Unreleased – Family 04 · Build 048b · SW v72 · 14.12.2026
+
+- Google-Anmeldung für die Familienvorschau mit PKCE und optionalem „Angemeldet bleiben“ vorbereitet. Der bisherige E-Mail-Code bleibt verfügbar.
+- Mobiler Browsertest mit simuliertem Anbieter für Freischaltung, Abbruch, fehlenden Verifier, Codeaustausch und Neustart. Echter Google-Login mit zwei Konten bleibt offen.
+- Private Listen, Haushaltseinladungen und Rechte bleiben unverändert.
+
+## Family 04 · Build 048a · SW v71 · 13.12.2026
 
 - Die zuletzt im Listenkopf gewählte Familienliste nach Neuladen, erneutem Öffnen und App-Update wiederherstellen. Dafür werden pro Konto und Browserprofil nur die Kennungen von Haushalt und Liste gespeichert.
 - Vor der Anzeige die Zugriffsrechte prüfen. Bei fehlendem Zugriff bleibt die private Liste sichtbar. Bei einem Offline-Start kann die Auswahl nach der Rückkehr ins Netz wiederhergestellt werden.

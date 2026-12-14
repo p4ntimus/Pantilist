@@ -1,5 +1,14 @@
 # Pantilist Family – Datenbank und Cloud-Entwicklung
 
+## Google-Anmeldung in der Vorschau
+
+Build 048b · 14.12.2026 · Keine Datenbankmigration. Die Google-Anmeldung ist für die Webvorschau vorbereitet. Die Konfiguration und der echte Login stehen noch aus.
+
+1. In Google Auth Platform für das Testprojekt beide Google-Adressen als Testnutzer hinterlegen und einen OAuth-Client vom Typ Webanwendung anlegen. Ursprung ist `https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app`. Als autorisierte Weiterleitung bei Google ausschließlich `https://qnmehyuqbiaeyayyplcp.supabase.co/auth/v1/callback` für diesen Client eintragen.
+2. In Supabase Auth unter URL Configuration die exakte Rückkehradresse `https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/` erlauben. Google unter Sign In / Providers mit Client-ID und Secret aktivieren. Das Secret bleibt im Dashboard. [Anleitung von Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
+3. Unter Familie muss die Google-Schaltfläche sichtbar sein. Ein Abbruch lässt die private Liste unverändert. Nur der startende Tab tauscht den Code mit einem einmaligen PKCE-Verifier aus. Ohne ausdrückliche Auswahl bleibt die Sitzung tabgebunden.
+4. Vorhandenes Admin-Konto beibehalten. Bei einer abweichenden Google-Adresse kein automatisches Übernehmen der Adminrolle erwarten. Mit dem zweiten Konto über Einladung beitreten und die Rechte „Nur Wünsche“ prüfen. Im Anschluss Praxistest 049 durchführen.
+
 ## Build 048a · 13.12.2026
 
 Für die Wiederöffnung der Familienliste ist keine neue Datenbankmigration nötig. Die App speichert die Kennungen von Haushalt und Liste pro Konto und Browserprofil. Sie prüft Mitgliedschaft, Leserecht und Verfügbarkeit vor dem Öffnen. Die letzte Änderung am Datenbankschema für diese Vorschau ist family_inbox_counts aus Build 048.

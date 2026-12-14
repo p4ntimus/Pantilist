@@ -2,8 +2,12 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 13.12.2026 · Family 04 · Build 048a · SW v71**  
+**Vorschau vom 14.12.2026 · Family 04 · Build 048b · SW v72**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
+
+## Anmeldung für den Familientest
+
+Private Listen funktionieren ohne Konto. Für „Familie“ braucht jede Person ein eigenes Konto. Google ist in der Vorschau vorbereitet. Die Schaltfläche erscheint, sobald Supabase den Anbieter als aktiv meldet. [Einrichtung und Test](supabase/README.md#google-anmeldung-in-der-vorschau).
 
 ## Gemeinsam einkaufen
 
@@ -45,9 +49,9 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 ## Praxistest 049
 
-**Status offen.** Getestete Vorschau ist Build 048a. 049 bezeichnet den nächsten Testschritt.
+**Status offen.** Vorschau ist Build 048b. 049 bezeichnet den nächsten Testschritt.
 
-Vorbereitung · Auf beiden Smartphones dieselbe Vorschau öffnen und die Buildnummer prüfen. Der Testmailversand ist eingeschränkt. Vorab klären, ob beide Testkonten einen Anmeldecode erhalten. Gerät A nutzt ein Admin-Konto, Gerät B ein eigenes Mitgliedskonto.
+Vorbereitung · Auf beiden Smartphones dieselbe Vorschau öffnen. Gerät A behält das bisherige Admin-Konto. Gerät B meldet sich nach Freischaltung mit einem eigenen Google-Konto an und tritt über eine Einladung bei. Die E-Mail-Alternative ist auf die Resend-Testadresse beschränkt.
 
 1. Gerät B tritt der Familie bei. Mit „Nur Wünsche“ darf es einen Wunsch senden, aber keine Listen oder Familienfavoriten sehen.
 
@@ -105,7 +109,7 @@ Buildkennung in `Pantilist/index.html`, Cache-Version in `Pantilist/service-work
 
 ## Entwicklungsstand vom 13.12.2026
 
-[Family 04 · Build 048a · SW v71](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
+[Family 04 · Build 048b · SW v72](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
 
 Für [0686f8b](https://github.com/p4ntimus/Pantilist/commit/0686f8b50ef15e0744ceae591d6b354d252da851) sind [75 Funktions- und 25 mobile Chromium-Tests](https://github.com/p4ntimus/Pantilist/actions/runs/49153988710) sowie die [Datenbanktests](https://github.com/p4ntimus/Pantilist/actions/runs/49153988768) bestanden. Der Test zur Wiederöffnung umfasst einen neuen Tab, ein echtes Service-Worker-Update, Offline-Start und Wiederverbindung, private Auswahl und Rechteentzug. Das Familienkonto wurde im Browser simuliert.
 
