@@ -39,10 +39,10 @@ do $$begin
  begin perform public.family_accept_invitation((select v from fixture where k='revoked_token'));raise exception 'revoked invite accepted';exception when invalid_parameter_value then null;end;
  begin perform public.family_accept_invitation((select v from fixture where k='expired_token'));raise exception 'expired invite accepted';exception when invalid_parameter_value then null;end;
 end$$;
-do $begin
+do $$begin
  begin perform public.family_save_profile((select v::uuid from fixture where k='a'),auth.uid(),'Outsider',null);
  raise exception 'nonmember profile allowed';exception when insufficient_privilege then null;end;
-end$;
+end$$;
 select public.family_accept_invitation((select v from fixture where k='token'));
 do $profile$
 declare
