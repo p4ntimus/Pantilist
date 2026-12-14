@@ -2,7 +2,7 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 14.12.2026 · Family 04 · Build 048d · SW v74**  
+**Vorschau vom 14.12.2026 · Family 04 · Build 048e · SW v75**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Anmeldung für den Familientest
@@ -11,7 +11,11 @@ Private Listen funktionieren ohne Konto. Für „Familie“ braucht jede Person 
 
 ## Familienprofile
 
-Unter **Familie → Mitglieder & Einladungen → Mein Profil bearbeiten** einen Anzeigenamen für diese Familie eintragen. Optional ein Foto im Format JPG, PNG oder WebP bis 12 MB auswählen, die Vorschau prüfen und das Profil speichern. Ohne Bild erscheinen farbige Initialen. Mit „Bild entfernen“ und anschließendem Speichern wechselt das Profil zurück zu den Initialen.
+Unter **Familie → Mitglieder & Einladungen** steht dein Profil ganz oben. Tippe auf deine Zeile, um den Anzeigenamen oder das Foto zu ändern. Danach folgen die anderen Admins und die übrigen Mitglieder, jeweils nach Namen sortiert.
+
+Die zweite Zeile zeigt die Rolle oder die gespeicherte Rechtevorlage. Bei „Individuelle Rechte“ kannst du deine eigene Kombination in deinem Profil nachlesen. Admins können pro Mitglied die Rechte anpassen. Unter „Rolle und Mitgliedschaft“ lassen sich Adminrechte ändern oder Mitglieder entfernen. Diese Aktionen erfordern eine Bestätigung mit Namen.
+
+**Profilfoto.** Optional ein Foto im Format JPG, PNG oder WebP bis 12 MB auswählen, die Vorschau prüfen und das Profil speichern. Ohne Bild erscheinen farbige Initialen. Mit „Bild entfernen“ und anschließendem Speichern wechselt das Profil zurück zu den Initialen.
 
 Wer die Familie verwaltet, kann unter **Familienprofil ergänzen** Namen oder Bilder für andere Mitglieder eintragen. Nur Bilder mit Zustimmung der abgebildeten Person verwenden. Eigene Angaben haben getrennt für Name und Bild Vorrang. Beim Verlassen der Familie wird das zugehörige Profil mit der Mitgliedschaft gelöscht.
 
@@ -23,7 +27,7 @@ Der Verlauf ist beim Öffnen geschlossen und lädt fünf Einträge pro Seite. **
 
 ## Gemeinsam einkaufen
 
-Unter Familie → Mitglieder & Einladungen → Rechte vergeben Admins für jedes Mitglied die Rechte im aktuellen Haushalt. Neue Mitglieder können zunächst nur Wünsche senden. Die Zielliste und die Kategorie wählt eine entscheidungsberechtigte Person. Mit Leserecht erscheinen gemeinsame Listen in der Hauptansicht. Abhaken, direktes Hinzufügen, Bearbeiten, Entscheiden und Erstellen von Listen sind separat schaltbar. Private Listen bleiben lokal.
+Unter Familie → Mitglieder & Einladungen → Person auswählen → Rechte vergeben Admins für jedes Mitglied die Rechte im aktuellen Haushalt. Neue Mitglieder können zunächst nur Wünsche senden. Die Zielliste und die Kategorie wählt eine entscheidungsberechtigte Person. Mit Leserecht erscheinen gemeinsame Listen in der Hauptansicht. Abhaken, direktes Hinzufügen, Bearbeiten, Entscheiden und Erstellen von Listen sind separat schaltbar. Private Listen bleiben lokal.
 
 ## Arbeitsplan für Build 044 bis 049
 
@@ -61,7 +65,7 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 ## Praxistest 049
 
-**Status offen.** Vorschau ist Build 048d. Vor dem Test sind die mobile Mitgliederübersicht, Einladungslinks, Teilen, QR-Code und Rechtevorlagen für Einladungen geplant.
+**Status offen.** Vorschau ist Build 048e. Vor dem Test sind Einladungslinks, Teilen, QR-Code und Rechtevorlagen für Einladungen geplant.
 
 Vorbereitung · Anzeigenamen und Bilder mit zwei Konten prüfen. Bei einer Anfrage muss der richtige Name erscheinen. Auf beiden Smartphones dieselbe Vorschau öffnen. Gerät A behält das bisherige Admin-Konto. Gerät B meldet sich mit einem eigenen Google-Konto an und tritt über eine Einladung bei. Die E-Mail-Alternative ist auf die Resend-Testadresse beschränkt.
 
@@ -121,7 +125,7 @@ Buildkennung in `Pantilist/index.html`, Cache-Version in `Pantilist/service-work
 
 ## Entwicklungsstand vom 13.12.2026
 
-[Family 04 · Build 048d · SW v74](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
+[Family 04 · Build 048e · SW v75](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
 
 Für [0686f8b](https://github.com/p4ntimus/Pantilist/commit/0686f8b50ef15e0744ceae591d6b354d252da851) sind [75 Funktions- und 25 mobile Chromium-Tests](https://github.com/p4ntimus/Pantilist/actions/runs/49153988710) sowie die [Datenbanktests](https://github.com/p4ntimus/Pantilist/actions/runs/49153988768) bestanden. Der Test zur Wiederöffnung umfasst einen neuen Tab, ein echtes Service-Worker-Update, Offline-Start und Wiederverbindung, private Auswahl und Rechteentzug. Das Familienkonto wurde im Browser simuliert.
 

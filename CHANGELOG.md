@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 048d · SW v74 · 14.12.2026
+## Unreleased – Family 04 · Build 048e · SW v75 · 14.12.2026
+
+- Die Mitgliederübersicht zeigt die Anzahl, das eigene Profil zuerst und je Person ein Foto oder Initialen, einen Namen und die gespeicherte Rolle oder Rechtevorlage.
+- „Mitglied einladen“ steht oberhalb der Personen. Die aktive Codeansicht ersetzt die Schaltfläche bis zum Widerruf oder Schließen.
+- Die gewählte Person lässt sich direkt in der Liste bearbeiten. Rollenwechsel und Entfernen haben einen eigenen Abschnitt und eine Bestätigung mit Namen.
+- Mobiler Test mit sechs Profilen bei 320 Pixel Breite, langem Namen, Rechtewechsel, Touch-Bedienung und Abbruch einer Entfernung.
+
+## Family 04 · Build 048d · SW v74 · 14.12.2026
 
 - Pro Familie lassen sich Anzeigename und Foto setzen. Ohne Foto zeigt die App Initialen. Bei der Google-Anmeldung kann ein Vorname als ungespeicherter Vorschlag erscheinen.
 - In der Mitgliederübersicht und im Anfragezentrum ersetzen Namen die gekürzten Kontokennungen. Rollen bleiben separat sichtbar.
