@@ -120,6 +120,13 @@ html:has(body.shopping-ui.size-xlarge) { font-size: 125%; }
 
 .shopping-ui #familyPush{padding:10px;border:1px solid var(--shop-border);border-radius:12px;}.shopping-ui #familyPushState{font-size:.85rem;color:var(--shop-muted);}.shopping-ui #familyPush button:disabled{opacity:.55;}
 
+.shopping-ui #familyGoogle:not([hidden]) {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    min-height: 48px;
+}
+.shopping-ui #familyGoogleHint:not([hidden]) { display: block; margin-top: 12px; }
 .shopping-ui #familyPanel .family-remember {
     display: flex;
     align-items: center;

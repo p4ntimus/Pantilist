@@ -53,9 +53,51 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
         return text?JSON.parse(text):null;
     }
     function id(value){if(!uuid.test(value))throw Error("Ungültige Kennung.");return value;}
+    const pendingKey="pantilist:family:google:"+base;
+    const encode=bytes=>btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");
     const rpc=(name,body)=>request("/rest/v1/rpc/"+name,{method:"POST",body});
     return {
         configured,getSession,onStorageChange:session.onStorageChange,
+        async googleAvailable(){
+            return configured && (await request("/auth/v1/settings",{auth:false}))?.external?.google===true;
+        },
+        async startGoogle(remember,inbox){
+            if(!configured||getSession()||!globalThis.crypto?.subtle)throw Error("Google-Anmeldung nicht verfügbar.");
+            const verifier=encode(crypto.getRandomValues(new Uint8Array(32)));
+            const challenge=encode(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier))));
+            const target=new URL(base+"/auth/v1/authorize");
+            target.search=new URLSearchParams({provider:"google",redirect_to:location.origin+"/",
+                code_challenge:challenge,code_challenge_method:"s256"}).toString();
+            try{sessionStorage.setItem(pendingKey,JSON.stringify({verifier,remember,inbox,created:Date.now()}));}
+            catch{throw Error("Für die Google-Anmeldung bitte Browserspeicher zulassen.");}
+            location.assign(target.href);
+        },
+        googleReturn(){
+            if(!configured)return null;
+            const params=new URLSearchParams(location.search);
+            const hash=new URLSearchParams(location.hash.slice(1));
+            const failed=params.has("error")||hash.has("error")||hash.has("access_token");
+            if(!failed&&!params.has("code"))return null;
+            history.replaceState(history.state,"",location.pathname);
+            let pending;
+            try{
+                const raw=sessionStorage.getItem(pendingKey);
+                sessionStorage.removeItem(pendingKey);
+                pending=JSON.parse(raw);
+            }catch{ /* No valid login in this tab. */ }
+            if(getSession())return null;
+            const code=params.get("code");
+            return async()=>{
+                if(failed)throw Error("Google-Anmeldung abgebrochen oder fehlgeschlagen. Bitte erneut versuchen.");
+                if(!code||!Number.isFinite(pending?.created)||Date.now()-pending.created>600000||
+                    !/^[A-Za-z0-9_-]{43}$/.test(pending.verifier))throw Error("Bitte Google-Anmeldung in diesem Tab neu starten.");
+                const data=await request("/auth/v1/token?grant_type=pkce",{auth:false,method:"POST",
+                    body:{auth_code:code,code_verifier:pending.verifier}});
+                if(getSession())throw Error("Bereits angemeldet.");
+                session.save(data,pending.remember===true);
+                return pending.inbox===true;
+            };
+        },
         async sendCode(email){
             email=String(email).trim();
             if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)throw Error("Bitte gültige E-Mail-Adresse eingeben.");

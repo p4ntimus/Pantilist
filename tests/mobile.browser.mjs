@@ -85,6 +85,60 @@ async function controlled(page) {
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
 }
 try {
+    await test("mobile: Google PKCE, disabled provider, cancellation, single-use callback and remembered login",async()=>{
+        const context=await browser.newContext({...mobile,serviceWorkers:"block"});
+        try{
+            const page=await context.newPage();
+            page.setDefaultTimeout(7500);
+            let enabled=false,cancel=true,challenge,token,exchanges=0;
+            await page.route("**/assets/js/family-config.js",r=>r.fulfill({contentType:"text/javascript",body:'export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};'}));
+            await page.route("https://test-project.supabase.co/**",async r=>{
+                const req=r.request(),u=new URL(req.url()),headers={"access-control-allow-origin":"*","access-control-allow-headers":"apikey,authorization,content-type","access-control-allow-methods":"GET,POST,OPTIONS"};
+                if(req.method()==="OPTIONS")return r.fulfill({status:204,headers});
+                if(u.pathname.endsWith("/authorize")){
+                    challenge=u.searchParams;
+                    return r.fulfill({status:302,headers:{location:url+(cancel?"#error=access_denied":"?code=example")}});
+                }
+                let data=[];
+                if(u.pathname.endsWith("/settings"))data={external:{google:enabled}};
+                if(u.searchParams.get("grant_type")==="pkce"){
+                    token=req.postDataJSON();exchanges++;
+                    data={user:{id:"11111111-2222-4333-8444-555555555555"},access_token:"test-only",refresh_token:"test-renew",expires_in:3600};
+                }
+                return r.fulfill({headers,json:data});
+            });
+            await page.goto(url);
+            await page.locator("#familyOpen").click();
+            await page.locator("#familyGoogleHint").waitFor();
+            assert.equal(await page.locator("#familyGoogle").isVisible(),false);
+            enabled=true;
+            await page.locator("#familyClose").click();
+            await page.locator("#familyOpen").click();
+            await page.locator("#familyGoogle").click();
+            await page.locator("#familyStatus").filter({hasText:"abgebrochen"}).waitFor();
+            assert.equal(page.url(),url);
+            assert.equal(exchanges,0);
+            await page.goto(url+"?code=replayed");
+            await page.locator("#familyStatus").filter({hasText:"neu starten"}).waitFor();
+            assert.equal(exchanges,0);
+            cancel=false;
+            await page.locator("#familyRemember").check();
+            await page.locator("#familyGoogle").click();
+            await page.locator("#familyAccount").waitFor();
+            assert.equal(page.url(),url);
+            assert.equal(challenge.get("redirect_to"),url);
+            assert.equal(challenge.get("provider"),"google");
+            assert.equal(challenge.get("code_challenge_method"),"s256");
+            assert.equal(token.auth_code,"example");
+            const {createHash}=await import("node:crypto");
+            assert.equal(createHash("sha256").update(token.code_verifier).digest("base64url"),challenge.get("code_challenge"));
+            assert.equal(await page.evaluate(()=>JSON.stringify(sessionStorage).includes("verifier")),false);
+            await page.reload();
+            await page.locator("#familyOpen").click();
+            await page.locator("#familyAccount").waitFor();
+            assert.equal(exchanges,1);
+        }finally{await context.close();}
+    });
     await test("mobile: settings navigation, scroll, focus and narrow screens",async()=>fresh(async page=>{
         for(const [width,height] of [[320,568],[360,740],[430,932]]) {
             await page.setViewportSize({width,height});

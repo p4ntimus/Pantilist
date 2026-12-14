@@ -139,10 +139,10 @@ export function bindFamily(){
         }
         waiting=false;
         if(!panel.open)panel.showModal();
-        view();startPolling();
+        view();startPolling();checkGoogle();
         if(!api.getSession()){
             afterLogin=true;status("Bitte anmelden, um die Anfragen zu öffnen.");
-            el("familyEmail").focus();return;
+            el("familyClose").focus();return;
         }
         afterLogin=false;
         directView(true);panel.scrollTop=0;el("familyClose").focus();
@@ -334,7 +334,22 @@ export function bindFamily(){
         finally{el("familyCurrent").textContent=household.name;show("familySelected",true);}
     }
     function form(id,fn){el(id).onsubmit=event=>{event.preventDefault();run(fn);};}
-    open.onclick=()=>{directView(false);if(!panel.showModal){status("Familienbereich benötigt einen aktuellen Browser.");return;}panel.showModal();view();startPolling();if(api.getSession()){if(!navigator.onLine&&selected&&shopping.selection())shopping.offlineStatus();else if(shopping.active())automaticRefresh(true);else run(()=>refresh());}};
+    async function signedIn(){
+        el("familyRemember").checked=false;pendingEmail="";el("familyOtp").value="";el("familyEmail").value="";view();const saved=savedSelection();if(saved&&!afterLogin)await restoreSelection(saved);else await refresh();
+    }
+    let googleCheck=0;
+    async function checkGoogle(){
+        const check=++googleCheck;
+        show("familyGoogle",false);show("familyGoogleHint",false);
+        if(!api.configured||api.getSession()||!navigator.onLine)return;
+        try{
+            const enabled=await api.googleAvailable();
+            if(check!==googleCheck||!panel.open||api.getSession())return;
+            show("familyGoogle",enabled);show("familyGoogleHint",!enabled);
+        }catch{ /* E-Mail bleibt unabhängig verfügbar. */ }
+    }
+    el("familyGoogle").onclick=()=>run(()=>api.startGoogle(el("familyRemember").checked,afterLogin));
+    open.onclick=()=>{directView(false);if(!panel.showModal){status("Familienbereich benötigt einen aktuellen Browser.");return;}panel.showModal();view();startPolling();checkGoogle();if(api.getSession()){if(!navigator.onLine&&selected&&shopping.selection())shopping.offlineStatus();else if(shopping.active())automaticRefresh(true);else run(()=>refresh());}};
     el("familyClose").onclick=()=>panel.close();
     panel.addEventListener("close",()=>{if(panel.open)return;directView(false);afterLogin=false;if(!shopping.active())stopPolling();clearInvite();pendingEmail="";el("familyRemember").checked=false;el("familyEmail").value="";el("familyOtp").value="";el("familyJoinCode").value="";status("");});
     form("familyEmailForm", async () => {
@@ -344,8 +359,8 @@ export function bindFamily(){
         el("familyOtp").value = "";
         status("Verwende den sechsstelligen Code aus der neuesten E-Mail.");
     });
-    form("familyVerifyForm",async()=>{await api.verifyCode(pendingEmail,el("familyOtp").value.trim(),el("familyRemember").checked);el("familyRemember").checked=false;pendingEmail="";el("familyOtp").value="";el("familyEmail").value="";view();const saved=savedSelection();if(saved&&!afterLogin)await restoreSelection(saved);else await refresh();});
-    el("familyLogout").onclick=()=>run(async()=>{remember();clearInvite();let pushOK=true;try{const result=await push.disable();pushOK=result.local&&result.server;}catch{pushOK=false;}try{await api.signOut();status(pushOK?"Abgemeldet.":"Abgemeldet; Push-Abmeldung nicht vollständig bestätigt. Bitte Browser-Berechtigung entfernen.");}catch{status("Lokal abgemeldet; Server-Abmeldung konnte nicht bestätigt werden.");}finally{view();}});
+    form("familyVerifyForm",async()=>{await api.verifyCode(pendingEmail,el("familyOtp").value.trim(),el("familyRemember").checked);await signedIn();});
+    el("familyLogout").onclick=()=>run(async()=>{remember();clearInvite();let pushOK=true;try{const result=await push.disable();pushOK=result.local&&result.server;}catch{pushOK=false;}try{await api.signOut();status(pushOK?"Abgemeldet.":"Abgemeldet; Push-Abmeldung nicht vollständig bestätigt. Bitte Browser-Berechtigung entfernen.");}catch{status("Lokal abgemeldet; Server-Abmeldung konnte nicht bestätigt werden.");}finally{view();checkGoogle();}});
     el("familyRefresh").onclick=()=>run(()=>{if(!navigator.onLine&&shopping.selection()){shopping.offlineStatus();return;}return refresh();});
     form("familyCreateForm",async()=>{const name=el("familyName").value.trim();if(!name)throw Error("Bitte Haushaltsnamen eingeben.");const id=await api.createHousehold(name);el("familyName").value="";await refresh(id);status("Haushalt erstellt.");});
     form("familyJoinForm",async()=>{const token=el("familyJoinCode").value.trim();el("familyJoinCode").value="";const id=await api.acceptInvitation(token);await refresh(id);status("Haushalt beigetreten.");});
@@ -355,7 +370,14 @@ export function bindFamily(){
     el("familyLeave").onclick=()=>run(async()=>{if(!await askConfirm("Diesen Haushalt verlassen?"))return;await api.removeMember(selected,api.getSession().userId);await refresh("");status("Haushalt verlassen.");});
     view();
     const saved=savedSelection();
-    if(saved)run(()=>restoreSelection(saved),{automatic:true});
+    const finishGoogle=api.googleReturn();
+    if(finishGoogle){
+        panel.showModal();startPolling();
+        run(async()=>{
+            try{afterLogin=await finishGoogle();await signedIn();}
+            finally{checkGoogle();}
+        });
+    }else if(saved)run(()=>restoreSelection(saved),{automatic:true});
     checkFragment();backgroundCount();
     return {
         ...shopping,

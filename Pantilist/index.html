@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+    <meta name="referrer" content="no-referrer">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Pantilist</title>
@@ -187,14 +188,17 @@
     <p id="familyUnavailable" hidden>Familienbereich in Entwicklung. Diese Version ist nicht für die Cloud-Anmeldung freigeschaltet. Du kannst Pantilist wie gewohnt lokal nutzen.</p>
     <section id="familyAuth" hidden>
       <h4>Anmelden oder Konto erstellen</h4>
-      <p>Geschlossener Entwicklungsversuch: Der Test-Maildienst liefert nur an die bei Resend registrierte Testadresse. Keine anderen E-Mail-Adressen verwenden. Noch keine produktive Familienanmeldung.</p>
-      <form id="familyEmailForm">
-        <label>E-Mail-Adresse<input id="familyEmail" type="email" autocomplete="email" required maxlength="254"></label>
         <label class="family-remember">
           <input id="familyRemember" type="checkbox" aria-describedby="familyRememberHint">
           <span>Auf diesem Gerät angemeldet bleiben</span>
         </label>
         <small id="familyRememberHint">Nur auf privaten Geräten auswählen.</small>
+      <button id="familyGoogle" type="button" hidden>Mit Google anmelden</button>
+      <small id="familyGoogleHint" hidden>Google-Anmeldung noch nicht freigeschaltet.</small>
+      <p>E-Mail-Code im Test nur für die bei Resend registrierte Testadresse.</p>
+      <form id="familyEmailForm">
+        <label>E-Mail-Adresse<input id="familyEmail" type="email" autocomplete="email" required maxlength="254"></label>
+
         <button type="submit">Anmeldecode anfordern</button>
       </form>
       <form id="familyVerifyForm" hidden><label>E-Mail-Code<input id="familyOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button type="submit">Anmelden</button></form>
@@ -385,7 +389,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048a</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048b</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>
