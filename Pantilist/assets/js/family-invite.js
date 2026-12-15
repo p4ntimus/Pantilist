@@ -31,11 +31,11 @@ export function inviteTools(el,api,{home,run,confirm}){
     const report=text=>{el("familyPendingNote").textContent=text;};
     let generation=0;
     function resetPending(){
-        generation++;pending.open=false;rows.replaceChildren();report("");
+        generation++;pending.hidden=true;rows.replaceChildren();report("");
     }
     async function reload(){
         const household=home(),version=++generation;
-        const valid=()=>version===generation&&pending.open&&household===home()&&api.getSession();
+        const valid=()=>version===generation&&!pending.hidden&&household===home()&&api.getSession();
         if(!household||!valid())return;
         rows.replaceChildren();report("Einladungen werden geladen …");
         try{
@@ -64,9 +64,23 @@ export function inviteTools(el,api,{home,run,confirm}){
             if(valid())report("Einladungen konnten nicht geladen werden. Bitte aktualisieren.");
         }
     }
-    pending.ontoggle=()=>{if(pending.open)reload();else resetPending();};
+    const setup=el("inviteSetup"),start=el("inviteStart"),manage=el("inviteManage");
+    function expand(mode){
+        resetPending();
+        setup.hidden=mode!=="create";
+        pending.hidden=mode!=="manage";
+        start.setAttribute("aria-expanded",String(!setup.hidden));
+        manage.setAttribute("aria-expanded",String(!pending.hidden));
+        if(setup.hidden){
+            el("familyPreset").selectedIndex=0;
+            el("familyPreset").onchange?.();
+        }
+        if(!pending.hidden)reload();
+    }
+    start.onclick=()=>expand(setup.hidden?"create":"");
+    manage.onclick=()=>expand(pending.hidden?"manage":"");
     el("familyPendingRefresh").onclick=reload;
-    el("familyDone").onclick=()=>{clear();el("familyInvite").focus();};
+    el("familyDone").onclick=()=>{clear();start.focus();};
     el("familyQrDetails").ontoggle=()=>{
         if(!outgoing||!el("familyQrDetails").open){el("familyQr").width=0;return;}
         try{renderQr(el("familyQr"),link(outgoing));}
@@ -75,13 +89,11 @@ export function inviteTools(el,api,{home,run,confirm}){
     let outgoing=null,incoming=null,verified=null;
     const note=text=>{el("familyShareStatus").textContent=text;};
     function clear(){
-        resetPending();pending.hidden=false;
+        expand("");el("inviteActions").hidden=false;
         el("familyQrDetails").open=false;el("familyQr").width=0;
         el("familyInviteLabel").textContent="";
         outgoing=null;
         el("familyPresetBox").hidden=false;
-        el("familyPreset").selectedIndex=0;
-        el("familyPreset").onchange?.();
         el("familyInvite").hidden=false;
         el("familyInviteResult").hidden=true;
         el("familyCodeDetails").open=false;
@@ -91,7 +103,7 @@ export function inviteTools(el,api,{home,run,confirm}){
     }
     function offer(row,preset){
         clear();
-        outgoing=row;pending.hidden=true;
+        outgoing=row;el("inviteActions").hidden=true;
         el("familyPresetBox").hidden=true;
         el("familyInviteLabel").textContent=label(row)+" · "+preset;
         el("familyInviteCode").value=row.token;

@@ -1258,6 +1258,17 @@ try {
                 Object.defineProperty(navigator,"share",{value:async d=>window.shared=d.url});
                 Object.defineProperty(navigator,"clipboard",{value:{writeText:async v=>window.copied=v}});
             });
+            assert.equal(await page.locator("#familyPreset").isVisible(),false);
+            for(const width of [320,360,430]){
+                await page.setViewportSize({width,height:680});
+                assert.ok(await page.locator("#inviteActions").evaluate(bar=>{
+                    const [a,b]=Array.from(bar.children,x=>x.getBoundingClientRect());
+                    return a.height>=44&&b.height>=44&&a.right<=b.left&&bar.scrollWidth<=bar.clientWidth+1;
+                }));
+            }
+            await page.setViewportSize({width:320,height:680});
+            await page.locator("#inviteStart").click();
+            assert.ok(await page.locator("#inviteSetup").evaluate(box=>box.scrollWidth<=box.clientWidth+1));
             assert.equal(await page.locator("#familyPreset").inputValue(),"wish");
             await page.locator("#familyPreset").selectOption("check");
             await page.locator("#familyInvite").click();
@@ -1277,7 +1288,7 @@ try {
             await page.locator("#familyDone").click();
             assert.equal(await page.locator("#familyInviteCode").inputValue(),"");
             assert.equal(await page.locator("#familyQr").evaluate(c=>c.width),0);
-            await page.locator("#familyPending summary").click();
+            await page.locator("#inviteManage").click();
             await dialogClick(page,"#familyPendingRows button",false);
             await idle();
             assert.deepEqual(revoked,[]);
@@ -1285,7 +1296,8 @@ try {
             await idle();
             assert.deepEqual(revoked,[invite]);
             await page.locator("#familyPendingNote").filter({hasText:"Keine offenen"}).waitFor();
-            await page.locator("#familyPending summary").click();
+            await page.locator("#inviteStart").click();
+            assert.equal(await page.locator("#familyPending").isVisible(),false);
             await page.locator("#familyInvite").click();
             await dialogClick(page,"#familyRevoke",true);
             assert.deepEqual(requestedAccess,["check","wish"]);
@@ -1364,7 +1376,7 @@ try {
             assert.equal(await page.locator("#familyListSelect option").count(),0);
             await page.locator("#familyHouseholds").selectOption(home);
             await page.locator("#familyPeople > summary").click();
-            await page.locator("#familyInvite").waitFor();
+            await page.locator("#inviteStart").waitFor();
             await idle();
             items.push({id:crypto.randomUUID(),household_id:home,list_id:sharedList,name:"Tee",quantity:1,unit:"Packung",category:"Trinken",completed:false,version:1});
             requests.push({id:crypto.randomUUID(),household_id:home,list_id:null,requested_by:invite,name:"Tee",quantity:2,unit:"Packung",note:"Grün",status:"open"});
