@@ -90,7 +90,7 @@ try {
         try{
             const page=await context.newPage();
             page.setDefaultTimeout(7500);
-            let enabled=false,cancel=true,challenge,token,exchanges=0;
+            let accepts=0,enabled=false,cancel=true,challenge,token,exchanges=0;
             await page.route("**/assets/js/family-config.js",r=>r.fulfill({contentType:"text/javascript",body:'export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};'}));
             await page.route("https://test-project.supabase.co/**",async r=>{
                 const req=r.request(),u=new URL(req.url()),headers={"access-control-allow-origin":"*","access-control-allow-headers":"apikey,authorization,content-type","access-control-allow-methods":"GET,POST,OPTIONS"};
@@ -101,6 +101,8 @@ try {
                 }
                 let data=[];
                 if(u.pathname.endsWith("/settings"))data={external:{google:enabled}};
+                if(u.pathname.endsWith("/family_accept_invitation"))accepts++;
+                if(u.pathname.endsWith("/family_invitation_preview")&&req.postDataJSON().p_token==="b".repeat(64))data=[{family_name:"Familie Beispiel",already_member:false}];
                 if(u.searchParams.get("grant_type")==="pkce"){
                     token=req.postDataJSON();exchanges++;
                     data={user:{id:"11111111-2222-4333-8444-555555555555"},access_token:"test-only",refresh_token:"test-renew",expires_in:3600};
@@ -122,9 +124,20 @@ try {
             await page.locator("#familyStatus").filter({hasText:"neu starten"}).waitFor();
             assert.equal(exchanges,0);
             cancel=false;
+            await page.goto(url+"#einladung="+"b".repeat(64));
+            await page.locator("#familyInvitation").waitFor();
+            assert.equal(page.url(),url);
             await page.locator("#familyRemember").check();
             await page.locator("#familyGoogle").click();
-            await page.locator("#familyAccount").waitFor();
+            await page.locator("#familyPreview").filter({hasText:"Familie Beispiel"}).waitFor();
+            assert.equal(await page.locator("#familyConfirm").isVisible(),true);
+            assert.equal(await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage]).includes("b".repeat(64))),false);
+            await page.locator("#familyDismiss").click();
+            await page.goto(url+"#einladung="+"c".repeat(64));
+            await page.locator("#familyPreview").filter({hasText:"abgelaufen"}).waitFor();
+            assert.equal(await page.locator("#familyConfirm").isVisible(),false);
+            assert.equal(accepts,0);
+            await page.locator("#familyDismiss").click();
             assert.equal(page.url(),url);
             assert.equal(challenge.get("redirect_to"),url);
             assert.equal(challenge.get("provider"),"google");
@@ -745,6 +758,7 @@ try {
             let data=null;
             if(path.endsWith("/verify"))data={user:{id:user},access_token:"test-only-jwt",refresh_token:"test-only-refresh",expires_in:3600};
             else if(path.endsWith("/family_create_household")){rows.push({household_id:home,role:"admin",households:{id:home,name:"Unser Haushalt"}});data=home;}
+            else if(path.endsWith("/family_invitation_preview"))data=[{family_name:"Zweiter Haushalt",already_member:false}];
             else if(path.endsWith("/family_accept_invitation")){rows.push({household_id:other,role:"member",households:{id:other,name:"Zweiter Haushalt"}});data=other;}
             else if(path.endsWith("/family_save_profile")){
                 const b=req.postDataJSON(),profile=profiles.get(b.p_user)||{};
@@ -1229,7 +1243,17 @@ try {
             assert.equal(profiles.get(user).profile_photo,"");
             assert.equal(await mine.locator(".profile-head .profile-picture").innerText(),"A");
             await page.setViewportSize(mobile.viewport);
-            await page.locator("#familyInvite").click();await page.locator("#familyInviteCode").waitFor();
+            await page.evaluate(()=>{
+                history.replaceState(null,"","/?_vercel_share=fixture");
+                Object.defineProperty(navigator,"share",{value:async d=>window.shared=d.url});
+                Object.defineProperty(navigator,"clipboard",{value:{writeText:async v=>window.copied=v}});
+            });
+            await page.locator("#familyInvite").click();
+            await page.locator("#familyShare").click();
+            await page.locator("#familyCopy").click();
+            assert.deepEqual(await page.evaluate(()=>[window.shared,window.copied]),Array(2).fill(url+"#einladung="+code));
+            await page.evaluate(()=>history.replaceState(null,"","/"));
+            await page.locator("#familyCodeDetails summary").click();
             assert.equal(await page.locator("#familyInviteCode").inputValue(),code);
             await page.locator("#familyRevoke").click();await page.locator("#familyInviteResult").waitFor({state:"hidden"});
             await theirs.locator(".profile-head").click();
@@ -1245,6 +1269,9 @@ try {
             const start=calls.length;
             await page.locator("#familySetup summary").click();
             await page.locator("#familyJoinCode").fill(code);await page.locator("#familyJoinForm button").click();
+            await page.locator("#familyPreview").filter({hasText:"Zweiter Haushalt"}).waitFor();
+            assert.equal(rows.length,1);
+            await page.locator("#familyConfirm").click();
             await page.locator("#familyCurrent").filter({hasText:"Zweiter Haushalt"}).waitFor();
             assert.equal(await page.locator("#familyHouseholds option").count(),2);
             assert.equal(await page.locator("#familyAdmin").isVisible(),false);

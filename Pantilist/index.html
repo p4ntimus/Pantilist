@@ -186,6 +186,13 @@
     </div>
     <p id="familyPrivacy">Deine privaten Listen bleiben auf diesem Gerät.</p>
     <p id="familyUnavailable" hidden>Familienbereich in Entwicklung. Diese Version ist nicht für die Cloud-Anmeldung freigeschaltet. Du kannst Pantilist wie gewohnt lokal nutzen.</p>
+    <section id="familyInvitation" hidden>
+      <h4>Einladung zur Familie</h4>
+      <p id="familyPreview" role="status"></p>
+      <button type="button" id="familyConfirm" hidden>Familie beitreten</button>
+      <button type="button" id="familyRetry" hidden>Erneut prüfen</button>
+      <button type="button" id="familyDismiss">Schließen</button>
+    </section>
     <section id="familyAuth" hidden>
       <h4>Anmelden oder Konto erstellen</h4>
         <label class="family-remember">
@@ -303,7 +310,15 @@
           <summary>Mitglieder &amp; Einladungen <span id="familyMemberCount"></span></summary>
           <p id="familyProfileStatus" role="status"></p>
         <div id="familyAdmin" hidden><button id="familyInvite" type="button">＋ Mitglied einladen</button>
-          <div id="familyInviteResult" hidden><small>Einmal gültig für 48 Stunden. Nur privat teilen.</small><label>Privater Einladungscode<input id="familyInviteCode" readonly autocomplete="off"></label><button id="familyRevoke" type="button">Einladung widerrufen</button></div>
+          <div id="familyInviteResult" hidden>
+            <small>48 Stunden gültig. Nur einer Person privat schicken. In der Testversion braucht sie separat Zugang zur Vorschau.</small>
+            <button type="button" id="familyShare">Einladung teilen</button>
+            <button type="button" id="familyCopy">Link kopieren</button>
+            <label id="familyManual" hidden>Link zum Kopieren<input id="familyLink" readonly autocomplete="off"></label>
+            <small id="familyShareStatus" role="status"></small>
+            <details id="familyCodeDetails"><summary>Einladungscode anzeigen</summary><label>Privater Einladungscode<input id="familyInviteCode" readonly autocomplete="off"></label></details>
+            <button id="familyRevoke" type="button">Einladung widerrufen</button>
+          </div>
         </div>
           <div id="familyMembers"></div>
           <button id="familyLeave" type="button">Familie verlassen</button>
@@ -320,7 +335,7 @@
       <details class="family-fold" id="familySetup">
         <summary>Familie gründen oder beitreten</summary>
       <form id="familyCreateForm"><label>Eigene Familie gründen<input id="familyName" maxlength="100" required placeholder="Unsere Familie"></label><button type="submit">Familie erstellen</button></form>
-      <form id="familyJoinForm"><label>Einer Familie beitreten<input id="familyJoinCode" maxlength="64" required autocomplete="off" placeholder="Einladungscode"></label><button type="submit">Einladung annehmen</button></form>
+      <form id="familyJoinForm"><label>Einer Familie beitreten<input id="familyJoinCode" maxlength="64" required autocomplete="off" placeholder="Einladungscode"></label><button type="submit">Einladung prüfen</button></form>
       </details>
       <div class="family-toolbar"><button id="familyRefresh" type="button">Aktualisieren</button><button id="familyLogout" type="button">Abmelden</button></div>
     </section>
@@ -411,7 +426,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048e</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048f</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

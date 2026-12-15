@@ -1112,3 +1112,9 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 .shopping-ui #familyPanel .profile-actions {display:flex;flex-wrap:wrap;gap:6px}
 .shopping-ui #familyPanel .profile-actions button {background:var(--shop-soft);color:var(--shop-text);flex:1 1 98px}
 .shopping-ui #familyPanel #familyProfileStatus {color:var(--shop-ink);font-weight:600}
+
+.shopping-ui #familyPanel #familyShare,.shopping-ui #familyPanel #familyConfirm {background:var(--shop-accent);color:#fff}
+.shopping-ui #familyInvitation,.shopping-ui #familyInviteResult {grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.shopping-ui #familyInvitation p {margin:0}
+.shopping-ui #familyCodeDetails summary {padding:12px 0;cursor:pointer}
+.shopping-ui #familyShareStatus:empty {display:none}

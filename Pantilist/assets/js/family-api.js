@@ -62,18 +62,18 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
         async googleAvailable(){
             return configured && (await request("/auth/v1/settings",{auth:false}))?.external?.google===true;
         },
-        async startGoogle(remember,inbox){
+        async startGoogle(remember,inbox,invite){
             if(!configured||getSession()||!globalThis.crypto?.subtle)throw Error("Google-Anmeldung nicht verfügbar.");
             const verifier=encode(crypto.getRandomValues(new Uint8Array(32)));
             const challenge=encode(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier))));
             const target=new URL(base+"/auth/v1/authorize");
             target.search=new URLSearchParams({provider:"google",redirect_to:location.origin+"/",
                 code_challenge:challenge,code_challenge_method:"s256"}).toString();
-            try{sessionStorage.setItem(pendingKey,JSON.stringify({verifier,remember,inbox,created:Date.now()}));}
+            try{sessionStorage.setItem(pendingKey,JSON.stringify({verifier,remember,inbox,invite,created:Date.now()}));}
             catch{throw Error("Für die Google-Anmeldung bitte Browserspeicher zulassen.");}
             location.assign(target.href);
         },
-        googleReturn(){
+        googleReturn(onInvite){
             if(!configured)return null;
             const params=new URLSearchParams(location.search);
             const hash=new URLSearchParams(location.hash.slice(1));
@@ -87,6 +87,7 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
                 pending=JSON.parse(raw);
             }catch{ /* No valid login in this tab. */ }
             if(getSession())return null;
+            if(Number.isFinite(pending?.created)&&Date.now()-pending.created<=600000&&/^[0-9a-f]{64}$/.test(pending.invite))onInvite?.(pending.invite);
             const code=params.get("code");
             return async()=>{
                 if(failed)throw Error("Google-Anmeldung abgebrochen oder fehlgeschlagen. Bitte erneut versuchen.");
@@ -131,6 +132,7 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
             (profiles?",profile_name,profile_photo,name_by_member,photo_by_member":"")+"&household_id=eq."+id(household)+"&order=joined_at.asc,user_id.asc"),
         createHousehold:name=>rpc("family_create_household",{p_name:String(name).trim()}),
         createInvitation:household=>rpc("family_create_invitation",{p_household:id(household)}),
+        invitationPreview:token=>rpc("family_invitation_preview",{p_token:token}),
         acceptInvitation:token=>{if(!/^[0-9a-f]{64}$/.test(token))throw Error("Ungültiger Einladungscode.");return rpc("family_accept_invitation",{p_token:token});},
         revokeInvitation:(household,invitation)=>rpc("family_revoke_invitation",{p_household:id(household),p_invitation:id(invitation)}),
         setPermissions:(household,user,permissions)=>rpc("family_set_permissions",{p_household:id(household),p_user:id(user),p_permissions:permissions}),
