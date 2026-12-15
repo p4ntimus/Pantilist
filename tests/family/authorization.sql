@@ -32,10 +32,18 @@ do $$begin
  if exists(select 1 from public.household_invitations where octet_length(token_hash)<>32) then raise exception 'invalid token storage';end if;
 end$$;
 set local role authenticated;
+do $$declare h uuid:=(select v::uuid from fixture where k='a');
+begin
+ if has_function_privilege('anon','public.family_open_invitations(uuid)','EXECUTE') then raise exception 'anonymous list';end if;
+ if (select count(*) from public.family_open_invitations(h))<>2 then raise exception 'unexpected pending invitations';end if;
+ perform public.family_revoke_invitation(h,(select v::uuid from fixture where k='revoke_id'));
+ if (select count(*) from public.family_open_invitations(h))<>1 then raise exception 'revoked still visible';end if;
+end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 do $$begin
  if (select count(*) from public.households)<>0 then raise exception 'outsider sees household';end if;
  begin perform public.family_create_invitation((select v::uuid from fixture where k='a'));raise exception 'outsider issued invite';exception when insufficient_privilege then null;end;
+ begin perform public.family_open_invitations((select v::uuid from fixture where k='a'));raise exception 'outsider listed invites';exception when insufficient_privilege then null;end;
  begin perform public.family_accept_invitation((select v from fixture where k='revoked_token'));raise exception 'revoked invite accepted';exception when invalid_parameter_value then null;end;
  begin perform public.family_accept_invitation((select v from fixture where k='expired_token'));raise exception 'expired invite accepted';exception when invalid_parameter_value then null;end;
 end$$;
@@ -83,6 +91,7 @@ do $$begin
  begin update public.household_members set role='admin' where user_id=auth.uid();raise exception 'direct membership update allowed';exception when insufficient_privilege then null;end;
  begin perform 1 from public.household_invitations;raise exception 'invitation hashes readable';exception when insufficient_privilege then null;end;
  begin perform public.family_create_invitation((select v::uuid from fixture where k='a'));raise exception 'member issued invite';exception when insufficient_privilege then null;end;
+ begin perform public.family_open_invitations((select v::uuid from fixture where k='a'));raise exception 'member listed invites';exception when insufficient_privilege then null;end;
 end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000003',true);
 insert into fixture values('b',public.family_create_household('Haushalt B')::text);
