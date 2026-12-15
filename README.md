@@ -2,7 +2,7 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 15.12.2026 · Family 04 · Build 048h · SW v78**  
+**Vorschau vom 15.12.2026 · Family 04 · Build 048i · SW v79**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Anmeldung für den Familientest
@@ -11,20 +11,20 @@ Private Listen funktionieren ohne Konto. Für „Familie“ braucht jede Person 
 
 ## Jemanden einladen
 
-1. Als Admin unter **Familie → Mitglieder & Einladungen** die Vorlage wählen und auf **Mitglied einladen** tippen. „Nur Wünsche“ ist voreingestellt. „Lesen“ schlägt zusätzlich Zugriff auf alle Familienlisten vor. „Gemeinsam einkaufen“ umfasst auch das Abhaken.
+1. Als Admin unter **Familie → Mitglieder → Einladen** die Vorlage wählen und auf **Einladung erstellen** tippen. „Nur Wünsche“ ist voreingestellt. „Lesen“ schlägt zusätzlich Zugriff auf alle Familienlisten vor. „Gemeinsam einkaufen“ umfasst auch das Abhaken.
 2. **Einladung teilen** und beispielsweise WhatsApp auswählen. Alternativ **Link kopieren** oder **Einladungscode anzeigen** verwenden. Der Link und der Code gelten für denselben einmaligen Beitritt innerhalb von 48 Stunden. Nur privat weitergeben.
 3. In der geschützten Vorschau zuerst den separaten Testzugang im selben Browser öffnen. Dann den Einladungslink aufrufen und mit dem eigenen Konto anmelden. Öffnet der Messenger einen anderen Browser, den Link im freigeschalteten Browser einfügen. Alternativ den Code in Pantilist unter **Einer Familie beitreten** eingeben.
 4. Namen der Familie prüfen. Erst **Familie beitreten** löst den Beitritt aus. Schließen verbraucht die Einladung nicht. Neue Mitglieder dürfen zunächst Wünsche senden.
 
-**Rechte nach dem Beitritt prüfen.** Die Familie neu öffnen oder aktualisieren. Unter **Mitglieder & Einladungen** zeigt „Rechte prüfen“ den offenen Vorschlag. Das Mitglied auswählen, die Person überprüfen und **Rechte freigeben** oder **Nur Wünsche behalten** bestätigen. Abbrechen lässt die Entscheidung offen. Wer stattdessen eigene Rechte speichert, erledigt damit den Vorschlag. Für die nächste Einladung gilt wieder „Nur Wünsche“.
+**Rechte nach dem Beitritt prüfen.** Die Familie neu öffnen oder aktualisieren. Unter **Mitglieder** zeigt „Rechte prüfen“ den offenen Vorschlag. Das Mitglied auswählen, die Person überprüfen und **Rechte freigeben** oder **Nur Wünsche behalten** bestätigen. Abbrechen lässt die Entscheidung offen. Wer stattdessen eigene Rechte speichert, erledigt damit den Vorschlag. Für die nächste Einladung gilt wieder „Nur Wünsche“.
 
 **Direkt vor Ort.** Unter **QR-Code anzeigen** erscheint derselbe Link zum Scannen mit der Kamera. Die App erzeugt den QR-Code lokal. **Fertig** entfernt die Anzeige und den Code vom Gerät. Die Einladung bleibt gültig.
 
-**Offene Einladungen.** Admins sehen hier die kurze Kennung, das Erstellungsdatum und die Ablaufzeit. Die Kennung steht auch beim Erstellen über den Teilen-Optionen. Zum Sperren **Widerrufen** wählen und bestätigen. Das sperrt Link, Code und QR-Code gemeinsam. Nach dem Schließen kann die App den Link nicht wiederherstellen. Bei Verlust die alte Einladung widerrufen und eine neue erstellen.
+**Offene Einladungen unter Mitglieder → Verwalten.** Admins sehen hier die kurze Kennung, das Erstellungsdatum und die Ablaufzeit. Die Kennung steht auch beim Erstellen über den Teilen-Optionen. Zum Sperren **Widerrufen** wählen und bestätigen. Das sperrt Link, Code und QR-Code gemeinsam. Nach dem Schließen kann die App den Link nicht wiederherstellen. Bei Verlust die alte Einladung widerrufen und eine neue erstellen.
 
 ## Familienprofile
 
-Unter **Familie → Mitglieder & Einladungen** steht dein Profil ganz oben. Tippe auf deine Zeile, um den Anzeigenamen oder das Foto zu ändern. Danach folgen die anderen Admins und die übrigen Mitglieder, jeweils nach Namen sortiert.
+Unter **Familie → Mitglieder** steht dein Profil ganz oben. Tippe auf deine Zeile, um den Anzeigenamen oder das Foto zu ändern. Danach folgen die anderen Admins und die übrigen Mitglieder, jeweils nach Namen sortiert.
 
 Die zweite Zeile zeigt die Rolle oder die gespeicherte Rechtevorlage. Bei „Individuelle Rechte“ kannst du deine eigene Kombination in deinem Profil nachlesen. Admins können pro Mitglied die Rechte anpassen. Unter „Rolle und Mitgliedschaft“ lassen sich Adminrechte ändern oder Mitglieder entfernen. Diese Aktionen erfordern eine Bestätigung mit Namen.
 
@@ -40,7 +40,7 @@ Der Verlauf ist beim Öffnen geschlossen und lädt fünf Einträge pro Seite. **
 
 ## Gemeinsam einkaufen
 
-Unter Familie → Mitglieder & Einladungen → Person auswählen → Rechte vergeben Admins für jedes Mitglied die Rechte im aktuellen Haushalt. Neue Mitglieder können zunächst nur Wünsche senden. Die Zielliste und die Kategorie wählt eine entscheidungsberechtigte Person. Mit Leserecht erscheinen gemeinsame Listen in der Hauptansicht. Abhaken, direktes Hinzufügen, Bearbeiten, Entscheiden und Erstellen von Listen sind separat schaltbar. Private Listen bleiben lokal.
+Unter Familie → Mitglieder → Person auswählen → Rechte vergeben Admins für jedes Mitglied die Rechte im aktuellen Haushalt. Neue Mitglieder können zunächst nur Wünsche senden. Die Zielliste und die Kategorie wählt eine entscheidungsberechtigte Person. Mit Leserecht erscheinen gemeinsame Listen in der Hauptansicht. Abhaken, direktes Hinzufügen, Bearbeiten, Entscheiden und Erstellen von Listen sind separat schaltbar. Private Listen bleiben lokal.
 
 ## Arbeitsplan für Build 044 bis 049
 
@@ -78,7 +78,7 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 ## Praxistest 049
 
-**Status offen.** Build 048h ist für den Test vorbereitet. Der bisherige Vorschauzugang ist am 15.12.2026 um 20:56 Uhr MEZ abgelaufen. Vor dem Gerätetest den Zugang auf beiden Geräten prüfen.
+**Status offen.** Build 048i ist für den Test vorbereitet. Der bisherige Vorschauzugang ist am 15.12.2026 um 20:56 Uhr MEZ abgelaufen. Vor dem Gerätetest den Zugang auf beiden Geräten prüfen.
 
 Vorbereitung · Anzeigenamen und Bilder mit zwei Konten prüfen. Bei einer Anfrage muss der richtige Name erscheinen. Auf beiden Smartphones dieselbe Vorschau öffnen. Gerät A behält das bisherige Admin-Konto. Gerät B meldet sich mit einem eigenen Google-Konto an und tritt über eine Einladung bei. Die E-Mail-Alternative ist auf die Resend-Testadresse beschränkt.
 

@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 048h · SW v78 · 15.12.2026
+## Unreleased – Family 04 · Build 048i · SW v79 · 15.12.2026
+
+- Unter Mitglieder erscheinen die Profile direkt unter Einladen und Verwalten. Nur die ausgewählte Funktion klappt auf. Der Wechsel zur Verwaltung setzt die Rechteauswahl zurück.
+- Auf schmalen Geräten bleiben die Schaltflächen innerhalb der Karte. Die mobile Prüfung umfasst 320, 360 und 430 Pixel Breite.
+
+## Family 04 · Build 048h · SW v78 · 15.12.2026
 
 - Beim Einladen zwischen „Nur Wünsche“, „Lesen“ und „Gemeinsam einkaufen“ wählen. Jede neue Einladung beginnt mit „Nur Wünsche“.
 - Nach dem Beitritt können Admins zusätzliche Rechte am Mitglied bestätigen oder ablehnen. Der Hinweis „Rechte prüfen“ zeigt die Zahl offener Entscheidungen.
