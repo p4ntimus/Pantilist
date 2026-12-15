@@ -2,7 +2,7 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 15.12.2026 · Family 04 · Build 048i · SW v79**  
+**Vorschau vom 15.12.2026 · Family 04 · Build 048j · SW v80**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Anmeldung für den Familientest
@@ -78,7 +78,7 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 ## Praxistest 049
 
-**Status offen.** Build 048i ist für den Test vorbereitet. Der bisherige Vorschauzugang ist am 15.12.2026 um 20:56 Uhr MEZ abgelaufen. Vor dem Gerätetest den Zugang auf beiden Geräten prüfen.
+**Status offen.** Build 048j ist für den Test vorbereitet. Der bisherige Vorschauzugang ist am 15.12.2026 um 20:56 Uhr MEZ abgelaufen. Vor dem Gerätetest den Zugang auf beiden Geräten prüfen.
 
 Vorbereitung · Anzeigenamen und Bilder mit zwei Konten prüfen. Bei einer Anfrage muss der richtige Name erscheinen. Auf beiden Smartphones dieselbe Vorschau öffnen. Gerät A behält das bisherige Admin-Konto. Gerät B meldet sich mit einem eigenen Google-Konto an und tritt über eine Einladung bei. Die E-Mail-Alternative ist auf die Resend-Testadresse beschränkt.
 
@@ -156,7 +156,7 @@ Ein Tipp auf den Listennamen öffnet direkt darunter die Auswahl. „Neue Liste 
 
 Unter „Einstellungen → Darstellung“ zeigt eine Vorschau die gewählte Schriftgröße und das Design. Die drei Größen gelten für die Einkaufsansicht, Dialoge und Einstellungen. Auf schmalen Bildschirmen stehen Mengen bei großer Schrift unter dem Namen. Die untere Navigation begrenzt die Schriftgröße je nach Breite.
 
-Die Einstellungen haben fünf Unterseiten. Zurück führt zur Übersicht, das Kreuz direkt zur Einkaufsliste. Version und Updateprüfung stehen unter „Über Pantilist“. Sobald eine neue Version bereitsteht, führt ein Hinweis unter der Liste direkt dorthin. Die Installation erfordert eine Bestätigung. Die Geräteanmeldung erfolgt weiterhin im Familienbereich für Admins.
+Die Einstellungen zeigen Design, Schriftgröße und Buildnummer direkt in der Übersicht. Oben stehen Darstellung und Kategorien. Darunter folgen Benachrichtigungen, Datensicherung und Über Pantilist. Die Unterseite „Familien-Push“ führt zum Familienbereich. Zurück führt zur Übersicht, das Kreuz direkt zur Einkaufsliste. Version und Updateprüfung stehen unter „Über Pantilist“. Sobald eine neue Version bereitsteht, führt ein Hinweis unter der Liste direkt dorthin. Die Installation erfordert eine Bestätigung. Die Geräteanmeldung erfolgt weiterhin im Familienbereich für Admins.
 
 Die Listenauswahl öffnet sich direkt unter dem Listennamen. In privaten Listen markiert nur die Abhakfläche einen Artikel als erledigt. Die Menge lässt sich in der Zeile ändern.
 

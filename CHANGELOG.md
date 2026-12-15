@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 048i · SW v79 · 15.12.2026
+## Unreleased – Family 04 · Build 048j · SW v80 · 15.12.2026
+
+- Die fünf Einstellungen sind in zwei Gruppen aufgeteilt. Die Kurztexte zeigen das aktive Design, die Schriftgröße und die Buildnummer.
+- Farbige Symbole und einheitliche Pfeile erleichtern die Orientierung. Die Überschrift „Familien-Push“ passt auch bei großer Schrift auf schmale Displays.
+- Die Darstellung braucht weniger Platz. Export und Import sind optisch unterscheidbar. Sicherungsformat und Daten bleiben unverändert.
+
+## Family 04 · Build 048i · SW v79 · 15.12.2026
 
 - Unter Mitglieder erscheinen die Profile direkt unter Einladen und Verwalten. Nur die ausgewählte Funktion klappt auf. Der Wechsel zur Verwaltung setzt die Rechteauswahl zurück.
 - Auf schmalen Geräten bleiben die Schaltflächen innerhalb der Karte. Die mobile Prüfung umfasst 320, 360 und 430 Pixel Breite.
