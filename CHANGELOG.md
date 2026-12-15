@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 048j · SW v80 · 15.12.2026
+## Unreleased – Family 04 · Build 048k · SW v81 · 15.12.2026
+
+- Neue Stufe Kompakt für private und gemeinsame Listen. Normal bleibt der Standard. Gespeicherte Einstellungen gelten weiter.
+- Der verfügbare Platz entscheidet bei jeder Zeile, ob die Menge unter den Namen rückt. Auch mit großer Schrift bleiben kurze Kombinationen nebeneinander.
+- Die mobile Prüfung umfasst alle vier Größen und sechs Designs, lange Namen, die Vorschau, gespeicherte Größe und Tippflächen ab 44 × 44 CSS-Pixeln.
+
+## Family 04 · Build 048j · SW v80 · 15.12.2026
 
 - Die fünf Einstellungen sind in zwei Gruppen aufgeteilt. Die Kurztexte zeigen das aktive Design, die Schriftgröße und die Buildnummer.
 - Farbige Symbole und einheitliche Pfeile erleichtern die Orientierung. Die Überschrift „Familien-Push“ passt auch bei großer Schrift auf schmale Displays.

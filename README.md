@@ -2,7 +2,7 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 15.12.2026 · Family 04 · Build 048j · SW v80**  
+**Vorschau vom 15.12.2026 · Family 04 · Build 048k · SW v81**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Anmeldung für den Familientest
@@ -78,7 +78,7 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 ## Praxistest 049
 
-**Status offen.** Build 048j ist für den Test vorbereitet. Der bisherige Vorschauzugang ist am 15.12.2026 um 20:56 Uhr MEZ abgelaufen. Vor dem Gerätetest den Zugang auf beiden Geräten prüfen.
+**Status offen.** Build 048k ist für den Test vorbereitet. Der bisherige Vorschauzugang ist am 15.12.2026 um 20:56 Uhr MEZ abgelaufen. Vor dem Gerätetest den Zugang auf beiden Geräten prüfen.
 
 Vorbereitung · Anzeigenamen und Bilder mit zwei Konten prüfen. Bei einer Anfrage muss der richtige Name erscheinen. Auf beiden Smartphones dieselbe Vorschau öffnen. Gerät A behält das bisherige Admin-Konto. Gerät B meldet sich mit einem eigenen Google-Konto an und tritt über eine Einladung bei. Die E-Mail-Alternative ist auf die Resend-Testadresse beschränkt.
 
@@ -154,7 +154,9 @@ Offen bleiben eine echte Einkaufsanfrage mit zwei Konten und die Zustellung am S
 
 Ein Tipp auf den Listennamen öffnet direkt darunter die Auswahl. „Neue Liste erstellen“ legt eine private Liste an. Unter „Aktive Liste verwalten“ stehen der vollständige Name, Umbenennen und Löschen. Das Plus unten öffnet die Artikeleingabe.
 
-Unter „Einstellungen → Darstellung“ zeigt eine Vorschau die gewählte Schriftgröße und das Design. Die drei Größen gelten für die Einkaufsansicht, Dialoge und Einstellungen. Auf schmalen Bildschirmen stehen Mengen bei großer Schrift unter dem Namen. Die untere Navigation begrenzt die Schriftgröße je nach Breite.
+Unter „Einstellungen → Darstellung → Schriftgröße“ stehen Kompakt, Normal, Groß und Extra groß zur Auswahl. Die Vorschau zeigt die gewählte Größe und das Design. Kompakt verkleinert die Artikel, Mengen und Kategorieüberschriften in privaten und gemeinsamen Einkaufslisten und verringert die Zeilenabstände. Menüs und Dialoge behalten die normale Größe. Normal bleibt voreingestellt. Groß und Extra groß vergrößern auch die Dialoge und Einstellungen. Die untere Navigation begrenzt die Schriftgröße je nach Breite.
+
+Die Menge steht neben dem Artikel, solange beides zusammenpasst. Andernfalls rückt die Menge unter den Namen. Nur der Kreis hakt den Artikel ab. Die Auswahl der Größe bleibt auf diesem Gerät gespeichert.
 
 Die Einstellungen zeigen Design, Schriftgröße und Buildnummer direkt in der Übersicht. Oben stehen Darstellung und Kategorien. Darunter folgen Benachrichtigungen, Datensicherung und Über Pantilist. Die Unterseite „Familien-Push“ führt zum Familienbereich. Zurück führt zur Übersicht, das Kreuz direkt zur Einkaufsliste. Version und Updateprüfung stehen unter „Über Pantilist“. Sobald eine neue Version bereitsteht, führt ein Hinweis unter der Liste direkt dorthin. Die Installation erfordert eine Bestätigung. Die Geräteanmeldung erfolgt weiterhin im Familienbereich für Admins.
 
