@@ -3,7 +3,7 @@
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
 **Vorschau vom 15.12.2026 · Family 04 · Build 048k · SW v81**  
-[App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
+[App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Anmeldung für den Familientest
 
@@ -75,6 +75,32 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 | Früher gekauft | Einzelne Käufe entfernen oder Historie leeren | Einzelne Käufe mit Löschrecht entfernen. Kein vollständiges Leeren. |
 | Doppelte Artikel | Gleicher Name, Kategorie und Einheit werden zusammengefasst | Rückfrage vor dem Zusammenführen offener Artikel. |
 | Speicherung | Lokal, Sicherung und Import von privaten Listen | Cloud, Offline-Abhaken für geladene Artikel. Familienlisten sind nicht in der privaten Sicherung enthalten. |
+
+## Einkaufsmodus und Lesbarkeit
+
+**Entscheidung vom 15.12.2026.** Pantilist soll auch für Menschen mit nachlassender Sehkraft gut bedienbar sein. Der Einkaufsmodus ist als freiwillig einschaltbare Ansicht für private und gemeinsame Listen geplant. Der Praxistest 049 mit zwei Konten bleibt separat offen.
+
+**Schon in der Vorschau enthalten**
+
+- 048i und 048j · Kompakte Mitgliederansicht und zweigeteilte Einstellungen mit Anzeige von Design, Schriftgröße und Build.
+- 048k · Kompakt, Normal, Groß und Extra groß mit Vorschau und gespeicherter Auswahl. Die Menge rückt bei Platzmangel unter den Namen. Nur der Kreis hakt ab. Die Menge erscheint weiterhin etwas kleiner als der Artikelname.
+
+**Geplant, noch nicht in 048k enthalten**
+
+| Priorität | Funktion | Woran wir die Umsetzung prüfen |
+| --- | --- | --- |
+| Hoch | Hoher Kontrast | Option unter Darstellung. Artikel, Mengen, Häkchen und Fortschritt bleiben in allen sechs Designs deutlich erkennbar. Erledigte Artikel sind auch ohne Farbe unterscheidbar. |
+| Hoch | Einkaufsmodus | In der aktiven Liste ein- und ausschalten. Größere Häkchen und ein deutlich sichtbarer Fortschritt. Selten benötigte Bearbeitungsfunktionen ausblenden. Die Liste, Rückgängig und wichtige Hinweise zum Abgleich bleiben erreichbar. |
+| Hoch | Bildschirm wach halten | Bei unterstützten Geräten optional während des Einkaufs. Beim Beenden freigeben. Bei Ablehnung oder fehlender Unterstützung bleibt die Liste bedienbar. |
+| Mittel | Mengen in Artikelgröße | Unabhängig vom Modus einschaltbar. „1 kg“ und „1,5 kg“ müssen in allen vier Größen vollständig lesbar sein. |
+| Mittel | Einhandbedienung und Rückmeldung | Modus beenden und Fehler rückgängig machen mit einer Hand testen. Kurze Vibration beim erfolgreichen Abhaken optional anbieten, sofern das Gerät sie unterstützt. |
+| Niedrig | Symbol zum Bearbeiten | Drei Punkte und Bearbeitungssymbol mit neuen Nutzern vergleichen. Erst danach entscheiden, welches verständlicher ist. |
+
+**Abnahme vor Freigabe**
+
+- Auf 320, 360 und 430 Pixeln mit langen Namen und Mengen prüfen. Alle wichtigen Tippflächen mindestens 44 × 44 CSS-Pixel groß halten. Freie Flächen dürfen keinen Artikel abhaken.
+- Beim Wechsel des Modus bleiben Liste, Schriftgröße und Einkaufsstand erhalten. Familienrechte gelten unverändert. Wer nur lesen darf, kann auch im Einkaufsmodus nichts abhaken.
+- Auf echten Smartphones im Freien und im Laden testen. Menschen mit geringerer Sehkraft bitten, eine Menge abzulesen, einen Artikel abzuhaken und das Abhaken rückgängig zu machen. Beobachtungen vor der Freigabe dokumentieren.
 
 ## Praxistest 049
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Planung vom 15.12.2026 · Noch nicht umgesetzt
+
+- Optionaler Einkaufsmodus mit größeren Häkchen, sichtbarem Fortschritt, Schutz vor Fehlbedienung und der Möglichkeit, den Bildschirm wach zu halten und Vibration einzuschalten.
+- Hoher Kontrast, Mengen in Artikelgröße und besser erreichbare Bedienelemente. Das Bearbeitungssymbol bleibt eine offene Designfrage.
+- [Prioritäten und Abnahmekriterien](README.md#einkaufsmodus-und-lesbarkeit) · Der Gerätetest 049 bleibt offen.
+
 ## Unreleased – Family 04 · Build 048k · SW v81 · 15.12.2026
 
 - Neue Stufe Kompakt für private und gemeinsame Listen. Normal bleibt der Standard. Gespeicherte Einstellungen gelten weiter.
