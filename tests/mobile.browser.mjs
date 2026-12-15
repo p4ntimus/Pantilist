@@ -470,7 +470,7 @@ try {
         const font=locator=>locator.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
         for(const theme of ["default","forest","diablo","blackfantasy","unicorn","coreblue"]) {
             let previous=0;
-            for(const size of ["normal","large","xlarge"]) {
+            for(const size of ["compact","normal","large","xlarge"]) {
                 await openPreferences(page,"Display");
                 await page.locator("#themeSelect").selectOption(theme);
                 await page.locator("#sizeSelect").selectOption(size);
@@ -479,6 +479,12 @@ try {
                 previous=preview;
                 assert.ok(await page.locator(".settings-inner").evaluate(el=>el.scrollWidth<=el.clientWidth));
                 await page.locator(".close-btn").tap();
+                if(size==="compact"&&theme==="default"){
+                    await page.reload();
+                    await page.locator("body.size-compact .item-text").waitFor();
+                    assert.equal(preview,14);
+                    assert.equal(await page.locator("#sizeSelect").inputValue(),"compact");
+                }
                 assert.equal(await font(page.locator(".item-text")),preview);
                 const quantitySize=await font(page.locator(".item-quantity"));
                 assert.ok(Math.abs(quantitySize-preview*.9)<.1,theme+" "+size+" quantity "+quantitySize+" preview "+preview);
@@ -493,6 +499,7 @@ try {
                     }
                     const name=document.querySelector(".item-main").getBoundingClientRect();
                     const amount=document.querySelector(".item-quantity").getBoundingClientRect();
+                    if(amount.top>=name.bottom-1&&Math.abs(amount.left-name.left)>1)errors.push("stacked amount alignment");
                     if(name.right>amount.left+1 && name.bottom>amount.top+1)errors.push("name/amount overlap");
                     if(getComputedStyle(document.querySelector("#familyOpen")).backgroundColor!=="rgba(0, 0, 0, 0)")errors.push("family highlight");
                     return errors;

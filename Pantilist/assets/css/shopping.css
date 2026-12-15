@@ -910,27 +910,34 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 }
 .preview-quantity { margin-inline-start: auto; font-size: .9rem; }
 
-/* Leave the middle column for the full article name and its amount. */
-@media (max-width: 420px) {
-    .shopping-ui:is(.size-large,.size-xlarge) :is(#list,#sharedItems) .item-row {
-        display: grid;
-        grid-template-columns: 48px minmax(0,1fr) 48px;
-        grid-template-areas: "check name menu" "check amount menu";
-        row-gap: 0;
-        padding-top: 6px;
-    }
-    .shopping-ui:is(.size-large,.size-xlarge) :is(#list,#sharedItems) .item-main { grid-area: name; }
-    .shopping-ui:is(.size-large,.size-xlarge) :is(#list,#sharedItems) .item-check { grid-area: check; min-height: 48px; }
-    .shopping-ui:is(.size-large,.size-xlarge) :is(#list,#sharedItems) .item-action-btn { grid-area: menu; width: 48px; height: 48px; }
-    .shopping-ui:is(.size-large,.size-xlarge) :is(#list,#sharedItems) .item-quantity {
-        grid-area: amount;
-        justify-self: start;
-        justify-content: flex-start;
-        padding-inline: 0 6px;
-        max-width: 100%;
-        text-align: left;
-    }
+/* Keep the amount beside the name whenever both fit without breaking words. */
+.shopping-ui :is(#list,#sharedItems) .item-details {
+    display:flex;
+    align-items:center;
+    flex:1 1 0;
+    min-width:0;
+    flex-wrap:wrap;
+    gap:0 6px;
 }
+.shopping-ui :is(#list,#sharedItems) .item-main {flex:1 1 max-content;padding-block:4px}
+.shopping-ui :is(#list,#sharedItems) .item-quantity {
+    flex:0 1 auto;
+    max-width:100%;
+    box-sizing:border-box;
+    padding-inline:2px;
+    justify-content:flex-start;
+}
+.shopping-ui:is(.size-large,.size-xlarge) :is(#list,#sharedItems) .item-check {flex-basis:48px;min-height:48px}
+.shopping-ui:is(.size-large,.size-xlarge) :is(#list,#sharedItems) .item-action-btn {width:48px;height:48px;flex-shrink:0}
+.shopping-ui .compact-note {display:none}
+.shopping-ui.size-compact .compact-note {display:inline}
+.shopping-ui.size-compact :is(#list,#sharedItems) li[data-index] {min-height:46px;padding-block:1px}
+.shopping-ui.size-compact :is(#list,#sharedItems) li.shopping-group {min-height:22px;padding-block:7px 3px}
+.shopping-ui.size-compact :is(#list,#sharedItems) :is(.item-text,li.shopping-group),
+.shopping-ui.size-compact .display-preview :is(.preview-row,.preview-category) {font-size:.875rem}
+.shopping-ui.size-compact :is(#list,#sharedItems) .item-quantity,
+.shopping-ui.size-compact .display-preview .preview-quantity {font-size:.7875rem}
+.shopping-ui.size-compact .preview-row {padding-block:8px}
 
 /* Never interpolate text metrics or touch areas during a preference change. */
 .shopping-ui button, .shopping-ui input, .shopping-ui :is(#list,#sharedItems) li,

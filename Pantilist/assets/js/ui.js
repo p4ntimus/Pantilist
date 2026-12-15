@@ -245,8 +245,8 @@ export function renderShoppingRows(listEl,list,items,doneCount,shared=false,canE
             <div class="item-row"><button class="item-check" type="button" role="checkbox" aria-checked="${item.done === true}" aria-label="${escapeHTML(item.text)}">
                 <span class="check-mark" aria-hidden="true">${item.done ? "✓" : ""}</span>
             </button>
-            <span class="item-main"><span class="item-text">${articleName}</span>${item.done ? `<span class="item-category">${escapeHTML(shared ? item.category : categoryLabel(list, item.category))}</span>` : ""}</span>
-            ${amount}${action}</div>
+            <div class="item-details"><span class="item-main"><span class="item-text">${articleName}</span>${item.done ? `<span class="item-category">${escapeHTML(shared ? item.category : categoryLabel(list, item.category))}</span>` : ""}</span>
+            ${amount}</div>${action}</div>
             ${shared&&!canEdit ? "" : `<div id="${controlsId}" class="item-quantity-controls" hidden>
                 <button type="button" class="quantity-minus" aria-label="Menge verringern für ${articleName}">−</button>
                 <button type="button" class="quantity-plus" aria-label="Menge erhöhen für ${articleName}">+</button>

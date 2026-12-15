@@ -421,13 +421,14 @@
         <div class="form-row">
           <label for="sizeSelect">Schriftgröße</label>
           <select id="sizeSelect">
-            <option value="normal">Normal</option>
+            <option value="compact">Kompakt</option>
+            <option value="normal" selected>Normal</option>
             <option value="large">Groß</option>
             <option value="xlarge">Extra groß</option>
           </select>
         </div>
         <div class="display-preview" aria-label="Beispiel für die Einkaufsliste" role="group">
-          <small>Vorschau</small>
+          <small>Vorschau<span class="compact-note"> · Nur die Liste wird kleiner</span></small>
           <div class="preview-category">Obst und Gemüse</div>
           <div class="preview-row">
             <span class="check-mark" aria-hidden="true"></span>
@@ -456,7 +457,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048j</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048k</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>
