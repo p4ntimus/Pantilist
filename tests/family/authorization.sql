@@ -18,7 +18,11 @@ do $$begin
   raise exception 'last admin removal allowed';
  exception when invalid_parameter_value then null;end;
 end$$;
-insert into fixture select 'token',token from public.family_create_invitation((select v::uuid from fixture where k='a'));
+insert into fixture select 'token',token from public.family_invite_with_access((select v::uuid from fixture where k='a'),'check');
+do $$begin
+ begin perform public.family_invite_with_access((select v::uuid from fixture where k='a'),'admin');
+ raise exception 'admin preset allowed';exception when invalid_parameter_value then null;end;
+end$$;
 insert into fixture select 'revoke_id',invitation_id::text from public.family_create_invitation((select v::uuid from fixture where k='a'));
 -- Save other invitation token only in test harness using a second invite.
 with i as (select * from public.family_create_invitation((select v::uuid from fixture where k='a')))
@@ -60,6 +64,22 @@ select public.family_accept_invitation((select v from fixture where k='token'));
 do $$begin
  if exists(select from public.family_invitation_preview((select v from fixture where k='token'))) then raise exception 'consumed preview';end if;
 end$$;
+do $review$
+declare h uuid:=(select v::uuid from fixture where k='a'); u uuid:=auth.uid(); r uuid;
+begin
+ select access_request_id into strict r from public.household_members where household_id=h and user_id=u
+   and permissions=array['wish'] and pending_access='check';
+ begin perform public.family_review_access(h,u,r,true);raise exception 'self approval';exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+ begin perform public.family_review_access(h,u,r,false);
+ if not exists(select from public.household_members where household_id=h and user_id=u and permissions=array['wish'] and pending_access is null) then raise exception 'decline failed';end if;
+ raise exception 'rollback decline' using errcode='ZX001';exception when sqlstate 'ZX001' then null;end;
+ perform public.family_review_access(h,u,r,true);
+ if not exists(select from public.household_members where household_id=h and user_id=u and permissions=array['wish','read','check'] and pending_access is null) then raise exception 'approval failed';end if;
+ begin perform public.family_review_access(h,u,r,false);raise exception 'stale review';exception when invalid_parameter_value then null;end;
+ perform public.family_set_permissions(h,u,array['wish']);
+ perform set_config('request.jwt.claim.sub',u::text,true);
+end$review$;
 do $profile$
 declare
  h uuid:=(select v::uuid from fixture where k='a');
