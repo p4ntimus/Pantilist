@@ -43,7 +43,15 @@ do $$begin
  begin perform public.family_save_profile((select v::uuid from fixture where k='a'),auth.uid(),'Outsider',null);
  raise exception 'nonmember profile allowed';exception when insufficient_privilege then null;end;
 end$$;
+do $$begin
+ if has_function_privilege('anon','public.family_invitation_preview(text)','EXECUTE') then raise exception 'anonymous preview';end if;
+ if exists(select from fixture f cross join lateral public.family_invitation_preview(f.v) where f.k in ('expired_token','revoked_token')) then raise exception 'invalid preview';end if;
+ if not exists(select from public.family_invitation_preview((select v from fixture where k='token')) where family_name='Haushalt A' and not already_member) then raise exception 'missing preview';end if;
+end$$;
 select public.family_accept_invitation((select v from fixture where k='token'));
+do $$begin
+ if exists(select from public.family_invitation_preview((select v from fixture where k='token'))) then raise exception 'consumed preview';end if;
+end$$;
 do $profile$
 declare
  h uuid:=(select v::uuid from fixture where k='a');
