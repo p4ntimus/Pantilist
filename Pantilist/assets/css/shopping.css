@@ -620,7 +620,13 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
     padding: 12px 14px calc(20px + env(safe-area-inset-bottom, 0px));
     background: var(--shop-bg);
 }
-#settingsMenu {
+#settingsPanel .settings-bar svg {
+    display:block; margin:auto; width:22px; height:22px; fill:none; stroke:currentColor;
+    stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; pointer-events:none;
+}
+#settingsMenu { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
+#settingsMenu[hidden] { display:none; }
+#settingsMenu .prefs-group {
     border: 1px solid var(--shop-border);
     border-radius: 16px;
     background: var(--shop-surface);
@@ -628,11 +634,13 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 #settingsMenu button {
     display: grid;
     grid-template-columns: 38px minmax(0, 1fr) 10px;
-    gap: 12px;
+    box-sizing:border-box;
+    min-height:60px;
+    gap: 10px;
     align-items: center;
     text-align: left;
     width: 100%;
-    padding: 13px 15px 13px 12px;
+    padding: 10px 14px 10px 10px;
     margin: 0;
     border: none;
     background: transparent;
@@ -642,6 +650,12 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
     overflow-wrap: anywhere;
 }
 #settingsMenu button + button { border-top: 1px solid var(--shop-border); border-radius: 0; }
+#settingsMenu button:last-child {border-radius:0 0 15px 15px}
+#settingsMenu button:focus-visible {outline:2px solid var(--shop-accent);outline-offset:-3px}
+#settingsMenu [aria-controls="prefsCategories"] {--glyph:#277955}
+#settingsMenu [aria-controls="prefsPush"] {--glyph:#99600a}
+#settingsMenu [aria-controls="prefsBackup"] {--glyph:#306caa}
+#settingsMenu [aria-controls="prefsAbout"] {--glyph:#7450bd}
 #settingsMenu button:active { background: var(--shop-soft); }
 #settingsMenu small { display: block; color: var(--shop-muted); margin-top: 3px; }
 #settingsMenu svg {
@@ -651,6 +665,8 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
     padding: 8px;
     border-radius: 12px;
     background: var(--shop-soft);
+    background: color-mix(in srgb,var(--glyph,var(--shop-accent)) 12%,var(--shop-surface));
+    color: color-mix(in srgb,var(--glyph,var(--shop-accent)) 76%,var(--shop-text));
     stroke: currentColor;
     stroke-linejoin: round;
     stroke-linecap: round;
@@ -665,9 +681,17 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
     border-width: 2px 2px 0 0;
     transform: rotate(45deg);
 }
+@media (max-width:380px) {
+    #settingsPanel .settings-inner {padding-inline:10px}
+    #settingsMenu button {gap:8px;grid-template-columns:34px minmax(0,1fr) 8px;padding:9px 12px 9px 8px}
+    #settingsMenu svg {width:34px;height:34px;padding:6px}
+}
 #settingsPanel section { overflow-wrap: anywhere; }
+#settingsPanel #prefsDisplay select {box-shadow:none;padding-block:6px}
+#settingsPanel #prefsBackup #importBackupBtn {background:var(--shop-soft);color:var(--shop-ink)}
+#settingsPanel #prefsBackup button {white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;min-width:0;width:100%}
 #settingsPanel section p { color: var(--shop-text); line-height: 1.5; margin: 4px 0 16px; }
-#settingsPanel .form-row { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; margin: 4px 0 20px; }
+#settingsPanel .form-row { display: grid; grid-template-columns: minmax(0,1fr); gap: 4px; margin: 2px 0 14px; }
 #settingsPanel .form-row label { min-width: 0; margin: 0; }
 .shopping-ui #settingsPanel .form-row select,
 .shopping-ui #settingsPanel .settings-inner section input:not([type=color]) {

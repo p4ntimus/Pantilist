@@ -368,36 +368,40 @@
   </dialog>
   <dialog id="settingsPanel" class="settings-panel" aria-labelledby="settingsTitle">
     <div class="settings-bar">
-      <button id="settingsBack" type="button" aria-label="Zurück zur Übersicht" hidden>←</button>
+      <button id="settingsBack" type="button" aria-label="Zurück zur Übersicht" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
       <h2 id="settingsTitle" tabindex="-1" autofocus>Einstellungen</h2>
-      <button type="button" class="close-btn" aria-label="Einstellungen schließen">×</button>
+      <button type="button" class="close-btn" aria-label="Einstellungen schließen"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     </div>
     <div class="settings-inner">
       <div id="settingsMenu">
+        <div class="prefs-group">
         <button type="button" aria-controls="prefsDisplay">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 2-3c-1-2 0-3 2-3h1a4 4 0 0 0 4-4c0-4-5-8-10-8ZM7 11h.5M10 7h.5M15 7h.5M18 10h.5"/></svg>
-          <span><strong>Darstellung</strong><small>Logo, Design und Schriftgröße</small></span>
+          <span><strong>Darstellung</strong><small id="displaySummary">Logo, Design und Schrift</small></span>
         </button>
         <button type="button" aria-controls="prefsCategories">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12ZM8 8h.1"/></svg>
-          <span><strong>Kategorien</strong><small>Farben, Symbole und Reihenfolge</small></span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h8l9 9-9 9-9-9V4a1 1 0 0 1 1-1ZM8 7a1 1 0 1 0 0 2 1 1 0 0 0 0-2"/></svg>
+          <span><strong>Kategorien</strong><small>Farben und Sortierung</small></span>
         </button>
-        <button type="button" aria-controls="prefsPush">
+        </div>
+        <div class="prefs-group">
+        <button type="button" aria-controls="prefsPush" data-title="Familien-Push">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 2 4 0"/></svg>
-          <span><strong>Benachrichtigungen</strong><small>Push für deine Familie</small></span>
+          <span><strong>Benachrichtigungen</strong><small>Familienanfragen</small></span>
         </button>
         <button type="button" aria-controls="prefsBackup">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
-          <span><strong>Datensicherung</strong><small>Listen sichern und importieren</small></span>
+          <span><strong>Datensicherung</strong><small>Export und Import</small></span>
         </button>
         <button type="button" aria-controls="prefsAbout">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20ZM12 11v6M12 7h.1"/></svg>
-          <span><strong>Über Pantilist</strong><small>Version und Updates</small></span>
+          <span><strong>Über Pantilist</strong><small id="buildSummary">Version und Updates</small></span>
         </button>
+        </div>
       </div>
       <section id="prefsDisplay" hidden>
         <div class="form-row">
-          <label for="brandChoice">Logo in der Kopfzeile</label>
+          <label for="brandChoice">Logo der App</label>
           <select id="brandChoice">
             <option value="original">Pantilist – Original</option>
             <option value="bag">Tasche mit Häkchen</option>
@@ -442,16 +446,17 @@
         <div role="status" id="categoryStatus"></div>
       </section>
       <section id="prefsPush" hidden>
-        <p>Als Admin kannst du unter „Familie“ deine Familie auswählen und dieses Gerät für neue Einkaufsanfragen an- oder abmelden.</p>
+        <p>Als Admin kannst du Mitteilungen für neue Einkaufsanfragen einrichten. Wähle dazu deine Familie und öffne „Benachrichtigungen“.</p>
         <button type="button" id="settingsFamily">Familienbereich öffnen</button>
       </section>
       <section id="prefsBackup" hidden>
-        <p>Alle Listen, Artikel, Kategorien, Favoriten und die Historie als JSON-Datei sichern oder importieren. Der Import ergänzt Listen, er überschreibt keine vorhandenen. Die Datei enthält private Einkaufsdaten.</p>
+        <p>Sichere Listen, Artikel, Kategorien, Favoriten und Verlauf als JSON-Datei.</p>
+        <p>Die Datei enthält private Einkaufsdaten. Beim Import bleiben vorhandene Listen erhalten.</p>
         <div class="list-management-actions"><button id="exportBackupBtn" type="button">Sicherung exportieren</button><button id="importBackupBtn" type="button">Sicherung importieren</button></div>
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048i</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048j</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

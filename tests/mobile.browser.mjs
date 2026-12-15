@@ -159,13 +159,23 @@ try {
             const panel=page.locator("#settingsPanel");
             const pane=panel.locator(".settings-inner");
             assert.equal(await panel.locator("#settingsMenu button").count(),5);
+            assert.ok(await panel.locator("#settingsMenu button").evaluateAll(all=>all.every(b=>{
+                const rect=b.getBoundingClientRect();
+                return rect.height>=44&&rect.bottom<=innerHeight&&b.scrollWidth<=b.clientWidth+1;
+            })));
+            assert.ok((await panel.locator("#buildSummary").innerText()).includes(buildLabel.split("·").pop().trim()));
             for(const key of ["Display","Categories","Push","Backup","About"]) {
                 const link=panel.locator('[aria-controls="prefs'+key+'"]');
                 await link.tap();
                 assert.ok(await page.locator("#prefs"+key).isVisible());
                 assert.equal(await panel.locator("section:visible").count(),1);
                 assert.ok(await pane.evaluate(el=>el.scrollWidth<=el.clientWidth),key+" horizontal overflow "+width);
+                if(key==="Display"){
+                    await page.locator("#sizeSelect").selectOption("xlarge");
+                    await page.locator("#themeSelect").selectOption("forest");
+                }
                 if(key==="Push"){
+                    assert.equal(await page.locator("#settingsTitle").innerText(),"Familien-Push");
                     await page.locator("#settingsFamily").tap();
                     assert.ok(await page.locator("#familyPanel").isVisible());
                     await page.locator("#familyClose").tap();
@@ -180,6 +190,10 @@ try {
                 else await page.locator("#settingsBack").tap();
                 await page.locator("#settingsMenu").waitFor();
                 assert.ok(await link.evaluate(el=>document.activeElement===el));
+                if(key==="Display"){
+                    assert.equal(await page.locator("#displaySummary").innerText(),"Wald & Natur · Extra groß");
+                    assert.ok(await pane.evaluate(el=>el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1));
+                }
             }
             await page.locator(".close-btn").tap();
             await page.locator("#settingsPanel").waitFor({state:"hidden"});

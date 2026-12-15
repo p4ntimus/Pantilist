@@ -15,13 +15,22 @@ export function openSettings(destination) {
     let trigger = null;
     let scroll = 0;
 
+    function updateOverview() {
+        const label = id => document.getElementById(id).selectedOptions[0]?.textContent;
+        const theme = label("themeSelect"), size = label("sizeSelect");
+        if (theme && size) document.getElementById("displaySummary").textContent = theme + " · " + size;
+        const build = document.getElementById("appBuild").textContent.split("·").pop().trim();
+        document.getElementById("buildSummary").textContent = build + " · Updates";
+    }
+
     function showPage(button) {
+        if (!button) updateOverview();
         const previous = trigger;
         if (button) scroll = content.scrollTop;
         trigger = button;
         menu.hidden = !!button;
         back.hidden = !button;
-        title.textContent = button ? button.querySelector("strong").textContent : "Einstellungen";
+        title.textContent = button ? button.dataset.title || button.querySelector("strong").textContent : "Einstellungen";
         for (const section of content.querySelectorAll("section")) {
             section.hidden = section.id !== button?.getAttribute("aria-controls");
         }
