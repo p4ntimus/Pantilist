@@ -307,9 +307,14 @@
           <p id="familyShoppingStatus" role="status" aria-live="polite"></p>
         </section>
         <details class="family-fold" id="familyPeople">
-          <summary>Mitglieder &amp; Einladungen <span id="familyMemberCount"></span></summary>
+          <summary>Mitglieder &amp; Einladungen <span id="familyMemberCount"></span><small id="familyReviews" hidden></small></summary>
           <p id="familyProfileStatus" role="status"></p>
-        <div id="familyAdmin" hidden><button id="familyInvite" type="button">＋ Mitglied einladen</button>
+        <div id="familyAdmin" hidden>
+          <label id="familyPresetBox">Rechte für die Einladung
+            <select id="familyPreset" aria-describedby="familyPresetInfo"></select>
+            <small id="familyPresetInfo"></small>
+          </label>
+          <button id="familyInvite" type="button">＋ Mitglied einladen</button>
           <div id="familyInviteResult" hidden>
             <strong id="familyInviteLabel"></strong>
             <small>48 Stunden gültig. Nur einer Person privat schicken. In der Testversion braucht sie separat Zugang zur Vorschau.</small>
@@ -440,7 +445,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048g</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048h</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

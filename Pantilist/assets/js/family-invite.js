@@ -79,6 +79,9 @@ export function inviteTools(el,api,{home,run,confirm}){
         el("familyQrDetails").open=false;el("familyQr").width=0;
         el("familyInviteLabel").textContent="";
         outgoing=null;
+        el("familyPresetBox").hidden=false;
+        el("familyPreset").selectedIndex=0;
+        el("familyPreset").onchange?.();
         el("familyInvite").hidden=false;
         el("familyInviteResult").hidden=true;
         el("familyCodeDetails").open=false;
@@ -86,10 +89,11 @@ export function inviteTools(el,api,{home,run,confirm}){
         el("familyLink").value=el("familyInviteCode").value="";
         note("");
     }
-    function offer(row){
+    function offer(row,preset){
         clear();
         outgoing=row;pending.hidden=true;
-        el("familyInviteLabel").textContent=label(row);
+        el("familyPresetBox").hidden=true;
+        el("familyInviteLabel").textContent=label(row)+" · "+preset;
         el("familyInviteCode").value=row.token;
         el("familyShare").hidden=typeof navigator.share!=="function";
         el("familyInvite").hidden=true;

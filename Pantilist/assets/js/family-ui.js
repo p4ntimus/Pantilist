@@ -295,6 +295,17 @@ export function bindFamily(){
         ["add","Artikel direkt hinzufügen"],["edit","Artikel bearbeiten"],["delete","Artikel löschen"],["decide","Anfragen entscheiden"],["create","Listen erstellen"]
     ];
     const presets=[["Nur Wünsche",["wish"]],["Lesen",["wish","read"]],["Gemeinsam einkaufen",["wish","read","check"]]];
+    const choice=el("familyPreset");
+    const presetByKey=key=>presets.find(([,keys])=>keys.at(-1)===key);
+    const description={
+        wish:"Nur Einkaufswünsche senden.",
+        read:"Wünsche senden und alle Familienlisten ansehen.",
+        check:"Wünsche senden, alle Familienlisten ansehen und Artikel abhaken."
+    };
+    for(const [name,keys] of presets)choice.add(new Option(name,keys.at(-1)));
+    choice.onchange=()=>{el("familyPresetInfo").textContent=description[choice.value]+
+        (choice.value==="wish"?"":" Nach dem Beitritt zuerst die Person prüfen und freigeben.");};
+    choice.onchange();
     function accessLabel(member){
         if(member.role==="admin")return "Admin";
         const keys=member.permissions||["wish"];
@@ -358,6 +369,12 @@ export function bindFamily(){
         const list=el("familyMembers");
         el("familyMemberCount").textContent=String(members.length);
         const admin=own.role==="admin";
+        const updateReviews=()=>{
+            const count=admin?members.filter(m=>m.pending_access).length:0;
+            el("familyReviews").textContent=count?" · Rechte prüfen ("+count+")":"";
+            show("familyReviews",count>0);
+        };
+        updateReviews();
         const ordered=[own,...members.filter(m=>m!==own).sort((a,b)=>
             Number(b.role==="admin")-Number(a.role==="admin")||
             memberName(a.user_id).localeCompare(memberName(b.user_id),"de",{numeric:true,sensitivity:"base"}))];
@@ -367,7 +384,7 @@ export function bindFamily(){
             row.className="family-member profile-card";
             if(self||admin)row.setAttribute("name","family-member-card");
             const options={member,index:members.indexOf(member),self,admin};
-            const head=()=>profileHead({...options,access:accessLabel(member)});
+            const head=()=>profileHead({...options,access:accessLabel(member)+(admin&&member.pending_access?" · Rechte prüfen":"")});
             row.append(head());
             const saved=message=>{
                 row.firstElementChild.replaceWith(head());
@@ -393,7 +410,37 @@ export function bindFamily(){
                 })
             });
             if(admin&&!self&&member.role==="member"){
-                row.append(permissionsEditor(member,()=>saved("Rechte gespeichert.")));
+                const review=document.createElement("div");
+                const clearReview=()=>{
+                    member.pending_access=null;member.access_request_id=null;
+                    review.remove();updateReviews();
+                };
+                const editor=()=>permissionsEditor(member,()=>{clearReview();saved("Rechte gespeichert.");});
+                let controls=editor();
+                const key=member.pending_access,request=member.access_request_id;
+                const proposal=presetByKey(key);
+                if(request&&proposal&&key!=="wish"){
+                    review.className="access-review";
+                    const info=document.createElement("strong");
+                    info.textContent="Vorgeschlagen · "+proposal[0];
+                    const details=document.createElement("small");
+                    details.textContent=description[key]+" Bis zur Freigabe gilt „Nur Wünsche“. Prüfe zuerst, wer beigetreten ist.";
+                    const decide=approve=>run(async()=>{
+                        const current=()=>row.isConnected&&panel.open&&h===selected&&user.userId===api.getSession()?.userId&&member.access_request_id===request;
+                        const target=approve?proposal:presets[0];
+                        if(!current()||!await askConfirm("Für „"+memberName(member.user_id)+"“ die Rechte „"+target[0]+"“ bestätigen? "+description[target[1].at(-1)])||!current())return;
+                        try{await api.reviewAccess(h,member.user_id,request,approve);}
+                        catch{details.textContent="Entscheidung nicht bestätigt. Bitte Familie aktualisieren und Rechte prüfen.";return;}
+                        if(!current())return;
+                        member.permissions=[...target[1]];
+                        clearReview();
+                        controls.replaceWith(editor());
+                        saved("Rechte gespeichert · "+target[0]);
+                    });
+                    review.append(info,details,button("Rechte freigeben",()=>decide(true)),button("Nur Wünsche behalten",()=>decide(false)));
+                    row.append(review);
+                }
+                row.append(controls);
             }
             if(self&&member.role!=="admin"){
                 const granted=rights.filter(([key])=>(member.permissions||["wish"]).includes(key));
@@ -466,9 +513,9 @@ export function bindFamily(){
     });
     el("familyHouseholds").onchange=()=>{const chosen=el("familyHouseholds").value;el("familyHouseholds").value=selected;run(async()=>{selected=chosen;el("familyHouseholds").value=selected;await refreshMembers();});};
     el("familyInvite").onclick=()=>run(async()=>{
-        clearInvite();
-        const home=selected,[row]=await api.createInvitation(home);
-        if(panel.open&&home===selected&&api.getSession())invites.offer(row);
+        const key=choice.value,name=presetByKey(key)[0];
+        const home=selected,[row]=await api.createInvitation(home,key);
+        if(panel.open&&home===selected&&api.getSession())invites.offer(row,name);
     });
     el("familyRevoke").onclick=()=>run(async()=>{const invitation=invites.outgoing();if(!invitation||!await askConfirm("Diese Einladung widerrufen? Link und QR-Code werden ungültig.")||invitation!==invites.outgoing())return;await api.revokeInvitation(selected,invitation.invitation_id);clearInvite();status("Einladung widerrufen.");});
     el("familyLeave").onclick=()=>run(async()=>{if(!await askConfirm("Diese Familie verlassen?"))return;await api.removeMember(selected,api.getSession().userId);await refresh("");status("Familie verlassen.");});

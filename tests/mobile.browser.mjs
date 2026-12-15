@@ -748,7 +748,8 @@ try {
         const code="a".repeat(64),rows=[],revoked=[];
         const sharedList="00000000-0000-4000-8000-000000000005",otherList="00000000-0000-4000-8000-000000000006";
         const lists=[],requests=[],items=[],templates=[],profiles=new Map(),extraPeople=[];let lostResponse=true;
-        let rights=["wish"],savedRights=["wish"];
+        let rights=["wish"],savedRights=["wish"],pendingAccess="read";
+        const decisions=[],requestedAccess=[];
         const calls=[];
         await page.route("**/assets/js/family-config.js",r=>r.fulfill({contentType:"text/javascript",body:'export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};'}));
         const respond=async r=>{
@@ -795,7 +796,14 @@ try {
             }
             else if(path.endsWith("/family_open_invitations"))data=revoked.length?[]:[{invitation_id:invite,created_at:"2098-12-30T00:00:00Z",expires_at:"2099-01-01T00:00:00Z"}];
             else if(path.endsWith("/family_revoke_invitation"))revoked.push(req.postDataJSON().p_invitation);
-            else if(path.endsWith("/family_create_invitation"))data=[{invitation_id:invite,token:code,expires_at:"2099-01-01T00:00:00Z"}];
+            else if(path.endsWith("/family_invite_with_access")){
+                requestedAccess.push(req.postDataJSON().p_access);
+                data=[{invitation_id:invite,token:code,expires_at:"2099-01-01T00:00:00Z"}];
+            }
+            else if(path.endsWith("/family_review_access")){
+                const body=req.postDataJSON();decisions.push(body);
+                savedRights=body.p_approve?["wish","read"]:["wish"];pendingAccess=null;
+            }
             else if(path.endsWith("/family_create_list")){
                 const b=req.postDataJSON();lists.push({id:sharedList,name:b.p_name,household_id:b.p_household,category_revision:0,category_config:[["Haushalt","#e1e9fa","🧽"],["Essen","#d9f4d8","🍎"],["Trinken","#dceefc","🥤"],["Drogerie","#f4d9ee","🧴"],["Vorrat","#7744bb","🍯"],["Sonstiges","#ffd966","📦"]]});data=sharedList;
             }else if(path.endsWith("/family_save_article")){
@@ -867,7 +875,7 @@ try {
             else if(path.endsWith("/family_list_items"))data=items.filter(x=>!x.removed&&"eq."+x.household_id===url.searchParams.get("household_id")&&"eq."+x.list_id===url.searchParams.get("list_id"));
             else if(path.endsWith("/household_members")){
                 if(url.searchParams.has("user_id"))data=rows;
-                else if(url.searchParams.get("household_id")==="eq."+home)data=[{user_id:user,role:"admin",...profiles.get(user)},{user_id:invite,role:"member",permissions:savedRights,...profiles.get(invite)},...extraPeople];
+                else if(url.searchParams.get("household_id")==="eq."+home)data=[{user_id:user,role:"admin",...profiles.get(user)},{user_id:invite,role:"member",permissions:savedRights,pending_access:pendingAccess,access_request_id:pendingAccess?invite:null,...profiles.get(invite)},...extraPeople];
                 else data=[{user_id:user,role:"member",permissions:rights}];
             }
             await r.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify(data)});
@@ -1250,7 +1258,10 @@ try {
                 Object.defineProperty(navigator,"share",{value:async d=>window.shared=d.url});
                 Object.defineProperty(navigator,"clipboard",{value:{writeText:async v=>window.copied=v}});
             });
+            assert.equal(await page.locator("#familyPreset").inputValue(),"wish");
+            await page.locator("#familyPreset").selectOption("check");
             await page.locator("#familyInvite").click();
+            await page.locator("#familyInviteLabel").filter({hasText:"Gemeinsam einkaufen"}).waitFor();
             await page.locator("#familyShare").click();
             await page.locator("#familyCopy").click();
             assert.deepEqual(await page.evaluate(()=>[window.shared,window.copied]),Array(2).fill(url+"#einladung="+code));
@@ -1277,10 +1288,23 @@ try {
             await page.locator("#familyPending summary").click();
             await page.locator("#familyInvite").click();
             await dialogClick(page,"#familyRevoke",true);
+            assert.deepEqual(requestedAccess,["check","wish"]);
             await page.locator("#familyInviteResult").waitFor({state:"hidden"});
+            await theirs.locator(".profile-head").click();
+            await theirs.locator(".access-review").filter({hasText:"Lesen"}).waitFor();
+            assert.ok(await page.locator("#familyPanel").evaluate(p=>p.scrollWidth<=p.clientWidth+1));
+            const decisionButton=".access-review button:first-of-type";
+            assert.match(await dialogClick(page,decisionButton,false),/Sam/);await idle();
+            assert.deepEqual(decisions,[]);assert.deepEqual(savedRights,["wish"]);
+            await dialogClick(page,decisionButton,true);await idle();
+            assert.deepEqual(decisions,[{p_household:home,p_user:invite,p_request:invite,p_approve:true}]);
+            assert.deepEqual(savedRights,["wish","read"]);
+            assert.equal(await page.locator("#familyReviews").isVisible(),false);
             await theirs.locator(".profile-head").click();
             const editor=theirs.locator(".member-permissions");
             await editor.locator("summary").click();
+            assert.equal(await editor.locator("select").inputValue(),"Lesen");
+            await editor.locator("select").selectOption("Nur Wünsche");
             assert.ok(await editor.locator('[value="check"]').isDisabled());
             await editor.locator("select").selectOption("Gemeinsam einkaufen");
             assert.ok(await editor.locator('[value="check"]').isChecked());

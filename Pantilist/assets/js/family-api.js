@@ -129,9 +129,10 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
         profileSuggestion:()=>googleSuggestion?.user===getSession()?.userId?googleSuggestion?.name||"":"",
         saveProfile:(household,user,name,photo)=>rpc("family_save_profile",{p_household:id(household),p_user:id(user),p_name:name,p_photo:photo}),
         members:(household,profiles=false)=>request("/rest/v1/household_members?select=user_id,role,permissions"+
-            (profiles?",profile_name,profile_photo,name_by_member,photo_by_member":"")+"&household_id=eq."+id(household)+"&order=joined_at.asc,user_id.asc"),
+            (profiles?",pending_access,access_request_id,profile_name,profile_photo,name_by_member,photo_by_member":"")+"&household_id=eq."+id(household)+"&order=joined_at.asc,user_id.asc"),
         createHousehold:name=>rpc("family_create_household",{p_name:String(name).trim()}),
-        createInvitation:household=>rpc("family_create_invitation",{p_household:id(household)}),
+        createInvitation:(household,access)=>rpc("family_invite_with_access",{p_household:id(household),p_access:access}),
+        reviewAccess:(household,user,request,approve)=>rpc("family_review_access",{p_household:id(household),p_user:id(user),p_request:id(request),p_approve:approve}),
         invitationPreview:token=>rpc("family_invitation_preview",{p_token:token}),
         acceptInvitation:token=>{if(!/^[0-9a-f]{64}$/.test(token))throw Error("Ungültiger Einladungscode.");return rpc("family_accept_invitation",{p_token:token});},
         openInvitations:household=>rpc("family_open_invitations",{p_household:id(household)}),

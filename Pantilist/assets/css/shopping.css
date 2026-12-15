@@ -1126,3 +1126,9 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 .shopping-ui #familyPendingRows article span {flex:1 1 9rem;overflow-wrap:anywhere;white-space:pre-line}
 .shopping-ui #familyPanel #familyPendingRows button {width:auto;min-height:44px}
 .shopping-ui #familyPendingNote {display:block;margin:8px 0}
+
+.shopping-ui #familyPreset {width:100%;max-width:100%;min-width:0;min-height:44px;font-size:1rem}
+.shopping-ui #familyReviews {display:block;color:var(--shop-accent);overflow-wrap:anywhere}
+.shopping-ui #familyPanel .access-review {display:grid;gap:8px;grid-template-columns:minmax(0,1fr);margin:8px 0;padding:10px;border:1px solid var(--shop-border);border-radius:12px;overflow-wrap:anywhere}
+.shopping-ui #familyPanel .access-review button {min-height:44px}
+.shopping-ui #familyPanel .access-review button:first-of-type {background:var(--shop-accent);color:#fff}
