@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 048e · SW v75 · 14.12.2026
+## Unreleased – Family 04 · Build 048f · SW v76 · 15.12.2026
+
+- Admins können Einladungen über das Teilen-Menü weitergeben, Links kopieren und den Code bei Bedarf anzeigen. Der Link enthält keine Parameter des Vorschauzugangs.
+- Link und Code führen nach der Anmeldung zur Namensprüfung. Erst die Bestätigung verbraucht eine gültige Einladung.
+- Prüffälle umfassen die Rückkehr von Google, Abbruch, ungültige Einladungen und den manuellen Beitritt. Der Test mit zwei echten Smartphones steht aus.
+
+## Family 04 · Build 048e · SW v75 · 14.12.2026
 
 - Die Mitgliederübersicht zeigt die Anzahl, das eigene Profil zuerst und je Person ein Foto oder Initialen, einen Namen und die gespeicherte Rolle oder Rechtevorlage.
 - „Mitglied einladen“ steht oberhalb der Personen. Die aktive Codeansicht ersetzt die Schaltfläche bis zum Widerruf oder Schließen.

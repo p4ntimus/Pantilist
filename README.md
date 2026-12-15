@@ -2,12 +2,21 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 14.12.2026 · Family 04 · Build 048e · SW v75**  
+**Vorschau vom 15.12.2026 · Family 04 · Build 048f · SW v76**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Anmeldung für den Familientest
 
 Private Listen funktionieren ohne Konto. Für „Familie“ braucht jede Person ein eigenes Konto. Der Projektleiter hat den Google-Webclient erstellt und die Einstellungen in Supabase gespeichert. Die Google-Anmeldung in Edge InPrivate und das Neuladen per F5 wurden mit dem bisherigen Admin-Konto und seiner Familienliste bestätigt. [Einrichtung und Test](supabase/README.md#google-anmeldung-in-der-vorschau).
+
+## Jemanden einladen
+
+1. Als Admin **Familie → Mitglieder & Einladungen → Mitglied einladen** öffnen.
+2. **Einladung teilen** und beispielsweise WhatsApp auswählen. Alternativ **Link kopieren** oder **Einladungscode anzeigen** verwenden. Der Link und der Code gelten für denselben einmaligen Beitritt innerhalb von 48 Stunden. Nur privat weitergeben.
+3. In der geschützten Vorschau zuerst den separaten Testzugang im selben Browser öffnen. Dann den Einladungslink aufrufen und mit dem eigenen Konto anmelden. Öffnet der Messenger einen anderen Browser, den Link im freigeschalteten Browser einfügen. Alternativ den Code in Pantilist unter **Einer Familie beitreten** eingeben.
+4. Namen der Familie prüfen. Erst **Familie beitreten** löst den Beitritt aus. Schließen verbraucht die Einladung nicht. Neue Mitglieder dürfen zunächst Wünsche senden.
+
+Solange das Ergebnis sichtbar ist, kann der Admin die Einladung widerrufen. Nach dem Schließen ist der Code in der App nicht mehr abrufbar.
 
 ## Familienprofile
 
@@ -65,7 +74,7 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 ## Praxistest 049
 
-**Status offen.** Vorschau ist Build 048e. Vor dem Test sind Einladungslinks, Teilen, QR-Code und Rechtevorlagen für Einladungen geplant.
+**Status offen.** Build 048f enthält Einladungslinks und Teilen. Vor dem Test folgen QR-Code, Einladungsverwaltung und Rechtevorlagen für Einladungen.
 
 Vorbereitung · Anzeigenamen und Bilder mit zwei Konten prüfen. Bei einer Anfrage muss der richtige Name erscheinen. Auf beiden Smartphones dieselbe Vorschau öffnen. Gerät A behält das bisherige Admin-Konto. Gerät B meldet sich mit einem eigenen Google-Konto an und tritt über eine Einladung bei. Die E-Mail-Alternative ist auf die Resend-Testadresse beschränkt.
 

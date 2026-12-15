@@ -1,5 +1,13 @@
 # Pantilist Family – Datenbank und Cloud-Entwicklung
 
+## Einladungsvorschau · Build 048f
+
+Die Datei `20261215191500_family_invitation_preview.sql` entspricht der Dev-Migration `20261215184702_family_invitation_preview`. Die authentifizierte RPC `family_invitation_preview` liefert zu einem gültigen Einmalcode den Familiennamen und die eigene Mitgliedschaft. Sie schreibt keine Daten. Erst `family_accept_invitation` prüft den Code beim Beitritt erneut und verbraucht ihn. Anfangsrechte bleiben unverändert.
+
+Der Client entfernt das Einladungsfragment beim Einlesen aus der Adresszeile. Für die Google-Weiterleitung liegt der Code im temporären PKCE-Eintrag des Tabs. Beim Rücksprung wird der Eintrag entfernt und nur bis zu zehn Minuten nach Beginn ausgewertet. Keine echten Links, Codes oder Vercel-Freigaben in Testprotokolle kopieren.
+
+Datenbanktest in `tests/family/authorization.sql` prüft den Ausschluss der Rolle anon, eine gültige Vorschau mit anschließendem Beitritt und leere Ergebnisse bei widerrufenen, abgelaufenen oder verbrauchten Codes.
+
 ## Familienprofile · Build 048d
 
 Die Migration `20261214223000_family_member_profiles.sql` entspricht der Dev-Migration `20261214213012_family_member_profiles`. Sie erweitert `household_members` um Name und Bild sowie je ein Kennzeichen für eigene Angaben. Die bestehende Leseregel beschränkt den Zugriff auf Mitglieder derselben Familie. Beim Löschen der Mitgliedschaft verschwindet auch das Profil.
