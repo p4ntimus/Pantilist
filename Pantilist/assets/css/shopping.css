@@ -1118,3 +1118,11 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 .shopping-ui #familyInvitation p {margin:0}
 .shopping-ui #familyCodeDetails summary {padding:12px 0;cursor:pointer}
 .shopping-ui #familyShareStatus:empty {display:none}
+
+.shopping-ui #familyQr {display:block;width:min(100%,288px);height:auto;margin:4px auto;image-rendering:pixelated;forced-color-adjust:none}
+.shopping-ui #familyAdmin {grid-template-columns:minmax(0,1fr)}
+.shopping-ui #familyAdmin summary {padding:12px 0;cursor:pointer;min-height:44px}
+.shopping-ui #familyPendingRows article {display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-bottom:1px solid var(--shop-border);padding:10px 0}
+.shopping-ui #familyPendingRows article span {flex:1 1 9rem;overflow-wrap:anywhere;white-space:pre-line}
+.shopping-ui #familyPanel #familyPendingRows button {width:auto;min-height:44px}
+.shopping-ui #familyPendingNote {display:block;margin:8px 0}

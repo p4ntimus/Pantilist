@@ -1,3 +1,23 @@
+import qrcode from "./vendor/qrcode.js";
+
+function renderQr(canvas,url){
+    const code=qrcode(0,"M");
+    code.addData(url,"Byte");
+    code.make();
+    const n=code.getModuleCount(),scale=6;
+    canvas.width=canvas.height=(n+8)*scale;
+    const ctx=canvas.getContext("2d");
+    ctx.fillStyle="#fff";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="#000";
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+        if(code.isDark(y,x))ctx.fillRect((x+4)*scale,(y+4)*scale,scale,scale);
+    }
+}
+
+const label=row=>"Einladung "+row.invitation_id.slice(0,8).toUpperCase();
+const date=value=>new Date(value).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"});
+
 // Never forward the current query string, OAuth parameters or preview access.
 export function readInvitation(){
     if(!location.hash.startsWith("#einladung="))return null;
@@ -6,10 +26,58 @@ export function readInvitation(){
     return /^[0-9a-f]{64}$/.test(token)?token:"";
 }
 
-export function inviteTools(el,api){
+export function inviteTools(el,api,{home,run,confirm}){
+    const pending=el("familyPending"),rows=el("familyPendingRows");
+    const report=text=>{el("familyPendingNote").textContent=text;};
+    let generation=0;
+    function resetPending(){
+        generation++;pending.open=false;rows.replaceChildren();report("");
+    }
+    async function reload(){
+        const household=home(),version=++generation;
+        const valid=()=>version===generation&&pending.open&&household===home()&&api.getSession();
+        if(!household||!valid())return;
+        rows.replaceChildren();report("Einladungen werden geladen …");
+        try{
+            const entries=await api.openInvitations(household);
+            if(!valid())return;
+            report(entries.length?"":"Keine offenen Einladungen.");
+            for(const row of entries){
+                const item=document.createElement("article"),info=document.createElement("span"),button=document.createElement("button");
+                info.textContent=label(row)+"\nErstellt "+date(row.created_at)+"\nBis "+date(row.expires_at);
+                button.type="button";button.textContent="Widerrufen";
+                button.setAttribute("aria-label",label(row)+" widerrufen");
+                button.onclick=()=>run(async()=>{
+                    if(!valid()||!await confirm(label(row)+" vom "+date(row.created_at)+" widerrufen? Link und QR-Code werden ungültig.")||!valid())return;
+                    try{
+                        await api.revokeInvitation(household,row.invitation_id);
+                        if(!valid())return;
+                        item.remove();
+                        report("Einladung widerrufen."+(rows.childElementCount?"":" Keine offenen Einladungen."));
+                    }catch{
+                        if(valid())report("Widerruf nicht bestätigt. Bitte aktualisieren.");
+                    }
+                });
+                item.append(info,button);rows.append(item);
+            }
+        }catch{
+            if(valid())report("Einladungen konnten nicht geladen werden. Bitte aktualisieren.");
+        }
+    }
+    pending.ontoggle=()=>{if(pending.open)reload();else resetPending();};
+    el("familyPendingRefresh").onclick=reload;
+    el("familyDone").onclick=()=>{clear();el("familyInvite").focus();};
+    el("familyQrDetails").ontoggle=()=>{
+        if(!outgoing||!el("familyQrDetails").open){el("familyQr").width=0;return;}
+        try{renderQr(el("familyQr"),link(outgoing));}
+        catch{el("familyQrDetails").open=false;note("QR-Code nicht verfügbar. Bitte den Link kopieren.");}
+    };
     let outgoing=null,incoming=null,verified=null;
     const note=text=>{el("familyShareStatus").textContent=text;};
     function clear(){
+        resetPending();pending.hidden=false;
+        el("familyQrDetails").open=false;el("familyQr").width=0;
+        el("familyInviteLabel").textContent="";
         outgoing=null;
         el("familyInvite").hidden=false;
         el("familyInviteResult").hidden=true;
@@ -20,7 +88,8 @@ export function inviteTools(el,api){
     }
     function offer(row){
         clear();
-        outgoing=row;
+        outgoing=row;pending.hidden=true;
+        el("familyInviteLabel").textContent=label(row);
         el("familyInviteCode").value=row.token;
         el("familyShare").hidden=typeof navigator.share!=="function";
         el("familyInvite").hidden=true;

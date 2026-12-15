@@ -311,14 +311,28 @@
           <p id="familyProfileStatus" role="status"></p>
         <div id="familyAdmin" hidden><button id="familyInvite" type="button">＋ Mitglied einladen</button>
           <div id="familyInviteResult" hidden>
+            <strong id="familyInviteLabel"></strong>
             <small>48 Stunden gültig. Nur einer Person privat schicken. In der Testversion braucht sie separat Zugang zur Vorschau.</small>
             <button type="button" id="familyShare">Einladung teilen</button>
             <button type="button" id="familyCopy">Link kopieren</button>
             <label id="familyManual" hidden>Link zum Kopieren<input id="familyLink" readonly autocomplete="off"></label>
             <small id="familyShareStatus" role="status"></small>
+            <details id="familyQrDetails">
+              <summary>QR-Code anzeigen</summary>
+              <canvas id="familyQr" role="img" aria-label="QR-Code zum Beitritt"></canvas>
+              <small>Mit der Kamera des anderen Handys scannen.</small>
+            </details>
             <details id="familyCodeDetails"><summary>Einladungscode anzeigen</summary><label>Privater Einladungscode<input id="familyInviteCode" readonly autocomplete="off"></label></details>
+            <button id="familyDone" type="button">Fertig</button>
             <button id="familyRevoke" type="button">Einladung widerrufen</button>
           </div>
+          <details id="familyPending">
+            <summary>Offene Einladungen</summary>
+            <small>Für einen neuen Link die alte Einladung widerrufen und erneut einladen.</small>
+            <div id="familyPendingRows"></div>
+            <small id="familyPendingNote" role="status"></small>
+            <button id="familyPendingRefresh" type="button">Aktualisieren</button>
+          </details>
         </div>
           <div id="familyMembers"></div>
           <button id="familyLeave" type="button">Familie verlassen</button>
@@ -426,7 +440,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048f</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048g</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

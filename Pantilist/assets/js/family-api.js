@@ -134,6 +134,7 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
         createInvitation:household=>rpc("family_create_invitation",{p_household:id(household)}),
         invitationPreview:token=>rpc("family_invitation_preview",{p_token:token}),
         acceptInvitation:token=>{if(!/^[0-9a-f]{64}$/.test(token))throw Error("Ungültiger Einladungscode.");return rpc("family_accept_invitation",{p_token:token});},
+        openInvitations:household=>rpc("family_open_invitations",{p_household:id(household)}),
         revokeInvitation:(household,invitation)=>rpc("family_revoke_invitation",{p_household:id(household),p_invitation:id(invitation)}),
         setPermissions:(household,user,permissions)=>rpc("family_set_permissions",{p_household:id(household),p_user:id(user),p_permissions:permissions}),
         sendWish:(household,operation,name,quantity,unit,note)=>rpc("family_send_wish",{p_household:id(household),p_request:id(operation),p_name:name,p_quantity:quantity,p_unit:unit,p_note:note}),

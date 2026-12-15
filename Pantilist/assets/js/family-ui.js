@@ -198,7 +198,7 @@ export function bindFamily(){
     window.addEventListener("online",backgroundCount);
     document.addEventListener("visibilitychange",backgroundCount);
     window.addEventListener("offline",()=>{if(api.getSession())countOpen();});
-    const invites=inviteTools(el,api),clearInvite=invites.clear;
+    const invites=inviteTools(el,api,{home:()=>selected,run,confirm:askConfirm}),clearInvite=invites.clear;
     function openInvitation(token){
         waiting=afterLogin=false;
         finishResume();directView(false);clearInvite();status("");
@@ -470,7 +470,7 @@ export function bindFamily(){
         const home=selected,[row]=await api.createInvitation(home);
         if(panel.open&&home===selected&&api.getSession())invites.offer(row);
     });
-    el("familyRevoke").onclick=()=>run(async()=>{const invitation=invites.outgoing();if(!invitation)return;await api.revokeInvitation(selected,invitation.invitation_id);clearInvite();status("Einladung widerrufen.");});
+    el("familyRevoke").onclick=()=>run(async()=>{const invitation=invites.outgoing();if(!invitation||!await askConfirm("Diese Einladung widerrufen? Link und QR-Code werden ungültig.")||invitation!==invites.outgoing())return;await api.revokeInvitation(selected,invitation.invitation_id);clearInvite();status("Einladung widerrufen.");});
     el("familyLeave").onclick=()=>run(async()=>{if(!await askConfirm("Diese Familie verlassen?"))return;await api.removeMember(selected,api.getSession().userId);await refresh("");status("Familie verlassen.");});
     view();
     const saved=savedSelection();

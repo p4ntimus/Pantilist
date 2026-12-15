@@ -745,7 +745,7 @@ try {
         const page=await context.newPage();
         const errors=[];page.on("pageerror",e=>errors.push(String(e)));
         const user="00000000-0000-4000-8000-000000000001",home="00000000-0000-4000-8000-000000000002",other="00000000-0000-4000-8000-000000000003",invite="00000000-0000-4000-8000-000000000004";
-        const code="a".repeat(64),rows=[];
+        const code="a".repeat(64),rows=[],revoked=[];
         const sharedList="00000000-0000-4000-8000-000000000005",otherList="00000000-0000-4000-8000-000000000006";
         const lists=[],requests=[],items=[],templates=[],profiles=new Map(),extraPeople=[];let lostResponse=true;
         let rights=["wish"],savedRights=["wish"];
@@ -793,6 +793,8 @@ try {
                 Object.assign(row,{list_id:b.p_list,status:"approved",category:b.p_category,category_color:b.p_color});
                 items.push({...row,completed:false,version:1});data=row.id;
             }
+            else if(path.endsWith("/family_open_invitations"))data=revoked.length?[]:[{invitation_id:invite,created_at:"2098-12-30T00:00:00Z",expires_at:"2099-01-01T00:00:00Z"}];
+            else if(path.endsWith("/family_revoke_invitation"))revoked.push(req.postDataJSON().p_invitation);
             else if(path.endsWith("/family_create_invitation"))data=[{invitation_id:invite,token:code,expires_at:"2099-01-01T00:00:00Z"}];
             else if(path.endsWith("/family_create_list")){
                 const b=req.postDataJSON();lists.push({id:sharedList,name:b.p_name,household_id:b.p_household,category_revision:0,category_config:[["Haushalt","#e1e9fa","🧽"],["Essen","#d9f4d8","🍎"],["Trinken","#dceefc","🥤"],["Drogerie","#f4d9ee","🧴"],["Vorrat","#7744bb","🍯"],["Sonstiges","#ffd966","📦"]]});data=sharedList;
@@ -1255,7 +1257,27 @@ try {
             await page.evaluate(()=>history.replaceState(null,"","/"));
             await page.locator("#familyCodeDetails summary").click();
             assert.equal(await page.locator("#familyInviteCode").inputValue(),code);
-            await page.locator("#familyRevoke").click();await page.locator("#familyInviteResult").waitFor({state:"hidden"});
+            await page.locator("#familyQrDetails summary").click();
+            await page.waitForFunction(()=>document.querySelector("#familyQr").width>100);
+            assert.ok(await page.locator("#familyQr").evaluate(c=>{
+                const ctx=c.getContext("2d"),box=c.getBoundingClientRect();
+                return box.width>100&&box.right<=innerWidth&&ctx.getImageData(0,0,1,1).data[0]===255&&ctx.getImageData(25,25,1,1).data[0]===0;
+            }));
+            await page.locator("#familyDone").click();
+            assert.equal(await page.locator("#familyInviteCode").inputValue(),"");
+            assert.equal(await page.locator("#familyQr").evaluate(c=>c.width),0);
+            await page.locator("#familyPending summary").click();
+            await dialogClick(page,"#familyPendingRows button",false);
+            await idle();
+            assert.deepEqual(revoked,[]);
+            await dialogClick(page,"#familyPendingRows button",true);
+            await idle();
+            assert.deepEqual(revoked,[invite]);
+            await page.locator("#familyPendingNote").filter({hasText:"Keine offenen"}).waitFor();
+            await page.locator("#familyPending summary").click();
+            await page.locator("#familyInvite").click();
+            await dialogClick(page,"#familyRevoke",true);
+            await page.locator("#familyInviteResult").waitFor({state:"hidden"});
             await theirs.locator(".profile-head").click();
             const editor=theirs.locator(".member-permissions");
             await editor.locator("summary").click();
