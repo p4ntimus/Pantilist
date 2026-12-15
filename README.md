@@ -2,7 +2,7 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 15.12.2026 · Family 04 · Build 048g · SW v77**  
+**Vorschau vom 15.12.2026 · Family 04 · Build 048h · SW v78**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Anmeldung für den Familientest
@@ -11,10 +11,12 @@ Private Listen funktionieren ohne Konto. Für „Familie“ braucht jede Person 
 
 ## Jemanden einladen
 
-1. Als Admin **Familie → Mitglieder & Einladungen → Mitglied einladen** öffnen.
+1. Als Admin unter **Familie → Mitglieder & Einladungen** die Vorlage wählen und auf **Mitglied einladen** tippen. „Nur Wünsche“ ist voreingestellt. „Lesen“ schlägt zusätzlich Zugriff auf alle Familienlisten vor. „Gemeinsam einkaufen“ umfasst auch das Abhaken.
 2. **Einladung teilen** und beispielsweise WhatsApp auswählen. Alternativ **Link kopieren** oder **Einladungscode anzeigen** verwenden. Der Link und der Code gelten für denselben einmaligen Beitritt innerhalb von 48 Stunden. Nur privat weitergeben.
 3. In der geschützten Vorschau zuerst den separaten Testzugang im selben Browser öffnen. Dann den Einladungslink aufrufen und mit dem eigenen Konto anmelden. Öffnet der Messenger einen anderen Browser, den Link im freigeschalteten Browser einfügen. Alternativ den Code in Pantilist unter **Einer Familie beitreten** eingeben.
 4. Namen der Familie prüfen. Erst **Familie beitreten** löst den Beitritt aus. Schließen verbraucht die Einladung nicht. Neue Mitglieder dürfen zunächst Wünsche senden.
+
+**Rechte nach dem Beitritt prüfen.** Die Familie neu öffnen oder aktualisieren. Unter **Mitglieder & Einladungen** zeigt „Rechte prüfen“ den offenen Vorschlag. Das Mitglied auswählen, die Person überprüfen und **Rechte freigeben** oder **Nur Wünsche behalten** bestätigen. Abbrechen lässt die Entscheidung offen. Wer stattdessen eigene Rechte speichert, erledigt damit den Vorschlag. Für die nächste Einladung gilt wieder „Nur Wünsche“.
 
 **Direkt vor Ort.** Unter **QR-Code anzeigen** erscheint derselbe Link zum Scannen mit der Kamera. Die App erzeugt den QR-Code lokal. **Fertig** entfernt die Anzeige und den Code vom Gerät. Die Einladung bleibt gültig.
 
@@ -76,17 +78,17 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 ## Praxistest 049
 
-**Status offen.** Build 048g enthält Teilen, QR-Code und Einladungsverwaltung. Vor dem Test folgen Rechtevorlagen für Einladungen.
+**Status offen.** Build 048h ist für den Test vorbereitet. Der bisherige Vorschauzugang ist am 15.12.2026 um 20:56 Uhr MEZ abgelaufen. Vor dem Gerätetest den Zugang auf beiden Geräten prüfen.
 
 Vorbereitung · Anzeigenamen und Bilder mit zwei Konten prüfen. Bei einer Anfrage muss der richtige Name erscheinen. Auf beiden Smartphones dieselbe Vorschau öffnen. Gerät A behält das bisherige Admin-Konto. Gerät B meldet sich mit einem eigenen Google-Konto an und tritt über eine Einladung bei. Die E-Mail-Alternative ist auf die Resend-Testadresse beschränkt.
 
-1. Gerät B tritt der Familie bei. Mit „Nur Wünsche“ darf es einen Wunsch senden, aber keine Listen oder Familienfavoriten sehen.
+1. Gerät A schlägt „Gemeinsam einkaufen“ vor. Gerät B tritt der Familie bei. Mit „Nur Wünsche“ darf es einen Wunsch senden, aber keine Listen oder Familienfavoriten sehen.
 
 2. Gerät A registriert Push und schließt die App. Gerät B wünscht sich 1 l Milch. Auf A muss eine allgemeine Nachricht ohne Artikeldaten erscheinen. Antippen öffnet die Anfrage. Verschieben und Genehmigen aktualisieren die Glocke.
 
 3. In der Zielliste stehen bereits 2 l Milch. Bei gleicher Kategorie und Einheit müssen nach bestätigtem Zusammenführen genau 3 l auf der Liste stehen. Erneutes Laden darf die Menge nicht erhöhen.
 
-4. Gerät A erlaubt B das Lesen und Abhaken. B hakt einen geladenen Artikel offline ab. Nach der Wiederverbindung muss A den Haken sehen. B darf weiterhin keine Kategorien verwalten.
+4. Gerät A bricht die Freigabe zunächst ab. B muss weiterhin nur Wünsche senden dürfen. Dann bestätigt A „Gemeinsam einkaufen“ für B. B hakt einen geladenen Artikel offline ab. Nach der Wiederverbindung muss A den Haken sehen. B darf weiterhin keine Kategorien verwalten.
 
 5. Beide Geräte wählen die Familienliste und öffnen die App nach vollständigem Schließen erneut. Bei gültiger Sitzung soll dieselbe Liste erscheinen. Den Test bei einem verfügbaren Update wiederholen. Danach eine private Liste auswählen und den Neustart prüfen.
 

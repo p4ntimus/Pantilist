@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 048g · SW v77 · 15.12.2026
+## Unreleased – Family 04 · Build 048h · SW v78 · 15.12.2026
+
+- Beim Einladen zwischen „Nur Wünsche“, „Lesen“ und „Gemeinsam einkaufen“ wählen. Jede neue Einladung beginnt mit „Nur Wünsche“.
+- Nach dem Beitritt können Admins zusätzliche Rechte am Mitglied bestätigen oder ablehnen. Der Hinweis „Rechte prüfen“ zeigt die Zahl offener Entscheidungen.
+- Freigaben werden serverseitig geprüft. Manuelle Rechteänderungen und Rollenwechsel verwerfen alte Vorschläge. Der Test mit zwei Smartphones bleibt offen.
+
+## Family 04 · Build 048g · SW v77 · 15.12.2026
 
 - QR-Code zum Scannen direkt auf dem Gerät. Die lokale Bibliothek qrcode-generator von Kazuhiko Arase liegt mit MIT-Lizenz unter `assets/js/vendor/qrcode.js` und wird offline vorgehalten.
 - Admins können offene Einladungen nach Kennung und Uhrzeit unterscheiden und einen Widerruf bestätigen oder abbrechen. „Fertig“ schließt die Ausgabe und lässt die Einladung gültig.

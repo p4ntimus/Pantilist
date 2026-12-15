@@ -1,5 +1,11 @@
 # Pantilist Family – Datenbank und Cloud-Entwicklung
 
+## Rechtevorlagen · Build 048h
+
+Die Migration `20261215214500_invitation_presets.sql` entspricht `20261215202345_invitation_presets` in der Entwicklungsdatenbank. `family_invite_with_access` erlaubt wish, read und check. Bestehende Einladungen behalten wish. Der Beitritt hat weiter nur wish als Anfangsrecht. Beim Verbrauch der Einladung wird ein zusätzlicher Vorschlag am Mitglied mit einer eigenen Vorgangs-ID hinterlegt. Der Link bleibt unverändert.
+
+`family_review_access` prüft die Adminrolle, den Haushalt, das Mitglied und die offene Vorgangs-ID. Nur die gespeicherte Vorlage kann bestätigt werden. Ablehnen belässt wish. Die Änderung der Rechte oder Rolle löscht den Vorschlag. Die Autorisierungstests decken ungültige Vorlagen, Selbstfreigabe, Ablehnung, Bestätigung und wiederholte Entscheidungen ab.
+
 ## Offene Einladungen · Build 048g
 
 Die Datei `20261215200000_family_open_invitations.sql` entspricht der Dev-Migration `20261215185328_family_open_invitations`. Die RPC `family_open_invitations` prüft die Adminrolle im gewählten Haushalt. Sie liefert nur die ID sowie Erstellungs- und Ablaufzeit offener Einladungen. Der Widerruf nutzt die bestehende Funktion mit der vollständigen ID. Die gekürzte Kennung dient allein der Anzeige.
