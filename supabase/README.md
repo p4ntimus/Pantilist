@@ -1,5 +1,11 @@
 # Pantilist Family – Datenbank und Cloud-Entwicklung
 
+## Offene Einladungen · Build 048g
+
+Die Datei `20261215200000_family_open_invitations.sql` entspricht der Dev-Migration `20261215185328_family_open_invitations`. Die RPC `family_open_invitations` prüft die Adminrolle im gewählten Haushalt. Sie liefert nur die ID sowie Erstellungs- und Ablaufzeit offener Einladungen. Der Widerruf nutzt die bestehende Funktion mit der vollständigen ID. Die gekürzte Kennung dient allein der Anzeige.
+
+Der SQL-Test prüft den Ausschluss von Gästen, Außenstehenden und einfachen Mitgliedern sowie den Wegfall abgelaufener und widerrufener Einladungen. Zum Gerätetest eine Einladung erstellen, QR-Code scannen, ohne Beitritt schließen und als Admin widerrufen. Beim erneuten Öffnen darf kein Beitritt mehr möglich sein.
+
 ## Einladungsvorschau · Build 048f
 
 Die Datei `20261215191500_family_invitation_preview.sql` entspricht der Dev-Migration `20261215184702_family_invitation_preview`. Die authentifizierte RPC `family_invitation_preview` liefert zu einem gültigen Einmalcode den Familiennamen und die eigene Mitgliedschaft. Sie schreibt keine Daten. Erst `family_accept_invitation` prüft den Code beim Beitritt erneut und verbraucht ihn. Anfangsrechte bleiben unverändert.

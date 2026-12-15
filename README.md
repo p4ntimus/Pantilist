@@ -2,7 +2,7 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 15.12.2026 · Family 04 · Build 048f · SW v76**  
+**Vorschau vom 15.12.2026 · Family 04 · Build 048g · SW v77**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Anmeldung für den Familientest
@@ -16,7 +16,9 @@ Private Listen funktionieren ohne Konto. Für „Familie“ braucht jede Person 
 3. In der geschützten Vorschau zuerst den separaten Testzugang im selben Browser öffnen. Dann den Einladungslink aufrufen und mit dem eigenen Konto anmelden. Öffnet der Messenger einen anderen Browser, den Link im freigeschalteten Browser einfügen. Alternativ den Code in Pantilist unter **Einer Familie beitreten** eingeben.
 4. Namen der Familie prüfen. Erst **Familie beitreten** löst den Beitritt aus. Schließen verbraucht die Einladung nicht. Neue Mitglieder dürfen zunächst Wünsche senden.
 
-Solange das Ergebnis sichtbar ist, kann der Admin die Einladung widerrufen. Nach dem Schließen ist der Code in der App nicht mehr abrufbar.
+**Direkt vor Ort.** Unter **QR-Code anzeigen** erscheint derselbe Link zum Scannen mit der Kamera. Die App erzeugt den QR-Code lokal. **Fertig** entfernt die Anzeige und den Code vom Gerät. Die Einladung bleibt gültig.
+
+**Offene Einladungen.** Admins sehen hier die kurze Kennung, das Erstellungsdatum und die Ablaufzeit. Die Kennung steht auch beim Erstellen über den Teilen-Optionen. Zum Sperren **Widerrufen** wählen und bestätigen. Das sperrt Link, Code und QR-Code gemeinsam. Nach dem Schließen kann die App den Link nicht wiederherstellen. Bei Verlust die alte Einladung widerrufen und eine neue erstellen.
 
 ## Familienprofile
 
@@ -74,7 +76,7 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 ## Praxistest 049
 
-**Status offen.** Build 048f enthält Einladungslinks und Teilen. Vor dem Test folgen QR-Code, Einladungsverwaltung und Rechtevorlagen für Einladungen.
+**Status offen.** Build 048g enthält Teilen, QR-Code und Einladungsverwaltung. Vor dem Test folgen Rechtevorlagen für Einladungen.
 
 Vorbereitung · Anzeigenamen und Bilder mit zwei Konten prüfen. Bei einer Anfrage muss der richtige Name erscheinen. Auf beiden Smartphones dieselbe Vorschau öffnen. Gerät A behält das bisherige Admin-Konto. Gerät B meldet sich mit einem eigenen Google-Konto an und tritt über eine Einladung bei. Die E-Mail-Alternative ist auf die Resend-Testadresse beschränkt.
 

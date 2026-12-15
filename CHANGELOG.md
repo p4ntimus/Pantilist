@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased – Family 04 · Build 048f · SW v76 · 15.12.2026
+## Unreleased – Family 04 · Build 048g · SW v77 · 15.12.2026
+
+- QR-Code zum Scannen direkt auf dem Gerät. Die lokale Bibliothek qrcode-generator von Kazuhiko Arase liegt mit MIT-Lizenz unter `assets/js/vendor/qrcode.js` und wird offline vorgehalten.
+- Admins können offene Einladungen nach Kennung und Uhrzeit unterscheiden und einen Widerruf bestätigen oder abbrechen. „Fertig“ schließt die Ausgabe und lässt die Einladung gültig.
+- Ein separater Leser (jsQR) hat beide Testlinks mit synthetischen Codes exakt zurückgelesen. Kameratest mit zwei Smartphones offen.
+
+## Family 04 · Build 048f · SW v76 · 15.12.2026
 
 - Admins können Einladungen über das Teilen-Menü weitergeben, Links kopieren und den Code bei Bedarf anzeigen. Der Link enthält keine Parameter des Vorschauzugangs.
 - Link und Code führen nach der Anmeldung zur Namensprüfung. Erst die Bestätigung verbraucht eine gültige Einladung.
