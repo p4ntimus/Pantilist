@@ -1,6 +1,14 @@
 # Changelog
 
-## Planung vom 15.12.2026 · Noch nicht umgesetzt
+## 17.12.2026 · Family 04 · Build 048l · Service Worker v82
+
+Bei gefüllter privater oder gemeinsamer Liste startet „Einkaufen“ die vereinfachte Ansicht. Sie zeigt größere Häkchen und Fortschritt. Der letzte Haken lässt sich unten zurücknehmen, sofern die Zeile noch verfügbar ist und die Rechte und der Abgleich es erlauben. Die bestehenden Löschaktionen, die Mengenbearbeitung und der Listenwechsel sind im Modus ausgeblendet oder gesperrt. Beenden und Neuladen führen in die normale Ansicht.
+
+Hoher Listenkontrast und Mengen in Artikelgröße bleiben unabhängig vom Modus auf diesem Gerät gespeichert. Beides lässt sich unter Darstellung und im Einkaufsmodus einstellen. Bildschirm wach halten und Vibration beim Abhaken sind optional und geräteabhängig.
+
+Offen bleiben Praxistest 049, echte Bildschirm- und Vibrationstests, Lesbarkeit im Sonnenlicht und der Symbolvergleich.
+
+## Planung vom 15.12.2026 · Historischer Stand
 
 - Optionaler Einkaufsmodus mit größeren Häkchen, sichtbarem Fortschritt, Schutz vor Fehlbedienung und der Möglichkeit, den Bildschirm wach zu halten und Vibration einzuschalten.
 - Hoher Kontrast, Mengen in Artikelgröße und besser erreichbare Bedienelemente. Das Bearbeitungssymbol bleibt eine offene Designfrage.

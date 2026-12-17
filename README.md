@@ -2,7 +2,7 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 15.12.2026 · Family 04 · Build 048k · SW v81**  
+**Vorschau vom 17.12.2026 · Family 04 · Build 048l · SW v82**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Anmeldung für den Familientest
@@ -78,14 +78,20 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 ## Einkaufsmodus und Lesbarkeit
 
-**Entscheidung vom 15.12.2026.** Pantilist soll auch für Menschen mit nachlassender Sehkraft gut bedienbar sein. Der Einkaufsmodus ist als freiwillig einschaltbare Ansicht für private und gemeinsame Listen geplant. Der Praxistest 049 mit zwei Konten bleibt separat offen.
+**Entscheidung vom 15.12.2026.** Pantilist soll auch für Menschen mit nachlassender Sehkraft gut bedienbar sein. Der Einkaufsmodus ist für private und gemeinsame Listen verfügbar. Der Praxistest 049 mit zwei Konten bleibt separat offen.
 
 **Schon in der Vorschau enthalten**
 
 - 048i und 048j · Kompakte Mitgliederansicht und zweigeteilte Einstellungen mit Anzeige von Design, Schriftgröße und Build.
 - 048k · Kompakt, Normal, Groß und Extra groß mit Vorschau und gespeicherter Auswahl. Die Menge rückt bei Platzmangel unter den Namen. Nur der Kreis hakt ab. Die Menge erscheint weiterhin etwas kleiner als der Artikelname.
 
-**Geplant, noch nicht in 048k enthalten**
+**Ab Build 048l**
+
+Bei gefüllter privater oder gemeinsamer Liste startet „Einkaufen“ die vereinfachte Ansicht. Sie zeigt größere Häkchen und Fortschritt. Der letzte Haken lässt sich unten zurücknehmen, sofern die Zeile noch verfügbar ist und die Rechte und der Abgleich es erlauben. Die bestehenden Löschaktionen, die Mengenbearbeitung und der Listenwechsel sind im Modus ausgeblendet oder gesperrt. Beenden und Neuladen führen in die normale Ansicht.
+
+Hoher Listenkontrast und Mengen in Artikelgröße bleiben unabhängig vom Modus auf diesem Gerät gespeichert. Beides lässt sich unter Darstellung und im Einkaufsmodus einstellen. Bildschirm wach halten und Vibration beim Abhaken sind optional und geräteabhängig.
+
+**Prüfplan und offene Designfrage**
 
 | Priorität | Funktion | Woran wir die Umsetzung prüfen |
 | --- | --- | --- |
@@ -104,7 +110,7 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 ## Praxistest 049
 
-**Status offen.** Build 048k ist für den Test vorbereitet. Der bisherige Vorschauzugang ist am 15.12.2026 um 20:56 Uhr MEZ abgelaufen. Vor dem Gerätetest den Zugang auf beiden Geräten prüfen.
+**Status offen.** Build 048l ist für den Test vorbereitet. Der bisherige Vorschauzugang ist am 15.12.2026 um 20:56 Uhr MEZ abgelaufen. Vor dem Gerätetest den Zugang auf beiden Geräten prüfen.
 
 Vorbereitung · Anzeigenamen und Bilder mit zwei Konten prüfen. Bei einer Anfrage muss der richtige Name erscheinen. Auf beiden Smartphones dieselbe Vorschau öffnen. Gerät A behält das bisherige Admin-Konto. Gerät B meldet sich mit einem eigenen Google-Konto an und tritt über eine Einladung bei. Die E-Mail-Alternative ist auf die Resend-Testadresse beschränkt.
 

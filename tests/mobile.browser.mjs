@@ -85,6 +85,60 @@ async function controlled(page) {
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
 }
 try {
+    await test("mobile: shopping mode, large amounts, safe taps, undo and exit",async()=>fresh(async page=>{
+        await add(page,"1,5 kg Kartoffeln aus regionalem Anbau");
+        await page.click("#shoppingList .trip-start");
+        await page.click("#tripSettings");
+        await page.evaluate(()=>{
+            window.releases=0;
+            Object.defineProperty(navigator,"wakeLock",{value:{request:async()=>({
+                addEventListener(){},release:async()=>{window.releases++;}
+            })}});
+            document.querySelector("#tripAwake").disabled=false;
+            document.querySelector("#tripAwake").checked=false;
+        });
+        await page.check("#tripAwake");
+        await page.check("#tripContrast");
+        await page.check("#tripAmount");
+        await page.click("#tripOptions button");
+        for(const width of [320,360,430]){
+            await page.setViewportSize({width,height:710});
+            for(const size of ["compact","normal","large","xlarge"]){
+                await page.evaluate(size=>{
+                    document.body.classList.remove("size-compact","size-normal","size-large","size-xlarge");
+                    document.body.classList.add("size-"+size);
+                },size);
+                assert.ok(await page.evaluate(()=>{
+                    const el=s=>document.querySelector(s);
+                    return document.documentElement.scrollWidth<=innerWidth &&
+                        el("#list .item-check").offsetWidth>=52 &&
+                        getComputedStyle(el("#list .item-text")).fontSize===getComputedStyle(el("#list .trip-copy")).fontSize &&
+                        !el("#list .item-action-btn").offsetWidth && !el("#list button.item-quantity").offsetWidth;
+                }),width+" "+size);
+            }
+        }
+        await page.setViewportSize({width:320,height:568});
+        for (const theme of ["forest","diablo","blackfantasy","unicorn","coreblue","default"]) {
+            await page.evaluate(theme=>document.body.dataset.theme=theme,theme);
+            assert.equal(await page.locator("#list .item-text").evaluate(el=>getComputedStyle(el).color),"rgb(0, 0, 0)");
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+        }
+        await page.click("#list .trip-copy");
+        await page.click("#list .item-text");
+        assert.equal(await page.locator("#shoppingProgress").getAttribute("value"),"0");
+        await page.click("#list .item-check");
+        await page.click("#tripUndo");
+        assert.equal(await page.locator("#shoppingProgress").getAttribute("value"),"0");
+        await page.click("#tripFinish");
+        assert.equal(await page.evaluate(()=>window.releases),1);
+        assert.ok(await page.isChecked("#displayAmount"));
+        await page.reload();
+        await page.waitForSelector("#list button.item-quantity");
+        assert.ok(await page.isChecked("#displayContrast"));
+        assert.ok(await page.isHidden("#tripBar"));
+        assert.ok(await page.isVisible("#list button.item-quantity"));
+        assert.ok(await page.isVisible("#openAddItem"));
+    }));
     await test("mobile: Google PKCE, disabled provider, cancellation, single-use callback and remembered login",async()=>{
         const context=await browser.newContext({...mobile,serviceWorkers:"block"});
         try{
@@ -1375,7 +1429,10 @@ try {
             await page.locator("#familyRefresh").click();await idle();
             assert.equal(await page.locator("#familyCategories").isVisible(),false);
             await chooseShared("Andere Liste");
+            await page.click("#sharedView .trip-start");
             assert.ok(await page.locator("#sharedItems .item-check").isDisabled());
+            assert.ok(await page.locator("#tripUndo").isDisabled());
+            await page.click("#tripFinish");
             assert.equal(await page.locator("#sharedItems button.item-quantity").count(),0);
             assert.equal(await page.locator("#sharedClear").isVisible(),false);
             assert.equal(await page.locator("#sharedItems .item-action-btn").count(),0);

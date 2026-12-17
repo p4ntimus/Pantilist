@@ -27,6 +27,7 @@
   <link id="theme-coreblue" rel="stylesheet" href="assets/css/themes/theme-coreblue.css" disabled>
 
   <link rel="stylesheet" href="assets/css/shopping.css">
+  <link rel="stylesheet" href="assets/css/trip.css">
 </head>
 
 <body class="size-normal shopping-ui" data-theme="default">
@@ -70,7 +71,7 @@
     </div>
     <section id="sharedView" class="list-section card" aria-labelledby="sharedHome" hidden>
       <span id="sharedHome" hidden></span>
-      <div class="shopping-list-head"><span id="sharedCount" role="status"></span></div>
+      <div class="shopping-list-head"><span id="sharedCount" role="status"></span><button type="button" class="trip-start" aria-label="Einkaufsmodus starten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h3l3 12h10l3-8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>Einkaufen</button></div>
       <progress id="sharedProgress" max="1" value="0" aria-label="Gemeinsamer Einkaufsfortschritt"></progress>
       <p id="sharedFeedback" role="status"></p>
       <p id="sharedEmpty" class="shopping-empty" hidden></p>
@@ -106,7 +107,7 @@
     </dialog>
     <section id="shoppingList" class="list-section card" aria-label="Einkaufsliste">
       <div class="shopping-list-head">
-        <span id="shoppingCount" role="status">0 von 0 erledigt</span>
+        <span id="shoppingCount" role="status">0 von 0 erledigt</span><button type="button" class="trip-start" aria-label="Einkaufsmodus starten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h3l3 12h10l3-8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>Einkaufen</button>
       </div>
       <progress id="shoppingProgress" max="1" value="0" aria-label="Einkaufsfortschritt"></progress>
       <p id="shoppingEmpty" class="shopping-empty">Noch keine Artikel. Tippe unten auf „Artikel“, um loszulegen.</p>
@@ -427,6 +428,8 @@
             <option value="xlarge">Extra groß</option>
           </select>
         </div>
+        <label class="trip-pref"><input id="displayContrast" type="checkbox">Hoher Listenkontrast</label>
+        <label class="trip-pref"><input id="displayAmount" type="checkbox">Mengen in Artikelgröße</label>
         <div class="display-preview" aria-label="Beispiel für die Einkaufsliste" role="group">
           <small>Vorschau<span class="compact-note"> · Nur die Liste wird kleiner</span></small>
           <div class="preview-category">Obst und Gemüse</div>
@@ -457,7 +460,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048k</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048l</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>
@@ -488,6 +491,25 @@
   </dialog>
 
   <!-- JS -->
+  <div id="tripBar" hidden>
+    <span id="tripStatus" role="status"></span>
+    <button id="tripSettings" type="button" aria-label="Einkaufsmodus einstellen" aria-haspopup="dialog">
+      <svg width="26" height="26" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M2 7h5m5 0h10M2 17h10m5 0h5"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
+    </button>
+    <button id="tripUndo" type="button" disabled>Rückgängig</button>
+    <button id="tripFinish" type="button">Beenden</button>
+  </div>
+  <dialog id="tripOptions" class="shopping-dialog" aria-labelledby="tripTitle">
+    <form method="dialog">
+      <h2 id="tripTitle">Einkaufsmodus</h2>
+      <label><input id="tripContrast" type="checkbox">Hoher Kontrast</label>
+      <label><input id="tripAmount" type="checkbox">Mengen in Artikelgröße</label>
+      <label><input id="tripAwake" type="checkbox">Bildschirm wach halten</label>
+      <label><input id="tripBuzz" type="checkbox">Beim Abhaken vibrieren</label>
+      <button>Fertig</button>
+    </form>
+  </dialog>
+  <script type="module" src="assets/js/trip.js"></script>
   <script type="module" src="assets/js/main.js"></script>
 
 </body>

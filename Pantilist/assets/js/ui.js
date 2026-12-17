@@ -278,6 +278,7 @@ export function renderList() {
     listEl.querySelectorAll("li[data-index]").forEach(li => {
         const index = Number(li.dataset.index);
         const item = items[index];
+        li.querySelector(".item-check").tripKey = item;
         li.querySelector(".item-check").onclick = () => {
             item.done = !item.done;
             try{saveLists();}catch{item.done=!item.done;return;}

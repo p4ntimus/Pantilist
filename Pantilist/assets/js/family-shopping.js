@@ -499,7 +499,8 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         const qty=Number(row.quantity);
         minus.disabled=row.waiting||qty<=1;
         plus.disabled=row.waiting||qty>999998;
-        toggle.disabled=row.waiting;
+        toggle.tripKey=row.id;
+                toggle.disabled=row.waiting;
         const expand=on=>{
             controls.hidden=!on;
             toggle.setAttribute("aria-expanded",String(on));
