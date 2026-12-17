@@ -1,3 +1,4 @@
+import {starterSuggestions} from "./catalog.js";
 import { state } from "./state.js";
 import { saveLists } from "./storage.js";
 import { askConfirm, notify } from "./dialogs.js";
@@ -347,6 +348,13 @@ export function renderSuggestions() {
     const raw=els.itemInput?.value||"";
     const list=state.lists[state.activeList];
     const matches=suggestions(list,raw);
+    const empty=!raw.trim();
+    if(list && (!empty || (!list.history?.length && !Object.values(list.favorites||{}).some(rows=>rows.length)))){
+        const skip=empty ? list.items.map(row=>row.text) : [];
+        matches.push(...starterSuggestions(raw,list.categories,matches,skip,state.activeCategory));
+    }
+    container.classList.toggle("starter-strip",empty);
+    container.scrollLeft=container.scrollTop=0;
     container.replaceChildren();
     container.hidden=matches.length===0;
     const parsed=parseArticle(raw);
@@ -358,8 +366,14 @@ export function renderSuggestions() {
         const count=hasQuantity?parsed.count:item.count, unit=hasQuantity?parsed.unit:item.unit;
         const source = item.times ? item.times + "× gekauft" : item.source;
         detail.textContent = categoryLabel(list, item.category) + " · " + count.toLocaleString("de-DE", {maximumFractionDigits:6}) + " " + unit + " · " + source;
-        button.append(text,detail);
-        button.onclick=()=>addItem(item.text,{category:item.category,count,unit,clearInput:true});
+        if(empty){
+            text.textContent="+ "+item.text;
+            button.setAttribute("aria-label",item.text+" hinzufügen, "+detail.textContent);
+            button.append(text);
+        }else button.append(text,detail);
+        button.onclick=()=>{
+            if(addItem(item.text,{category:item.category,count,unit,clearInput:true}))els.itemInput.focus({preventScroll:true});
+        };
         container.appendChild(button);
     }
 }

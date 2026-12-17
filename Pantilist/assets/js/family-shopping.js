@@ -1,4 +1,5 @@
 // Family 03b: separate cloud lists and a scoped durable mutation outbox.
+import {starterSuggestions} from "./catalog.js";
 import {parseArticle,normalizeText,rankSuggestions} from "./history.js";
 import {pulse,renderShoppingRows,filterShoppingRows} from "./ui.js";
 import {createFamilyOutbox} from "./family-outbox.js";
@@ -703,6 +704,35 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         await syncLists(preferred,true);
     }
     async function sync(){if(household&&api.getSession()&&can("read")){await syncLists();}}
+    // Request-only members get generic names, never private or shared purchase data.
+    const wishSuggestions=el("wishSuggestions");
+    function clearWishSuggestions(){
+        wishSuggestions.replaceChildren();
+        wishSuggestions.hidden=true;
+    }
+    el("wishForm").addEventListener("reset",clearWishSuggestions);
+    el("wishName").oninput=()=>{
+        clearWishSuggestions();
+        const raw=el("wishName").value.trim();
+        if(!raw)return;
+        for(const item of starterSuggestions(raw,["Sonstiges"])){
+            const button=document.createElement("button");
+            button.type="button";button.className="article-suggestion";
+            button.textContent=item.text;
+            button.onclick=()=>{
+                el("wishName").value=item.text;
+                if(parseArticle(raw).text!==raw){
+                    el("wishQuantity").value=item.count;
+                    el("wishUnit").value=item.unit;
+                }else if(!el("wishUnit").value.trim())el("wishUnit").value=item.unit;
+                clearWishSuggestions();
+                el("wishName").focus({preventScroll:true});
+            };
+            wishSuggestions.append(button);
+        }
+        wishSuggestions.hidden=!wishSuggestions.childElementCount;
+        wishSuggestions.scrollTop=0;
+    };
     el("wishForm").onsubmit=e=>{
         e.preventDefault();
         run(async()=>{
@@ -801,7 +831,18 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
             for(const row of purchases)add(row,"Historie");
             for(const row of lastItems)add(row,"Liste");
         }
-        for(const entry of rankSuggestions([...choices.values()],query)){
+        const matches=rankSuggestions([...choices.values()],query);
+        const palette=catalog||defaults;
+        const quick=!query&&!matches.length&&!purchases.length;
+        root.classList.toggle("starter-strip",quick);
+        if(query||quick){
+            const skip=quick?lastItems.map(row=>row.name):[];
+            for(const item of starterSuggestions(raw,palette.map(row=>row[0]),matches,skip)){
+                const color=palette.find(row=>row[0]===item.category)?.[1];
+                matches.push({source:item.source,row:{name:item.text,unit:item.unit,quantity:item.count,category:item.category,category_color:color}});
+            }
+        }
+        for(const entry of matches){
             const row={...entry.row};
             if(raw!==parsed.text){row.quantity=parsed.count;row.unit=parsed.unit;}
             const b=document.createElement("button");b.type="button";b.className="article-suggestion";
@@ -810,11 +851,15 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
             const source=entry.times?entry.times+"× gekauft":entry.source;
             info.textContent=(row.category||"Sonstiges")+" · "+Number(row.quantity).toLocaleString("de-DE")+" "+(row.unit||"Stück")+" · "+source;
             b.style.borderInlineStart="5px solid "+(validColor(row.category_color)?row.category_color:"#ffd966");
-            b.append(name,info);
+            if(quick){
+                b.append(name);
+                b.setAttribute("aria-label",row.name+", "+info.textContent);
+            }else b.append(name,info);
             b.onclick=()=>useArticle(prefix,row);
             root.append(b);
         }
         root.hidden=!root.children.length;
+        root.scrollLeft=root.scrollTop=0;
     }
     for(const prefix of ["shared","familyRequest"]){
         el(prefix+"Name").addEventListener("input",()=>suggest(prefix));

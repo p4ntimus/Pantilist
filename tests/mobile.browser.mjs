@@ -450,7 +450,7 @@ try {
         assert.equal(await page.locator("#favoritesMain").count(), 0);
         await openComposer(page);
         await page.locator("#itemInput").fill("Wass");
-        await page.locator("#articleSuggestions button").filter({hasText:"Wasser"}).click();
+        await page.locator("#articleSuggestions button").filter({hasText:"Favorit"}).click();
         await page.locator("#closeAddItem").click();
         const row = page.locator("#list li[data-index]").filter({hasText:"Wasser"}).first();
         assert.equal(await row.evaluate(el => getComputedStyle(el).borderInlineStartWidth), "5px");
@@ -490,7 +490,7 @@ try {
         assert.deepEqual(after.items,before.items);
         await openComposer(page);
         await page.locator("#itemInput").fill("Wass");
-        assert.match(await page.locator(".article-suggestion").innerText(),/Wasser/);
+        assert.match(await page.locator("#articleSuggestions button").first().innerText(),/Wasser[\s\S]*Favorit/);
     }));
     await test("mobile: actual Chromium offline navigation, add item, close and reopen, persistence",async()=>fresh(async (page,context)=>{
         await add(page,"Online Brot");
@@ -679,6 +679,31 @@ try {
             assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"open search overflows the header");
             await search.click();
         }
+    }));
+    await test("mobile: first purchase has offline shortcuts and prefix suggestions",async()=>fresh(async(page,context)=>{
+        await controlled(page);
+        await context.setOffline(true);
+        await page.reload();
+        await page.setViewportSize({width:320,height:568});
+        await openComposer(page);
+        const choices=page.locator("#articleSuggestions button");
+        assert.equal(await choices.count(),5);
+        assert.equal((await active(page)).items.length,0);
+        assert.ok(await page.locator("#addItemPanel").evaluate(panel=>panel.scrollWidth<=panel.clientWidth+1));
+        await choices.filter({hasText:"Brot"}).tap();
+        assert.equal(await choices.filter({hasText:"Brot"}).count(),0);
+        await page.fill("#itemInput","2 l Mi");
+        assert.match(await choices.first().innerText(),/Milch[\s\S]*Trinken · 2 l · Vorschlag/);
+        await choices.first().tap();
+        const list=await active(page);
+        assert.deepEqual(list.items.map(i=>[i.text,i.count,i.unit,i.category]),
+            [["Brot",1,"Stück","essen"],["Milch",2,"l","trinken"]]);
+        assert.equal(list.history?.length||0,0);
+        await page.fill("#itemInput","Mil");
+        assert.equal(await choices.count(),1);
+        assert.match(await choices.first().innerText(),/2 l · Liste/);
+        await page.fill("#itemInput","NichtImKatalog");
+        assert.equal(await choices.count(),0);
     }));
     await test("mobile: quantity parsing, grouped items and local history suggestions",async()=>fresh(async (page,context)=>{
         assert.equal(await page.locator("#addItemPanel").isVisible(),false);
@@ -1423,7 +1448,12 @@ try {
             assert.equal(await page.locator("#activeListName").innerText(),"Drogerie");
             await page.locator("#openAddItem").click();
             await page.locator("#sharedName").fill("Rei");
-            assert.equal(await suggestions.count(),0);
+            // A fresh list sees generic rice, never the other list's saved 2 kg favorite.
+            assert.equal(await suggestions.count(),1);
+            assert.match(await suggestions.first().innerText(),/Reis[\s\S]*1 Packung · Vorschlag/);
+            await suggestions.first().tap();
+            assert.equal(await page.inputValue("#sharedName"),"Reis");
+            assert.equal(await page.inputValue("#sharedUnit"),"Packung");
             await page.locator("#sharedCancel").click();
             assert.equal(await page.locator("#sharedItems span").count(),0);
             await page.locator("#listSelect").click();
@@ -1592,9 +1622,11 @@ try {
             assert.equal(await page.locator("#familyShopping").isVisible(),false);
             assert.ok(await page.evaluate(()=>document.querySelector("#wishForm").getBoundingClientRect().top<document.querySelector("#familyHub").getBoundingClientRect().top));
             assert.ok(await page.isHidden("#hubInvite"));
-            await page.locator("#wishName").fill("Kaffee");
+            await page.locator("#wishName").fill("Kaf");
+            await page.locator("#wishSuggestions button").filter({hasText:/^Kaffee$/}).tap();
+            assert.equal(await page.inputValue("#wishName"),"Kaffee");
             await page.locator("#wishNote").fill("Im Angebot");
-            await page.locator("#wishForm button").click();
+            await page.locator("#wishForm button[type=submit]").click();
             await page.locator("#wishResult").filter({hasText:"Anfrage gesendet"}).waitFor();
             assert.ok(!calls.slice(start).some(c=>/family_(lists|requests|list_items|article_sources)$/.test(c.path)));
             assert.equal(requests.at(-1).note,"Im Angebot");

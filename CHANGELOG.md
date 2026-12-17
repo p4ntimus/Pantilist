@@ -1,5 +1,9 @@
 # Changelog
 
+## 17.12.2026 · Family 04 · Build 048o4 · Service Worker v90
+
+Neue Listen zeigen sofort fünf Beispiele zum Antippen. 187 vorinstallierte Artikelnamen ergänzen persönliche Treffer ab dem ersten Buchstaben. Der Katalog funktioniert offline, berücksichtigt Mengen und vorhandene Kategorien und ist auch für Familienanfragen verfügbar. Private Einkaufsdaten bleiben getrennt.
+
 ## 17.12.2026 · Family 04 · Build 048o3 · Service Worker v89
 
 Hoher Listenkontrast behält dunkle Designs auch in der Vorschau und im Einkaufsmodus bei. Optional vibriert das Gerät nach lokal gespeichertem Abhaken in privaten und gemeinsamen Listen. Unter Darstellung gibt es drei Impulsdauern, einen Testknopf und Hinweise bei fehlender Unterstützung. Im Einkaufsmodus ordnet Rückgängig den zuletzt abgehakten Familienartikel über seine ID zu.

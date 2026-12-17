@@ -100,3 +100,18 @@
     .shopping-ui .check-mark {transition:scale .1s,background-color .1s}
     .shopping-ui .item-check:active .check-mark {scale:.8;background:var(--shop-ink)}
 }
+
+/* Only the composer shows the compact first-purchase shortcuts. */
+.shopping-ui :is(#articleSuggestions,#wishSuggestions,#familyRequestSuggestions,#sharedSuggestions) {
+    max-height:min(27dvh,210px);overflow-y:auto;overscroll-behavior:contain;min-width:0;
+}
+.shopping-ui :is(#articleSuggestions,#familyRequestSuggestions,#sharedSuggestions).starter-strip {
+    display:flex;gap:6px;overflow-x:auto;max-width:100%;padding-bottom:4px;
+}
+.shopping-ui :is(#articleSuggestions,#familyRequestSuggestions,#sharedSuggestions).starter-strip button {
+    flex:none;width:auto;min-height:44px;padding:8px 12px;border-radius:12px;
+    align-items:center;justify-content:center;white-space:nowrap;margin:0;
+}
+.shopping-ui #familyPanel #wishSuggestions button {
+    width:100%;min-height:44px;margin:0;padding:8px 12px;text-align:left;
+}

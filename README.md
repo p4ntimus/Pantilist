@@ -2,7 +2,7 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 17.12.2026 · Family 04 · Build 048o3 · SW v89**  
+**Vorschau vom 17.12.2026 · Family 04 · Build 048o4 · SW v90**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Familienbereich · Arbeitsplan vom 17.12.2026
@@ -119,7 +119,7 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 | Funktion | Privat | Familie |
 | --- | --- | --- |
 | Anzeige | Suche, Fortschritt, Gruppierung, erledigte Artikel | Gleiche Ansicht, zusätzlich Rechte und Abgleich. Derzeit maximal 100 Artikel in der Ansicht. |
-| Hinzufügen | Texteingabe, Mengen und Einheiten, Vorschläge | Direkte Eingabe oder Anfrage je nach Berechtigung. Vorschläge greifen nur auf die gewählte Familienliste zu. |
+| Hinzufügen | Texteingabe, Mengen und Einheiten, Vorschläge | Direkte Eingabe oder Anfrage je nach Berechtigung. Persönliche Treffer stammen nur aus der gewählten Familienliste. Allgemeine Vorschläge funktionieren offline. |
 | Artikel | Abhaken, Menge ändern, bearbeiten, löschen, rückgängig machen, zwischen privaten Listen verschieben | Abhaken, Menge ändern, bearbeiten, löschen und rückgängig machen je nach Recht. Noch kein Verschieben zwischen Familienlisten. |
 | Kategorien | Name, Farbe, Symbol, Reihenfolge und Ziel beim Löschen | Verwaltung durch Admins je Liste. „Sonstiges“ bleibt am Ende. Kategorieänderungen gelten für alle Mitglieder. |
 | Früher gekauft | Einzelne Käufe entfernen oder Historie leeren | Einzelne Käufe mit Löschrecht entfernen. Kein vollständiges Leeren. |
@@ -253,6 +253,14 @@ Die Einstellungen zeigen Design, Schriftgröße und Buildnummer direkt in der Ü
 Die Listenauswahl öffnet sich direkt unter dem Listennamen. In privaten Listen markiert nur die Abhakfläche einen Artikel als erledigt. Die Menge lässt sich in der Zeile ändern.
 
 Unter „Einstellungen → Kategorien“ ordnen die Pfeile die Kategorien der aktiven privaten Liste. Antippen öffnet den Editor für Name, Symbol und Farbe. Beim Löschen wählst du zuerst die Zielkategorie für vorhandene Artikel, frühere Käufe und gespeicherte Favoriten. Die letzte Kategorie bleibt geschützt.
+
+### Artikelvorschläge ab dem ersten Einkauf · 048o4
+
+Der lokale Grundkatalog umfasst 187 Artikel. Eine frische Liste bietet unter der Eingabe fünf direkt antippbare Beispiele. Bereits eingetragene Namen fallen aus dieser Startauswahl heraus. Der Katalog legt weder Artikel noch Favoriten oder Käufe an. In privaten Listen fügt ein Tipp den Artikel hinzu. Im Familienbereich füllt er die Eingabe aus und der Nutzer bestätigt wie gewohnt.
+
+Beim Tippen haben eigene Treffer Vorrang. Freie Plätze gehen an passende Wortanfänge aus dem Katalog. „2 l Mi“ übernimmt beim Auswählen von Milch die eingegebene Menge. „Aepf“ findet Äpfel. Der Katalog nutzt ausschließlich vorhandene Kategorien. Wer nur anfragen darf, bekommt beim Tippen ausschließlich allgemeine Vorschläge.
+
+**Abnahme und Tests** · Auf einem frischen Gerät nach dem ersten Laden offline öffnen. Brot direkt auswählen, Milch über „2 l Mi“ ergänzen und prüfen, dass der Verlauf leer ist. Die Vorschläge mit einer zweiten Liste, eigenen Favoriten und eingeschränkten Familienrechten vergleichen. Automatisiert in `tests/history.test.mjs`, `tests/app-shell.test.mjs` und `tests/mobile.browser.mjs`. Der Katalog liegt in `Pantilist/assets/js/catalog.js` und ist Teil des Offline-Caches.
 
 Seit Build 037 gibt es weder eine Favoritenleiste noch eine Favoriten-Unterseite. Bestehende Favoriten aus lokalen Listen und Sicherungen bleiben als Vorschläge erhalten. Beim Tippen zeigt die App je privater Liste bis zu fünf Treffer. Exakte Namen stehen vor Wortanfängen und sonstigen Treffern. Innerhalb dieser Gruppen zählen zuerst die Kaufhäufigkeit und dann der letzte Kauf.
 

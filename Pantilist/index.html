@@ -216,6 +216,7 @@
           <small>Nach der Freigabe kommt der Artikel auf eine Familienliste.</small>
           <form id="wishForm">
             <label>Artikel<input id="wishName" maxlength="200" required placeholder="z. B. Kaffee"></label>
+            <div class="article-suggestions" id="wishSuggestions" aria-label="Artikelvorschläge" hidden></div>
             <div class="family-quantity-row">
               <label>Menge<input id="wishQuantity" type="number" step="0.001" min="0.001" max="999999" value="1" required></label>
               <label>Einheit<input id="wishUnit" maxlength="30" placeholder="Stück"></label>
@@ -487,7 +488,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048o3</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048o4</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>
