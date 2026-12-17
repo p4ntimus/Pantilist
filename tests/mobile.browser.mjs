@@ -823,7 +823,7 @@ try {
         const code="a".repeat(64),rows=[],revoked=[];
         const sharedList="00000000-0000-4000-8000-000000000005",otherList="00000000-0000-4000-8000-000000000006";
         const lists=[],requests=[],items=[],templates=[],profiles=new Map(),extraPeople=[];let lostResponse=true;
-        let rights=["wish"],savedRights=["wish"],pendingAccess="read";
+        let asRequester=false,rights=["wish"],savedRights=["wish"],pendingAccess="read";
         const decisions=[],requestedAccess=[];
         const calls=[];
         await page.route("**/assets/js/family-config.js",r=>r.fulfill({contentType:"text/javascript",body:'export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};'}));
@@ -950,7 +950,7 @@ try {
             else if(path.endsWith("/family_list_items"))data=items.filter(x=>!x.removed&&"eq."+x.household_id===url.searchParams.get("household_id")&&"eq."+x.list_id===url.searchParams.get("list_id"));
             else if(path.endsWith("/household_members")){
                 if(url.searchParams.has("user_id"))data=rows;
-                else if(url.searchParams.get("household_id")==="eq."+home)data=[{user_id:user,role:"admin",...profiles.get(user)},{user_id:invite,role:"member",permissions:savedRights,pending_access:pendingAccess,access_request_id:pendingAccess?invite:null,...profiles.get(invite)},...extraPeople];
+                else if(url.searchParams.get("household_id")==="eq."+home)data=[{user_id:user,role:asRequester?"member":"admin",permissions:asRequester?["read","wish"]:[],...profiles.get(user)},{user_id:invite,role:"member",permissions:savedRights,pending_access:pendingAccess,access_request_id:pendingAccess?invite:null,...profiles.get(invite)},...extraPeople];
                 else data=[{user_id:user,role:"member",permissions:rights}];
             }
             await r.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify(data)});
@@ -982,7 +982,20 @@ try {
             await page.locator("#familyName").fill("Unser Haushalt");await page.locator("#familyCreateForm button").click();
             await page.locator("#familyCurrent").filter({hasText:"Unser Haushalt"}).waitFor();
             await page.locator("#familyListName").fill("Wocheneinkauf");await page.locator("#familyListCreateForm button").click();
-            await page.locator("#familyNewRequest summary").click();
+            const action=page.locator("#familyNewRequest summary");
+            const reloadRights=async()=>{
+                await page.waitForSelector("#familyPanel:not([aria-busy])");
+                await page.click("#familyRefresh");
+                await page.waitForSelector("#familyPanel:not([aria-busy])");
+            };
+            await action.waitFor();
+            assert.equal(await action.innerText(),"Artikel hinzufügen");
+            assert.ok(await page.isHidden("#wishForm"));
+            asRequester=true;
+            await reloadRights();
+            assert.equal(await action.innerText(),"Artikel anfragen");
+            assert.ok(await page.isHidden("#wishForm"));
+            await action.click();
             await page.locator("#familyRequestName").fill("Schokolade");
             await page.locator("#familyRequestQuantity").fill("2");
             await page.locator("#familyRequestUnit").selectOption("Packung");
@@ -991,6 +1004,9 @@ try {
             await page.locator("#familyShoppingStatus").filter({hasText:"Versand nicht bestätigt"}).waitFor();
             await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
             await page.locator("#familyRequestForm button[type=submit]").click();
+            await page.locator("#familyShoppingStatus").filter({hasText:"Anfrage gesendet"}).waitFor();
+            asRequester=false;
+            await reloadRights();
             const request=page.locator(".family-inbox-card").filter({hasText:"Schokolade"});
             await request.filter({hasText:"Offen"}).waitFor();
             assert.equal(requests.length,1);
@@ -1049,8 +1065,18 @@ try {
             await page.waitForFunction(()=>document.querySelector("#familyListItems input")?.checked===false&&!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
             assert.equal(items[0].version,5);
             // Simulate second device completing the item, then browser online event.
-            // Auto-refresh must preserve the in-progress request draft.
-            await page.locator("#familyNewRequest summary").click();
+            // The admin adds directly. A duplicate must use the existing confirmation dialog.
+            await action.click();
+            assert.equal(await page.innerText("#familyRequestForm button[type=submit]"),"Hinzufügen");
+            await page.fill("#familyRequestName","Schokolade");
+            await page.selectOption("#familyRequestUnit","Packung");
+            await page.click('#familyRequestDetails button[value="Essen"]');
+            await page.click("#familyRequestForm button[type=submit]");
+            await page.click("#duplicateCancel");
+            await page.waitForSelector("#familyPanel:not([aria-busy])");
+            assert.equal(items.length,1);
+            assert.equal(requests.length,1);
+            // Auto-refresh must preserve the in-progress article draft.
             await page.locator("#familyRequestName").fill("Noch nicht gesendet");
             items[0].completed=true;items[0].version=6;
             await page.evaluate(()=>window.dispatchEvent(new Event("online")));
@@ -1391,7 +1417,7 @@ try {
             const editor=theirs.locator(".member-permissions");
             await editor.locator("summary").click();
             assert.equal(await editor.locator("select").inputValue(),"Lesen");
-            await editor.locator("select").selectOption("Nur Wünsche");
+            await editor.locator("select").selectOption("Nur Anfragen");
             assert.ok(await editor.locator('[value="check"]').isDisabled());
             await editor.locator("select").selectOption("Gemeinsam einkaufen");
             assert.ok(await editor.locator('[value="check"]').isChecked());
@@ -1417,9 +1443,25 @@ try {
             await page.locator("#wishName").fill("Kaffee");
             await page.locator("#wishNote").fill("Im Angebot");
             await page.locator("#wishForm button").click();
-            await page.locator("#wishResult").filter({hasText:"Wunsch gesendet"}).waitFor();
+            await page.locator("#wishResult").filter({hasText:"Anfrage gesendet"}).waitFor();
             assert.ok(!calls.slice(start).some(c=>/family_(lists|requests|list_items|article_sources)$/.test(c.path)));
             assert.equal(requests.at(-1).note,"Im Angebot");
+            rights=["read"];
+            await reloadRights();
+            assert.ok(await page.isHidden("#wishForm"));
+            assert.ok(await page.isHidden("#familyNewRequest"));
+            rights=["read","add","wish"];
+            await reloadRights();
+            assert.ok(await page.isHidden("#wishForm"));
+            assert.equal(await action.innerText(),"Artikel hinzufügen");
+            await action.click();
+            await page.fill("#familyRequestName","Birnen");
+            const beforeAdd=requests.length;
+            await page.click("#familyRequestForm button[type=submit]");
+            await idle();
+            assert.ok(items.some(x=>x.name==="Birnen"&&x.list_id===otherList));
+            assert.equal(requests.length,beforeAdd);
+            items.splice(items.findIndex(x=>x.name==="Birnen"),1);
             rights=["wish","read"];
             await page.locator("#familyRefresh").click();await idle();
             assert.equal(await page.locator("#familyListSelect").inputValue(),otherList);
@@ -1440,9 +1482,9 @@ try {
             await page.locator("#sharedName").fill("Kakao");
             await page.locator('#sharedDetails button[value="Trinken"]').click();
             await page.locator("#sharedUnit").selectOption("Flasche");
-            assert.equal(await page.locator("#sharedSend").innerText(),"Anfragen");
+            assert.equal(await page.locator("#sharedSend").innerText(),"Anfrage senden");
             await page.locator("#sharedSend").click();
-            await page.locator("#sharedFeedback").filter({hasText:"Wunsch gesendet"}).waitFor();
+            await page.locator("#sharedFeedback").filter({hasText:"Anfrage gesendet"}).waitFor();
             await idle();
             assert.ok(requests.some(r=>r.name==="Kakao"&&r.category==="Trinken"&&r.unit==="Flasche"&&r.list_id===otherList&&r.status==="open"));
             assert.ok(!items.some(r=>r.name==="Kakao"));
@@ -1479,7 +1521,7 @@ try {
             assert.equal(await profilesUI.count(),6);
             const heads=profilesUI.locator(".profile-head");
             assert.deepEqual(await heads.locator("strong").allTextContents(),["Alex (Du)","Zweiter Admin","Ada","B".repeat(32),"Leo","Sam"]);
-            assert.deepEqual(await heads.locator(".profile-role").allTextContents(),["Admin","Admin","Nur Wünsche","Lesen","Individuelle Rechte","Gemeinsam einkaufen"]);
+            assert.deepEqual(await heads.locator(".profile-role").allTextContents(),["Admin","Admin","Nur Anfragen","Lesen","Individuelle Rechte","Gemeinsam einkaufen"]);
             assert.equal(await page.locator(".member-management button:visible").count(),0);
             assert.ok(await heads.evaluateAll(rows=>rows.every(r=>r.offsetHeight>=48)));
             assert.ok(await page.locator("#familyPanel").evaluate(p=>p.scrollWidth<=p.clientWidth+1));

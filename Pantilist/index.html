@@ -180,7 +180,7 @@
     <button id="recoveryReload" type="button">App neu laden</button>
   </dialog>
   <dialog id="familyPanel" class="shopping-dialog" aria-labelledby="familyTitle">
-    <div class="item-action-header"><h3 id="familyTitle">Pantilist Family</h3><button id="familyClose" type="button" aria-label="Familienbereich schließen">✕</button></div>
+    <div class="item-action-header"><h3 id="familyTitle">Familie</h3><button id="familyClose" type="button" aria-label="Familienbereich schließen">✕</button></div>
     <div id="inboxNavigation" hidden>
       <label>Familie<select id="inboxHousehold"></select></label>
       <button type="button" id="inboxReload">Aktualisieren</button>
@@ -216,7 +216,8 @@
       <div id="familySelected" hidden><h4 id="familyCurrent"></h4>
 
         <section id="wishOnly" hidden>
-          <h4>Wunsch senden</h4>
+          <h4>Artikel anfragen</h4>
+          <small>Nach der Freigabe kommt der Artikel auf eine Familienliste.</small>
           <form id="wishForm">
             <label>Artikel<input id="wishName" maxlength="200" required placeholder="z. B. Kaffee"></label>
             <div class="family-quantity-row">
@@ -224,7 +225,7 @@
               <label>Einheit<input id="wishUnit" maxlength="30" placeholder="Stück"></label>
             </div>
             <label>Hinweis (optional)<input id="wishNote" maxlength="300" placeholder="Wenn möglich im Angebot"></label>
-            <button type="submit">Wunsch senden</button>
+            <button type="submit">Anfrage senden</button>
           </form>
           <p id="wishResult" role="status"></p>
         </section>
@@ -246,22 +247,29 @@
             <div id="familyInboxRows"></div>
             <p id="familyInboxLimit" hidden>Die ältesten 100 Anfragen dieser Ansicht werden angezeigt. Weitere folgen nach Bearbeitung.</p>
           </section>
-          <details class="family-fold" id="familyHistory">
-            <summary>Entschiedene Anfragen</summary>
-            <small>Alle Listen dieser Familie · Ausblenden gilt nur für dich auf diesem Gerät.</small>
-            <div id="familyHistoryRows"></div>
-            <p role="status" id="familyHistoryState"></p>
-            <div class="family-toolbar" id="familyHistoryPager" hidden>
-              <button type="button" id="familyHistoryBack">Zurück</button>
-              <span id="familyHistoryPage"></span>
-              <button type="button" id="familyHistoryNext">Weiter</button>
-            </div>
-            <button type="button" id="familyHistoryRestore" hidden>Alle wieder einblenden</button>
-          </details>
-
           <p id="familyShoppingEmpty" hidden>Noch keine gemeinsame Liste. Ein Administrator kann eine anlegen.</p>
+          <p id="familyShoppingStatus" role="status" aria-live="polite"></p>
           <div id="familyShoppingContent" hidden>
             <label>Einkaufsliste<select id="familyListSelect"></select></label>
+            <details class="family-fold" id="familyNewRequest" hidden><summary>Artikel anfragen</summary>
+            <form id="familyRequestForm">
+              <label>Artikel<input id="familyRequestName" maxlength="200" required placeholder="Schokolade"></label>
+              <div class="article-suggestions" id="familyRequestSuggestions" aria-label="Artikelvorschläge" hidden></div>
+              <div class="family-quantity-row">
+                <label>Menge<input id="familyRequestQuantity" type="number" min="0.001" max="999999" step="0.001" value="1" required></label>
+                <label>Einheit<select id="familyRequestUnit"></select></label>
+              </div>
+              <div id="familyRequestDetails" class="article-details"></div>
+              <button type="submit">Anfrage senden</button>
+            </form></details>
+            <h4 id="familyRequestsHint" hidden>Meine Anfragen</h4>
+            <div id="familyRequests"></div>
+            <details class="family-fold" id="familyItemsFold">
+            <summary>Artikel auf der Liste <span id="familyItemsProgress"></span></summary>
+            <div id="familyListItems"></div>
+            <button type="button" class="family-clear" id="familyClear" hidden>Erledigte löschen</button>
+            <div id="familyUndo" class="shopping-undo" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
+            </details>
             <details class="family-fold" id="familyCategories" hidden>
               <summary>Kategorien verwalten</summary>
               <p>Für alle Mitglieder dieser Liste. „Sonstiges“ bleibt am Ende.</p>
@@ -279,33 +287,26 @@
               </form>
               <small id="familyCategoryNotice" role="status"></small>
             </details>
-            <details class="family-fold" id="familyNewRequest" hidden><summary>Wunsch senden</summary>
-            <form id="familyRequestForm">
-              <label>Artikel<input id="familyRequestName" maxlength="200" required placeholder="Schokolade"></label>
-              <div class="article-suggestions" id="familyRequestSuggestions" aria-label="Artikelvorschläge" hidden></div>
-              <div class="family-quantity-row">
-                <label>Menge<input id="familyRequestQuantity" type="number" min="0.001" max="999999" step="0.001" value="1" required></label>
-                <label>Einheit<select id="familyRequestUnit"></select></label>
-              </div>
-              <div id="familyRequestDetails" class="article-details"></div>
-              <button type="submit">Anfrage senden</button>
-            </form></details>
-            <h4 id="familyRequestsHint" hidden>Meine offenen und verschobenen Wünsche</h4>
-            <div id="familyRequests"></div>
-            <details class="family-fold" id="familyItemsFold">
-            <summary>Artikel <span id="familyItemsProgress"></span></summary>
-            <div id="familyListItems"></div>
-            <button type="button" class="family-clear" id="familyClear" hidden>Erledigte löschen</button>
-            <div id="familyUndo" class="shopping-undo" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
-            </details>
             <p id="familyShoppingLimit" hidden>Es werden die ersten 100 Einträge je Bereich angezeigt. Weitere Seiten folgen in einer späteren Version.</p>
           </div>
+          <details class="family-fold" id="familyHistory">
+            <summary>Entschiedene Anfragen</summary>
+            <small>Alle Listen dieser Familie · Ausblenden gilt nur für dich auf diesem Gerät.</small>
+            <div id="familyHistoryRows"></div>
+            <p role="status" id="familyHistoryState"></p>
+            <div class="family-toolbar" id="familyHistoryPager" hidden>
+              <button type="button" id="familyHistoryBack">Zurück</button>
+              <span id="familyHistoryPage"></span>
+              <button type="button" id="familyHistoryNext">Weiter</button>
+            </div>
+            <button type="button" id="familyHistoryRestore" hidden>Alle wieder einblenden</button>
+          </details>
+
           <details class="family-fold" id="familyNewList" hidden><summary>Neue Liste erstellen</summary>
           <form id="familyListCreateForm" hidden>
             <label>Neue gemeinsame Liste<input id="familyListName" maxlength="100" required placeholder="Wocheneinkauf"></label>
             <button type="submit">Liste erstellen</button>
           </form></details>
-          <p id="familyShoppingStatus" role="status" aria-live="polite"></p>
         </section>
         <details class="family-fold" id="familyPeople">
           <summary>Mitglieder <span id="familyMemberCount"></span><small id="familyReviews" hidden></small></summary>
@@ -460,7 +461,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048l</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048m</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

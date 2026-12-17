@@ -257,7 +257,7 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         el("sharedClear").disabled=completed.some(row=>row.hasAttribute("data-waiting"));
         show("sharedEmpty",!matching);
         el("sharedEmpty").textContent=rows.length?"Keine passenden Artikel gefunden.":
-            can("add")?"Noch keine Artikel. Tippe auf „Artikel“, um loszulegen.":can("wish")?"Noch keine Artikel. Über „Artikel“ kannst du dir etwas wünschen.":"Noch keine Artikel.";
+            can("add")?"Noch keine Artikel. Tippe auf „Artikel“, um loszulegen.":can("wish")?"Noch keine Artikel. Tippe auf „Artikel“, um eine Anfrage zu senden.":"Noch keine Artikel.";
     }
     function heading(){
         const name=lists.find(x=>x.id===list)?.name;
@@ -273,7 +273,7 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         show("sharedView",true);
         heading();
         show("openAddItem",can("add")||can("wish"));
-        el("openAddItem").setAttribute("aria-label",can("add")?"Familienartikel hinzufügen":"Einkaufswunsch einreichen");
+        el("openAddItem").setAttribute("aria-label",can("add")?"Familienartikel hinzufügen":"Artikel anfragen");
         el("sharedSync").textContent=syncHint(el("familySyncState").textContent);
         el("sharedFeedback").textContent="";
         renderItems(lastItems);
@@ -651,6 +651,14 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         show("familyShoppingLimit",listLimit||requests.length>100||items.length>100);
         show("familyShoppingContent",true);syncStatus(!sources?"Favoriten und Verlauf konnten nicht aktualisiert werden.":"Mit Server abgeglichen · automatisch alle 30 Sekunden, solange geöffnet.");
     }
+    function updateArticleActions(){
+        const direct=can("add"), available=!!list&&can("read")&&(direct||can("wish"));
+        show("wishOnly",can("wish")&&!direct&&!list);
+        show("familyNewRequest",available);
+        show("familyRequestForm",available);
+        el("familyNewRequest").querySelector("summary").textContent=direct?"Artikel hinzufügen":"Artikel anfragen";
+        el("familyRequestForm").querySelector("button[type=submit]").textContent=direct?"Hinzufügen":"Anfrage senden";
+    }
     async function syncLists(preferred=list){
         const h=household,u=api.getSession()?.userId;
         const rows=await api.lists(h);
@@ -667,6 +675,7 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         if(old!==list){leave();el("familyRequestForm").reset();clearRows();}
         renderCategories();
         if(active)heading();
+        updateArticleActions();
         show("familyNewList",can("create"));
         if(!list)el("familyNewList").open=true;
         show("familyListCreateForm",can("create"));show("familyShoppingEmpty",!list);
@@ -674,10 +683,9 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
     }
     async function load(h,ownRole,preferred="",rights=[]){
         clear();household=h;role=ownRole;permissions=rights;
-        show("wishOnly",can("wish")&&role!=="admin");
+        if(!can("read"))updateArticleActions();
         show("familyRestricted",!can("read")&&!can("wish"));
         if(!can("read")){listSnapshot="[]";return;}
-        show("familyNewRequest",role==="admin");show("familyRequestForm",role==="admin");
         show("familyShopping",true);
         await syncLists(preferred);
         await inbox.load(h,can("decide")?"admin":"member");
@@ -687,7 +695,7 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         e.preventDefault();
         run(async()=>{
             const user=api.getSession()?.userId,h=household;
-            if(!user||!h||!can("wish"))return;
+            if(!user||!h||!can("wish")||can("add")||list)return;
             const name=el("wishName").value.trim(),quantity=el("wishQuantity").valueAsNumber;
             const unit=el("wishUnit").value.trim()||"Stück",note=el("wishNote").value.trim();
             const result=el("wishResult");
@@ -703,7 +711,7 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
             catch(error){result.textContent=error.message;return;}
             pending.delete(key);
             if(h===household&&user===api.getSession()?.userId){
-                el("wishForm").reset();result.textContent="Wunsch gesendet.";
+                el("wishForm").reset();result.textContent="Anfrage gesendet.";
             }
         });
     };
@@ -851,9 +859,9 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         details.reset(row||{});
         el("sharedName").value=row?.name||"";
         el("sharedQuantity").value=row?.quantity??1;
-        el("sharedTitle").textContent=row?"Artikel bearbeiten":admin?"Artikel hinzufügen":"Einkaufswunsch";
+        el("sharedTitle").textContent=row?"Artikel bearbeiten":admin?"Artikel hinzufügen":"Artikel anfragen";
         el("sharedTarget").textContent=el("familyCurrent").textContent+" · "+lists.find(x=>x.id===list)?.name;
-        el("sharedSend").textContent=row?"Speichern":admin?"Hinzufügen":"Anfragen";
+        el("sharedSend").textContent=row?"Speichern":admin?"Hinzufügen":"Anfrage senden";
         el("sharedError").textContent="";
         suggest("shared");composer.showModal();el("sharedName").focus();
     }
@@ -883,26 +891,33 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
             if(!editing)pending.delete(key);
             editing=null;
             el("sharedForm").reset();composer.close();
-            message(mode==="edit"?"Artikel geändert.":direct?"Artikel hinzugefügt.":"Wunsch gesendet. Nach der Freigabe erscheint er hier.");
+            message(mode==="edit"?"Artikel geändert.":direct?"Artikel hinzugefügt.":"Anfrage gesendet. Nach der Freigabe erscheint der Artikel hier.");
             try{await refreshRows();await inbox.refresh();}
             catch{syncStatus("Gespeichert. Ansicht konnte noch nicht aktualisiert werden.");}
         });
     };
     el("familyRequestForm").onsubmit=e=>{e.preventDefault();run(async()=>{
+        const direct=can("add");
+        if(!can("read")||(!direct&&!can("wish"))||el("familyRequestForm").hidden)return;
         const user=api.getSession();
         const {name,quantity,unit,category,category_color:color}=formArticle("familyRequest");
         if(!user||!household||!list||!name||!Number.isFinite(quantity)||quantity<0.001||quantity>999999)throw Error("Bitte Artikel und gültige Menge eingeben.");
-        if(!navigator.onLine)throw Error("Neue Einkaufsanfragen benötigen eine Internetverbindung.");
-        const fingerprint=JSON.stringify([user.userId,household,list,name,quantity,unit,category,color]);
+        if(!navigator.onLine)throw Error("Bitte stelle eine Internetverbindung her.");
+        const fingerprint=JSON.stringify([user.userId,household,list,name,quantity,unit,category,color,direct]);
         if(!pending.has(fingerprint)){
             if(pending.size>=100)throw Error("Zu viele ungeklärte Anfragen. Bitte erneut anmelden und Anfrageliste prüfen.");
             pending.set(fingerprint,crypto.randomUUID());
         }
         const id=pending.get(fingerprint);
         message("");
-        try{await api.saveArticle(household,list,id,name,quantity,unit,category,color,"request");}
-        catch(error){message("Versand nicht bestätigt. Mit unveränderten Angaben erneut versuchen.");throw error;}
-        pending.delete(fingerprint);el("familyRequestForm").reset();requestDetails.reset();suggest("familyRequest");message("Einkaufsanfrage gesendet.");
+        if(direct){
+            const saved=await place(household,list,id,"add",{name,quantity,unit,category,category_color:color});
+            if(!saved){pending.delete(fingerprint);return;}
+        }else{
+            try{await api.saveArticle(household,list,id,name,quantity,unit,category,color,"request");}
+            catch(error){message("Versand nicht bestätigt. Mit unveränderten Angaben erneut versuchen.");throw error;}
+        }
+        pending.delete(fingerprint);el("familyRequestForm").reset();requestDetails.reset();suggest("familyRequest");message(direct?"Artikel hinzugefügt.":"Anfrage gesendet.");
         await inbox.refresh();await refreshRows();
     });};
     window.addEventListener("storage",event=>{if(event.key?.startsWith("pantilist_family_outbox_v1:")&&household&&list&&api.getSession()){try{rerender();}catch{message("Offline-Speicher konnte nicht gelesen werden.");}}});

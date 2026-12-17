@@ -1,5 +1,13 @@
 # Changelog
 
+## 17.12.2026 · Family 04 · Build 048m · Service Worker v83
+
+Im Familienbereich steht „Artikel anfragen“ mit der Schaltfläche „Anfrage senden“. Die Vorlage „Nur Anfragen“ erlaubt eine Anfrage mit optionalem Hinweis ohne Einblick in Listen. Mit Leserecht und Anfragerecht bezieht sich das Formular auf die ausgewählte Liste. Eigene offene und verschobene Anfragen stehen unter „Meine Anfragen“.
+
+Admins und Mitglieder mit Hinzufügerecht sehen „Artikel hinzufügen“. Die App prüft dabei doppelte Artikel wie in der Hauptansicht. Bei reinem Leserecht gibt es keine Eingabe. Die Artikel stehen vor der Kategorieverwaltung. Entschiedene Anfragen bleiben für alle Listen der Familie zusammengefasst.
+
+Prüfen, dass jede Rolle höchstens eine passende Eingabe sieht, ein direkter Eintrag keine Anfrage erzeugt und ein wiederholter Versand nach Verbindungsfehler keine zweite Anfrage anlegt. Die bestehenden Rechte, Einladungen und gespeicherten Listen bleiben unverändert.
+
 ## 17.12.2026 · Family 04 · Build 048l · Service Worker v82
 
 Bei gefüllter privater oder gemeinsamer Liste startet „Einkaufen“ die vereinfachte Ansicht. Sie zeigt größere Häkchen und Fortschritt. Der letzte Haken lässt sich unten zurücknehmen, sofern die Zeile noch verfügbar ist und die Rechte und der Abgleich es erlauben. Die bestehenden Löschaktionen, die Mengenbearbeitung und der Listenwechsel sind im Modus ausgeblendet oder gesperrt. Beenden und Neuladen führen in die normale Ansicht.

@@ -102,7 +102,7 @@ export function bindFamily(){
     function directView(enabled){
         panel.classList.toggle("inbox-only",enabled);
         show("inboxNavigation",enabled);
-        el("familyTitle").textContent=enabled?"Anfragezentrum":"Pantilist Family";
+        el("familyTitle").textContent=enabled?"Anfragezentrum":"Familie";
         el("familyClose").setAttribute("aria-label",enabled?"Anfragezentrum schließen":"Familienbereich schließen");
         if(!enabled)picker.replaceChildren();
     }
@@ -291,16 +291,16 @@ export function bindFamily(){
         if(wasActive&&!resumeList&&selected===previous)shopping.reopen(previous,preferredList);
     }
     const rights=[
-        ["wish","Wünsche senden"],["read","Familienlisten ansehen"],["check","Abhaken und wieder öffnen"],
+        ["wish","Artikel anfragen"],["read","Familienlisten ansehen"],["check","Abhaken und wieder öffnen"],
         ["add","Artikel direkt hinzufügen"],["edit","Artikel bearbeiten"],["delete","Artikel löschen"],["decide","Anfragen entscheiden"],["create","Listen erstellen"]
     ];
-    const presets=[["Nur Wünsche",["wish"]],["Lesen",["wish","read"]],["Gemeinsam einkaufen",["wish","read","check"]]];
+    const presets=[["Nur Anfragen",["wish"]],["Lesen",["wish","read"]],["Gemeinsam einkaufen",["wish","read","check"]]];
     const choice=el("familyPreset");
     const presetByKey=key=>presets.find(([,keys])=>keys.at(-1)===key);
     const description={
-        wish:"Nur Einkaufswünsche senden.",
-        read:"Wünsche senden und alle Familienlisten ansehen.",
-        check:"Wünsche senden, alle Familienlisten ansehen und Artikel abhaken."
+        wish:"Artikel anfragen, ohne die Listen zu sehen.",
+        read:"Artikel anfragen und alle Familienlisten ansehen.",
+        check:"Artikel anfragen, alle Familienlisten ansehen und Artikel abhaken."
     };
     for(const [name,keys] of presets)choice.add(new Option(name,keys.at(-1)));
     choice.onchange=()=>{el("familyPresetInfo").textContent=description[choice.value]+
@@ -424,7 +424,7 @@ export function bindFamily(){
                     const info=document.createElement("strong");
                     info.textContent="Vorgeschlagen · "+proposal[0];
                     const details=document.createElement("small");
-                    details.textContent=description[key]+" Bis zur Freigabe gilt „Nur Wünsche“. Prüfe zuerst, wer beigetreten ist.";
+                    details.textContent=description[key]+" Bis zur Freigabe gilt „Nur Anfragen“. Prüfe zuerst, wer beigetreten ist.";
                     const decide=approve=>run(async()=>{
                         const current=()=>row.isConnected&&panel.open&&h===selected&&user.userId===api.getSession()?.userId&&member.access_request_id===request;
                         const target=approve?proposal:presets[0];
@@ -437,7 +437,7 @@ export function bindFamily(){
                         controls.replaceWith(editor());
                         saved("Rechte gespeichert · "+target[0]);
                     });
-                    review.append(info,details,button("Rechte freigeben",()=>decide(true)),button("Nur Wünsche behalten",()=>decide(false)));
+                    review.append(info,details,button("Rechte freigeben",()=>decide(true)),button("Nur Anfragen erlauben",()=>decide(false)));
                     row.append(review);
                 }
                 row.append(controls);

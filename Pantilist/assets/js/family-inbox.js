@@ -34,7 +34,7 @@ export function bindFamilyInbox({api,run,confirm,place,memberName,targets,catego
             const card=document.createElement("article");card.className="family-inbox-card";
             if(/^#[0-9a-f]{6}$/i.test(row.category_color))card.style.borderInlineStart="6px solid "+row.category_color;
             const name=document.createElement("strong");name.textContent=String(row.quantity)+" "+(row.unit?row.unit+" ":"")+row.name;
-            const meta=document.createElement("small");meta.textContent=(row.list_id?(row.family_lists?.name||"Gemeinsame Liste"):"Wunsch ohne Zielliste")+" · "+(row.category?row.category+" · ":"");
+            const meta=document.createElement("small");meta.textContent=(row.list_id?(row.family_lists?.name||"Gemeinsame Liste"):"Anfrage ohne Zielliste")+" · "+(row.category?row.category+" · ":"");
             const author=document.createElement("span");
             if(row.requested_by&&row.requested_by!==user)author.dataset.author=row.requested_by;
             author.textContent=row.requested_by===user?"Deine Anfrage":memberName(row.requested_by);
