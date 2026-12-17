@@ -117,7 +117,7 @@
 }
 
 #settingsMenu [aria-controls="prefsFeedback"] {--glyph:#158074}
-#settingsPanel #feedbackFields {min-width:0;margin:0;padding:0;border:0}
+#settingsPanel #feedbackFields, #feedbackFields fieldset {min-width:0;margin:0;padding:0;border:0}
 #feedbackFields legend {font-size:1.15rem;font-weight:700;margin-bottom:12px}
 #feedbackFields .feedback-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #feedbackFields .feedback-choices label {
@@ -127,7 +127,7 @@
 }
 #feedbackFields .feedback-choices label:has(:checked) {background:var(--shop-soft);border-color:var(--shop-ink)}
 #settingsPanel #feedbackFields input[type=radio] {width:20px;height:20px;min-height:20px;flex:none;margin:0;accent-color:var(--shop-accent)}
-#feedbackFields > label {display:block;margin:16px 0 6px;font-weight:600}
+#feedbackFields > label, #feedbackFields fieldset > label {display:block;margin:16px 0 6px;font-weight:600}
 #settingsPanel #feedbackFields :is(select,textarea,button) {
     width:100%;min-width:0;min-height:46px;padding:10px 12px;box-sizing:border-box;font:inherit;
     border-radius:12px;color:var(--shop-text);background:var(--shop-surface);border:1px solid var(--shop-border);
@@ -143,3 +143,13 @@
     #settingsMenu button {padding-block:6px;min-height:52px}
     #settingsMenu small {font-size:.8rem}
 }
+
+#feedbackFields .feedback-modes {display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+#settingsPanel #feedbackFields .feedback-modes button {
+    flex:1 1 8em;width:auto;padding:8px 4px;margin:0;font-size:.94rem;overflow-wrap:anywhere;
+}
+#settingsPanel #feedbackFields .feedback-modes button[aria-pressed=true] {
+    background:var(--shop-soft);border:2px solid var(--shop-ink);color:var(--shop-ink);
+}
+#feedbackFields fieldset legend {max-width:100%;line-height:1.35;font-size:1rem}
+#feedbackFields #overallReport .feedback-choices {grid-template-columns:1fr}

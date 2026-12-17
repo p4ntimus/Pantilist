@@ -4,7 +4,20 @@ export function bindFeedback(api) {
     const form=byId("feedbackForm"),fields=byId("feedbackFields"),status=byId("feedbackStatus");
     const note=byId("feedbackNote"),manual=byId("feedbackManual"),send=byId("feedbackSend");
     const build=byId("appBuild").textContent.split("Build ").pop().trim();
-    let owner=api.getSession()?.userId, pending, busy=false;
+    const single=byId("singleReport"),overall=byId("overallReport");
+    const pending=new Map();
+    let owner=api.getSession()?.userId, busy=false;
+    function setMode(summary){
+        single.disabled=single.hidden=summary;
+        overall.disabled=overall.hidden=!summary;
+        byId("singleMode").setAttribute("aria-pressed",String(!summary));
+        byId("overallMode").setAttribute("aria-pressed",String(summary));
+        send.textContent=summary?"Gesamteindruck senden":"Feedback senden";
+        clearCopy();
+        status.textContent="";
+    }
+    byId("singleMode").onclick=()=>setMode(false);
+    byId("overallMode").onclick=()=>setMode(true);
     function message(text){
         status.textContent=text;
         status.scrollIntoView({block:"nearest"});
@@ -19,7 +32,9 @@ export function bindFeedback(api) {
             form.reset();
             clearCopy();
             status.textContent="";
-            pending=null;
+            pending.clear();
+            note.setCustomValidity("");
+            setMode(false);
         }
         owner=user;
         send.disabled=!user||!navigator.onLine;
@@ -36,9 +51,15 @@ export function bindFeedback(api) {
         note.setCustomValidity("");
     };
     function read(){
-        note.setCustomValidity(note.value.trim()?"":"Bitte beschreibe kurz deine Erfahrung.");
+        note.setCustomValidity(single.disabled||note.value.trim()?"":"Bitte beschreibe kurz deine Erfahrung.");
         if(!form.reportValidity())return;
-        const {topic,outcome,perspective}=Object.fromEntries(new FormData(form));
+        const {topic,outcome,perspective,reuse,reason,change}=Object.fromEntries(new FormData(form));
+        if(!overall.disabled){
+            const lines=["Erneut nutzen: "+reuse];
+            if(reason.trim())lines.push("Grund: "+reason.trim());
+            if(change.trim())lines.push("Erste Änderung: "+change.trim());
+            return {topic:"Gesamteindruck",outcome:reuse,perspective,note:lines.join("\n"),build};
+        }
         return {topic,outcome,perspective,note:note.value.trim(),build};
     }
     byId("feedbackCopy").onclick=async()=>{
@@ -62,19 +83,23 @@ export function bindFeedback(api) {
         const report=read();
         if(!report)return;
         const key=JSON.stringify(report);
+        const active=overall.disabled?single:overall;
         const user=owner;
         busy=true;
         fields.disabled=true;
         message("Wird gesendet …");
         try{
-            if(!pending||pending.key!==key)pending={key,operation:crypto.randomUUID()};
-            const ok=await api.submitFeedback({...report,operation:pending.operation});
+            if(pending.get(active)?.key!==key)pending.set(active,{key,operation:crypto.randomUUID()});
+            const ok=await api.submitFeedback({...report,operation:pending.get(active).operation});
             if(ok!==true)throw Error("unconfirmed");
             if(user!==owner)return;
-            pending=null;
-            form.reset();
+            pending.delete(active);
+            for(const input of active.querySelectorAll("input"))input.checked=false;
+            for(const area of active.querySelectorAll("textarea"))area.value="";
+            if(active===single)byId("feedbackTopic").selectedIndex=0;
             clearCopy();
-            message("Danke! Dein Feedback ist angekommen. Du kannst eine weitere Meldung senden.");
+            message(active===overall?"Danke! Dein Gesamteindruck ist angekommen.":
+                "Danke! Dein Feedback ist angekommen. Du kannst eine weitere Meldung senden.");
         }catch{
             if(user===owner)message("Empfang nicht bestätigt. Bitte erneut versuchen oder den Text kopieren.");
         }finally{

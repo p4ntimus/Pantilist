@@ -494,25 +494,44 @@
       <section id="prefsFeedback" hidden>
         <form id="feedbackForm" autocomplete="off">
           <fieldset id="feedbackFields">
-            <legend>Wie lief dein Test?</legend>
-            <div class="feedback-choices">
-              <label><input type="radio" name="outcome" value="Gut" required>Gut gelaufen</label>
-              <label><input type="radio" name="outcome" value="Unklar">Unklar</label>
-              <label><input type="radio" name="outcome" value="Fehler">Fehler</label>
-              <label><input type="radio" name="outcome" value="Idee">Idee</label>
+            <legend>Was möchtest du teilen?</legend>
+            <div class="feedback-modes" role="group" aria-label="Art der Rückmeldung">
+              <button type="button" aria-controls="singleReport" aria-pressed="true" id="singleMode">Einzelmeldung</button>
+              <button type="button" aria-controls="overallReport" aria-pressed="false" id="overallMode">Gesamteindruck</button>
             </div>
-            <label for="feedbackTopic">Was hast du getestet?</label>
-            <select id="feedbackTopic" name="topic">
-              <option>Gesamteindruck</option><option>Einstieg</option><option>Familie</option>
-              <option>Artikel</option><option>Anfragen</option><option>Benachrichtigungen</option>
-              <option>Einkauf</option><option>Darstellung</option><option>Sonstiges</option>
-            </select>
+            <fieldset id="singleReport">
+              <legend>Wie lief dein Test?</legend>
+              <div class="feedback-choices">
+                <label><input type="radio" name="outcome" value="Gut" required>Gut gelaufen</label>
+                <label><input type="radio" name="outcome" value="Unklar">Unklar</label>
+                <label><input type="radio" name="outcome" value="Fehler">Fehler</label>
+                <label><input type="radio" name="outcome" value="Idee">Idee</label>
+              </div>
+              <label for="feedbackTopic">Was hast du getestet?</label>
+              <select id="feedbackTopic" name="topic">
+                <option>Einstieg</option><option>Familie</option>
+                <option>Artikel</option><option>Anfragen</option><option>Benachrichtigungen</option>
+                <option>Einkauf</option><option>Darstellung</option><option>Sonstiges</option>
+              </select>
+              <label for="feedbackNote">Was ist dir aufgefallen?</label>
+              <textarea required id="feedbackNote" name="note" rows="4" maxlength="1500" aria-describedby="feedbackPrivacy" placeholder="Was wolltest du tun? Was ist passiert?"></textarea>
+            </fieldset>
+            <fieldset id="overallReport" hidden disabled>
+              <legend>Würdest du Pantilist beim nächsten Einkauf freiwillig wieder nutzen?</legend>
+              <div class="feedback-choices">
+                <label><input type="radio" name="reuse" value="Ja" required>Ja</label>
+                <label><input type="radio" name="reuse" value="Vielleicht">Vielleicht</label>
+                <label><input type="radio" name="reuse" value="Nein">Nein</label>
+              </div>
+              <label for="overallReason">Warum? (optional)</label>
+              <textarea id="overallReason" name="reason" rows="2" maxlength="700" placeholder="Was war für deine Entscheidung wichtig?"></textarea>
+              <label for="overallChange">Was würdest du als Erstes ändern? (optional)</label>
+              <textarea id="overallChange" name="change" rows="2" maxlength="700" placeholder="Ein Beispiel reicht."></textarea>
+            </fieldset>
             <label for="feedbackRole">Deine Rolle (optional)</label>
             <select id="feedbackRole" name="perspective">
               <option value="Offen">Keine Angabe</option><option>Admin</option><option>Mitglied</option><option>Privat</option>
             </select>
-            <label for="feedbackNote">Was ist dir aufgefallen?</label>
-            <textarea required id="feedbackNote" name="note" rows="4" maxlength="1500" aria-describedby="feedbackPrivacy" placeholder="Was wolltest du tun? Was ist passiert?"></textarea>
             <p id="feedbackPrivacy">Nur die Projektleitung kann die Meldung lesen. Gesendet werden deine Angaben und die App-Version. Bitte keine Namen, Codes oder Einladungslinks eintragen.</p>
             <p id="feedbackHint"></p>
             <button type="submit" id="feedbackSend">Feedback senden</button>
@@ -523,7 +542,7 @@
         </form>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048o5</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048o6</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

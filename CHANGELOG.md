@@ -1,5 +1,9 @@
 # Changelog
 
+## 17.12.2026 · Family 04 · Build 048o6 · Service Worker v92
+
+Einstellungen → Feedback bietet jetzt eine eigene Abschlussbewertung. Die Testpersonen entscheiden unabhängig, ob sie Pantilist wieder nutzen würden, und können ihre Gründe und einen Änderungswunsch ergänzen. Einzelmeldungen und Gesamteindruck lassen sich getrennt senden oder kopieren.
+
 ## 17.12.2026 · Family 04 · Build 048o5 · Service Worker v91
 
 Unter Einstellungen → Feedback können angemeldete Testpersonen Positives, Unklarheiten, Fehler und Ideen zur Testversion direkt an die Projektleitung senden. Ohne Anmeldung oder offline lässt sich der Bericht kopieren. Die App zeigt keine Berichte anderer Personen. Test 049 findet zu zweit über Discord statt. Beide geben ihre Abschlussbewertung unabhängig ab.

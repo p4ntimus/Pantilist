@@ -190,3 +190,23 @@ exception when insufficient_privilege then null;
 end $$;
 reset role;
 rollback;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='00000000-0000-4000-8000-000000000001';
+do $$
+declare answer text;
+begin
+ foreach answer in array array['Ja','Vielleicht','Nein'] loop
+  if public.submit_alpha_feedback(gen_random_uuid(),'048o6','Gesamteindruck',answer,'Offen','Prüflauf') is not true then
+    raise exception 'missing overall response';
+  end if;
+ end loop;
+ begin
+   perform public.submit_alpha_feedback(gen_random_uuid(),'048o6','Einkauf','Ja','Offen','Prüflauf');
+   raise exception 'accepted invalid response for ordinary feedback';
+ exception when check_violation then null; end;
+end $$;
+reset role;
+rollback;
+

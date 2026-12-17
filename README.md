@@ -2,12 +2,12 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 17.12.2026 · Family 04 · Build 048o5 · SW v91**  
+**Vorschau vom 17.12.2026 · Family 04 · Build 048o6 · SW v92**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Stand vor dem Familientest · 17.12.2026
 
-**Geschlossener Test 049 mit zwei Smartphones.** Die beiden Testpersonen tauschen sich über Discord aus und testen selbstständig mit 048o5. Die Projektleitung wertet ihre Berichte anschließend aus. Der [Pull Request #3](https://github.com/p4ntimus/Pantilist/pull/3) bleibt im Entwurf. Auf `main` steht Shopping 05 · Build 010.
+**Geschlossener Test 049 mit zwei Smartphones.** Die beiden Testpersonen tauschen sich über Discord aus und testen selbstständig mit 048o6. Die Projektleitung wertet ihre Berichte anschließend aus. Der [Pull Request #3](https://github.com/p4ntimus/Pantilist/pull/3) bleibt im Entwurf. Auf `main` steht Shopping 05 · Build 010.
 
 | Bereich | Stand | Was noch fehlt |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Them
 
 ## Anmeldung für den Familientest
 
-Seit Build 048o1 · weiterhin gültig für 048o5
+Seit Build 048o1 · weiterhin gültig für 048o6
 
 Die Familienansicht bietet vorerst ausschließlich „Mit Google anmelden“ an. „Auf diesem Gerät angemeldet bleiben“ ist optional. Bei fehlender Verbindung oder nicht verfügbarem Google-Login erscheint ein Hinweis mit „Erneut versuchen“. Private Listen bleiben ohne Konto nutzbar.
 
@@ -167,7 +167,13 @@ Unter Einstellungen → Darstellung lässt sich „Beim Abhaken vibrieren“ akt
 - Beim Wechsel des Modus bleiben Liste, Schriftgröße und Einkaufsstand erhalten. Familienrechte gelten unverändert. Wer nur lesen darf, kann auch im Einkaufsmodus nichts abhaken.
 - Auf echten Smartphones im Freien und im Laden testen. Menschen mit geringerer Sehkraft bitten, eine Menge abzulesen, einen Artikel abzuhaken und das Abhaken rückgängig zu machen. Beobachtungen vor der Freigabe dokumentieren.
 
-## Feedback zur Testversion · 048o5
+## Feedback zur Testversion · 048o6
+
+**Abschluss des Tests** · Jede Person öffnet für sich Einstellungen → Feedback → Gesamteindruck. Die Frage „Würdest du Pantilist beim nächsten Einkauf freiwillig wieder nutzen?“ mit Ja, Vielleicht oder Nein beantworten. Keine Antwort ist voreingestellt. Begründung, erster Änderungswunsch und Rolle sind freiwillig. Auf „Gesamteindruck senden“ tippen und Bestätigung abwarten. Die Antworten sind für andere Testpersonen nicht sichtbar.
+
+**Prüfkriterien für die Abschlussbewertung** · Ohne Auswahl erfolgt kein Versand. Ein Wechsel zwischen Einzelmeldung und Gesamteindruck erhält beide Entwürfe im offenen Formular. Kopieren und Senden betreffen jeweils nur die gewählte Ansicht. Die Auswertung filtert nach topic = Gesamteindruck und outcome = Ja, Vielleicht oder Nein. Ältere allgemeine Meldungen bleiben erhalten. Antworten zählen als Meldungen, eine eindeutige Personenzahl lässt sich daraus nicht ableiten.
+
+**Einzelmeldung**
 
 Unter **Einstellungen → Feedback** wählen die Testpersonen „Gut gelaufen“, „Unklar“, „Fehler“ oder „Idee“, einen Bereich und optional die eigene Rolle. Pro Meldung eine Beobachtung mit höchstens 1.500 Zeichen beschreiben. Für Fehler helfen Reihenfolge, Erwartung und tatsächliches Ergebnis. Keine Namen, privaten Einkaufsdaten, Zugangscodes oder Einladungslinks eintragen. Beide können unabhängig voneinander beliebig viele Meldungen abgeben.
 
@@ -181,7 +187,7 @@ Unter **Einstellungen → Feedback** wählen die Testpersonen „Gut gelaufen“
 
 **Noch nicht durchgeführt.** Das [Entwicklerhandbuch, Abschnitt 8.1](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält das gemeinsame Protokoll. Beide nutzen eigene Google-Konten. A gründet eine separate Testfamilie und lädt B ein. Beide dürfen sich über Discord helfen. Die Projektleitung gibt während des Tests keine Bedienhinweise.
 
-**Vor dem Start** · Die Vercel-Vorschau ist geschützt. Der früher dokumentierte Freigabelink ist abgelaufen. Beide Geräte müssen im verwendeten Browser die Vorschau öffnen können. Unter „Einstellungen → Über Pantilist“ die Kennung 048o5 prüfen. Ein Familienlink ersetzt den Vorschauzugang nicht. Bei einer Vercel-Anmeldeseite zuerst den Zugang klären. Keine Browserdaten löschen.
+**Vor dem Start** · Die Vercel-Vorschau ist geschützt. Der früher dokumentierte Freigabelink ist abgelaufen. Beide Geräte müssen im verwendeten Browser die Vorschau öffnen können. Unter „Einstellungen → Über Pantilist“ die Kennung 048o6 prüfen. Ein Familienlink ersetzt den Vorschauzugang nicht. Bei einer Vercel-Anmeldeseite zuerst den Zugang klären. Keine Browserdaten löschen.
 
 **Testdaten** · Die Lesefreigabe umfasst alle Listen der Familie. Für einen isolierten Versuch eine eigene Testfamilie nutzen. Private Listen bleiben lokal. Eine private Datensicherung umfasst keine Familienlisten.
 
@@ -279,7 +285,7 @@ Seit Build 037 gibt es weder eine Favoritenleiste noch eine Favoriten-Unterseite
 
 „Erledigte löschen“ übernimmt abgehakte Artikel in die lokale Historie. Ein bloßes Abhaken zählt noch keinen Kauf. Pro Name und Kategorie erscheint ein Vorschlag mit der zuletzt gekauften Menge und Einheit. Eine ausdrücklich eingegebene Menge wie „2 l Milch“ hat Vorrang. Unter „Frühere Einkäufe“ entfernt × nach Bestätigung nur den jeweiligen Verlaufseintrag. Artikel der aktuellen Liste und alte Favoriten können weiterhin als Vorschläge erscheinen.
 
-Die [Änderungshistorie](CHANGELOG.md) dokumentiert die Entwicklung bis 048o5. Die [Roadmap](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält die offenen mobilen Prüfungen und die nächsten Vorschläge.
+Die [Änderungshistorie](CHANGELOG.md) dokumentiert die Entwicklung bis 048o6. Die [Roadmap](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält die offenen mobilen Prüfungen und die nächsten Vorschläge.
 
 ## Historischer Stand – 08.12.2026
 

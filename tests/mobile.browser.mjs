@@ -200,6 +200,16 @@ try {
         assert.match(text,/Einstieg · Unklar/);
         assert.match(text,/Anmeldung unklar/);
         assert.doesNotMatch(text,/Privater Artikel/);
+        await page.setViewportSize({width:320,height:568});
+        await page.tap("#overallMode");
+        assert.ok(await page.locator("#overallReport").isVisible());
+        assert.ok(await page.locator(".settings-inner").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+        await page.check('#overallReport [value="Nein"]');
+        await page.tap("#feedbackCopy");
+        await page.waitForFunction(()=>window.copied.includes("Gesamteindruck · Nein"));
+        assert.doesNotMatch(await page.evaluate(()=>window.copied),/Anmeldung unklar/);
+        await page.tap("#singleMode");
+        assert.equal(await page.inputValue("#feedbackNote"),"Anmeldung unklar");
     }));
     await test("mobile: feedback needs confirmation, retries once with same key and clears on success",async()=>{
         const ctx=await browser.newContext({...mobile,serviceWorkers:"block"});
@@ -234,6 +244,23 @@ try {
             assert.deepEqual(reports[0],reports[1]);
             assert.deepEqual(reports[0],{p_operation:reports[0].p_operation,p_topic:"Einkauf",p_perspective:"Mitglied",p_build:buildLabel.split("Build ").pop(),p_outcome:"Fehler",p_note:"Haken fehlt"});
             assert.equal(await page.inputValue("#feedbackNote"),"");
+            await page.fill("#feedbackNote","Entwurf");
+            await page.tap("#overallMode");
+            await page.tap("#feedbackSend");
+            assert.equal(reports.length,2);
+            await page.check('#overallReport [value="Vielleicht"]');
+            await page.fill("#overallReason","Einfach zu bedienen");
+            await page.fill("#overallChange","Mehr Kategorien");
+            await page.tap("#feedbackSend");
+            await page.locator("#feedbackStatus").filter({hasText:"Gesamteindruck ist angekommen"}).waitFor();
+            assert.equal(reports.length,3);
+            assert.equal(reports[2].p_topic,"Gesamteindruck");
+            assert.equal(reports[2].p_outcome,"Vielleicht");
+            assert.equal(reports[2].p_note,"Erneut nutzen: Vielleicht\nGrund: Einfach zu bedienen\nErste Änderung: Mehr Kategorien");
+            assert.notEqual(reports[2].p_operation,reports[1].p_operation);
+            assert.equal(await page.inputValue("#overallReason"),"");
+            await page.tap("#singleMode");
+            assert.equal(await page.inputValue("#feedbackNote"),"Entwurf");
         }finally{await ctx.close();}
     });
     await test("mobile: Google PKCE, disabled provider, cancellation, single-use callback and remembered login",async()=>{
