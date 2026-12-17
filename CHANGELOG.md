@@ -1,5 +1,9 @@
 # Changelog
 
+## 17.12.2026 · Vorbereitung von Praxistest 049
+
+[Prüfplan und Abnahmekriterien](README.md#praxistest-049) auf Build 048o4 aktualisiert. Die Vibration wurde auf einem Smartphone bestätigt. Der gemeinsame Test mit zwei Geräten steht aus. Die Dokumentation ändert weder App noch Cache-Version.
+
 ## 17.12.2026 · Family 04 · Build 048o4 · Service Worker v90
 
 Neue Listen zeigen sofort fünf Beispiele zum Antippen. 187 vorinstallierte Artikelnamen ergänzen persönliche Treffer ab dem ersten Buchstaben. Der Katalog funktioniert offline, berücksichtigt Mengen und vorhandene Kategorien und ist auch für Familienanfragen verfügbar. Private Einkaufsdaten bleiben getrennt.

@@ -5,21 +5,22 @@ Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Them
 **Vorschau vom 17.12.2026 · Family 04 · Build 048o4 · SW v90**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
-## Familienbereich · Arbeitsplan vom 17.12.2026
+## Stand vor dem Familientest · 17.12.2026
 
-048n · Übersicht mit Unterseiten für Anfragen, Mitglieder, Einkaufslisten und Konto. Einladen direkt erreichbar machen. Zurück führt zur Übersicht. Glocke und Einladungslinks behalten ihre direkten Ziele. Nur erlaubte Aktionen anzeigen.
+**Bereit für den ersten begleiteten Feldtest.** 049 bezeichnet den Test mit zwei Smartphones. Die zu prüfende App ist 048o4. Der [Pull Request #3](https://github.com/p4ntimus/Pantilist/pull/3) bleibt im Entwurf. Auf `main` steht Shopping 05 · Build 010.
 
-048o · In der Vorschau umgesetzt. Einladung vereinfachen. Personenkreis, Teilen, Gültigkeit und spätere Freigabe verständlich erklären.
+| Bereich | Stand | Was noch fehlt |
+| --- | --- | --- |
+| Familienbereich | 048n bis 048o1 enthalten Übersicht, Ladeanzeige, Google-Anmeldung, Einrichtung und Einladungen. Die geplanten Rechtevorlagen aus 048p und die ersten Schritte aus 048q sind schon verfügbar. | Zweites echtes Konto, Einladung per Messenger und Kamera, Rechte vor und nach Freigabe |
+| Bedienung | 048o2 vereinheitlicht Dialoge. 048o3 behält im hohen Kontrast die Farbwelt und unterstützt Vibration in beiden Modi. Vibration auf dem ersten Smartphone bestätigt. | Lesbarkeit im Laden, Rückgängig, Bildschirm wach halten und zweites Gerät |
+| Erster Einkauf | 048o4 bietet 187 allgemeine Artikel und fünf Startvorschläge in einer frischen Liste. | Prüfen, ob eine neue Person die Vorschläge und Mengen ohne Erklärung nutzen kann |
+| Gemeinsamer Einkauf | Anfragen, Push, Mengenzusammenführung, Offline-Abhaken und Wiederöffnung sind implementiert. | Tatsächliche Zustellung bei geschlossener App, Abgleich, Neustart und Rechteentzug |
 
-048p · Berechtigungen als Aufgaben formulieren. Nur anfragen, Listen ansehen, gemeinsam einkaufen, Listen bearbeiten und individuell einstellen. Bestehende Rechte nicht automatisch erweitern.
-
-048q · In 048o vorgezogen. Ersteinrichtung mit klaren nächsten Schritten für Familie, erste Liste und Einladung. Beitritt separat erreichbar halten.
-
-049 · Mit zwei Smartphones und Konten prüfen. Ziel für den Erstversuch nach Anmeldung sind zwei Minuten bis zur erstellten Einladung ohne Hilfe. Dauer und Rückfragen erfassen. Zusätzlich Rechte, Push, Offline-Abgleich, Listenwechsel und Widerruf prüfen. Der Zeitwert ist ein Ziel, kein Messergebnis.
+**Nachweise für [5f5dba3](https://github.com/p4ntimus/Pantilist/commit/5f5dba3b406b8281aef2e29ebbc02fc11d8c4a1f)** · [77 Funktionstests und 30 mobile Chromium-Tests](https://github.com/p4ntimus/Pantilist/actions/runs/50080057534) sowie [Datenbank- und Berechtigungsprüfungen](https://github.com/p4ntimus/Pantilist/actions/runs/50080057563) bestanden. Die Browserläufe simulieren Familienkonten. Die Entwicklungs-API und die Push-Komponenten wurden separat geprüft.
 
 ## Anmeldung für den Familientest
 
-17.12.2026 · Family 04 · Build 048o1 · Service Worker v87
+Seit Build 048o1 · weiterhin gültig für 048o4
 
 Die Familienansicht bietet vorerst ausschließlich „Mit Google anmelden“ an. „Auf diesem Gerät angemeldet bleiben“ ist optional. Bei fehlender Verbindung oder nicht verfügbarem Google-Login erscheint ein Hinweis mit „Erneut versuchen“. Private Listen bleiben ohne Konto nutzbar.
 
@@ -114,7 +115,7 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 049 · Praxistest mit zwei Smartphones und beiden Rollen. Anmeldung, Anfragen, Freigabe, Push, Abhaken, Offline-Abgleich und Listenwechsel prüfen.
 
-## Vergleich der Einkaufslisten · Build 048a
+## Vergleich der Einkaufslisten · Build 048o4
 
 | Funktion | Privat | Familie |
 | --- | --- | --- |
@@ -168,23 +169,25 @@ Unter Einstellungen → Darstellung lässt sich „Beim Abhaken vibrieren“ akt
 
 ## Praxistest 049
 
-**Status offen.** Build 048o1 ist für den Test vorbereitet. Der bisherige Vorschauzugang ist am 15.12.2026 um 20:56 Uhr MEZ abgelaufen. Vor dem Gerätetest den Zugang auf beiden Geräten prüfen.
+**Noch nicht durchgeführt.** Das [Entwicklerhandbuch, Abschnitt 8.1](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält das gemeinsame Protokoll. Gerät A nutzt das bestehende Admin-Konto, Gerät B ein eigenes Google-Konto. Die Testperson soll die Aufgaben zunächst ohne Erklärung versuchen.
 
-Vorbereitung · Anzeigenamen und Bilder mit zwei Konten prüfen. Bei einer Anfrage muss der richtige Name erscheinen. Auf beiden Smartphones dieselbe Vorschau öffnen. Gerät A behält das bisherige Admin-Konto. Gerät B meldet sich mit einem eigenen Google-Konto an und tritt über eine Einladung bei. Beide Personen verwenden für die Anmeldung ihr eigenes Google-Konto.
+**Vor dem Start** · Die Vercel-Vorschau ist geschützt. Der früher dokumentierte Freigabelink ist abgelaufen. Beide Geräte müssen im verwendeten Browser die Vorschau öffnen können. Unter „Einstellungen → Über Pantilist“ die Kennung 048o4 prüfen. Ein Familienlink ersetzt den Vorschauzugang nicht. Bei einer Vercel-Anmeldeseite zuerst den Zugang klären. Keine Browserdaten löschen.
 
-1. Gerät A schlägt „Gemeinsam einkaufen“ vor. Gerät B tritt der Familie bei. Mit „Nur anfragen“ darf es eine Anfrage senden, aber keine Listen oder Familienfavoriten sehen.
+**Testdaten** · Die Lesefreigabe umfasst alle Listen der Familie. Für einen isolierten Versuch eine eigene Testfamilie nutzen. Private Listen bleiben lokal. Eine private Datensicherung umfasst keine Familienlisten.
 
-2. Gerät A registriert Push und schließt die App. Gerät B wünscht sich 1 l Milch. Auf A muss eine allgemeine Nachricht ohne Artikeldaten erscheinen. Antippen öffnet die Anfrage. Verschieben und Genehmigen aktualisieren die Glocke.
+| Schritt | Aufgabe | Erwartetes Ergebnis |
+| --- | --- | --- |
+| 1 · Einstieg | B öffnet auf einer frischen privaten Liste „Artikel“, wählt Brot und tippt „2 l Mi“. A erstellt nach der Anmeldung eine Einladung mit „Gemeinsam einkaufen“. | Fünf Startvorschläge, 2 l Milch und leerer Kaufverlauf. Zeit und Rückfragen festhalten. Ziel für die Einladung sind höchstens zwei Minuten ohne Hilfe. |
+| 2 · Beitritt | B öffnet den Link per Messenger oder scannt den QR-Code. A prüft Profil und Namen und bricht die Rechtefreigabe zunächst ab. | B kann nur anfragen und sieht weder Listen noch Familienfavoriten. Die Einladung ist einmalig. Den zweiten Weg mit einer separaten Einladung prüfen. |
+| 3 · Push | A legt 2 l Milch an, registriert das Gerät für Benachrichtigungen und schließt die App. B fragt 1 l Milch an. | Auf A erscheint ein allgemeiner Hinweis ohne Artikeldaten. Die Nachricht öffnet die richtige Anfrage. Bei fehlender Push-Nachricht die Glocke gesondert prüfen und beide Ergebnisse notieren. |
+| 4 · Entscheidung | A verschiebt die Anfrage, genehmigt sie dann für dieselbe Kategorie und Einheit und bestätigt das Zusammenführen. | Die Zähler stimmen. Genau 3 l Milch bleiben auch nach Neuladen erhalten. |
+| 5 · Einkauf | A bestätigt „Gemeinsam einkaufen“. B nutzt eine Liste mit 15 Artikeln im Laden. Große Schrift, hohen Kontrast, Rückgängig und Vibration probieren. Einen bereits geladenen Artikel im Flugmodus abhaken und wieder online gehen. | B sieht und hakt ab, kann aber keine Kategorien verwalten. Nach Abgleich sehen beide denselben Stand. Zeit, Fehlbedienungen und Rückfragen notieren. |
+| 6 · Neustart | Beide wählen die Familienliste und schließen den Browser vollständig. Danach mit einer privaten Liste wiederholen. | Bei gültiger gespeicherter Sitzung öffnet sich die zuletzt gewählte Liste. Am Folgetag die Anmeldung erneut prüfen. Updatefall beim nächsten Build nachholen. |
+| 7 · Entzug | A entzieht B am Ende das Leserecht. B gleicht online ab und startet neu. | Familienartikel sind nicht mehr sichtbar. Die private Liste bleibt erhalten. |
 
-3. In der Zielliste stehen bereits 2 l Milch. Bei gleicher Kategorie und Einheit müssen nach bestätigtem Zusammenführen genau 3 l auf der Liste stehen. Erneutes Laden darf die Menge nicht erhöhen.
+**Auswertung** · Je Schritt bestanden, Fehler oder offen sowie Build, Browser, Gerät, Soll und Ist notieren. Keine Codes, Links mit Zugriffstoken oder privaten Einkaufsdaten erfassen. Bei Datenverlust, falschen Mengen oder unberechtigtem Zugriff den betroffenen Ablauf stoppen und vor einer Freigabe korrigieren. Nach dem Einkauf fragen, wo die Testperson gezögert hat und ob sie Pantilist wieder nutzen würde.
 
-4. Gerät A bricht die Freigabe zunächst ab. B muss weiterhin nur Artikel anfragen dürfen. Dann bestätigt A „Gemeinsam einkaufen“ für B. B hakt einen geladenen Artikel offline ab. Nach der Wiederverbindung muss A den Haken sehen. B darf weiterhin keine Kategorien verwalten.
-
-5. Beide Geräte wählen die Familienliste und öffnen die App nach vollständigem Schließen erneut. Bei gültiger Sitzung soll dieselbe Liste erscheinen. Den Test bei einem verfügbaren Update wiederholen. Danach eine private Liste auswählen und den Neustart prüfen.
-
-6. A entzieht B das Leserecht. Nach dem Abgleich und einem Neustart darf B keine Familienartikel mehr sehen. Die private Liste bleibt erhalten.
-
-Pro Fall Datum, Build, Gerät, Browser oder installierte App, Rolle, Soll, Ist und Fehler dokumentieren. Keine Anmeldecodes oder privaten Einkaufsdaten erfassen.
+**Danach** · Ergebnisse auswerten, Fehler nach Auswirkung ordnen und betroffene Abläufe erneut testen. Preisvergleich und Sparmanager bleiben spätere Vorhaben. Die Produktionsfreigabe ist eine separate Entscheidung.
 
 ## Rechte für Familienmitglieder
 
@@ -226,7 +229,7 @@ Auf Linux können zusätzliche Chromium-Systembibliotheken nötig sein (`npx pla
 
 Buildkennung in `Pantilist/index.html`, Cache-Version in `Pantilist/service-worker.js`. Beide bei Änderungen am App-Shell gemeinsam erhöhen. Versionswechsel im Browser testen; keine Browserdaten zur Aktualisierung löschen. Preview-Deployments dienen der Prüfung, `main` ist der Produktionsbranch. Merge erst nach Freigabe.
 
-## Entwicklungsstand vom 13.12.2026
+## Historischer Entwicklungsstand vom 13.12.2026
 
 [Family 04 · Build 048e · SW v75](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app) · [Entwurf #3](https://github.com/p4ntimus/Pantilist/pull/3). Produktion: Shopping Build 010.
 
@@ -266,7 +269,7 @@ Seit Build 037 gibt es weder eine Favoritenleiste noch eine Favoriten-Unterseite
 
 „Erledigte löschen“ übernimmt abgehakte Artikel in die lokale Historie. Ein bloßes Abhaken zählt noch keinen Kauf. Pro Name und Kategorie erscheint ein Vorschlag mit der zuletzt gekauften Menge und Einheit. Eine ausdrücklich eingegebene Menge wie „2 l Milch“ hat Vorrang. Unter „Frühere Einkäufe“ entfernt × nach Bestätigung nur den jeweiligen Verlaufseintrag. Artikel der aktuellen Liste und alte Favoriten können weiterhin als Vorschläge erscheinen.
 
-Die [Änderungshistorie](CHANGELOG.md) fasst Build 024 bis 040 zusammen. Die [Roadmap](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält die offenen mobilen Prüfungen und die nächsten Vorschläge.
+Die [Änderungshistorie](CHANGELOG.md) dokumentiert die Entwicklung bis 048o4. Die [Roadmap](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält die offenen mobilen Prüfungen und die nächsten Vorschläge.
 
 ## Historischer Stand – 08.12.2026
 
