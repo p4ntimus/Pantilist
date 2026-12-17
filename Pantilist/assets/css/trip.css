@@ -17,12 +17,35 @@ body.shopping-ui.trip :is(#list,#sharedItems) .item-check {flex-basis:56px;min-h
 body.shopping-ui.trip .check-mark {width:32px;height:32px;border-width:3px;font-size:22px}
 body.shopping-ui.trip-amount :is(#list,#sharedItems) .item-quantity {font-size:1rem;font-weight:650}
 body.shopping-ui.trip-amount.size-compact :is(#list,#sharedItems) .item-quantity {font-size:.875rem}
+/* Preserve the selected theme in the list, sample and shopping controls. */
+body.trip-contrast[data-theme=diablo] {--contrast-surface:#200c13}
+body.trip-contrast[data-theme=forest] {--contrast-surface:#081c10}
+body.trip-contrast[data-theme=blackfantasy] {--contrast-surface:#000}
+body.trip-contrast[data-theme=coreblue] {--contrast-surface:#04152b}
 body.shopping-ui.trip-contrast[data-theme] :is(#shoppingList,#sharedView,.display-preview,#tripBar) {
-    color-scheme:light;background:#fff;color:#000;--shop-text:#000;--shop-bg:#fff;--shop-surface:#fff;--shop-border:#444;
-    --shop-muted:#222;--shop-ink:#002964;--shop-soft:#e2eeff;--shop-accent:#003678;
+    --shop-surface:var(--contrast-surface,#fff);
+    --shop-bg:var(--shop-surface);
+    --shop-text:#000;
+    --shop-muted:var(--shop-text);
+    --shop-border:#565656;
+    --progress-track:#dedede;
+    background:var(--shop-surface);color:var(--shop-text);
 }
-body.shopping-ui.trip-contrast :is(#list,#sharedItems) li {color:#000;background:#fff;opacity:1}
-body.shopping-ui.trip-contrast :focus-visible {outline:3px solid #0052ac}
+body.shopping-ui.trip-contrast:is([data-theme=diablo],[data-theme=forest],[data-theme=blackfantasy],[data-theme=coreblue])
+:is(#shoppingList,#sharedView,.display-preview,#tripBar) {
+    --shop-text:#fff;--shop-border:#bcbcbc;--progress-track:#404040;
+}
+body.shopping-ui.trip-contrast :is(#list,#sharedItems) li {color:var(--shop-text);opacity:1}
+body.shopping-ui.trip-contrast :is(#list,#sharedItems) li[data-index],
+body.shopping-ui.trip-contrast #settingsPanel .preview-row {
+    background:color-mix(in srgb,var(--category-color,#87bf7c) 12%,var(--shop-surface)) !important;
+    box-shadow:inset 0 0 0 1px var(--shop-border);
+}
+body.shopping-ui.trip-contrast :is(#shoppingList,#sharedView,#tripBar) :focus-visible {outline:3px solid var(--shop-text)}
+body.shopping-ui.trip-contrast :is(#shoppingProgress,#sharedProgress) {background:var(--progress-track)}
+body.shopping-ui.trip-contrast :is(#shoppingProgress,#sharedProgress)::-webkit-progress-bar {background:var(--progress-track)}
+body.shopping-ui.trip-contrast :is(#shoppingProgress,#sharedProgress)::-webkit-progress-value {background:var(--shop-text)}
+body.shopping-ui.trip-contrast :is(#shoppingProgress,#sharedProgress)::-moz-progress-bar {background:var(--shop-text)}
 .shopping-ui #tripBar:not([hidden]) {
     position:fixed;inset:auto 0 0;z-index:5;box-sizing:border-box;width:min(100%,760px);
     margin:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;
@@ -40,8 +63,10 @@ body.shopping-ui.trip-contrast :focus-visible {outline:3px solid #0052ac}
 .shopping-ui #tripOptions button {width:100%;margin-top:12px}
 
 .shopping-ui.trip #listSelect::after {display:none}
-.shopping-ui.trip-contrast :is(#shoppingProgress,#sharedProgress)::-webkit-progress-bar {background:#d7e1ed}
-.shopping-ui.trip-contrast :is(#shoppingProgress,#sharedProgress)::-webkit-progress-value {background:#003678}
+#settingsPanel #buzzControls {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:6px 0 12px}
+#settingsPanel #buzzControls :is(select,button) {min-height:44px;width:100%;min-width:0;box-sizing:border-box;font:inherit}
+#settingsPanel #buzzTest {background:var(--shop-soft);color:var(--shop-ink);border:1px solid var(--shop-border);border-radius:12px}
+#settingsPanel #buzzStatus:empty {display:none}
 body.shopping-ui #settingsPanel #prefsDisplay .trip-pref {display:flex;align-items:center;gap:10px;min-height:44px}
 body.shopping-ui #settingsPanel #prefsDisplay .trip-pref input {width:22px;max-width:22px;min-width:22px;height:22px;flex:none;accent-color:var(--shop-accent)}
 .shopping-ui.trip-amount .display-preview .preview-quantity {font-size:1rem}

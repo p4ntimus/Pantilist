@@ -446,6 +446,17 @@
         </div>
         <label class="trip-pref"><input id="displayContrast" type="checkbox">Hoher Listenkontrast</label>
         <label class="trip-pref"><input id="displayAmount" type="checkbox">Mengen in Artikelgröße</label>
+        <label class="trip-pref"><input id="displayBuzz" type="checkbox">Beim Abhaken vibrieren</label>
+        <div id="buzzControls">
+          <label for="buzzDuration">Vibrationsdauer</label>
+          <select id="buzzDuration">
+            <option value="25">Kurz (25 ms)</option>
+            <option value="60" selected>Mittel (60 ms)</option>
+            <option value="100">Lang (100 ms)</option>
+          </select>
+          <button type="button" id="buzzTest">Vibration testen</button>
+        </div>
+        <p id="buzzStatus" role="status"></p>
         <div class="display-preview" aria-label="Beispiel für die Einkaufsliste" role="group">
           <small>Vorschau<span class="compact-note"> · Nur die Liste wird kleiner</span></small>
           <div class="preview-category">Obst und Gemüse</div>
@@ -476,7 +487,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048o2</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048o3</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

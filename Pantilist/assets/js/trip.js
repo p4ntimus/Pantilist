@@ -7,7 +7,35 @@ const status = byId("tripStatus");
 let section, previous, lock, pending = false;
 const preferences = ["tripContrast","tripAmount","tripAwake","tripBuzz"].map(byId);
 awake.disabled = !navigator.wakeLock?.request;
-buzz.disabled = !navigator.vibrate;
+const duration = byId("buzzDuration"), buzzStatus = byId("buzzStatus");
+const durations = [...duration.options].map(option => option.value);
+buzz.disabled = typeof navigator.vibrate !== "function";
+byId("displayBuzz").disabled = byId("buzzControls").hidden = buzz.disabled;
+if (buzz.disabled) {
+    buzzStatus.textContent = "Dieser Browser unterstützt keine Vibration.";
+} else {
+    try {
+        const saved = localStorage.getItem("pantilist.buzzDuration");
+        if (durations.includes(saved)) duration.value = saved;
+    } catch {}
+    duration.onchange = () => {
+        buzzStatus.textContent = "";
+        try { localStorage.setItem("pantilist.buzzDuration", duration.value); } catch {}
+    };
+    byId("buzzTest").onclick = () => {
+        buzzStatus.textContent = vibrate()
+            ? "Test angefordert. Nichts gespürt? Prüfe die Vibrationseinstellungen deines Geräts."
+            : "Vibration nicht möglich. Prüfe Browser und Geräteeinstellungen.";
+    };
+    document.addEventListener("pantilist:checked", () => {
+        if (buzz.checked) vibrate();
+    });
+}
+
+function vibrate() {
+    try { return navigator.vibrate(Number(duration.value)); }
+    catch { return false; }
+}
 for (const input of preferences) {
     if (input.disabled) input.parentElement.append(" (nicht verfügbar)");
     else {
@@ -19,7 +47,7 @@ for (const input of preferences) {
     }
 }
 
-for (const name of ["Amount","Contrast"]) {
+for (const name of ["Amount","Contrast","Buzz"]) {
     const display = byId("display"+name), trip = byId("trip"+name);
     display.checked = trip.checked;
     display.onchange = () => { trip.checked = display.checked; trip.onchange(); };
@@ -112,10 +140,6 @@ document.addEventListener("click", event => {
     const button = event.target.closest(".item-check");
     if (!section || !button || !section.contains(button) || button.disabled) return;
     previous = {key:button.tripKey, before:button.getAttribute("aria-checked")};
-    const action = previous;
-    queueMicrotask(() => {
-        if (previous === action && action.before === "false" && lastCheck() && buzz.checked) navigator.vibrate?.(25);
-    });
 },true);
 undo.onclick = () => {
     const button = lastCheck();

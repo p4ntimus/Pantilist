@@ -568,7 +568,7 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
             const name=document.createElement("span");if(validColor(listColor(row)))p.style.borderInlineStart="6px solid "+listColor(row);
             name.textContent=label(row)+(row.category?" · "+row.category:"")+(row.waiting?" · wartet auf Abgleich":"");
             check.disabled=row.waiting||!can("check");
-            const change=()=>{
+            const change=event=>{
                 if(!can("check"))return;
                 const desired=!row.completed;check.checked=!!row.completed;
                 run(async()=>{
@@ -576,6 +576,7 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
                     if(!user||!household||!list)return;
                     const op={v:1,user,household,list,item:row.id,operation:crypto.randomUUID(),completed:desired,version:row.version};
                     try{outbox.put(op);}catch(error){message("Änderung nicht gespeichert. Offline-Speicher prüfen.");throw error;}
+                    if(desired && event.isTrusted) document.dispatchEvent(new Event("pantilist:checked"));
                     message("Änderung auf diesem Gerät gespeichert.");rerender();pulse(el("sharedCount"));
                     if(!navigator.onLine){offlineStatus();return;}
                     try{await flush();await refreshRows();}
@@ -597,6 +598,7 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
             if(active){
                 const line=nodes.get(row);
                 const toggle=line.querySelector(".item-check");
+                toggle.tripKey=row.id;
                 toggle.disabled=row.waiting||!can("check");
                 toggle.onclick=change;
                 if(row.waiting)line.setAttribute("data-waiting","");

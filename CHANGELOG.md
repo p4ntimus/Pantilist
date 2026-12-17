@@ -1,5 +1,9 @@
 # Changelog
 
+## 17.12.2026 · Family 04 · Build 048o3 · Service Worker v89
+
+Hoher Listenkontrast behält dunkle Designs auch in der Vorschau und im Einkaufsmodus bei. Optional vibriert das Gerät nach lokal gespeichertem Abhaken in privaten und gemeinsamen Listen. Unter Darstellung gibt es drei Impulsdauern, einen Testknopf und Hinweise bei fehlender Unterstützung. Im Einkaufsmodus ordnet Rückgängig den zuletzt abgehakten Familienartikel über seine ID zu.
+
 ## 17.12.2026 · Family 04 · Build 048o2 · Service Worker v88
 
 Listen zeigen Kategoriesymbole, deutlichere Farbstreifen, rechtsbündige Mengen und eine hervorgehobene Auswahl. Familie und Einstellungen nutzen auf Handys die volle Fläche. Schnellaktionen öffnen sich unten, Bestätigungen mittig. Die Familienübersicht zeigt offene und verschobene Anfragen getrennt. Aktualisieren steht neben Schließen. Kurze Übergänge berücksichtigen die Systemeinstellung für reduzierte Bewegung.

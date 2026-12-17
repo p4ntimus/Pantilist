@@ -286,9 +286,11 @@ export function renderList() {
         const index = Number(li.dataset.index);
         const item = items[index];
         li.querySelector(".item-check").tripKey = item;
-        li.querySelector(".item-check").onclick = () => {
+        li.querySelector(".item-check").onclick = event => {
             item.done = !item.done;
             try{saveLists();}catch{item.done=!item.done;return;}
+            // Undo uses a synthetic click. Only acknowledge a user check after persistence.
+            if (item.done && event.isTrusted) document.dispatchEvent(new Event("pantilist:checked"));
             renderList();
             pulse(els.shoppingCount);
             const row = listEl.querySelector('li[data-index="' + index + '"]');

@@ -120,7 +120,17 @@ try {
         await page.setViewportSize({width:320,height:568});
         for (const theme of ["forest","diablo","blackfantasy","unicorn","coreblue","default"]) {
             await page.evaluate(theme=>document.body.dataset.theme=theme,theme);
-            assert.equal(await page.locator("#list .item-text").evaluate(el=>getComputedStyle(el).color),"rgb(0, 0, 0)");
+            const dark=!["default","unicorn"].includes(theme);
+            const colors=await page.evaluate(()=>{
+                const style=selector=>getComputedStyle(document.querySelector(selector));
+                return {text:style("#list .item-text").color, surfaces:
+                    ["#shoppingList","#sharedView",".display-preview","#tripBar"].map(selector=>style(selector).backgroundColor)};
+            });
+            assert.equal(colors.text,dark?"rgb(255, 255, 255)":"rgb(0, 0, 0)",theme);
+            for(const surface of colors.surfaces){
+                assert.equal(surface,colors.surfaces[0],theme);
+                assert.equal(surface==="rgb(255, 255, 255)",!dark,theme);
+            }
             assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
         }
         await page.click("#list .trip-copy");
@@ -138,6 +148,43 @@ try {
         assert.ok(await page.isHidden("#tripBar"));
         assert.ok(await page.isVisible("#list button.item-quantity"));
         assert.ok(await page.isVisible("#openAddItem"));
+    }));
+    await test("mobile: vibration settings, real taps, undo and unsupported browsers",async()=>fresh(async page=>{
+        await page.addInitScript(()=>{
+            window.buzzes=[];
+            Object.defineProperty(navigator,"vibrate",{configurable:true,value:sessionStorage.noBuzz ? undefined : ms=>{window.buzzes.push(ms);return true;}});
+        });
+        await page.reload();
+        await add(page,"Milch");
+        await openPreferences(page,"Display");
+        assert.ok(!await page.isChecked("#displayBuzz"));
+        await page.selectOption("#buzzDuration","100");
+        await page.tap("#buzzTest");
+        assert.deepEqual(await page.evaluate(()=>window.buzzes),[100]);
+        await page.check("#displayBuzz");
+        await page.reload();
+        assert.equal(await page.inputValue("#buzzDuration"),"100");
+        assert.ok(await page.isChecked("#tripBuzz"));
+        await page.tap("#list .item-check");
+        assert.deepEqual(await page.evaluate(()=>window.buzzes),[100]);
+        await page.tap("#shoppingDoneToggle");
+        await page.tap("#list .item-check");
+        await page.tap("#shoppingList .trip-start");
+        await page.tap("#list .item-check");
+        await page.tap("#tripUndo");
+        assert.deepEqual(await page.evaluate(()=>window.buzzes),[100,100]);
+        await page.tap("#tripSettings");
+        await page.uncheck("#tripBuzz");
+        await page.tap("#tripOptions button");
+        assert.ok(!await page.isChecked("#displayBuzz"));
+        await page.tap("#list .item-check");
+        assert.deepEqual(await page.evaluate(()=>window.buzzes),[100,100]);
+        await page.evaluate(()=>{sessionStorage.noBuzz="yes";});
+        await page.reload();
+        await openPreferences(page,"Display");
+        assert.ok(await page.isDisabled("#displayBuzz"));
+        assert.ok(await page.isHidden("#buzzTest"));
+        assert.match(await page.innerText("#buzzStatus"),/keine Vibration/);
     }));
     await test("mobile: Google PKCE, disabled provider, cancellation, single-use callback and remembered login",async()=>{
         const context=await browser.newContext({...mobile,serviceWorkers:"block"});
@@ -1310,8 +1357,14 @@ try {
             assert.match(await rice.innerText(),/3 kg/);
             await rice.locator(".item-text").click();
             assert.equal(await rice.locator(".item-check").getAttribute("aria-checked"),"false");
-            await rice.locator(".item-check").click();
+            await page.evaluate(()=>{
+                window.buzzes=[];
+                Object.defineProperty(navigator,"vibrate",{value:ms=>{window.buzzes.push(ms);return true;}});
+                document.getElementById("tripBuzz").checked=true;
+            });
+            await rice.locator(".item-check").tap();
             await idle();
+            assert.deepEqual(await page.evaluate(()=>window.buzzes),[60]);
             assert.ok(items.find(x=>x.name==="Reis").completed);
             assert.equal(await rice.isVisible(),false);
             const completed=page.locator("#sharedDoneToggle");

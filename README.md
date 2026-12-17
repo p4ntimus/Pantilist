@@ -2,7 +2,7 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 17.12.2026 · Family 04 · Build 048o2 · SW v88**  
+**Vorschau vom 17.12.2026 · Family 04 · Build 048o3 · SW v89**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Familienbereich · Arbeitsplan vom 17.12.2026
@@ -139,7 +139,15 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 Bei gefüllter privater oder gemeinsamer Liste startet „Einkaufen“ die vereinfachte Ansicht. Sie zeigt größere Häkchen und Fortschritt. Der letzte Haken lässt sich unten zurücknehmen, sofern die Zeile noch verfügbar ist und die Rechte und der Abgleich es erlauben. Die bestehenden Löschaktionen, die Mengenbearbeitung und der Listenwechsel sind im Modus ausgeblendet oder gesperrt. Beenden und Neuladen führen in die normale Ansicht.
 
-Hoher Listenkontrast und Mengen in Artikelgröße bleiben unabhängig vom Modus auf diesem Gerät gespeichert. Beides lässt sich unter Darstellung und im Einkaufsmodus einstellen. Bildschirm wach halten und Vibration beim Abhaken sind optional und geräteabhängig.
+Hoher Listenkontrast und Mengen in Artikelgröße bleiben unabhängig vom Modus auf diesem Gerät gespeichert. Beides lässt sich unter Darstellung und im Einkaufsmodus einstellen. Hoher Kontrast erhält die Farbwelt der Liste, der Vorschau und der Einkaufsleiste. Die vier dunklen Designs zeigen weiße Schrift auf dunklem Grund. Beide hellen Designs zeigen schwarze Schrift auf Weiß.
+
+Unter Einstellungen → Darstellung lässt sich „Beim Abhaken vibrieren“ aktivieren. „Vibration testen“ probiert die Dauer auch bei ausgeschaltetem Häkchen aus. Kurz, Mittel und Lang entsprechen 25, 60 und 100 ms. Der Schalter im Einkaufsmodus gilt ebenfalls für beide Ansichten. Bildschirm wach halten bleibt auf den Einkaufsmodus beschränkt.
+
+**Abnahmekriterien für 048o3**
+
+- Nach einem Nutzerklick zum Abhaken genau einen Impuls anfordern, sobald der private Speicher oder die lokale Warteschlange der Familie den Eintrag angenommen hat. Kein Impuls beim Zurücksetzen, bei Rückgängig oder durch die Synchronisation.
+- Die Einstellungen bleiben nach einem Neustart erhalten. Ohne Browserunterstützung erscheint ein Hinweis. Der Testknopf bestätigt nur die Anforderung. Die tatsächliche Vibration ist auf dem Gerät zu prüfen.
+- Der Chromium-Test in `tests/mobile.browser.mjs` prüft die sechs Kontrastvarianten und die Vibrationsaufrufe mit simulierter Geräte-API. Die Schlüssel `pantilist.tripBuzz` und `pantilist.tripContrast` bleiben erhalten. `pantilist.buzzDuration` speichert die Dauer in Millisekunden, standardmäßig 60.
 
 **Prüfplan und offene Designfrage**
 
