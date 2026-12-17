@@ -5,6 +5,18 @@ Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Them
 **Vorschau vom 17.12.2026 · Family 04 · Build 048m · SW v83**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
+## Familienbereich · Arbeitsplan vom 17.12.2026
+
+048n · Übersicht mit Unterseiten für Anfragen, Mitglieder, Einkaufslisten und Konto. Einladen direkt erreichbar machen. Zurück führt zur Übersicht. Glocke und Einladungslinks behalten ihre direkten Ziele. Nur erlaubte Aktionen anzeigen.
+
+048o · Einladung vereinfachen. Personenkreis, Teilen, Gültigkeit und spätere Freigabe verständlich erklären.
+
+048p · Berechtigungen als Aufgaben formulieren. Nur anfragen, Listen ansehen, gemeinsam einkaufen, Listen bearbeiten und individuell einstellen. Bestehende Rechte nicht automatisch erweitern.
+
+048q · Ersteinrichtung mit klaren nächsten Schritten für Familie, erste Liste und Einladung. Beitritt separat erreichbar halten.
+
+049 · Mit zwei Smartphones und Konten prüfen. Ziel für den Erstversuch nach Anmeldung sind zwei Minuten bis zur erstellten Einladung ohne Hilfe. Dauer und Rückfragen erfassen. Zusätzlich Rechte, Push, Offline-Abgleich, Listenwechsel und Widerruf prüfen. Der Zeitwert ist ein Ziel, kein Messergebnis.
+
 ## Anmeldung für den Familientest
 
 Private Listen funktionieren ohne Konto. Für „Familie“ braucht jede Person ein eigenes Konto. Der Projektleiter hat den Google-Webclient erstellt und die Einstellungen in Supabase gespeichert. Die Google-Anmeldung in Edge InPrivate und das Neuladen per F5 wurden mit dem bisherigen Admin-Konto und seiner Familienliste bestätigt. [Einrichtung und Test](supabase/README.md#google-anmeldung-in-der-vorschau).

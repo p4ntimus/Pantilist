@@ -1,5 +1,9 @@
 # Changelog
 
+## Planung · 17.12.2026
+
+048n bis 048q · Familiennavigation, Einladungen, Rechtevorlagen und Ersteinrichtung vor Praxistest 049 vereinbart. Siehe Arbeitsplan in der README. Noch keine App-Änderung in diesem Planungsschritt.
+
 ## 17.12.2026 · Family 04 · Build 048m · Service Worker v83
 
 Im Familienbereich steht „Artikel anfragen“ mit der Schaltfläche „Anfrage senden“. Die Vorlage „Nur Anfragen“ erlaubt eine Anfrage mit optionalem Hinweis ohne Einblick in Listen. Mit Leserecht und Anfragerecht bezieht sich das Formular auf die ausgewählte Liste. Eigene offene und verschobene Anfragen stehen unter „Meine Anfragen“.
