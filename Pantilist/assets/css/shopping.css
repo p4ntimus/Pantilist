@@ -1226,3 +1226,10 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 .shopping-ui #familyPanel .member-permissions input {width:24px;min-width:24px;max-width:24px}
 .shopping-ui #familyPanel #familyHub [hidden] {display:none!important}
 .shopping-ui #familyPanel #familySelected:has(#wishOnly:not([hidden])) #familyHub {margin-top:8px}
+
+.shopping-ui #familyPanel #familyLoading:not([hidden]) {
+    padding:24px 12px; margin:0; text-align:center; color:var(--shop-muted);
+}
+#familyPanel #familyAccount:has(> #familyLoading:not([hidden])) > :is(.family-toolbar,#familyHouseholdChoice) {
+    display:none!important;
+}

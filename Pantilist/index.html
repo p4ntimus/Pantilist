@@ -212,6 +212,7 @@
       <form id="familyVerifyForm" hidden><label>E-Mail-Code<input id="familyOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button type="submit">Anmelden</button></form>
     </section>
     <section id="familyAccount" hidden>
+      <p id="familyLoading" role="status" hidden>Familie wird geladen …</p>
       <div id="familyHouseholdChoice" hidden><label>Meine Familien<select id="familyHouseholds"></select></label></div>
       <div id="familySelected" hidden><h4 id="familyCurrent"></h4>
 
@@ -367,7 +368,7 @@
           <p id="familyPushFeedback" role="status" aria-live="polite"></p>
         </details>
       </div>
-      <details class="family-fold" id="familySetup">
+      <details class="family-fold" id="familySetup" hidden>
         <summary>Familie gründen oder beitreten</summary>
       <p id="familyGuide">Starte mit einem Familiennamen. Danach erstellst du eine Einkaufsliste und kannst jemanden einladen.</p>
         <form id="familyCreateForm"><label>Eigene Familie gründen<input id="familyName" maxlength="100" required placeholder="Unsere Familie"></label><button type="submit">Familie erstellen</button></form>
@@ -470,7 +471,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048n</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048n1</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

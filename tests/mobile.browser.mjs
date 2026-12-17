@@ -823,7 +823,7 @@ try {
         const code="a".repeat(64),rows=[],revoked=[];
         const sharedList="00000000-0000-4000-8000-000000000005",otherList="00000000-0000-4000-8000-000000000006";
         const lists=[],requests=[],items=[],templates=[],profiles=new Map(),extraPeople=[];let lostResponse=true;
-        let asRequester=false,rights=["wish"],savedRights=["wish"],pendingAccess="read";
+        let delayHouseholds=false,failHouseholds=false,asRequester=false,rights=["wish"],savedRights=["wish"],pendingAccess="read";
         const decisions=[],requestedAccess=[];
         const calls=[];
         await page.route("**/assets/js/family-config.js",r=>r.fulfill({contentType:"text/javascript",body:'export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};'}));
@@ -949,7 +949,11 @@ try {
             }
             else if(path.endsWith("/family_list_items"))data=items.filter(x=>!x.removed&&"eq."+x.household_id===url.searchParams.get("household_id")&&"eq."+x.list_id===url.searchParams.get("list_id"));
             else if(path.endsWith("/household_members")){
-                if(url.searchParams.has("user_id"))data=rows;
+                if(url.searchParams.has("user_id")){
+                    if(delayHouseholds)await new Promise(resolve=>setTimeout(resolve,2200));
+                    if(failHouseholds)return r.fulfill({status:503,headers,body:"{}"});
+                    data=rows;
+                }
                 else if(url.searchParams.get("household_id")==="eq."+home)data=[{user_id:user,role:asRequester?"member":"admin",permissions:asRequester?["read","wish"]:[],...profiles.get(user)},{user_id:invite,role:"member",permissions:savedRights,pending_access:pendingAccess,access_request_id:pendingAccess?invite:null,...profiles.get(invite)},...extraPeople];
                 else data=[{user_id:user,role:"member",permissions:rights}];
             }
@@ -1054,7 +1058,22 @@ try {
             await page.locator("#familyPanel.inbox-only:not([aria-busy]) #familyInbox").waitFor();
             await page.locator("#familyClose").click();
             await page.setViewportSize(mobile.viewport);
+            delayHouseholds=true;
             await page.locator("#familyOpen").click();
+            await page.waitForSelector("#familyPanel[aria-busy]");
+            assert.ok(await page.isHidden("#familySetup"),"Setup must not flash before membership is known");
+            await page.waitForSelector("#familyLoading");
+            await page.waitForSelector("#familyHub");
+            delayHouseholds=false;
+            assert.ok(await page.isHidden("#familyLoading"));
+            assert.ok(await page.isHidden("#familySetup"));
+            failHouseholds=true;
+            await reloadRights();
+            assert.ok(await page.isHidden("#familySetup"));
+            assert.ok(await page.isHidden("#familyLoading"));
+            assert.ok(await page.isVisible("#familyRefresh"));
+            failHouseholds=false;
+            await reloadRights();
             await go("Requests");
             await page.locator("#familyPanel[open]:not([aria-busy]) .family-inbox-card").filter({hasText:"Schokolade"}).waitFor();
             await request.getByRole("button",{name:"Verschieben"}).click();

@@ -2,7 +2,7 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 17.12.2026 · Family 04 · Build 048n · SW v84**  
+**Vorschau vom 17.12.2026 · Family 04 · Build 048n1 · SW v85**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Familienbereich · Arbeitsplan vom 17.12.2026
@@ -45,6 +45,12 @@ Die zweite Zeile zeigt die Rolle oder die gespeicherte Rechtevorlage. Bei „Ind
 Wer die Familie verwaltet, kann unter **Familienprofil ergänzen** Namen oder Bilder für andere Mitglieder eintragen. Nur Bilder mit Zustimmung der abgebildeten Person verwenden. Eigene Angaben haben getrennt für Name und Bild Vorrang. Beim Verlassen der Familie wird das zugehörige Profil mit der Mitgliedschaft gelöscht.
 
 ## Familienbereich auf dem Smartphone
+
+17.12.2026 · Family 04 · Build 048n1 · Service Worker v85
+
+Beim Öffnen der Familie zeigt die App während der Mitgliedschaftsabfrage „Familie wird geladen …“. Erst wenn die Abfrage erfolgreich keine Mitgliedschaft ergibt, öffnet sich die Ersteinrichtung. Bestehende Mitglieder können über „Mein Konto“ weiterhin eine weitere Familie gründen oder einer beitreten. Bei einem Ladefehler bleibt die Einrichtung verborgen und „Aktualisieren“ ermöglicht einen neuen Versuch.
+
+Regressionstest mit 2,2 Sekunden Verzögerung, simulierter Serverantwort 503 und anschließendem Neuversuch. Die Änderung betrifft die Anzeige und verkürzt nicht die Serverlaufzeit.
 
 17.12.2026 · Family 04 · Build 048n · Service Worker v84
 
@@ -138,7 +144,7 @@ Hoher Listenkontrast und Mengen in Artikelgröße bleiben unabhängig vom Modus 
 
 ## Praxistest 049
 
-**Status offen.** Build 048n ist für den Test vorbereitet. Der bisherige Vorschauzugang ist am 15.12.2026 um 20:56 Uhr MEZ abgelaufen. Vor dem Gerätetest den Zugang auf beiden Geräten prüfen.
+**Status offen.** Build 048n1 ist für den Test vorbereitet. Der bisherige Vorschauzugang ist am 15.12.2026 um 20:56 Uhr MEZ abgelaufen. Vor dem Gerätetest den Zugang auf beiden Geräten prüfen.
 
 Vorbereitung · Anzeigenamen und Bilder mit zwei Konten prüfen. Bei einer Anfrage muss der richtige Name erscheinen. Auf beiden Smartphones dieselbe Vorschau öffnen. Gerät A behält das bisherige Admin-Konto. Gerät B meldet sich mit einem eigenen Google-Konto an und tritt über eine Einladung bei. Die E-Mail-Alternative ist auf die Resend-Testadresse beschränkt.
 

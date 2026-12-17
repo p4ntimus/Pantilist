@@ -1,5 +1,11 @@
 # Changelog
 
+## 17.12.2026 · Family 04 · Build 048n1 · Service Worker v85
+
+Beim Öffnen der Familie zeigt die App während der Mitgliedschaftsabfrage „Familie wird geladen …“. Erst wenn die Abfrage erfolgreich keine Mitgliedschaft ergibt, öffnet sich die Ersteinrichtung. Bestehende Mitglieder können über „Mein Konto“ weiterhin eine weitere Familie gründen oder einer beitreten. Bei einem Ladefehler bleibt die Einrichtung verborgen und „Aktualisieren“ ermöglicht einen neuen Versuch.
+
+Regressionstest mit 2,2 Sekunden Verzögerung, simulierter Serverantwort 503 und anschließendem Neuversuch. Die Änderung betrifft die Anzeige und verkürzt nicht die Serverlaufzeit.
+
 ## 17.12.2026 · Family 04 · Build 048n · Service Worker v84
 
 Die Übersicht zeigt je nach Berechtigung Anfragen, Einkaufslisten, Mitglieder, Mitglied einladen und Mein Konto. Zurück oder Escape führt zur Übersicht. Die Glocke öffnet weiterhin direkt das Anfragezentrum. Bei reinem Anfragerecht steht das Formular vor dem Menü.
