@@ -101,6 +101,7 @@ export function bindFamily(){
     const direct=()=>panel.classList.contains("inbox-only");
     function directView(enabled){
         panel.classList.toggle("inbox-only",enabled);
+        if(enabled)show("familyBack",false);
         show("inboxNavigation",enabled);
         el("familyTitle").textContent=enabled?"Anfragezentrum":"Familie";
         el("familyClose").setAttribute("aria-label",enabled?"Anfragezentrum schließen":"Familienbereich schließen");
@@ -215,7 +216,7 @@ export function bindFamily(){
     el("familyConfirm").onclick=()=>run(async()=>{
         const id=await invites.accept();
         if(!id)return;
-        await refresh(id);startPolling();panel.scrollTop=0;
+        await refresh(id);navigate("home");startPolling();panel.scrollTop=0;
         status("Familie beigetreten.");
     });
     function view(){
@@ -227,6 +228,7 @@ export function bindFamily(){
         if(!user&&invites.token())invites.receive(invites.token());
         show("familyVerifyForm",!!pendingEmail&&!user);
         if(!user){names.clear();resetBell();households=[];selected="";el("familyHouseholds").replaceChildren();el("familyMembers").replaceChildren();show("familySelected",false);clearInvite();shopping.clear(true);push.clear();}
+        hub();
         clearTimeout(timer);
         if(user && user.expiresAt > Date.now())timer=setTimeout(()=>{if(!api.getSession()){view();status("Sitzung abgelaufen. Bitte erneut anmelden.");}},Math.min(2147483647,Math.max(1,user.expiresAt-Date.now()+30)));
     }
@@ -294,15 +296,16 @@ export function bindFamily(){
         ["wish","Artikel anfragen"],["read","Familienlisten ansehen"],["check","Abhaken und wieder öffnen"],
         ["add","Artikel direkt hinzufügen"],["edit","Artikel bearbeiten"],["delete","Artikel löschen"],["decide","Anfragen entscheiden"],["create","Listen erstellen"]
     ];
-    const presets=[["Nur Anfragen",["wish"]],["Lesen",["wish","read"]],["Gemeinsam einkaufen",["wish","read","check"]]];
+    const invitationPresets=[["Nur anfragen",["wish"]],["Listen ansehen",["wish","read"]],["Gemeinsam einkaufen",["wish","read","check"]]];
+    const presets=[...invitationPresets,["Listen bearbeiten",["wish","read","check","add","edit","delete"]]];
     const choice=el("familyPreset");
-    const presetByKey=key=>presets.find(([,keys])=>keys.at(-1)===key);
+    const presetByKey=key=>invitationPresets.find(([,keys])=>keys.at(-1)===key);
     const description={
         wish:"Artikel anfragen, ohne die Listen zu sehen.",
         read:"Artikel anfragen und alle Familienlisten ansehen.",
         check:"Artikel anfragen, alle Familienlisten ansehen und Artikel abhaken."
     };
-    for(const [name,keys] of presets)choice.add(new Option(name,keys.at(-1)));
+    for(const [name,keys] of invitationPresets)choice.add(new Option(name,keys.at(-1)));
     choice.onchange=()=>{el("familyPresetInfo").textContent=description[choice.value]+
         (choice.value==="wish"?"":" Nach dem Beitritt zuerst die Person prüfen und freigeben.");};
     choice.onchange();
@@ -318,16 +321,19 @@ export function bindFamily(){
         const title=document.createElement("summary");title.textContent="Rechte";
         const preset=document.createElement("select");preset.setAttribute("aria-label","Vorlage für Rechte");
         for(const [name] of presets)preset.add(new Option(name,name));
-        preset.add(new Option("Benutzerdefiniert","custom"));
-        const info=document.createElement("small");info.textContent="Gilt für alle Listen dieser Familie.";
-        box.append(title,info,preset);
+        preset.add(new Option("Individuell einstellen","custom"));
+        const info=document.createElement("small");
+        const custom=document.createElement("div");
+        box.append(title,preset,info,custom);
         const inputs=new Map();
         const values=()=>rights.map(([key])=>key).filter(key=>inputs.get(key).checked);
         function update(){
             const chosen=values();
             const match=presets.find(([,keys])=>keys.join()===chosen.join());
             preset.value=match?.[0]||"custom";
-            title.textContent="Rechte · "+(match?.[0]||"Benutzerdefiniert");
+            custom.hidden=!!match;
+            info.textContent=(match?(description[match[1].at(-1)]||"Gemeinsam einkaufen und Artikel hinzufügen, ändern und löschen."):"Wähle die einzelnen Rechte.")+" Gilt für alle Familienlisten.";
+            title.textContent="Rechte · "+(match?.[0]||"Individuell einstellen");
             for(const [key,input] of inputs)input.disabled=key!=="wish"&&key!=="read"&&!inputs.get("read").checked;
         }
         for(const [key,text] of rights){
@@ -335,13 +341,13 @@ export function bindFamily(){
             input.type="checkbox";input.value=key;inputs.set(key,input);
             input.onchange=()=>{
                 if(key==="read"&&!input.checked)for(const [k,c] of inputs)if(k!=="wish")c.checked=false;
-                update();
+                update();custom.hidden=false;preset.value="custom";
             };
-            label.append(input,text);box.append(label);
+            label.append(input,text);custom.append(label);
         }
         function apply(keys){for(const [key,input] of inputs)input.checked=keys.includes(key);update();}
         apply(member.permissions||["wish"]);
-        preset.onchange=()=>{const p=presets.find(([name])=>name===preset.value);if(p)apply(p[1]);};
+        preset.onchange=()=>{const p=presets.find(([name])=>name===preset.value);if(p)apply(p[1]);else{custom.hidden=false;info.textContent="Wähle die einzelnen Rechte für alle Familienlisten.";title.textContent="Rechte · Individuell einstellen";}};
         box.append(button("Rechte speichern",()=>run(async()=>{
             if(selected!==h)return;
             const chosen=values();
@@ -424,7 +430,7 @@ export function bindFamily(){
                     const info=document.createElement("strong");
                     info.textContent="Vorgeschlagen · "+proposal[0];
                     const details=document.createElement("small");
-                    details.textContent=description[key]+" Bis zur Freigabe gilt „Nur Anfragen“. Prüfe zuerst, wer beigetreten ist.";
+                    details.textContent=description[key]+" Bis zur Freigabe gilt „Nur anfragen“. Prüfe zuerst, wer beigetreten ist.";
                     const decide=approve=>run(async()=>{
                         const current=()=>row.isConnected&&panel.open&&h===selected&&user.userId===api.getSession()?.userId&&member.access_request_id===request;
                         const target=approve?proposal:presets[0];
@@ -491,9 +497,67 @@ export function bindFamily(){
         }catch{ /* E-Mail bleibt unabhängig verfügbar. */ }
     }
     el("familyGoogle").onclick=()=>run(()=>api.startGoogle(el("familyRemember").checked,afterLogin,invites.token()));
-    open.onclick=()=>{directView(false);if(!panel.showModal){status("Familienbereich benötigt einen aktuellen Browser.");return;}panel.showModal();panel.scrollTop=0;view();startPolling();checkGoogle();if(api.getSession()){if(!navigator.onLine&&selected&&shopping.selection())shopping.offlineStatus();else if(shopping.active())automaticRefresh(true);else run(()=>refresh());}};
+    const pages={home:"Familie",requests:"Anfragen",lists:"Einkaufslisten",people:"Mitglieder",account:"Mein Konto"};
+    let lastLink=null;
+    function navigate(page,focus=false){
+        if(direct())return;
+        if(page!=="lists")show("firstInvite",false);
+        panel.dataset.pane=page;
+        el("familyTitle").textContent=pages[page];
+        show("familyBack",page!=="home");
+        el("familyPeople").open=page==="people";
+        
+        panel.scrollTop=0;
+        if(focus){
+            const target=page==="home"?lastLink:el("familyBack");
+            (target?.getClientRects().length?target:el("familyClose")).focus({preventScroll:true});
+        }
+    }
+    function hub(){
+        if(direct())return;
+        if(el("familyAccount").hidden||el("familySelected").hidden){
+            if(!busy)navigate("home");
+            show("familyHub",false);
+            return;
+        }
+        const read=!el("familyShopping").hidden, admin=!el("familyAdmin").hidden;
+        show("familyHub",true);
+        show("hubLists",read);
+        show("hubRequests",read);
+        show("hubInvite",admin);
+        el("hubCount").textContent=el("familyInbox").hidden?"Bisherige Entscheidungen":el("familyInboxCount").textContent||"Offen und verschoben";
+        el("hubListName").textContent=el("familyListSelect").selectedOptions[0]?.textContent||(el("familyNewList").hidden?"Noch keine Liste":"Erste Liste erstellen");
+        el("hubPeople").textContent=el("familyReviews").hidden?(admin?"Profile und Rechte":"Familienprofile"):el("familyReviews").textContent.replace(/^\s*·\s*/,"");
+        el("hubAccountHint").textContent=el("familyPush").hidden?"Familien und Abmeldung":"Familien, Benachrichtigungen und Abmeldung";
+        if(!read&&["requests","lists"].includes(panel.dataset.pane))navigate("home");
+        if(panel.dataset.pane==="people")el("familyPeople").open=true;
+    }
+    function invite(){
+        if(el("familyAdmin").hidden)return;
+        lastLink=el("hubInvite");
+        navigate("people",true);
+        if(el("familyInviteResult").hidden&&el("inviteSetup").hidden)el("inviteStart").click();
+        const target=el("familyInviteResult").hidden?el("familyPreset"):el("familyShare");
+        target.focus();
+        el("familyAdmin").scrollIntoView({block:"nearest"});
+    }
+    el("familyHub").onclick=e=>{
+        const link=e.target.closest("button[data-page]");
+        if(!link||link.hidden)return;
+        lastLink=link;
+        if(link.id==="hubInvite")invite();else navigate(link.dataset.page,true);
+    };
+    el("firstInvite").onclick=invite;
+    el("familyBack").onclick=()=>navigate("home",true);
+    panel.addEventListener("cancel",e=>{
+        if(!direct()&&!el("familyBack").hidden){e.preventDefault();navigate("home",true);}
+    });
+    const counts=new MutationObserver(hub);
+    for(const id of ["familyInboxCount","familyReviews","familyListSelect"])counts.observe(el(id),{childList:true,subtree:true,characterData:true});
+    navigate("home");
+    open.onclick=()=>{directView(false);navigate("home");if(!panel.showModal){status("Familienbereich benötigt einen aktuellen Browser.");return;}panel.showModal();panel.scrollTop=0;view();startPolling();checkGoogle();if(api.getSession()){if(!navigator.onLine&&selected&&shopping.selection())shopping.offlineStatus();else if(shopping.active())automaticRefresh(true);else run(()=>refresh());}};
     el("familyClose").onclick=()=>panel.close();
-    panel.addEventListener("close",()=>{if(panel.open)return;invites.receive(null);directView(false);afterLogin=false;if(!shopping.active())stopPolling();clearInvite();pendingEmail="";el("familyRemember").checked=false;el("familyEmail").value="";el("familyOtp").value="";el("familyJoinCode").value="";status("");});
+    panel.addEventListener("close",()=>{if(panel.open)return;invites.receive(null);directView(false);navigate("home");afterLogin=false;if(!shopping.active())stopPolling();clearInvite();pendingEmail="";el("familyRemember").checked=false;el("familyEmail").value="";el("familyOtp").value="";el("familyJoinCode").value="";status("");});
     form("familyEmailForm", async () => {
         const email = el("familyEmail").value.trim();
         await api.sendCode(email);
@@ -504,14 +568,14 @@ export function bindFamily(){
     form("familyVerifyForm",async()=>{await api.verifyCode(pendingEmail,el("familyOtp").value.trim(),el("familyRemember").checked);await signedIn();});
     el("familyLogout").onclick=()=>run(async()=>{remember();clearInvite();let pushOK=true;try{const result=await push.disable();pushOK=result.local&&result.server;}catch{pushOK=false;}try{await api.signOut();status(pushOK?"Abgemeldet.":"Abgemeldet; Push-Abmeldung nicht vollständig bestätigt. Bitte Browser-Berechtigung entfernen.");}catch{status("Lokal abgemeldet; Server-Abmeldung konnte nicht bestätigt werden.");}finally{view();checkGoogle();}});
     el("familyRefresh").onclick=()=>run(()=>{if(!navigator.onLine&&shopping.selection()){shopping.offlineStatus();return;}return refresh();});
-    form("familyCreateForm",async()=>{const name=el("familyName").value.trim();if(!name)throw Error("Bitte einen Namen für die Familie eingeben.");const id=await api.createHousehold(name);el("familyName").value="";await refresh(id);status("Familie erstellt.");});
+    form("familyCreateForm",async()=>{const name=el("familyName").value.trim();if(!name)throw Error("Bitte einen Namen für die Familie eingeben.");const id=await api.createHousehold(name);el("familyName").value="";await refresh(id);navigate("lists",true);status("Familie erstellt.");});
     form("familyJoinForm",async()=>{
         const token=el("familyJoinCode").value.trim();
         el("familyJoinCode").value="";
         invites.receive(/^[0-9a-f]{64}$/.test(token)?token:"");
         panel.scrollTop=0;view();await invites.preview();
     });
-    el("familyHouseholds").onchange=()=>{const chosen=el("familyHouseholds").value;el("familyHouseholds").value=selected;run(async()=>{selected=chosen;el("familyHouseholds").value=selected;await refreshMembers();});};
+    el("familyHouseholds").onchange=()=>{const chosen=el("familyHouseholds").value;el("familyHouseholds").value=selected;run(async()=>{navigate("home");selected=chosen;el("familyHouseholds").value=selected;await refreshMembers();});};
     el("familyInvite").onclick=()=>run(async()=>{
         const key=choice.value,name=presetByKey(key)[0];
         const home=selected,[row]=await api.createInvitation(home,key);

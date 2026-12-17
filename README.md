@@ -2,7 +2,7 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 17.12.2026 · Family 04 · Build 048m · SW v83**  
+**Vorschau vom 17.12.2026 · Family 04 · Build 048n · SW v84**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Familienbereich · Arbeitsplan vom 17.12.2026
@@ -23,12 +23,12 @@ Private Listen funktionieren ohne Konto. Für „Familie“ braucht jede Person 
 
 ## Jemanden einladen
 
-1. Als Admin unter **Familie → Mitglieder → Einladen** die Vorlage wählen und auf **Einladung erstellen** tippen. „Nur Anfragen“ ist voreingestellt. „Lesen“ schlägt zusätzlich Zugriff auf alle Familienlisten vor. „Gemeinsam einkaufen“ umfasst auch das Abhaken.
+1. Als Admin unter **Familie → Mitglied einladen** die Vorlage wählen und auf **Einladung erstellen** tippen. „Nur anfragen“ ist voreingestellt. „Listen ansehen“ schlägt zusätzlich Zugriff auf alle Familienlisten vor. „Gemeinsam einkaufen“ umfasst auch das Abhaken.
 2. **Einladung teilen** und beispielsweise WhatsApp auswählen. Alternativ **Link kopieren** oder **Einladungscode anzeigen** verwenden. Der Link und der Code gelten für denselben einmaligen Beitritt innerhalb von 48 Stunden. Nur privat weitergeben.
 3. In der geschützten Vorschau zuerst den separaten Testzugang im selben Browser öffnen. Dann den Einladungslink aufrufen und mit dem eigenen Konto anmelden. Öffnet der Messenger einen anderen Browser, den Link im freigeschalteten Browser einfügen. Alternativ den Code in Pantilist unter **Einer Familie beitreten** eingeben.
 4. Namen der Familie prüfen. Erst **Familie beitreten** löst den Beitritt aus. Schließen verbraucht die Einladung nicht. Neue Mitglieder dürfen zunächst Artikel anfragen.
 
-**Rechte nach dem Beitritt prüfen.** Die Familie neu öffnen oder aktualisieren. Unter **Mitglieder** zeigt „Rechte prüfen“ den offenen Vorschlag. Das Mitglied auswählen, die Person überprüfen und **Rechte freigeben** oder **Nur Anfragen erlauben** bestätigen. Abbrechen lässt die Entscheidung offen. Wer stattdessen eigene Rechte speichert, erledigt damit den Vorschlag. Für die nächste Einladung gilt wieder „Nur Anfragen“.
+**Rechte nach dem Beitritt prüfen.** Die Familie neu öffnen oder aktualisieren. Unter **Mitglieder** zeigt „Rechte prüfen“ den offenen Vorschlag. Das Mitglied auswählen, die Person überprüfen und **Rechte freigeben** oder **Nur Anfragen erlauben** bestätigen. Abbrechen lässt die Entscheidung offen. Wer stattdessen eigene Rechte speichert, erledigt damit den Vorschlag. Für die nächste Einladung gilt wieder „Nur anfragen“.
 
 **Direkt vor Ort.** Unter **QR-Code anzeigen** erscheint derselbe Link zum Scannen mit der Kamera. Die App erzeugt den QR-Code lokal. **Fertig** entfernt die Anzeige und den Code vom Gerät. Die Einladung bleibt gültig.
 
@@ -46,15 +46,23 @@ Wer die Familie verwaltet, kann unter **Familienprofil ergänzen** Namen oder Bi
 
 ## Familienbereich auf dem Smartphone
 
+17.12.2026 · Family 04 · Build 048n · Service Worker v84
+
+Die Übersicht zeigt je nach Berechtigung Anfragen, Einkaufslisten, Mitglieder, Mitglied einladen und Mein Konto. Zurück oder Escape führt zur Übersicht. Die Glocke öffnet weiterhin direkt das Anfragezentrum. Bei reinem Anfragerecht steht das Formular vor dem Menü.
+
+Teile von 048o bis 048q sind vorgezogen. „Mitglied einladen“ führt direkt zur Auswahl. Die drei Einladungsvorlagen heißen „Nur anfragen“, „Listen ansehen“ und „Gemeinsam einkaufen“. Nach dem Beitritt sind erweiterte Rechte weiterhin ausdrücklich freizugeben. „Listen bearbeiten“ ergänzt für bestehende Mitglieder Hinzufügen, Bearbeiten und Löschen von Artikeln. Einzelne Rechte sind über „Individuell einstellen“ erreichbar. Die Auswahl allein speichert nichts.
+
+Wer eine Familie gründet, gelangt zum Anlegen der ersten Liste und kann danach direkt einladen. Die Benachrichtigungen stehen bei verfügbaren Geräten und passenden Rechten unter „Mein Konto“. Offen bleiben die Prüfung der Einladung per Messenger und Kamera, der Zeitbedarf bei der Ersteinrichtung und Praxistest 049 mit zwei Geräten.
+
 17.12.2026 · Family 04 · Build 048m · Service Worker v83
 
-Im Familienbereich steht „Artikel anfragen“ mit der Schaltfläche „Anfrage senden“. Die Vorlage „Nur Anfragen“ erlaubt eine Anfrage mit optionalem Hinweis ohne Einblick in Listen. Mit Leserecht und Anfragerecht bezieht sich das Formular auf die ausgewählte Liste. Eigene offene und verschobene Anfragen stehen unter „Meine Anfragen“.
+Im Familienbereich steht „Artikel anfragen“ mit der Schaltfläche „Anfrage senden“. Die Vorlage „Nur anfragen“ erlaubt eine Anfrage mit optionalem Hinweis ohne Einblick in Listen. Mit Leserecht und Anfragerecht bezieht sich das Formular auf die ausgewählte Liste. Eigene offene und verschobene Anfragen stehen unter „Meine Anfragen“.
 
 Admins und Mitglieder mit Hinzufügerecht sehen „Artikel hinzufügen“. Die App prüft dabei doppelte Artikel wie in der Hauptansicht. Bei reinem Leserecht gibt es keine Eingabe. Die Artikel stehen vor der Kategorieverwaltung. Entschiedene Anfragen bleiben für alle Listen der Familie zusammengefasst.
 
 Prüfen, dass jede Rolle höchstens eine passende Eingabe sieht, ein direkter Eintrag keine Anfrage erzeugt und ein wiederholter Versand nach Verbindungsfehler keine zweite Anfrage anlegt. Die bestehenden Rechte, Einladungen und gespeicherten Listen bleiben unverändert.
 
-Offene und verschobene Anfragen erscheinen für Personen mit Entscheidungsrecht einmal im Anfragezentrum. Unter **Familie → Entschiedene Anfragen** stehen genehmigte und abgelehnte Anfragen aller Listen des ausgewählten Haushalts. Mit Leserecht sieht jedes Mitglied die eigenen Anfragen, mit Entscheidungsrecht auch die der anderen. „Nur Anfragen“ erhält weiterhin keinen Listenzugriff.
+Offene und verschobene Anfragen erscheinen für Personen mit Entscheidungsrecht einmal im Anfragezentrum. Unter **Familie → Anfragen → Entschiedene Anfragen** stehen genehmigte und abgelehnte Anfragen aller Listen des ausgewählten Haushalts. Mit Leserecht sieht jedes Mitglied die eigenen Anfragen, mit Entscheidungsrecht auch die der anderen. „Nur anfragen“ erhält weiterhin keinen Listenzugriff.
 
 Der Verlauf ist beim Öffnen geschlossen und lädt fünf Einträge pro Seite. **Ausblenden** merkt sich die Entscheidung nur im aktuellen Browserprofil für dieses Konto und diesen Haushalt. **Alle wieder einblenden** setzt diese Auswahl zurück. Die Einkaufsliste und der Verlauf der anderen bleiben unverändert. Im privaten Browserfenster endet die Speicherung mit der privaten Sitzung.
 
@@ -70,7 +78,7 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 045a (umgesetzt) · Individuelle Rechte für Familienmitglieder und Anfragen ohne Listenzugriff.
 
-045b (umgesetzt in 047a) · Familie → Einkaufsliste → Kategorien verwalten. Als Admin Namen, Symbol und Farbe bearbeiten, über die Pfeile verschieben und beim Löschen ein Ziel wählen. Bei gleichnamigen Favoriten in der Zielkategorie wird der Vorgang abgebrochen.
+045b (umgesetzt in 047a) · Familie → Einkaufslisten → Kategorien verwalten. Als Admin Namen, Symbol und Farbe bearbeiten, über die Pfeile verschieben und beim Löschen ein Ziel wählen. Bei gleichnamigen Favoriten in der Zielkategorie wird der Vorgang abgebrochen.
 
 046 (vorgezogen) · Auf die Menge tippen und über − oder + ändern. Zum Löschen „⋯“ öffnen. „Erledigte löschen“ steht unter den aufgeklappten erledigten Artikeln. Die letzte Löschung lässt sich 15 Sekunden lang in der Ansicht rückgängig machen. Bearbeiten und Löschen sind getrennte Rechte. Diese Aktionen benötigen eine Verbindung.
 
@@ -130,11 +138,11 @@ Hoher Listenkontrast und Mengen in Artikelgröße bleiben unabhängig vom Modus 
 
 ## Praxistest 049
 
-**Status offen.** Build 048m ist für den Test vorbereitet. Der bisherige Vorschauzugang ist am 15.12.2026 um 20:56 Uhr MEZ abgelaufen. Vor dem Gerätetest den Zugang auf beiden Geräten prüfen.
+**Status offen.** Build 048n ist für den Test vorbereitet. Der bisherige Vorschauzugang ist am 15.12.2026 um 20:56 Uhr MEZ abgelaufen. Vor dem Gerätetest den Zugang auf beiden Geräten prüfen.
 
 Vorbereitung · Anzeigenamen und Bilder mit zwei Konten prüfen. Bei einer Anfrage muss der richtige Name erscheinen. Auf beiden Smartphones dieselbe Vorschau öffnen. Gerät A behält das bisherige Admin-Konto. Gerät B meldet sich mit einem eigenen Google-Konto an und tritt über eine Einladung bei. Die E-Mail-Alternative ist auf die Resend-Testadresse beschränkt.
 
-1. Gerät A schlägt „Gemeinsam einkaufen“ vor. Gerät B tritt der Familie bei. Mit „Nur Anfragen“ darf es eine Anfrage senden, aber keine Listen oder Familienfavoriten sehen.
+1. Gerät A schlägt „Gemeinsam einkaufen“ vor. Gerät B tritt der Familie bei. Mit „Nur anfragen“ darf es eine Anfrage senden, aber keine Listen oder Familienfavoriten sehen.
 
 2. Gerät A registriert Push und schließt die App. Gerät B wünscht sich 1 l Milch. Auf A muss eine allgemeine Nachricht ohne Artikeldaten erscheinen. Antippen öffnet die Anfrage. Verschieben und Genehmigen aktualisieren die Glocke.
 
@@ -150,13 +158,13 @@ Pro Fall Datum, Build, Gerät, Browser oder installierte App, Rolle, Soll, Ist u
 
 ## Rechte für Familienmitglieder
 
-Entscheidung für Build 045a · Admins legen die Rechte für jedes Familienmitglied einzeln fest. „Nur Anfragen“ und „Gemeinsam einkaufen“ sind mögliche Voreinstellungen. Einzelne Rechte lassen sich nachträglich ändern. Private Listen bleiben unabhängig.
+Entscheidung für Build 045a · Admins legen die Rechte für jedes Familienmitglied einzeln fest. „Nur anfragen“ und „Gemeinsam einkaufen“ sind mögliche Voreinstellungen. Einzelne Rechte lassen sich nachträglich ändern. Private Listen bleiben unabhängig.
 
 Wer nur Artikel anfragen darf, erreicht „Artikel anfragen“ direkt im Familienbereich. Artikel und optional Menge, Einheit und Hinweis genügen. Die App lädt dafür keine Familienlisten.
 
 Wer gemeinsam einkauft, kann die freigegebene Liste sehen, Artikel abhaken und wieder öffnen. Abhaken setzt Leserechte voraus. Der Entzug des Leserechts entzieht auch das Abhaken. Daraus folgen keine Rechte zum Bearbeiten, Löschen, Freigeben oder Verwalten der Kategorien.
 
-Bei der Umstellung behalten bestehende Mitglieder Anfrage-, Lese- und Abhakrechte. Bei einem neuen Beitritt oder nach Rückstufung gilt „Nur Anfragen“.
+Bei der Umstellung behalten bestehende Mitglieder Anfrage-, Lese- und Abhakrechte. Bei einem neuen Beitritt oder nach Rückstufung gilt „Nur anfragen“.
 
 Prüfkriterien · Der Server prüft jede Freigabe beim Lesen und Schreiben. Nach einem Entzug werden auch vorgemerkte Offline-Änderungen beim Abgleich neu geprüft. Tests mit zwei unterschiedlich berechtigten Mitgliedern müssen zeigen, dass sich ihre Rechte unabhängig ändern lassen und Anfragen ohne Listenzugriff beim Admin ankommen.
 

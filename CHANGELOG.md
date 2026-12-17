@@ -1,5 +1,13 @@
 # Changelog
 
+## 17.12.2026 · Family 04 · Build 048n · Service Worker v84
+
+Die Übersicht zeigt je nach Berechtigung Anfragen, Einkaufslisten, Mitglieder, Mitglied einladen und Mein Konto. Zurück oder Escape führt zur Übersicht. Die Glocke öffnet weiterhin direkt das Anfragezentrum. Bei reinem Anfragerecht steht das Formular vor dem Menü.
+
+Teile von 048o bis 048q sind vorgezogen. „Mitglied einladen“ führt direkt zur Auswahl. Die drei Einladungsvorlagen heißen „Nur anfragen“, „Listen ansehen“ und „Gemeinsam einkaufen“. Nach dem Beitritt sind erweiterte Rechte weiterhin ausdrücklich freizugeben. „Listen bearbeiten“ ergänzt für bestehende Mitglieder Hinzufügen, Bearbeiten und Löschen von Artikeln. Einzelne Rechte sind über „Individuell einstellen“ erreichbar. Die Auswahl allein speichert nichts.
+
+Wer eine Familie gründet, gelangt zum Anlegen der ersten Liste und kann danach direkt einladen. Die Benachrichtigungen stehen bei verfügbaren Geräten und passenden Rechten unter „Mein Konto“. Offen bleiben die Prüfung der Einladung per Messenger und Kamera, der Zeitbedarf bei der Ersteinrichtung und Praxistest 049 mit zwei Geräten.
+
 ## Planung · 17.12.2026
 
 048n bis 048q · Familiennavigation, Einladungen, Rechtevorlagen und Ersteinrichtung vor Praxistest 049 vereinbart. Siehe Arbeitsplan in der README. Noch keine App-Änderung in diesem Planungsschritt.

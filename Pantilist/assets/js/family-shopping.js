@@ -332,7 +332,7 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         permissions=[];show("wishOnly",false);show("familyRestricted",false);
         el("wishForm").reset();el("wishResult").textContent="";
         household="";list="";role="";lists=[];listLimit=false;listSnapshot=null;syncStatus("");
-        show("familyNewList",false);el("familyNewList").open=false;
+        show("firstInvite",false);show("familyNewList",false);el("familyNewList").open=false;
         show("familyShopping",false);show("familyListCreateForm",false);show("familyShoppingEmpty",false);
         el("familyListSelect").replaceChildren();el("familyListCreateForm").reset();el("familyRequestForm").reset();
         clearRows();inbox.clear();message("");el("familyOutboxStatus").textContent="";if(resetSession)pending.clear();
@@ -677,7 +677,10 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         if(active)heading();
         updateArticleActions();
         show("familyNewList",can("create"));
-        if(!list)el("familyNewList").open=true;
+        if(!list){
+            el("familyNewList").open=true;
+            el("familyShoppingEmpty").textContent=can("create")?"Gib deiner ersten Liste einen Namen. Danach kannst du jemanden einladen.":"Noch keine gemeinsame Liste. Ein Admin kann eine anlegen.";
+        }
         show("familyListCreateForm",can("create"));show("familyShoppingEmpty",!list);
         if(list){if(queued().length)await flush();await refreshRows();}else{pendingNotice();syncStatus("Mit Server abgeglichen · noch keine gemeinsame Liste.");}
     }
@@ -720,7 +723,8 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         if(!navigator.onLine)throw Error("Neue Listen benötigen eine Internetverbindung.");
         const name=el("familyListName").value.trim();if(!name)throw Error("Bitte einen Listennamen eingeben.");
         const newId=await api.createList(household,name);
-        await load(household,role,newId,permissions);message("Gemeinsame Liste erstellt.");
+        const first=!lists.length;
+        await load(household,role,newId,permissions);show("firstInvite",first&&role==="admin");message("Gemeinsame Liste erstellt.");
     });};
     async function selectList(chosen){
         list=chosen;el("familyListSelect").value=list;

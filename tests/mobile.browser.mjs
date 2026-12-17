@@ -989,6 +989,27 @@ try {
                 await page.waitForSelector("#familyPanel:not([aria-busy])");
             };
             await action.waitFor();
+            const go=async id=>{
+                await page.waitForSelector("#familyPanel:not([aria-busy])");
+                if(await page.isVisible("#familyBack"))await page.click("#familyBack");
+                await page.click("#hub"+id);
+            };
+            await page.click("#firstInvite");
+            await page.waitForSelector("#familyPreset");
+            await page.click("#inviteStart");
+            await page.click("#familyBack");
+            for(const width of [320,360,430]){
+                await page.setViewportSize({width,height:680});
+                assert.ok(await page.locator("#familyHub").evaluate(h=>h.scrollWidth<=h.clientWidth+1&&
+                    [...h.querySelectorAll("button:not([hidden])")].every(b=>b.offsetHeight>=44)));
+            }
+            await page.setViewportSize(mobile.viewport);
+            await page.click("#hubInvite");
+            await page.waitForSelector("#familyPreset");
+            await page.click("#inviteStart");
+            await page.keyboard.press("Escape");
+            assert.ok(await page.isVisible("#familyHub"));
+            await go("Lists");
             assert.equal(await action.innerText(),"Artikel hinzufügen");
             assert.ok(await page.isHidden("#wishForm"));
             asRequester=true;
@@ -1007,6 +1028,7 @@ try {
             await page.locator("#familyShoppingStatus").filter({hasText:"Anfrage gesendet"}).waitFor();
             asRequester=false;
             await reloadRights();
+            await go("Requests");
             const request=page.locator(".family-inbox-card").filter({hasText:"Schokolade"});
             await request.filter({hasText:"Offen"}).waitFor();
             assert.equal(requests.length,1);
@@ -1033,6 +1055,7 @@ try {
             await page.locator("#familyClose").click();
             await page.setViewportSize(mobile.viewport);
             await page.locator("#familyOpen").click();
+            await go("Requests");
             await page.locator("#familyPanel[open]:not([aria-busy]) .family-inbox-card").filter({hasText:"Schokolade"}).waitFor();
             await request.getByRole("button",{name:"Verschieben"}).click();
             await page.locator("#appDialogYes").click();
@@ -1046,10 +1069,13 @@ try {
             await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
             await page.locator(".family-inbox-card").filter({hasText:"Schokolade"}).getByRole("button",{name:"Genehmigen"}).click();
             await page.locator("#appDialogYes").click();
+            await go("Lists");
             await page.locator("#familyItemsFold summary").click();
             await page.locator("#familyListItems").filter({hasText:"2 Packung Schokolade"}).waitFor();
             assert.equal(items.length,1);
+            await go("Requests");
             await page.locator("#familyInboxCount").filter({hasText:"0 offen · 0 verschoben"}).waitFor();
+            await go("Lists");
             await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
             const itemCheck=page.locator("#familyListItems input[type=checkbox]");
             await itemCheck.click();
@@ -1099,6 +1125,7 @@ try {
             lists.push({id:extraList,name:"Drogerie",household_id:home});
             requests.push({id:"00000000-0000-4000-8000-000000000008",household_id:home,list_id:extraList,name:"Seife",quantity:1,unit:"",status:"open",requested_by:user});
             await page.evaluate(()=>window.dispatchEvent(new Event("online")));
+            await go("Requests");
             await page.locator("#familyInboxCount").filter({hasText:"1 offen · 0 verschoben"}).waitFor();
             await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
             await page.locator("#familyInboxOpen").click();
@@ -1150,6 +1177,7 @@ try {
                 assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
             };
             const idle=()=>page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            await go("Lists");
             await page.getByRole("button",{name:"Schokolade bearbeiten"}).click();
             assert.equal(await page.locator("#sharedUnit").inputValue(),"Packung");
             assert.equal(await page.locator('#sharedDetails button[aria-pressed=true]').getAttribute("value"),"Essen");
@@ -1296,6 +1324,7 @@ try {
             await page.locator("#list .item-text").filter({hasText:"Privates Brot"}).waitFor();
             await page.locator("#familyOpen").click();await idle();
             await page.setViewportSize({width:320,height:680});
+            await go("Lists");
             await page.locator("#familyListSelect").selectOption(extraList);await idle();
             await page.locator("#familyCategories summary").click();
             const groups=page.locator("#familyCategoryRows");
@@ -1322,7 +1351,7 @@ try {
             assert.equal(lists.find(x=>x.id===sharedList).category_revision,0);
             await page.locator("#familyCategories summary").click();
             await page.setViewportSize(mobile.viewport);
-            await page.locator("#familyPeople > summary").click();
+            await go("Members");
             const profilesUI=page.locator("#familyMembers .profile-card");
             const mine=profilesUI.first(),theirs=profilesUI.nth(1);
             assert.doesNotMatch(await page.locator("#familyMembers").innerText(),/00000000/);
@@ -1346,7 +1375,7 @@ try {
             await theirs.getByText("Profil speichern").click();await idle();
             assert.equal(profiles.get(invite).profile_name,"Sam");
             await page.locator("#familyRefresh").click();await idle();
-            await page.locator("#familyPeople > summary").click();
+            await go("Members");
             await mine.locator(".profile-head canvas").waitFor();
             await mine.locator(".profile-head").click();
             await mine.getByText("Bild entfernen").click();
@@ -1404,7 +1433,7 @@ try {
             assert.deepEqual(requestedAccess,["check","wish"]);
             await page.locator("#familyInviteResult").waitFor({state:"hidden"});
             await theirs.locator(".profile-head").click();
-            await theirs.locator(".access-review").filter({hasText:"Lesen"}).waitFor();
+            await theirs.locator(".access-review").filter({hasText:"Listen ansehen"}).waitFor();
             assert.ok(await page.locator("#familyPanel").evaluate(p=>p.scrollWidth<=p.clientWidth+1));
             const decisionButton=".access-review button:first-of-type";
             assert.match(await dialogClick(page,decisionButton,false),/Sam/);await idle();
@@ -1416,8 +1445,14 @@ try {
             await theirs.locator(".profile-head").click();
             const editor=theirs.locator(".member-permissions");
             await editor.locator("summary").click();
-            assert.equal(await editor.locator("select").inputValue(),"Lesen");
-            await editor.locator("select").selectOption("Nur Anfragen");
+            assert.equal(await editor.locator("select").inputValue(),"Listen ansehen");
+            assert.ok(await editor.evaluate(box=>box.querySelector("button").getBoundingClientRect().right<=box.getBoundingClientRect().right+1));
+            await editor.locator("select").selectOption("Listen bearbeiten");
+            assert.ok(await editor.locator('[value="delete"]').isChecked());
+            assert.ok(!await editor.locator('[value="decide"]').isChecked());
+            await editor.locator("select").selectOption("custom");
+            assert.ok(await editor.locator('[value="add"]').isVisible());
+            await editor.locator("select").selectOption("Nur anfragen");
             assert.ok(await editor.locator('[value="check"]').isDisabled());
             await editor.locator("select").selectOption("Gemeinsam einkaufen");
             assert.ok(await editor.locator('[value="check"]').isChecked());
@@ -1426,6 +1461,7 @@ try {
             await theirs.locator(".profile-head").filter({hasText:"Gemeinsam einkaufen"}).waitFor();
             assert.equal(await editor.isVisible(),false);
             const start=calls.length;
+            await go("Account");
             await page.locator("#familySetup summary").click();
             await page.locator("#familyJoinCode").fill(code);await page.locator("#familyJoinForm button").click();
             await page.locator("#familyPreview").filter({hasText:"Zweiter Haushalt"}).waitFor();
@@ -1440,6 +1476,8 @@ try {
             await idle();
             assert.ok(await page.locator("#wishForm").isVisible());
             assert.equal(await page.locator("#familyShopping").isVisible(),false);
+            assert.ok(await page.evaluate(()=>document.querySelector("#wishForm").getBoundingClientRect().top<document.querySelector("#familyHub").getBoundingClientRect().top));
+            assert.ok(await page.isHidden("#hubInvite"));
             await page.locator("#wishName").fill("Kaffee");
             await page.locator("#wishNote").fill("Im Angebot");
             await page.locator("#wishForm button").click();
@@ -1448,6 +1486,7 @@ try {
             assert.equal(requests.at(-1).note,"Im Angebot");
             rights=["read"];
             await reloadRights();
+            await go("Lists");
             assert.ok(await page.isHidden("#wishForm"));
             assert.ok(await page.isHidden("#familyNewRequest"));
             rights=["read","add","wish"];
@@ -1495,12 +1534,13 @@ try {
             assert.equal(await page.locator("#sharedItems li").count(),0);
             assert.equal(await page.locator("#familyListSelect option").count(),0);
             await page.locator("#familyHouseholds").selectOption(home);
-            await page.locator("#familyPeople > summary").click();
+            await go("Members");
             await page.locator("#inviteStart").waitFor();
             await idle();
             items.push({id:crypto.randomUUID(),household_id:home,list_id:sharedList,name:"Tee",quantity:1,unit:"Packung",category:"Trinken",completed:false,version:1});
             requests.push({id:crypto.randomUUID(),household_id:home,list_id:null,requested_by:invite,name:"Tee",quantity:2,unit:"Packung",note:"Grün",status:"open"});
             await page.locator("#familyRefresh").click();await idle();
+            await go("Requests");
             const wish=page.locator(".family-inbox-card").filter({hasText:"Tee"});
             await wish.filter({hasText:"Sam"}).waitFor();
             await wish.locator("select").nth(1).selectOption("Trinken");
@@ -1516,12 +1556,12 @@ try {
             ])extraPeople.push({user_id:crypto.randomUUID(),role,permissions,profile_name});
             await page.locator("#familyRefresh").click();await idle();
             await page.setViewportSize({width:320,height:660});
-            await page.locator("#familyPeople > summary").click();
+            await go("Members");
             assert.equal(await page.locator("#familyMemberCount").innerText(),"6");
             assert.equal(await profilesUI.count(),6);
             const heads=profilesUI.locator(".profile-head");
             assert.deepEqual(await heads.locator("strong").allTextContents(),["Alex (Du)","Zweiter Admin","Ada","B".repeat(32),"Leo","Sam"]);
-            assert.deepEqual(await heads.locator(".profile-role").allTextContents(),["Admin","Admin","Nur Anfragen","Lesen","Individuelle Rechte","Gemeinsam einkaufen"]);
+            assert.deepEqual(await heads.locator(".profile-role").allTextContents(),["Admin","Admin","Nur anfragen","Listen ansehen","Individuelle Rechte","Gemeinsam einkaufen"]);
             assert.equal(await page.locator(".member-management button:visible").count(),0);
             assert.ok(await heads.evaluateAll(rows=>rows.every(r=>r.offsetHeight>=48)));
             assert.ok(await page.locator("#familyPanel").evaluate(p=>p.scrollWidth<=p.clientWidth+1));
@@ -1535,6 +1575,7 @@ try {
             await page.locator("#appDialogNo").click();await idle();
             assert.equal(await profilesUI.count(),6);
             await page.setViewportSize(mobile.viewport);
+            await go("Account");
             await page.locator("#familyLogout").click();await page.locator("#familyEmail").waitFor();
             assert.equal(await bell.isVisible(),false);
             assert.equal(await page.locator("#familyAccount").isVisible(),false);
@@ -1566,6 +1607,7 @@ try {
             await reopened.goto(url);
             await reopened.locator("#familyOpen").click();
             await reopened.locator("#familyAccount").waitFor();
+            await go("Account");
             await page.locator("#familyLogout").click();
             await reopened.locator("#familyEmail").waitFor();
             assert.equal(await reopened.evaluate(()=>JSON.stringify(localStorage).includes("test-only-refresh")),false);
@@ -1588,6 +1630,7 @@ try {
             document.querySelector("#familyPanel").showModal();
             document.querySelector("#familyAccount").hidden=false;
             document.querySelector("#familySelected").hidden=false;
+            document.querySelector("#familyPanel").dataset.pane="account";
             await p.refresh(home,"admin");
         });
         await page.locator("#familyPush summary").click();
@@ -1647,6 +1690,7 @@ try {
             await page.locator("#familyEmail").fill("test@example.com");await page.locator("#familyEmailForm button").click();
             await page.locator("#familyOtp").fill("123456");await page.locator("#familyRemember").check();
             await page.locator("#familyVerifyForm button").click();
+            await page.click("#hubLists");
             await page.locator("#familyPanel:not([aria-busy]) #familyShoppingContent").waitFor();
             await page.locator("#familyClose").click();
             await selectFamily();
