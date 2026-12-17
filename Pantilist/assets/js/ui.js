@@ -227,7 +227,7 @@ export function renderShoppingRows(listEl,list,items,doneCount,shared=false,canE
         if (group !== previousGroup) {
             heading = item.done
                 ? `<li class="shopping-group shopping-done-group"><button id="${shared ? "sharedDoneToggle" : "shoppingDoneToggle"}" type="button" aria-expanded="false">Erledigt (${doneCount})</button></li>`
-                : `<li class="shopping-group" role="presentation">${escapeHTML(shared ? item.category : categoryLabel(list, item.category))}</li>`;
+                : `<li class="shopping-group" role="presentation" data-icon="${escapeHTML(shared ? "" : list.categoryMeta?.[item.category]?.emoji)}">${escapeHTML(shared ? item.category : categoryLabel(list, item.category))}</li>`;
         }
         previousGroup = group;
         const color = safeColor(shared ? item.color : list.categoryMeta?.[item.category]?.color);
@@ -255,6 +255,12 @@ export function renderShoppingRows(listEl,list,items,doneCount,shared=false,canE
     }).join("");
 }
 
+export function pulse(target) {
+    if (target?.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        target.animate([{opacity:.55},{opacity:1}], {duration:220,easing:"ease-out"});
+    }
+}
+
 export function renderList() {
     const listEl = els.list;
     if (!listEl) return;
@@ -263,6 +269,7 @@ export function renderList() {
     const undo=getPendingUndo(list),undoBar=document.getElementById("shoppingUndo");
     if(undoBar){undoBar.hidden=!undo;document.getElementById("shoppingUndoText").textContent=undo ? (undo.removed.length===1?"Artikel gelöscht":undo.removed.length+" Artikel entfernt") : "";}
     if (doneSectionList !== state.activeList) {
+        if (doneSectionList != null) pulse(listEl);
         doneSectionList = state.activeList;
         doneSectionOpen = false;
     }
@@ -283,6 +290,7 @@ export function renderList() {
             item.done = !item.done;
             try{saveLists();}catch{item.done=!item.done;return;}
             renderList();
+            pulse(els.shoppingCount);
             const row = listEl.querySelector('li[data-index="' + index + '"]');
             const focusTarget = row?.hidden ? listEl.querySelector("#shoppingDoneToggle") : row?.querySelector(".item-check");
             focusTarget?.focus({preventScroll:true});

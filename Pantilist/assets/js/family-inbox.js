@@ -7,6 +7,7 @@ export function bindFamilyInbox({api,run,confirm,place,memberName,targets,catego
     const titles={open:"Offen",deferred:"Verschoben"};
     const decisions=[["approved","Genehmigen"],["deferred","Verschieben"],["rejected","Ablehnen"]];
     function clear(){
+        el("hubBadge").hidden=true;
         generation++;household="";user="";mode="open";data={open:[],deferred:[]};signature="";stale=true;
         root.replaceChildren();panel.hidden=true;el("familyInboxCount").textContent="";el("familyInboxState").textContent="";el("familyInboxLimit").hidden=true;
         el("familyInboxOpen").setAttribute("aria-pressed","true");el("familyInboxDeferred").setAttribute("aria-pressed","false");
@@ -19,7 +20,12 @@ export function bindFamilyInbox({api,run,confirm,place,memberName,targets,catego
     }
     function render(){
         const count=rows=>rows.length>100?"100+":String(rows.length);
+        const badge=el("hubBadge");
+        badge.hidden=!data.open.length;
+        badge.textContent=count(data.open);
         const summary=count(data.open)+" offen · "+count(data.deferred)+" verschoben";
+        el("hubCount").textContent=data.open.length ? summary :
+            "Keine offenen Anfragen"+(data.deferred.length?" · "+count(data.deferred)+" verschoben":"");
         if(el("familyInboxCount").textContent!==summary)el("familyInboxCount").textContent=summary;
         el("familyInboxOpen").textContent="Offen ("+count(data.open)+")";
         el("familyInboxDeferred").textContent="Verschoben ("+count(data.deferred)+")";

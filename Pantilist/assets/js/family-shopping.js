@@ -1,6 +1,6 @@
 // Family 03b: separate cloud lists and a scoped durable mutation outbox.
 import {parseArticle,normalizeText,rankSuggestions} from "./history.js";
-import {renderShoppingRows,filterShoppingRows} from "./ui.js";
+import {pulse,renderShoppingRows,filterShoppingRows} from "./ui.js";
 import {createFamilyOutbox} from "./family-outbox.js";
 import {bindFamilyInbox} from "./family-inbox.js";
 export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
@@ -270,7 +270,7 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         el("listSelect").setAttribute("aria-labelledby","activeListName sharedHome listSelectLabel");
         el("searchInput").value="";
         for(const id of ["shoppingList","listManagement","addListBtn"])show(id,false);
-        show("sharedView",true);
+        show("sharedView",true);pulse(el("sharedView"));
         heading();
         show("openAddItem",can("add")||can("wish"));
         el("openAddItem").setAttribute("aria-label",can("add")?"Familienartikel hinzufügen":"Artikel anfragen");
@@ -576,7 +576,7 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
                     if(!user||!household||!list)return;
                     const op={v:1,user,household,list,item:row.id,operation:crypto.randomUUID(),completed:desired,version:row.version};
                     try{outbox.put(op);}catch(error){message("Änderung nicht gespeichert. Offline-Speicher prüfen.");throw error;}
-                    message("Änderung auf diesem Gerät gespeichert.");rerender();
+                    message("Änderung auf diesem Gerät gespeichert.");rerender();pulse(el("sharedCount"));
                     if(!navigator.onLine){offlineStatus();return;}
                     try{await flush();await refreshRows();}
                     catch(error){syncStatus("Abgleich nicht möglich – vorgemerkte Änderungen bleiben gespeichert.");throw error;}
@@ -904,7 +904,7 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
             }finally{el("sharedSend").disabled=false;}
             if(!editing)pending.delete(key);
             editing=null;
-            el("sharedForm").reset();composer.close();
+            el("sharedForm").reset();composer.close();pulse(el("sharedCount"));
             message(mode==="edit"?"Artikel geändert.":direct?"Artikel hinzugefügt.":"Anfrage gesendet. Nach der Freigabe erscheint der Artikel hier.");
             try{await refreshRows();await inbox.refresh();}
             catch{syncStatus("Gespeichert. Ansicht konnte noch nicht aktualisiert werden.");}

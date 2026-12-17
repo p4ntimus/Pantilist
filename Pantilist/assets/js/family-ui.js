@@ -586,7 +586,8 @@ export function bindFamily(){
         show("hubLists",read);
         show("hubRequests",read);
         show("hubInvite",admin);
-        el("hubCount").textContent=el("familyInbox").hidden?"Bisherige Entscheidungen":el("familyInboxCount").textContent||"Offen und verschoben";
+        if(el("familyInbox").hidden)el("hubCount").textContent="Bisherige Entscheidungen";
+        else if(!el("familyInboxCount").textContent)el("hubCount").textContent=el("familyInboxState").textContent||"Offen und verschoben";
         el("hubListName").textContent=el("familyListSelect").selectedOptions[0]?.textContent||(el("familyNewList").hidden?"Noch keine Liste":"Erste Liste erstellen");
         el("hubPeople").textContent=el("familyReviews").hidden?(admin?"Profile und Rechte":"Familienprofile"):el("familyReviews").textContent.replace(/^\s*·\s*/,"");
         el("hubAccountHint").textContent=el("familyPush").hidden?"Familien und Abmeldung":"Familien, Benachrichtigungen und Abmeldung";

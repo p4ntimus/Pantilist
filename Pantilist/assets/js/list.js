@@ -1,6 +1,6 @@
 import { state } from "./state.js";
 import { saveLists } from "./storage.js";
-import { renderList, applyShoppingFilter, renderSuggestions, renderUI } from "./ui.js";
+import { pulse, renderList, applyShoppingFilter, renderSuggestions, renderUI } from "./ui.js";
 import { parseArticle, rememberCompleted, normalizeText } from "./history.js";
 import { askConfirm } from "./dialogs.js";
 
@@ -29,6 +29,8 @@ export function addItem(textOverride = null, options = {}) {
     if ((manualInput || options.clearInput) && input) input.value="";
     renderList();
     renderSuggestions();
+    const composer=document.getElementById("addItemPanel");
+    pulse(composer?.open ? composer.querySelector(".add-btn") : document.getElementById("shoppingCount"));
     return true;
 }
 

@@ -516,6 +516,17 @@ try {
         assert.equal(await page.locator("#shoppingCount").innerText(),"0 von 2 erledigt");
         assert.equal(await page.locator(".ad-inline").count(),0);
     }));
+    await test("mobile: reduced motion and immediate composer reuse",async()=>fresh(async page=>{
+        await page.emulateMedia({reducedMotion:"reduce"});
+        await openComposer(page);
+        await page.click("#closeAddItem");
+        await openComposer(page);
+        await page.fill("#itemInput","Brot");
+        await page.click(".add-btn");
+        assert.equal(await page.locator("#addItemPanel").evaluate(p=>p.getAnimations({subtree:true}).length),0);
+        await page.click("#closeAddItem");
+        assert.equal(await page.locator("#list .item-text").textContent(),"Brot");
+    }));
     await test("mobile: reading sizes, touch targets and category contrast across all themes",async()=>fresh(async page=>{
         await page.setViewportSize({width:320,height:568});
         await add(page,"12 Packungen Vollkornsonnenblumenkernbrot");
@@ -642,6 +653,7 @@ try {
         await add(page,"1,5 l Milch");
         assert.deepEqual((await active(page)).items.map(i=>[i.text,i.count,i.unit]),[["Brot",2,"Stück"],["Gouda",500,"g"],["Milch",1.5,"l"]]);
         assert.deepEqual(await page.locator(".shopping-group").allTextContents(),["Essen","Trinken"]);
+        assert.ok(await page.locator(".shopping-group").first().getAttribute("data-icon"));
         await page.getByRole("checkbox",{name:"Milch",exact:true}).click();
         await page.locator('#shoppingDoneToggle[aria-expanded="false"]').click();
         await page.locator(".clear-done").click();
@@ -1025,6 +1037,9 @@ try {
             assert.ok(await page.isVisible("#familyCopy"));
             await page.click("#familyDone");
             assert.ok(await page.isVisible("#familyHub"));
+            assert.equal(await page.textContent("#hubCount"),"Keine offenen Anfragen");
+            assert.ok(await page.isHidden("#hubBadge"));
+            assert.ok(await page.isVisible("#familyPanel > .item-action-header #familyRefresh"));
             for(const width of [320,360,430]){
                 await page.setViewportSize({width,height:680});
                 assert.ok(await page.locator("#familyHub").evaluate(h=>h.scrollWidth<=h.clientWidth+1&&
@@ -1060,6 +1075,7 @@ try {
             await request.filter({hasText:"Offen"}).waitFor();
             assert.equal(requests.length,1);
             await page.locator("#familyInboxCount").filter({hasText:"1 offen"}).waitFor();
+            assert.equal(await page.textContent("#hubBadge"),"1");
             assert.equal(await page.locator(".family-inbox-card").filter({hasText:"Wocheneinkauf"}).count(),1);
             const submissions=calls.filter(c=>c.path.endsWith("/family_save_article"));
             assert.equal(submissions.length,2);assert.equal(submissions[0].body.p_operation,submissions[1].body.p_operation);

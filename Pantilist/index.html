@@ -28,6 +28,7 @@
 
   <link rel="stylesheet" href="assets/css/shopping.css">
   <link rel="stylesheet" href="assets/css/trip.css">
+  <link rel="stylesheet" href="assets/css/refinements.css">
 </head>
 
 <body class="size-normal shopping-ui" data-theme="default">
@@ -180,7 +181,7 @@
     <button id="recoveryReload" type="button">App neu laden</button>
   </dialog>
   <dialog id="familyPanel" class="shopping-dialog" aria-labelledby="familyTitle">
-    <div class="item-action-header"><button id="familyBack" type="button" aria-label="Zurück zur Familienübersicht" hidden>‹</button><h3 id="familyTitle">Familie</h3><button id="familyClose" type="button" aria-label="Familienbereich schließen">✕</button></div>
+    <div class="item-action-header"><button id="familyBack" type="button" aria-label="Zurück zur Familienübersicht" hidden>‹</button><h3 id="familyTitle">Familie</h3><button id="familyRefresh" type="button" aria-label="Familie aktualisieren" title="Aktualisieren"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg></button><button id="familyClose" type="button" aria-label="Familienbereich schließen">✕</button></div>
     <div id="inboxNavigation" hidden>
       <label>Familie<select id="inboxHousehold"></select></label>
       <button type="button" id="inboxReload">Aktualisieren</button>
@@ -225,7 +226,7 @@
           <p id="wishResult" role="status"></p>
         </section>
         <nav id="familyHub" aria-label="Familienübersicht" hidden>
-          <button type="button" id="hubRequests" data-page="requests"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4z M8 9h8 M8 13h5"/></svg><span>Anfragen</span><small id="hubCount"></small></button>
+          <button type="button" id="hubRequests" data-page="requests"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4z M8 9h8 M8 13h5"/></svg><span>Anfragen <b id="hubBadge" aria-hidden="true" hidden></b></span><small id="hubCount"></small></button>
           <button type="button" id="hubLists" data-page="lists"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5h11M9 12h11M9 19h11M3 5l1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2"/></svg><span>Einkaufslisten</span><small id="hubListName"></small></button>
           <button type="button" id="hubMembers" data-page="people"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20v-2a6 6 0 0112 0v2M8 4a3 3 0 100 6 3 3 0 000-6M16 5a3 3 0 010 6M17 13q5 1 5 7"/></svg><span>Mitglieder</span><small id="hubPeople"></small></button>
           <button type="button" id="hubInvite" data-page="people"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20a6 6 0 0112 0M8 4a4 4 0 100 8 4 4 0 000-8M19 6v8M15 10h8"/></svg><span>Mitglied einladen</span><small>Link, QR-Code oder Einladungscode</small></button>
@@ -378,7 +379,7 @@
         <form id="familyCreateForm"><small id="familyGuide">1 von 3 · Wie heißt deine Familie?</small><label>Familienname<input id="familyName" maxlength="100" required placeholder="Unsere Familie"></label><button type="submit">Familie erstellen</button></form>
       <form id="familyJoinForm" hidden><small>Füge den Code ein. Vor dem Beitritt siehst du den Familiennamen.</small><label>Einladungscode<input id="familyJoinCode" maxlength="64" required autocomplete="off" placeholder="Code hier einfügen"></label><button type="submit">Einladung prüfen</button></form>
       </details>
-      <div class="family-toolbar"><button id="familyRefresh" type="button">Aktualisieren</button><button id="familyLogout" type="button">Abmelden</button></div>
+      <div class="family-toolbar"><button id="familyLogout" type="button">Abmelden</button></div>
     </section>
     <p id="familyStatus" role="status" aria-live="polite"></p>
   </dialog>
@@ -475,7 +476,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048o1</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048o2</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

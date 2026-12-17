@@ -1,5 +1,9 @@
 # Changelog
 
+## 17.12.2026 · Family 04 · Build 048o2 · Service Worker v88
+
+Listen zeigen Kategoriesymbole, deutlichere Farbstreifen, rechtsbündige Mengen und eine hervorgehobene Auswahl. Familie und Einstellungen nutzen auf Handys die volle Fläche. Schnellaktionen öffnen sich unten, Bestätigungen mittig. Die Familienübersicht zeigt offene und verschobene Anfragen getrennt. Aktualisieren steht neben Schließen. Kurze Übergänge berücksichtigen die Systemeinstellung für reduzierte Bewegung.
+
 ## 17.12.2026 · Family 04 · Build 048o1 · Service Worker v87
 
 Die Familienansicht bietet vorerst ausschließlich „Mit Google anmelden“ an. „Auf diesem Gerät angemeldet bleiben“ ist optional. Bei fehlender Verbindung oder nicht verfügbarem Google-Login erscheint ein Hinweis mit „Erneut versuchen“. Private Listen bleiben ohne Konto nutzbar.

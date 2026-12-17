@@ -1,9 +1,10 @@
 // Bei jeder Veröffentlichung mit geänderten App-Dateien die Version erhöhen.
-const CACHE_VERSION = "v87";
+const CACHE_VERSION = "v88";
 const CACHE_PREFIX = "pantilist-" + self.registration.scope + "-";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const ASSETS = [
     "./assets/css/trip.css",
+    "./assets/css/refinements.css",
     "./assets/js/trip.js",
     "./index.html",
     "./manifest.json",
