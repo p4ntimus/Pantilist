@@ -411,6 +411,10 @@
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
           <span><strong>Datensicherung</strong><small>Export und Import</small></span>
         </button>
+        <button type="button" aria-controls="prefsFeedback">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4z M8 9h8 M8 12h5"/></svg>
+          <span><strong>Feedback</strong><small>Erfahrungen und Fehler melden</small></span>
+        </button>
         <button type="button" aria-controls="prefsAbout">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20ZM12 11v6M12 7h.1"/></svg>
           <span><strong>Über Pantilist</strong><small id="buildSummary">Version und Updates</small></span>
@@ -487,8 +491,39 @@
         <div class="list-management-actions"><button id="exportBackupBtn" type="button">Sicherung exportieren</button><button id="importBackupBtn" type="button">Sicherung importieren</button></div>
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
+      <section id="prefsFeedback" hidden>
+        <form id="feedbackForm" autocomplete="off">
+          <fieldset id="feedbackFields">
+            <legend>Wie lief dein Test?</legend>
+            <div class="feedback-choices">
+              <label><input type="radio" name="outcome" value="Gut" required>Gut gelaufen</label>
+              <label><input type="radio" name="outcome" value="Unklar">Unklar</label>
+              <label><input type="radio" name="outcome" value="Fehler">Fehler</label>
+              <label><input type="radio" name="outcome" value="Idee">Idee</label>
+            </div>
+            <label for="feedbackTopic">Was hast du getestet?</label>
+            <select id="feedbackTopic" name="topic">
+              <option>Gesamteindruck</option><option>Einstieg</option><option>Familie</option>
+              <option>Artikel</option><option>Anfragen</option><option>Benachrichtigungen</option>
+              <option>Einkauf</option><option>Darstellung</option><option>Sonstiges</option>
+            </select>
+            <label for="feedbackRole">Deine Rolle (optional)</label>
+            <select id="feedbackRole" name="perspective">
+              <option value="Offen">Keine Angabe</option><option>Admin</option><option>Mitglied</option><option>Privat</option>
+            </select>
+            <label for="feedbackNote">Was ist dir aufgefallen?</label>
+            <textarea required id="feedbackNote" name="note" rows="4" maxlength="1500" aria-describedby="feedbackPrivacy" placeholder="Was wolltest du tun? Was ist passiert?"></textarea>
+            <p id="feedbackPrivacy">Nur die Projektleitung kann die Meldung lesen. Gesendet werden deine Angaben und die App-Version. Bitte keine Namen, Codes oder Einladungslinks eintragen.</p>
+            <p id="feedbackHint"></p>
+            <button type="submit" id="feedbackSend">Feedback senden</button>
+            <button type="button" id="feedbackCopy">Text kopieren</button>
+            <textarea id="feedbackManual" aria-label="Bericht zum Kopieren" rows="4" readonly hidden></textarea>
+          </fieldset>
+          <p role="status" id="feedbackStatus" aria-live="polite"></p>
+        </form>
+      </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048o4</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048o5</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

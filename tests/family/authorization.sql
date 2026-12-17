@@ -153,3 +153,40 @@ do $assert$begin
 end$assert$;
 rollback;
 \echo 'Family authorization scenarios passed (household isolation, invitations, roles, departure, anonymous access).'
+
+-- Test 049: feedback stays private even from household admins.
+begin;
+do $$
+begin
+ if has_function_privilege('anon','public.submit_alpha_feedback(uuid,text,text,text,text,text)','execute')
+ or has_table_privilege('authenticated','family_private.alpha_feedback','select,update,insert,delete')
+ or has_table_privilege('anon','family_private.alpha_feedback','select,update,insert,delete')
+ then raise exception 'unexpected feedback access'; end if;
+end $$;
+set local role authenticated;
+set local request.jwt.claim.sub='00000000-0000-4000-8000-000000000001';
+do $$
+declare op uuid:=gen_random_uuid();
+begin
+ for i in 1..2 loop
+   if public.submit_alpha_feedback(op,'048o5','Einkauf','Gut','Mitglied','Testlauf') is not true then raise exception 'submission failed'; end if;
+ end loop;
+ if public.submit_alpha_feedback(op,'048o5','Einkauf','Gut','Mitglied','Anderer Text') then raise exception 'conflicting retry'; end if;
+ begin
+   perform public.submit_alpha_feedback(gen_random_uuid(),'048o5','Einkauf','Gut','Admin','  ');
+   raise exception 'accepted blank report';
+ exception when check_violation then null; end;
+ begin
+   perform 1 from family_private.alpha_feedback;
+   raise exception 'client read possible';
+ exception when insufficient_privilege then null; end;
+end $$;
+set local request.jwt.claims='{"is_anonymous":true}';
+do $$
+begin
+ perform public.submit_alpha_feedback(gen_random_uuid(),'048o5','Einkauf','Gut','Admin','Test');
+ raise exception 'anonymous user submitted';
+exception when insufficient_privilege then null;
+end $$;
+reset role;
+rollback;

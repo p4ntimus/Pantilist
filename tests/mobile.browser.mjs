@@ -186,6 +186,56 @@ try {
         assert.ok(await page.isHidden("#buzzTest"));
         assert.match(await page.innerText("#buzzStatus"),/keine Vibration/);
     }));
+    await test("mobile: feedback can be copied without login and contains no shopping data",async()=>fresh(async page=>{
+        await add(page,"Privater Artikel");
+        await page.evaluate(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async text=>{window.copied=text;}}}));
+        await openPreferences(page,"Feedback");
+        assert.ok(await page.isDisabled("#feedbackSend"));
+        await page.check('#feedbackForm [value="Unklar"]');
+        await page.selectOption("#feedbackTopic","Einstieg");
+        await page.fill("#feedbackNote","Anmeldung unklar");
+        await page.tap("#feedbackCopy");
+        await page.locator("#feedbackStatus").filter({hasText:"Kopiert"}).waitFor();
+        const text=await page.evaluate(()=>window.copied);
+        assert.match(text,/Einstieg · Unklar/);
+        assert.match(text,/Anmeldung unklar/);
+        assert.doesNotMatch(text,/Privater Artikel/);
+    }));
+    await test("mobile: feedback needs confirmation, retries once with same key and clears on success",async()=>{
+        const ctx=await browser.newContext({...mobile,serviceWorkers:"block"});
+        try{
+            const page=await ctx.newPage(),reports=[];
+            page.setDefaultTimeout(7500);
+            await page.addInitScript(()=>sessionStorage.setItem("pantilist:family:session:https://test-project.supabase.co",
+                JSON.stringify({userId:"11111111-2222-4333-8444-555555555555",accessToken:"test-only",expiresAt:Date.now()+3600000})));
+            await page.route("**/assets/js/family-config.js",r=>r.fulfill({contentType:"text/javascript",body:'export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};'}));
+            await page.route("https://test-project.supabase.co/**",async r=>{
+                const req=r.request(),headers={"access-control-allow-origin":"*","access-control-allow-headers":"apikey,authorization,content-type","access-control-allow-methods":"GET,POST,OPTIONS"};
+                if(req.method()==="OPTIONS")return r.fulfill({status:204,headers});
+                if(!req.url().endsWith("/rpc/submit_alpha_feedback"))return r.fulfill({headers,json:[]});
+                reports.push(req.postDataJSON());
+                return r.fulfill({headers,json:reports.length>1});
+            });
+            await page.goto(url);
+            await openPreferences(page,"Feedback");
+            await page.check('#feedbackForm [value="Fehler"]');
+            await page.selectOption("#feedbackTopic","Einkauf");
+            await page.selectOption("#feedbackRole","Mitglied");
+            await page.fill("#feedbackNote","   ");
+            await page.tap("#feedbackSend");
+            assert.equal(reports.length,0);
+            await page.fill("#feedbackNote","Haken fehlt");
+            await page.tap("#feedbackSend");
+            await page.locator("#feedbackStatus").filter({hasText:"nicht bestätigt"}).waitFor();
+            assert.equal(await page.inputValue("#feedbackNote"),"Haken fehlt");
+            await page.tap("#feedbackSend");
+            await page.locator("#feedbackStatus").filter({hasText:"angekommen"}).waitFor();
+            assert.equal(reports.length,2);
+            assert.deepEqual(reports[0],reports[1]);
+            assert.deepEqual(reports[0],{p_operation:reports[0].p_operation,p_topic:"Einkauf",p_perspective:"Mitglied",p_build:buildLabel.split("Build ").pop(),p_outcome:"Fehler",p_note:"Haken fehlt"});
+            assert.equal(await page.inputValue("#feedbackNote"),"");
+        }finally{await ctx.close();}
+    });
     await test("mobile: Google PKCE, disabled provider, cancellation, single-use callback and remembered login",async()=>{
         const context=await browser.newContext({...mobile,serviceWorkers:"block"});
         try{
@@ -265,13 +315,13 @@ try {
             await page.locator(".settings-btn").tap();
             const panel=page.locator("#settingsPanel");
             const pane=panel.locator(".settings-inner");
-            assert.equal(await panel.locator("#settingsMenu button").count(),5);
+            assert.equal(await panel.locator("#settingsMenu button").count(),6);
             assert.ok(await panel.locator("#settingsMenu button").evaluateAll(all=>all.every(b=>{
                 const rect=b.getBoundingClientRect();
                 return rect.height>=44&&rect.bottom<=innerHeight&&b.scrollWidth<=b.clientWidth+1;
             })));
             assert.ok((await panel.locator("#buildSummary").innerText()).includes(buildLabel.split("·").pop().trim()));
-            for(const key of ["Display","Categories","Push","Backup","About"]) {
+            for(const key of ["Display","Categories","Push","Backup","Feedback","About"]) {
                 const link=panel.locator('[aria-controls="prefs'+key+'"]');
                 await link.tap();
                 assert.ok(await page.locator("#prefs"+key).isVisible());

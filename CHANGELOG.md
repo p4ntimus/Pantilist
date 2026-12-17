@@ -1,5 +1,9 @@
 # Changelog
 
+## 17.12.2026 · Family 04 · Build 048o5 · Service Worker v91
+
+Unter Einstellungen → Feedback können angemeldete Testpersonen Positives, Unklarheiten, Fehler und Ideen zur Testversion direkt an die Projektleitung senden. Ohne Anmeldung oder offline lässt sich der Bericht kopieren. Die App zeigt keine Berichte anderer Personen. Test 049 findet zu zweit über Discord statt. Beide geben ihre Abschlussbewertung unabhängig ab.
+
 ## 17.12.2026 · Vorbereitung von Praxistest 049
 
 [Prüfplan und Abnahmekriterien](README.md#praxistest-049) auf Build 048o4 aktualisiert. Die Vibration wurde auf einem Smartphone bestätigt. Der gemeinsame Test mit zwei Geräten steht aus. Die Dokumentation ändert weder App noch Cache-Version.

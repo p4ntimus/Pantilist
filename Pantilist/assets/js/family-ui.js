@@ -1,3 +1,4 @@
+import {bindFeedback} from "./feedback.js";
 import {inviteTools,readInvitation} from "./family-invite.js";
 import {profileHead,profileEditor,displayName} from "./family-profile.js";
 import { familyConfig } from "./family-config.js";
@@ -11,6 +12,7 @@ export function bindFamily(){
     const panel=el("familyPanel"),open=el("familyOpen");
     if(!panel||!open)return;
     const api=createFamilyApi(familyConfig);
+    const refreshFeedback=bindFeedback(api);
     let selected="",households=[],busy=false,timer=null,pollTimer=null,lastAutomatic=0;
     const status=message=>{
         el("familyStatus").textContent=message;
@@ -220,6 +222,7 @@ export function bindFamily(){
         status("Familie beigetreten.");
     });
     function view(){
+        refreshFeedback();
         const user=api.getSession();
         show("familyUnavailable",!api.configured);
         show("familyAuth",api.configured&&!user);

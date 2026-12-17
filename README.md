@@ -2,12 +2,12 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 17.12.2026 · Family 04 · Build 048o4 · SW v90**  
+**Vorschau vom 17.12.2026 · Family 04 · Build 048o5 · SW v91**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Stand vor dem Familientest · 17.12.2026
 
-**Bereit für den ersten begleiteten Feldtest.** 049 bezeichnet den Test mit zwei Smartphones. Die zu prüfende App ist 048o4. Der [Pull Request #3](https://github.com/p4ntimus/Pantilist/pull/3) bleibt im Entwurf. Auf `main` steht Shopping 05 · Build 010.
+**Geschlossener Test 049 mit zwei Smartphones.** Die beiden Testpersonen tauschen sich über Discord aus und testen selbstständig mit 048o5. Die Projektleitung wertet ihre Berichte anschließend aus. Der [Pull Request #3](https://github.com/p4ntimus/Pantilist/pull/3) bleibt im Entwurf. Auf `main` steht Shopping 05 · Build 010.
 
 | Bereich | Stand | Was noch fehlt |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Them
 
 ## Anmeldung für den Familientest
 
-Seit Build 048o1 · weiterhin gültig für 048o4
+Seit Build 048o1 · weiterhin gültig für 048o5
 
 Die Familienansicht bietet vorerst ausschließlich „Mit Google anmelden“ an. „Auf diesem Gerät angemeldet bleiben“ ist optional. Bei fehlender Verbindung oder nicht verfügbarem Google-Login erscheint ein Hinweis mit „Erneut versuchen“. Private Listen bleiben ohne Konto nutzbar.
 
@@ -167,11 +167,21 @@ Unter Einstellungen → Darstellung lässt sich „Beim Abhaken vibrieren“ akt
 - Beim Wechsel des Modus bleiben Liste, Schriftgröße und Einkaufsstand erhalten. Familienrechte gelten unverändert. Wer nur lesen darf, kann auch im Einkaufsmodus nichts abhaken.
 - Auf echten Smartphones im Freien und im Laden testen. Menschen mit geringerer Sehkraft bitten, eine Menge abzulesen, einen Artikel abzuhaken und das Abhaken rückgängig zu machen. Beobachtungen vor der Freigabe dokumentieren.
 
+## Feedback zur Testversion · 048o5
+
+Unter **Einstellungen → Feedback** wählen die Testpersonen „Gut gelaufen“, „Unklar“, „Fehler“ oder „Idee“, einen Bereich und optional die eigene Rolle. Pro Meldung eine Beobachtung mit höchstens 1.500 Zeichen beschreiben. Für Fehler helfen Reihenfolge, Erwartung und tatsächliches Ergebnis. Keine Namen, privaten Einkaufsdaten, Zugangscodes oder Einladungslinks eintragen. Beide können unabhängig voneinander beliebig viele Meldungen abgeben.
+
+**Versand** · Nach Google-Anmeldung in der Testversion „Feedback senden“ wählen. Erst „Dein Feedback ist angekommen“ bestätigt den Empfang. Bei fehlender Bestätigung mit unverändertem Text im selben Formular erneut senden. Ohne Anmeldung oder offline „Text kopieren“ nutzen und den Bericht selbst privat weitergeben. Vor dem Neuladen oder Abmelden ungesendete Texte kopieren. Der Entwurf bleibt nur im offenen Tab.
+
+**Auswertung** · Nur die Projektleitung greift auf Pantilist-Dev zu. Für die Auswertung die Spalten created_at, build, topic, outcome, perspective und note aus `family_private.alpha_feedback` nach Testzeitraum und Build filtern. Freitext als Rückmeldung behandeln. Die App sendet keine Liste, Profilbilder oder E-Mail-Adressen mit. Die Datenbank speichert zusätzlich einen technischen Schlüssel gegen doppelte Übermittlungen. Rollenangaben sind freiwillig und verleihen keine Rechte. Es gibt keinen automatischen Versand an Discord oder ChatGPT.
+
+**Prüfkriterien** · Ohne Anmeldung ist nur Kopieren möglich. Der Versand erfordert eine registrierte Sitzung und gültige Felder. Bei Netzwerkfehlern bleibt der Text im Formular. Wiederholen erzeugt bei identischem Bericht und derselben Vorgangskennung keinen zweiten Datensatz. Familienmitglieder und Familienadmins haben keinen Lesezugriff. Prüffälle in `tests/mobile.browser.mjs` und `tests/family/authorization.sql`.
+
 ## Praxistest 049
 
-**Noch nicht durchgeführt.** Das [Entwicklerhandbuch, Abschnitt 8.1](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält das gemeinsame Protokoll. Gerät A nutzt das bestehende Admin-Konto, Gerät B ein eigenes Google-Konto. Die Testperson soll die Aufgaben zunächst ohne Erklärung versuchen.
+**Noch nicht durchgeführt.** Das [Entwicklerhandbuch, Abschnitt 8.1](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält das gemeinsame Protokoll. Beide nutzen eigene Google-Konten. A gründet eine separate Testfamilie und lädt B ein. Beide dürfen sich über Discord helfen. Die Projektleitung gibt während des Tests keine Bedienhinweise.
 
-**Vor dem Start** · Die Vercel-Vorschau ist geschützt. Der früher dokumentierte Freigabelink ist abgelaufen. Beide Geräte müssen im verwendeten Browser die Vorschau öffnen können. Unter „Einstellungen → Über Pantilist“ die Kennung 048o4 prüfen. Ein Familienlink ersetzt den Vorschauzugang nicht. Bei einer Vercel-Anmeldeseite zuerst den Zugang klären. Keine Browserdaten löschen.
+**Vor dem Start** · Die Vercel-Vorschau ist geschützt. Der früher dokumentierte Freigabelink ist abgelaufen. Beide Geräte müssen im verwendeten Browser die Vorschau öffnen können. Unter „Einstellungen → Über Pantilist“ die Kennung 048o5 prüfen. Ein Familienlink ersetzt den Vorschauzugang nicht. Bei einer Vercel-Anmeldeseite zuerst den Zugang klären. Keine Browserdaten löschen.
 
 **Testdaten** · Die Lesefreigabe umfasst alle Listen der Familie. Für einen isolierten Versuch eine eigene Testfamilie nutzen. Private Listen bleiben lokal. Eine private Datensicherung umfasst keine Familienlisten.
 
@@ -185,7 +195,7 @@ Unter Einstellungen → Darstellung lässt sich „Beim Abhaken vibrieren“ akt
 | 6 · Neustart | Beide wählen die Familienliste und schließen den Browser vollständig. Danach mit einer privaten Liste wiederholen. | Bei gültiger gespeicherter Sitzung öffnet sich die zuletzt gewählte Liste. Am Folgetag die Anmeldung erneut prüfen. Updatefall beim nächsten Build nachholen. |
 | 7 · Entzug | A entzieht B am Ende das Leserecht. B gleicht online ab und startet neu. | Familienartikel sind nicht mehr sichtbar. Die private Liste bleibt erhalten. |
 
-**Auswertung** · Je Schritt bestanden, Fehler oder offen sowie Build, Browser, Gerät, Soll und Ist notieren. Keine Codes, Links mit Zugriffstoken oder privaten Einkaufsdaten erfassen. Bei Datenverlust, falschen Mengen oder unberechtigtem Zugriff den betroffenen Ablauf stoppen und vor einer Freigabe korrigieren. Nach dem Einkauf fragen, wo die Testperson gezögert hat und ob sie Pantilist wieder nutzen würde.
+**Auswertung** · Jede Person meldet ihre Erfahrungen über Einstellungen → Feedback und gibt zum Abschluss unter „Gesamteindruck“ eine eigene Einschätzung ab. Je Schritt bestanden, Fehler oder offen sowie Build, Browser, Gerät, Soll und Ist notieren. Keine Codes, Links mit Zugriffstoken oder privaten Einkaufsdaten erfassen. Bei Datenverlust, falschen Mengen oder unberechtigtem Zugriff den betroffenen Ablauf stoppen und vor einer Freigabe korrigieren. Nach dem Einkauf fragen, wo die Testperson gezögert hat und ob sie Pantilist wieder nutzen würde.
 
 **Danach** · Ergebnisse auswerten, Fehler nach Auswirkung ordnen und betroffene Abläufe erneut testen. Preisvergleich und Sparmanager bleiben spätere Vorhaben. Die Produktionsfreigabe ist eine separate Entscheidung.
 
@@ -269,7 +279,7 @@ Seit Build 037 gibt es weder eine Favoritenleiste noch eine Favoriten-Unterseite
 
 „Erledigte löschen“ übernimmt abgehakte Artikel in die lokale Historie. Ein bloßes Abhaken zählt noch keinen Kauf. Pro Name und Kategorie erscheint ein Vorschlag mit der zuletzt gekauften Menge und Einheit. Eine ausdrücklich eingegebene Menge wie „2 l Milch“ hat Vorrang. Unter „Frühere Einkäufe“ entfernt × nach Bestätigung nur den jeweiligen Verlaufseintrag. Artikel der aktuellen Liste und alte Favoriten können weiterhin als Vorschläge erscheinen.
 
-Die [Änderungshistorie](CHANGELOG.md) dokumentiert die Entwicklung bis 048o4. Die [Roadmap](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält die offenen mobilen Prüfungen und die nächsten Vorschläge.
+Die [Änderungshistorie](CHANGELOG.md) dokumentiert die Entwicklung bis 048o5. Die [Roadmap](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält die offenen mobilen Prüfungen und die nächsten Vorschläge.
 
 ## Historischer Stand – 08.12.2026
 

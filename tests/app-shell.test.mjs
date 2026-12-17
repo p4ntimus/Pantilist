@@ -89,7 +89,7 @@ test("offline precache includes HTML dependencies and all active JS modules", as
     w.handlers.install({waitUntil:p=>{pending=p;}});
     await pending;
     const links=[...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(m=>m[1]);
-    for (const path of [...links,"assets/js/state.js","assets/js/storage.js","assets/js/ui.js","assets/js/list.js","assets/js/settings.js","assets/js/categories.js","assets/js/favorites.js","assets/js/dragdrop.js","assets/js/history.js","assets/js/catalog.js","assets/js/dialogs.js","assets/js/backup.js","assets/js/recovery.js","assets/js/family-config.js","assets/js/family-api.js","assets/js/family-ui.js","index.html"]) {
+    for (const path of [...links,"assets/js/state.js","assets/js/storage.js","assets/js/ui.js","assets/js/list.js","assets/js/settings.js","assets/js/categories.js","assets/js/favorites.js","assets/js/dragdrop.js","assets/js/history.js","assets/js/catalog.js","assets/js/dialogs.js","assets/js/backup.js","assets/js/recovery.js","assets/js/family-config.js","assets/js/family-api.js","assets/js/family-ui.js","assets/js/feedback.js","index.html"]) {
         assert.ok(w.precached.includes(w.scope+path),path);
     }
 });
