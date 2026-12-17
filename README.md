@@ -2,7 +2,7 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 17.12.2026 · Family 04 · Build 048o · SW v86**  
+**Vorschau vom 17.12.2026 · Family 04 · Build 048o1 · SW v87**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Familienbereich · Arbeitsplan vom 17.12.2026
@@ -18,6 +18,12 @@ Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Them
 049 · Mit zwei Smartphones und Konten prüfen. Ziel für den Erstversuch nach Anmeldung sind zwei Minuten bis zur erstellten Einladung ohne Hilfe. Dauer und Rückfragen erfassen. Zusätzlich Rechte, Push, Offline-Abgleich, Listenwechsel und Widerruf prüfen. Der Zeitwert ist ein Ziel, kein Messergebnis.
 
 ## Anmeldung für den Familientest
+
+17.12.2026 · Family 04 · Build 048o1 · Service Worker v87
+
+Die Familienansicht bietet vorerst ausschließlich „Mit Google anmelden“ an. „Auf diesem Gerät angemeldet bleiben“ ist optional. Bei fehlender Verbindung oder nicht verfügbarem Google-Login erscheint ein Hinweis mit „Erneut versuchen“. Private Listen bleiben ohne Konto nutzbar.
+
+E-Mail-Feld, Anmeldecode, Versandhinweis und zugehörige Formularaktionen wurden aus der Oberfläche entfernt. Die Einstellungen des Maildienstes und der Authentifizierung in Supabase bleiben unverändert. Ein Familien-Einladungscode dient weiterhin ausschließlich dem Beitritt.
 
 Private Listen funktionieren ohne Konto. Für „Familie“ braucht jede Person ein eigenes Konto. Der Projektleiter hat den Google-Webclient erstellt und die Einstellungen in Supabase gespeichert. Die Google-Anmeldung in Edge InPrivate und das Neuladen per F5 wurden mit dem bisherigen Admin-Konto und seiner Familienliste bestätigt. [Einrichtung und Test](supabase/README.md#google-anmeldung-in-der-vorschau).
 
@@ -154,9 +160,9 @@ Hoher Listenkontrast und Mengen in Artikelgröße bleiben unabhängig vom Modus 
 
 ## Praxistest 049
 
-**Status offen.** Build 048o ist für den Test vorbereitet. Der bisherige Vorschauzugang ist am 15.12.2026 um 20:56 Uhr MEZ abgelaufen. Vor dem Gerätetest den Zugang auf beiden Geräten prüfen.
+**Status offen.** Build 048o1 ist für den Test vorbereitet. Der bisherige Vorschauzugang ist am 15.12.2026 um 20:56 Uhr MEZ abgelaufen. Vor dem Gerätetest den Zugang auf beiden Geräten prüfen.
 
-Vorbereitung · Anzeigenamen und Bilder mit zwei Konten prüfen. Bei einer Anfrage muss der richtige Name erscheinen. Auf beiden Smartphones dieselbe Vorschau öffnen. Gerät A behält das bisherige Admin-Konto. Gerät B meldet sich mit einem eigenen Google-Konto an und tritt über eine Einladung bei. Die E-Mail-Alternative ist auf die Resend-Testadresse beschränkt.
+Vorbereitung · Anzeigenamen und Bilder mit zwei Konten prüfen. Bei einer Anfrage muss der richtige Name erscheinen. Auf beiden Smartphones dieselbe Vorschau öffnen. Gerät A behält das bisherige Admin-Konto. Gerät B meldet sich mit einem eigenen Google-Konto an und tritt über eine Einladung bei. Beide Personen verwenden für die Anmeldung ihr eigenes Google-Konto.
 
 1. Gerät A schlägt „Gemeinsam einkaufen“ vor. Gerät B tritt der Familie bei. Mit „Nur anfragen“ darf es eine Anfrage senden, aber keine Listen oder Familienfavoriten sehen.
 
@@ -253,7 +259,7 @@ Die [Änderungshistorie](CHANGELOG.md) fasst Build 024 bis 040 zusammen. Die [Ro
 - Family: echter E-Mail-Code-Login, Haushaltsgründung und Wiederanmeldung mit einem Konto bestätigt. Gemeinsame Listen, Anfrage-/Genehmigungslogik, Administrator-Anfragezentrum, Checkliste, versionsgeprüfte Änderungen, 30-Sekunden-Vordergrundabgleich und persistente Offline-Artikelwarteschlange implementiert und automatisiert geprüft. Keine automatische Übertragung privater Listen. Kein vollständig offlinefähiger Neustart, keine dauerhafte Anmeldung.
 - Push: private Abonnements, Queue, Claim/Validate/Ack mit Lease, Cooldown, TTL und begrenzten Wiederholungen, generischer Service-Worker-Empfang vorbereitet. Versand und Geräteanmeldung deaktiviert; keine Edge Function, kein Cron, keine VAPID-Konfiguration oder echte Zustellung bestätigt.
 - Geprüfter Quellstand 9abc82d576312d0763acad67c1a3fd7fbf3e06bd: 51 JS + 18 Chromium = 69/69, PostgreSQL-CI und anonymer Cloud-API-Smoke erfolgreich. Sechs Cloud-Migrationsversionen entsprechen GitHub. Kein vollständiges Sicherheitsaudit oder realer Mehrgeräte-/Mehrkontentest.
-- Offen vor Family-Freigabe: sicherer Push-Sender und Opt-in/Opt-out, verifizierte Mail-Absenderdomain für weitere Empfänger, reale Zwei-Konten-/Mobiltests, Datenschutz/AVV, Kontolöschung, Auth-/Session-Härtung, Rollen/Sync/Offline-Fehlerpfade, Usability und Betriebsgrenzen. Erst nach Freigabe auf main.
+- Offen vor Family-Freigabe: sicherer Push-Sender und Opt-in/Opt-out, reale Zwei-Konten-/Mobiltests, Datenschutz/AVV, Kontolöschung, Auth-/Session-Härtung, Rollen/Sync/Offline-Fehlerpfade, Usability und Betriebsgrenzen. Erst nach Freigabe auf main.
 - Budget, Smart (Preisvergleich/Barcode/Kassenbon) und Home (Vorräte/Mahlzeiten) bleiben geplante Meilensteine.
 
 Datenbankdetails: [supabase/README.md](supabase/README.md). [Entwicklerhandbuch und Roadmap](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit).

@@ -165,11 +165,17 @@ try {
             });
             await page.goto(url);
             await page.locator("#familyOpen").click();
-            await page.locator("#familyGoogleHint").waitFor();
+            await page.locator("#familyGoogleRetry").waitFor();
+            assert.match(await page.innerText("#familyGoogleHint"),/nicht verfügbar/);
+            assert.equal(await page.locator("#familyEmailForm,#familyVerifyForm,#familyOtp,input[type=email]").count(),0);
+            assert.doesNotMatch(await page.innerText("#familyPanel"),/Resend|E-Mail-Code|Anmeldecode/);
             assert.equal(await page.locator("#familyGoogle").isVisible(),false);
             enabled=true;
-            await page.locator("#familyClose").click();
-            await page.locator("#familyOpen").click();
+            await context.setOffline(true);
+            await page.click("#familyGoogleRetry");
+            await page.locator("#familyGoogleHint").filter({hasText:"offline"}).waitFor();
+            await context.setOffline(false);
+
             await page.locator("#familyGoogle").click();
             await page.locator("#familyStatus").filter({hasText:"abgebrochen"}).waitFor();
             assert.equal(page.url(),url);
@@ -832,7 +838,9 @@ try {
             if(req.method()==="OPTIONS")return r.fulfill({status:204,headers});
             calls.push({path,body:req.postDataJSON(),auth:req.headers().authorization});
             let data=null;
-            if(path.endsWith("/verify"))data={user:{id:user},access_token:"test-only-jwt",refresh_token:"test-only-refresh",expires_in:3600};
+            if(path.endsWith("/authorize"))return r.fulfill({status:302,headers:{location:url.searchParams.get("redirect_to")+"?code=example"}});
+            if(path.endsWith("/settings"))data={external:{google:true}};
+            else if(url.searchParams.get("grant_type")==="pkce")data={user:{id:user},access_token:"test-only-jwt",refresh_token:"test-only-refresh",expires_in:3600};
             else if(path.endsWith("/family_create_household")){rows.push({household_id:home,role:"admin",households:{id:home,name:"Unser Haushalt"}});data=home;}
             else if(path.endsWith("/family_invitation_preview"))data=[{family_name:"Zweiter Haushalt",already_member:false}];
             else if(path.endsWith("/family_accept_invitation")){rows.push({household_id:other,role:"member",households:{id:other,name:"Zweiter Haushalt"}});data=other;}
@@ -976,8 +984,8 @@ try {
             }
             await page.setViewportSize(mobile.viewport);
             await page.locator("#familyOpen").click();
-            await page.locator("#familyEmail").fill("test@example.com");await page.locator("#familyEmailForm button").click();
-            await page.locator("#familyOtp").fill("123456");await page.locator("#familyVerifyForm button").click();
+            await page.locator("#familyGoogle").click();
+
             await page.locator("#familyName").waitFor();
             await page.reload();
             await page.locator("#familyOpen").click();
@@ -1316,12 +1324,12 @@ try {
                 await phone.route("**/assets/js/family-config.js",r=>r.fulfill({contentType:"text/javascript",body:'export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};'}));
                 await phone.route("https://test-project.supabase.co/**",respond);
                 await phone.goto(url+"#anfragen");
-                await phone.locator("#familyEmail").waitFor();
+                await phone.locator("#familyGoogle").waitFor();
                 assert.equal(new URL(phone.url()).hash,"");
-                await phone.locator("#familyEmail").fill("test@example.com");
-                await phone.locator("#familyEmailForm button").click();
-                await phone.locator("#familyOtp").fill("123456");
-                await phone.locator("#familyVerifyForm button").click();
+
+
+
+                await phone.locator("#familyGoogle").click();
                 await phone.locator('#familyPanel[open].inbox-only:not([aria-busy]) #familyInbox').waitFor();
                 await phone.locator("#familyClose").click();
                 await phone.locator("#listSelect").click();
@@ -1613,22 +1621,22 @@ try {
             assert.equal(await profilesUI.count(),6);
             await page.setViewportSize(mobile.viewport);
             await go("Account");
-            await page.locator("#familyLogout").click();await page.locator("#familyEmail").waitFor();
+            await page.locator("#familyLogout").click();await page.locator("#familyGoogle").waitFor();
             assert.equal(await bell.isVisible(),false);
             assert.equal(await page.locator("#familyAccount").isVisible(),false);
             assert.deepEqual(await stored(page),before);
             assert.ok(calls.filter(c=>c.path.startsWith("/rest/")).every(c=>c.auth==="Bearer test-only-jwt"));
             assert.equal(await page.evaluate(()=>JSON.stringify(localStorage).includes("test-only-jwt")),false);
-            await page.locator("#familyEmail").fill("test@example.com");
+
             const remember = page.locator("#familyRemember");
             assert.equal(await remember.isVisible(), true);
             assert.equal(await remember.isChecked(), false);
-            assert.equal(await page.locator("#familyVerifyForm").isVisible(), false);
+            assert.equal(await page.locator("#familyVerifyForm").count(),0);
             await page.locator("label.family-remember span").click();
-            await page.locator("#familyEmailForm button").click();
-            await page.locator("#familyOtp").fill("123456");
+
+
             assert.equal(await remember.isChecked(), true);
-            await page.locator("#familyVerifyForm button").click();
+            await page.locator("#familyGoogle").click();
             await page.locator("#familyAccount").waitFor();
             await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
             const reopened = await context.newPage();
@@ -1646,7 +1654,7 @@ try {
             await reopened.locator("#familyAccount").waitFor();
             await go("Account");
             await page.locator("#familyLogout").click();
-            await reopened.locator("#familyEmail").waitFor();
+            await reopened.locator("#familyAuth").waitFor();
             assert.equal(await reopened.evaluate(()=>JSON.stringify(localStorage).includes("test-only-refresh")),false);
             await reopened.close();
             assert.deepEqual(errors,[]);
@@ -1697,7 +1705,9 @@ try {
             const headers={"access-control-allow-origin":"*","access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"apikey,authorization,content-type"};
             if(req.method()==="OPTIONS")return r.fulfill({status:204,headers});
             let data=[];
-            if(path.endsWith("/verify"))data={user:{id:user},access_token:"test-only",refresh_token:"test-refresh",expires_in:3600};
+            if(path.endsWith("/authorize"))return r.fulfill({status:302,headers:{location:url.searchParams.get("redirect_to")+"?code=example"}});
+            if(path.endsWith("/settings"))data={external:{google:true}};
+            else if(url.searchParams.get("grant_type")==="pkce")data={user:{id:user},access_token:"test-only",refresh_token:"test-refresh",expires_in:3600};
             if(path.endsWith("/household_members"))data=url.searchParams.has("user_id")?
                 [{household_id:home,role:"member",households:{id:home,name:"Testfamilie"}}]:
                 [{user_id:user,role:"member",permissions:readable?["read","wish"]:["wish"]}];
@@ -1724,9 +1734,9 @@ try {
             };
             await page.goto(url);await controlled(page);
             await page.locator("#familyOpen").click();
-            await page.locator("#familyEmail").fill("test@example.com");await page.locator("#familyEmailForm button").click();
-            await page.locator("#familyOtp").fill("123456");await page.locator("#familyRemember").check();
-            await page.locator("#familyVerifyForm button").click();
+
+            await page.locator("#familyRemember").check();
+            await page.locator("#familyGoogle").click();
             await page.click("#hubLists");
             await page.locator("#familyPanel:not([aria-busy]) #familyShoppingContent").waitFor();
             await page.locator("#familyClose").click();

@@ -1,5 +1,11 @@
 # Changelog
 
+## 17.12.2026 · Family 04 · Build 048o1 · Service Worker v87
+
+Die Familienansicht bietet vorerst ausschließlich „Mit Google anmelden“ an. „Auf diesem Gerät angemeldet bleiben“ ist optional. Bei fehlender Verbindung oder nicht verfügbarem Google-Login erscheint ein Hinweis mit „Erneut versuchen“. Private Listen bleiben ohne Konto nutzbar.
+
+E-Mail-Feld, Anmeldecode, Versandhinweis und zugehörige Formularaktionen wurden aus der Oberfläche entfernt. Die Einstellungen des Maildienstes und der Authentifizierung in Supabase bleiben unverändert. Ein Familien-Einladungscode dient weiterhin ausschließlich dem Beitritt.
+
 ## 17.12.2026 · Family 04 · Build 048o · Service Worker v86
 
 Öffnen der Familie · Bei einer bereits bekannten Auswahl laufen die Abfragen für die Mitgliedschaft und die zugehörigen Profile parallel. Vor der Anzeige werden Konto und Familienzuordnung abgeglichen. Erst nach der Rechteprüfung lädt Pantilist die Einkaufslisten. Push-Status und Einkauf sowie anschließend Artikel und Anfragen laufen jeweils parallel. Ein Fehler oder eine ausstehende Antwort ist keine Bestätigung für ein Konto ohne Familie.
