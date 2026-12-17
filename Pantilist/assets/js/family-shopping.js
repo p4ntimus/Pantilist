@@ -332,7 +332,7 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         permissions=[];show("wishOnly",false);show("familyRestricted",false);
         el("wishForm").reset();el("wishResult").textContent="";
         household="";list="";role="";lists=[];listLimit=false;listSnapshot=null;syncStatus("");
-        show("firstInvite",false);show("familyNewList",false);el("familyNewList").open=false;
+        show("firstSteps",false);show("familyNewList",false);el("familyNewList").open=false;
         show("familyShopping",false);show("familyListCreateForm",false);show("familyShoppingEmpty",false);
         el("familyListSelect").replaceChildren();el("familyListCreateForm").reset();el("familyRequestForm").reset();
         clearRows();inbox.clear();message("");el("familyOutboxStatus").textContent="";if(resetSession)pending.clear();
@@ -659,7 +659,7 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         el("familyNewRequest").querySelector("summary").textContent=direct?"Artikel hinzufügen":"Artikel anfragen";
         el("familyRequestForm").querySelector("button[type=submit]").textContent=direct?"Hinzufügen":"Anfrage senden";
     }
-    async function syncLists(preferred=list){
+    async function syncLists(preferred=list,initial=false){
         const h=household,u=api.getSession()?.userId;
         const rows=await api.lists(h);
         if(!u||api.getSession()?.userId!==u||household!==h)return;
@@ -679,10 +679,18 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         show("familyNewList",can("create"));
         if(!list){
             el("familyNewList").open=true;
-            el("familyShoppingEmpty").textContent=can("create")?"Gib deiner ersten Liste einen Namen. Danach kannst du jemanden einladen.":"Noch keine gemeinsame Liste. Ein Admin kann eine anlegen.";
+            el("familyShoppingEmpty").textContent=can("create")?"2 von 3 · Gib deiner ersten Einkaufsliste einen Namen.":"Noch keine gemeinsame Liste. Ein Admin kann eine anlegen.";
         }
         show("familyListCreateForm",can("create"));show("familyShoppingEmpty",!list);
-        if(list){if(queued().length)await flush();await refreshRows();}else{pendingNotice();syncStatus("Mit Server abgeglichen · noch keine gemeinsame Liste.");}
+        if(list&&queued().length)await flush();
+        if(u!==api.getSession()?.userId||household!==h)return;
+        if(!list){pendingNotice();syncStatus("Mit Server abgeglichen · noch keine gemeinsame Liste.");}
+        // Both readers depend on the resolved list, but not on each other.
+        const results=await Promise.allSettled([
+            list?refreshRows():null,
+            initial?inbox.load(h,can("decide")?"admin":"member"):inbox.refresh()
+        ]);
+        for(const result of results)if(result.status==="rejected")throw result.reason;
     }
     async function load(h,ownRole,preferred="",rights=[]){
         clear();household=h;role=ownRole;permissions=rights;
@@ -690,10 +698,9 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         show("familyRestricted",!can("read")&&!can("wish"));
         if(!can("read")){listSnapshot="[]";return;}
         show("familyShopping",true);
-        await syncLists(preferred);
-        await inbox.load(h,can("decide")?"admin":"member");
+        await syncLists(preferred,true);
     }
-    async function sync(){if(household&&api.getSession()&&can("read")){await syncLists();await inbox.refresh();}}
+    async function sync(){if(household&&api.getSession()&&can("read")){await syncLists();}}
     el("wishForm").onsubmit=e=>{
         e.preventDefault();
         run(async()=>{
@@ -724,7 +731,10 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         const name=el("familyListName").value.trim();if(!name)throw Error("Bitte einen Listennamen eingeben.");
         const newId=await api.createList(household,name);
         const first=!lists.length;
-        await load(household,role,newId,permissions);show("firstInvite",first&&role==="admin");message("Gemeinsame Liste erstellt.");
+        await load(household,role,newId,permissions);const guide=first&&role==="admin"&&el("familyPanel").dataset.pane==="lists";
+        show("firstSteps",guide);
+        message(guide?"":"Gemeinsame Liste erstellt.");
+        if(guide){el("familyPanel").scrollTop=0;el("firstInvite").focus({preventScroll:true});}
     });};
     async function selectList(chosen){
         list=chosen;el("familyListSelect").value=list;

@@ -983,6 +983,14 @@ try {
             await page.locator("#familyOpen").click();
             // The account form is visible while the initial household sync still holds the busy guard.
             await page.locator('#familyPanel[open]:not([aria-busy]) #familyName').waitFor();
+            assert.ok(await page.isHidden("#familyJoinForm"));
+            await page.click("#joinFamily");
+            assert.ok(await page.isVisible("#familyJoinForm"));
+            assert.ok(await page.isHidden("#familyCreateForm"));
+            await page.click("#startFamily");
+            await page.setViewportSize({width:320,height:640});
+            assert.ok(await page.locator("#familyName").evaluate(e=>e.getBoundingClientRect().right<=e.closest("details").getBoundingClientRect().right));
+            await page.setViewportSize(mobile.viewport);
             await page.locator("#familyName").fill("Unser Haushalt");await page.locator("#familyCreateForm button").click();
             await page.locator("#familyCurrent").filter({hasText:"Unser Haushalt"}).waitFor();
             await page.locator("#familyListName").fill("Wocheneinkauf");await page.locator("#familyListCreateForm button").click();
@@ -992,7 +1000,9 @@ try {
                 await page.click("#familyRefresh");
                 await page.waitForSelector("#familyPanel:not([aria-busy])");
             };
-            await action.waitFor();
+            await page.waitForSelector("#firstSteps");
+            assert.ok(await page.isHidden("#familyShoppingContent"));
+            assert.ok(await page.isVisible("#finishSetup"));
             const go=async id=>{
                 await page.waitForSelector("#familyPanel:not([aria-busy])");
                 if(await page.isVisible("#familyBack"))await page.click("#familyBack");
@@ -1000,8 +1010,13 @@ try {
             };
             await page.click("#firstInvite");
             await page.waitForSelector("#familyPreset");
-            await page.click("#inviteStart");
-            await page.click("#familyBack");
+            assert.ok(await page.isHidden("#familyMembers"));
+            await page.click("#familyInvite");
+            await page.waitForSelector("#familyInviteResult");
+            assert.match(await page.innerText("#inviteNext"),/sofort Artikel anfragen/);
+            assert.ok(await page.isVisible("#familyCopy"));
+            await page.click("#familyDone");
+            assert.ok(await page.isVisible("#familyHub"));
             for(const width of [320,360,430]){
                 await page.setViewportSize({width,height:680});
                 assert.ok(await page.locator("#familyHub").evaluate(h=>h.scrollWidth<=h.clientWidth+1&&
@@ -1010,7 +1025,7 @@ try {
             await page.setViewportSize(mobile.viewport);
             await page.click("#hubInvite");
             await page.waitForSelector("#familyPreset");
-            await page.click("#inviteStart");
+            assert.ok(await page.isHidden("#familyMembers"));
             await page.keyboard.press("Escape");
             assert.ok(await page.isVisible("#familyHub"));
             await go("Lists");
@@ -1422,6 +1437,8 @@ try {
             await page.locator("#familyPreset").selectOption("check");
             await page.locator("#familyInvite").click();
             await page.locator("#familyInviteLabel").filter({hasText:"Gemeinsam einkaufen"}).waitFor();
+            assert.match(await page.innerText("#inviteExpires"),/Bis .*Uhr/);
+            assert.match(await page.innerText("#inviteNext"),/Rechte freigeben/);
             await page.locator("#familyShare").click();
             await page.locator("#familyCopy").click();
             assert.deepEqual(await page.evaluate(()=>[window.shared,window.copied]),Array(2).fill(url+"#einladung="+code));
@@ -1449,7 +1466,7 @@ try {
             assert.equal(await page.locator("#familyPending").isVisible(),false);
             await page.locator("#familyInvite").click();
             await dialogClick(page,"#familyRevoke",true);
-            assert.deepEqual(requestedAccess,["check","wish"]);
+            assert.deepEqual(requestedAccess,["wish","check","wish"]);
             await page.locator("#familyInviteResult").waitFor({state:"hidden"});
             await theirs.locator(".profile-head").click();
             await theirs.locator(".access-review").filter({hasText:"Listen ansehen"}).waitFor();
@@ -1482,6 +1499,7 @@ try {
             const start=calls.length;
             await go("Account");
             await page.locator("#familySetup summary").click();
+            await page.click("#joinFamily");
             await page.locator("#familyJoinCode").fill(code);await page.locator("#familyJoinForm button").click();
             await page.locator("#familyPreview").filter({hasText:"Zweiter Haushalt"}).waitFor();
             assert.equal(rows.length,1);

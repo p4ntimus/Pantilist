@@ -1,5 +1,15 @@
 # Changelog
 
+## 17.12.2026 · Family 04 · Build 048o · Service Worker v86
+
+Öffnen der Familie · Bei einer bereits bekannten Auswahl laufen die Abfragen für die Mitgliedschaft und die zugehörigen Profile parallel. Vor der Anzeige werden Konto und Familienzuordnung abgeglichen. Erst nach der Rechteprüfung lädt Pantilist die Einkaufslisten. Push-Status und Einkauf sowie anschließend Artikel und Anfragen laufen jeweils parallel. Ein Fehler oder eine ausstehende Antwort ist keine Bestätigung für ein Konto ohne Familie.
+
+Messung im mobilen Edge-Test mit simuliertem Admin-Konto und 200 ms zusätzlicher Wartezeit je API-Aufruf. Vom Tippen bis zur nutzbaren Übersicht beim erneuten Öffnen lag der Median aus je drei Läufen bei 1.074 ms in 048n1 und 648 ms in 048o. Keine Aussage über die reale Dauer auf einem Smartphone.
+
+Einrichtung · „Neu gründen“ führt durch Familienname, erste Einkaufsliste und optionale Einladung. „Später einladen“ führt zur Übersicht. Über „Mit Code beitreten“ kann man direkt den Code prüfen und den Familiennamen vor der Bestätigung sehen.
+
+Einladung · Unter „Mitglied einladen“ erscheinen nur die Auswahl der Rechte und die Einladung. Nach dem Erstellen zeigt die App Ablaufzeit und nächsten Schritt. Vor „Fertig“ den Link teilen oder kopieren. Für erweiterte Rechte nach dem Beitritt unter „Mitglieder“ die Person prüfen und freigeben. Direkte Links, QR-Code und manuelle Eingabe bleiben erhalten. Die Praxistests mit Messenger, Kamera und zwei Konten bleiben offen.
+
 ## 17.12.2026 · Family 04 · Build 048n1 · Service Worker v85
 
 Beim Öffnen der Familie zeigt die App während der Mitgliedschaftsabfrage „Familie wird geladen …“. Erst wenn die Abfrage erfolgreich keine Mitgliedschaft ergibt, öffnet sich die Ersteinrichtung. Bestehende Mitglieder können über „Mein Konto“ weiterhin eine weitere Familie gründen oder einer beitreten. Bei einem Ladefehler bleibt die Einrichtung verborgen und „Aktualisieren“ ermöglicht einen neuen Versuch.

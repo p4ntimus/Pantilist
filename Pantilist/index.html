@@ -310,7 +310,12 @@
             <button type="button" id="familyHistoryRestore" hidden>Alle wieder einblenden</button>
           </details>
 
-          <button id="firstInvite" type="button" hidden>Jetzt Mitglied einladen</button>
+          <section id="firstSteps" hidden>
+            <strong>3 von 3 · Gemeinsam einkaufen</strong>
+            <p>Deine Liste ist bereit. Du kannst jetzt jemanden einladen oder später unter „Familie“ weitermachen.</p>
+            <button id="firstInvite" type="button">Mitglied einladen</button>
+            <button id="finishSetup" type="button">Später einladen</button>
+          </section>
           <details class="family-fold" id="familyNewList" hidden><summary>Neue Liste erstellen</summary>
           <form id="familyListCreateForm" hidden>
             <label>Neue gemeinsame Liste<input id="familyListName" maxlength="100" required placeholder="Wocheneinkauf"></label>
@@ -334,7 +339,7 @@
           </div>
           <div id="familyInviteResult" hidden>
             <strong id="familyInviteLabel"></strong>
-            <small>48 Stunden gültig. Nur einer Person privat schicken. In der Testversion braucht sie separat Zugang zur Vorschau.</small>
+            <small><span id="inviteExpires"></span> Nur an eine Person weitergeben.</small>
             <button type="button" id="familyShare">Einladung teilen</button>
             <button type="button" id="familyCopy">Link kopieren</button>
             <label id="familyManual" hidden>Link zum Kopieren<input id="familyLink" readonly autocomplete="off"></label>
@@ -345,6 +350,8 @@
               <small>Mit der Kamera des anderen Handys scannen.</small>
             </details>
             <details id="familyCodeDetails"><summary>Einladungscode anzeigen</summary><label>Privater Einladungscode<input id="familyInviteCode" readonly autocomplete="off"></label></details>
+            <small id="inviteNext"></small>
+            <small>Zum Testen braucht die Person auch Zugang zur Vorschau. Kopiere oder teile den Link vor dem Schließen.</small>
             <button id="familyDone" type="button">Fertig</button>
             <button id="familyRevoke" type="button">Einladung widerrufen</button>
           </div>
@@ -370,9 +377,12 @@
       </div>
       <details class="family-fold" id="familySetup" hidden>
         <summary>Familie gründen oder beitreten</summary>
-      <p id="familyGuide">Starte mit einem Familiennamen. Danach erstellst du eine Einkaufsliste und kannst jemanden einladen.</p>
-        <form id="familyCreateForm"><label>Eigene Familie gründen<input id="familyName" maxlength="100" required placeholder="Unsere Familie"></label><button type="submit">Familie erstellen</button></form>
-      <form id="familyJoinForm"><label>Einer Familie beitreten<input id="familyJoinCode" maxlength="64" required autocomplete="off" placeholder="Einladungscode"></label><button type="submit">Einladung prüfen</button></form>
+      <div id="setupChoice" role="group" aria-label="Familie einrichten">
+          <button type="button" id="startFamily" aria-pressed="true" aria-controls="familyCreateForm">Neu gründen</button>
+          <button type="button" id="joinFamily" aria-pressed="false" aria-controls="familyJoinForm">Mit Code beitreten</button>
+        </div>
+        <form id="familyCreateForm"><small id="familyGuide">1 von 3 · Wie heißt deine Familie?</small><label>Familienname<input id="familyName" maxlength="100" required placeholder="Unsere Familie"></label><button type="submit">Familie erstellen</button></form>
+      <form id="familyJoinForm" hidden><small>Füge den Code ein. Vor dem Beitritt siehst du den Familiennamen.</small><label>Einladungscode<input id="familyJoinCode" maxlength="64" required autocomplete="off" placeholder="Code hier einfügen"></label><button type="submit">Einladung prüfen</button></form>
       </details>
       <div class="family-toolbar"><button id="familyRefresh" type="button">Aktualisieren</button><button id="familyLogout" type="button">Abmelden</button></div>
     </section>
@@ -471,7 +481,7 @@
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048n1</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 04 · Build 048o</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

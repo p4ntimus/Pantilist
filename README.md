@@ -2,18 +2,18 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 17.12.2026 · Family 04 · Build 048n1 · SW v85**  
+**Vorschau vom 17.12.2026 · Family 04 · Build 048o · SW v86**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Familienbereich · Arbeitsplan vom 17.12.2026
 
 048n · Übersicht mit Unterseiten für Anfragen, Mitglieder, Einkaufslisten und Konto. Einladen direkt erreichbar machen. Zurück führt zur Übersicht. Glocke und Einladungslinks behalten ihre direkten Ziele. Nur erlaubte Aktionen anzeigen.
 
-048o · Einladung vereinfachen. Personenkreis, Teilen, Gültigkeit und spätere Freigabe verständlich erklären.
+048o · In der Vorschau umgesetzt. Einladung vereinfachen. Personenkreis, Teilen, Gültigkeit und spätere Freigabe verständlich erklären.
 
 048p · Berechtigungen als Aufgaben formulieren. Nur anfragen, Listen ansehen, gemeinsam einkaufen, Listen bearbeiten und individuell einstellen. Bestehende Rechte nicht automatisch erweitern.
 
-048q · Ersteinrichtung mit klaren nächsten Schritten für Familie, erste Liste und Einladung. Beitritt separat erreichbar halten.
+048q · In 048o vorgezogen. Ersteinrichtung mit klaren nächsten Schritten für Familie, erste Liste und Einladung. Beitritt separat erreichbar halten.
 
 049 · Mit zwei Smartphones und Konten prüfen. Ziel für den Erstversuch nach Anmeldung sind zwei Minuten bis zur erstellten Einladung ohne Hilfe. Dauer und Rückfragen erfassen. Zusätzlich Rechte, Push, Offline-Abgleich, Listenwechsel und Widerruf prüfen. Der Zeitwert ist ein Ziel, kein Messergebnis.
 
@@ -45,6 +45,16 @@ Die zweite Zeile zeigt die Rolle oder die gespeicherte Rechtevorlage. Bei „Ind
 Wer die Familie verwaltet, kann unter **Familienprofil ergänzen** Namen oder Bilder für andere Mitglieder eintragen. Nur Bilder mit Zustimmung der abgebildeten Person verwenden. Eigene Angaben haben getrennt für Name und Bild Vorrang. Beim Verlassen der Familie wird das zugehörige Profil mit der Mitgliedschaft gelöscht.
 
 ## Familienbereich auf dem Smartphone
+
+17.12.2026 · Family 04 · Build 048o · Service Worker v86
+
+Öffnen der Familie · Bei einer bereits bekannten Auswahl laufen die Abfragen für die Mitgliedschaft und die zugehörigen Profile parallel. Vor der Anzeige werden Konto und Familienzuordnung abgeglichen. Erst nach der Rechteprüfung lädt Pantilist die Einkaufslisten. Push-Status und Einkauf sowie anschließend Artikel und Anfragen laufen jeweils parallel. Ein Fehler oder eine ausstehende Antwort ist keine Bestätigung für ein Konto ohne Familie.
+
+Messung im mobilen Edge-Test mit simuliertem Admin-Konto und 200 ms zusätzlicher Wartezeit je API-Aufruf. Vom Tippen bis zur nutzbaren Übersicht beim erneuten Öffnen lag der Median aus je drei Läufen bei 1.074 ms in 048n1 und 648 ms in 048o. Keine Aussage über die reale Dauer auf einem Smartphone.
+
+Einrichtung · „Neu gründen“ führt durch Familienname, erste Einkaufsliste und optionale Einladung. „Später einladen“ führt zur Übersicht. Über „Mit Code beitreten“ kann man direkt den Code prüfen und den Familiennamen vor der Bestätigung sehen.
+
+Einladung · Unter „Mitglied einladen“ erscheinen nur die Auswahl der Rechte und die Einladung. Nach dem Erstellen zeigt die App Ablaufzeit und nächsten Schritt. Vor „Fertig“ den Link teilen oder kopieren. Für erweiterte Rechte nach dem Beitritt unter „Mitglieder“ die Person prüfen und freigeben. Direkte Links, QR-Code und manuelle Eingabe bleiben erhalten. Die Praxistests mit Messenger, Kamera und zwei Konten bleiben offen.
 
 17.12.2026 · Family 04 · Build 048n1 · Service Worker v85
 
@@ -144,7 +154,7 @@ Hoher Listenkontrast und Mengen in Artikelgröße bleiben unabhängig vom Modus 
 
 ## Praxistest 049
 
-**Status offen.** Build 048n1 ist für den Test vorbereitet. Der bisherige Vorschauzugang ist am 15.12.2026 um 20:56 Uhr MEZ abgelaufen. Vor dem Gerätetest den Zugang auf beiden Geräten prüfen.
+**Status offen.** Build 048o ist für den Test vorbereitet. Der bisherige Vorschauzugang ist am 15.12.2026 um 20:56 Uhr MEZ abgelaufen. Vor dem Gerätetest den Zugang auf beiden Geräten prüfen.
 
 Vorbereitung · Anzeigenamen und Bilder mit zwei Konten prüfen. Bei einer Anfrage muss der richtige Name erscheinen. Auf beiden Smartphones dieselbe Vorschau öffnen. Gerät A behält das bisherige Admin-Konto. Gerät B meldet sich mit einem eigenen Google-Konto an und tritt über eine Einladung bei. Die E-Mail-Alternative ist auf die Resend-Testadresse beschränkt.
 

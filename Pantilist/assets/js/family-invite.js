@@ -101,15 +101,23 @@ export function inviteTools(el,api,{home,run,confirm}){
         el("familyLink").value=el("familyInviteCode").value="";
         note("");
     }
-    function offer(row,preset){
+    function offer(row,preset,access){
         clear();
         outgoing=row;el("inviteActions").hidden=true;
         el("familyPresetBox").hidden=true;
-        el("familyInviteLabel").textContent=label(row)+" · "+preset;
+        el("familyProfileStatus").textContent="";
+        el("familyInviteLabel").textContent="Einladung · "+preset;
+        const expiry=Date.parse(row.expires_at);
+        el("inviteExpires").textContent=Number.isFinite(expiry)? "Bis "+date(expiry)+" Uhr · Nr. "+row.invitation_id.slice(0,8).toUpperCase()+".":"48 Stunden gültig.";
+        el("inviteNext").textContent=access==="wish"
+            ?"Nach dem Beitritt kann die Person sofort Artikel anfragen."
+            :"Nach dem Beitritt unter „Mitglieder“ die Person prüfen und „Rechte freigeben“ wählen. Bis dahin sind nur Anfragen möglich.";
         el("familyInviteCode").value=row.token;
         el("familyShare").hidden=typeof navigator.share!=="function";
         el("familyInvite").hidden=true;
         el("familyInviteResult").hidden=false;
+        (el("familyShare").hidden?el("familyCopy"):el("familyShare")).focus();
+        el("familyInviteResult").scrollIntoView({block:"start"});
     }
     const link=row=>location.origin+"/#einladung="+row.token;
     el("familyShare").onclick=async()=>{
