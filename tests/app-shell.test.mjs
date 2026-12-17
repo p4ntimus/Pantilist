@@ -12,7 +12,7 @@ const oldCacheVersion = "browser-test-old";
 function boot({loaded = true, name = " Einkauf ", lists = null, activeList = "einkauf", confirmed = true, saveError = false} = {}) {
     const elements = new Map();
     const element = key => {
-        if (!elements.has(key)) elements.set(key, {addEventListener(){},replaceChildren(...children){this.children=children;},setAttribute(){}});
+        if (!elements.has(key)) elements.set(key, {dataset:{},focus(){},addEventListener(){},replaceChildren(...children){this.children=children;},setAttribute(){}});
         return elements.get(key);
     };
     const alerts = [];
@@ -25,7 +25,7 @@ function boot({loaded = true, name = " Einkauf ", lists = null, activeList = "ei
         state, window:{addEventListener:(_,fn)=>{start=fn;}},
         navigator:{serviceWorker:{register: path=>{registrations.push(path);return Promise.resolve({addEventListener(){},update:async()=>{}});},addEventListener(){}}},
         document:{getElementById:element,querySelector:element,querySelectorAll:()=>[element("button")],createElement:()=>({setAttribute(){}})},
-        askName:async()=>name,askConfirm:async()=>confirmed,notify:msg=>alerts.push(msg),bindBackup:noop,bindRecovery:noop,watchStorage:noop,console,
+        askName:async()=>name,askConfirm:async()=>confirmed,notify:msg=>alerts.push(msg),bindBackup:noop,bindRecovery:noop,watchStorage:noop,bindFamily:noop,console,
         loadData:()=>loaded, saveLists:()=>{if(saveError)throw Error("quota");saves++;}, renderUI:noop, renderListSelector:noop,
         addItem:(...args)=>adds.push(args),clearDone:noop,filterList:noop,saveNewFavorite:noop,saveNewCategory:noop,
         openSettings:noop,closeSettings:noop,applySavedSettings:noop,changeTheme:noop,changeSize:noop
@@ -89,7 +89,7 @@ test("offline precache includes HTML dependencies and all active JS modules", as
     w.handlers.install({waitUntil:p=>{pending=p;}});
     await pending;
     const links=[...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(m=>m[1]);
-    for (const path of [...links,"assets/js/state.js","assets/js/storage.js","assets/js/ui.js","assets/js/list.js","assets/js/settings.js","assets/js/categories.js","assets/js/favorites.js","assets/js/dragdrop.js","assets/js/history.js","assets/js/dialogs.js","assets/js/backup.js","assets/js/recovery.js","index.html"]) {
+    for (const path of [...links,"assets/js/state.js","assets/js/storage.js","assets/js/ui.js","assets/js/list.js","assets/js/settings.js","assets/js/categories.js","assets/js/favorites.js","assets/js/dragdrop.js","assets/js/history.js","assets/js/catalog.js","assets/js/dialogs.js","assets/js/backup.js","assets/js/recovery.js","assets/js/family-config.js","assets/js/family-api.js","assets/js/family-ui.js","assets/js/feedback.js","index.html"]) {
         assert.ok(w.precached.includes(w.scope+path),path);
     }
 });
@@ -206,7 +206,7 @@ test("explicit update activation blocks while another app tab is open", async ()
     assert.equal(activated,1);
 });
 
-test("build marker is visible in the app shell", async () => {
+test("build marker is included in the app shell", async () => {
     assert.match(html,/id="appBuild">[^<]+ · Build \d{3,}/);
 });
 
@@ -221,8 +221,20 @@ test("old display name may be reused after renaming without overwriting stable I
     assert.equal(app.saves,1);
 });
 
+test("installed app icons match manifest dimensions", () => {
+    const manifest = JSON.parse(readFileSync("Pantilist/manifest.json", "utf8"));
+    for (const size of [192, 512]) {
+        const icon = manifest.icons.find(entry => entry.sizes === size + "x" + size);
+        const png = readFileSync("Pantilist/" + icon.src);
+        assert.equal(png.toString("ascii", 1, 4), "PNG");
+        assert.equal(png.readUInt32BE(16), size);
+        assert.equal(png.readUInt32BE(20), size);
+        assert.ok(png.length < 512 * 1024);
+    }
+});
+
 test("update UI displays waiting version, requests activation and reloads only when requested", async () => {
-    const buttons={updateAppBtn:{hidden:true,disabled:false},updateStatus:{}};
+    const buttons={updateHint:{hidden:true},updateAppBtn:{hidden:true,disabled:false},updateStatus:{}};
     const events={};
     const messages=[];
     let reloads=0, checks=0;
@@ -241,6 +253,7 @@ test("update UI displays waiting version, requests activation and reloads only w
     await Promise.resolve();
     await Promise.resolve();
     assert.equal(buttons.updateAppBtn.hidden,false);
+    assert.equal(buttons.updateHint.hidden,false);
     assert.equal(buttons.updateAppBtn.textContent,"Update installieren");
     events.controllerchange();
     assert.equal(reloads,0);

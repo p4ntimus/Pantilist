@@ -3,10 +3,10 @@ import { state } from "./state.js";
 import { askName, askConfirm, notify } from "./dialogs.js";
 import { bindBackup } from "./backup.js";
 import { bindRecovery, watchStorage } from "./recovery.js";
+import { bindFamily } from "./family-ui.js";
 
 import { renderUI, renderListSelector } from "./ui.js";
 import { addItem, clearDone, filterList } from "./list.js";
-import { saveNewFavorite } from "./favorites.js";
 import { saveNewCategory } from "./categories.js";
 import { 
     openSettings, closeSettings, applySavedSettings,
@@ -45,17 +45,21 @@ function initUpdates() {
     if (!("serviceWorker" in navigator)) return;
     const button = document.getElementById("updateAppBtn");
     const status = document.getElementById("updateStatus");
+    const hint = document.getElementById("updateHint");
+    if (hint) hint.onclick = () => openSettings("prefsAbout");
     let requested = false;
     navigator.serviceWorker.register("./service-worker.js", {updateViaCache:"none"}).then(registration => {
         if (!button || !status) return;
         button.hidden = false;
         const showWaiting = () => {
-            if (registration.waiting && navigator.serviceWorker.controller) {
-                button.textContent = "Update installieren";
-                status.textContent = "Eine neue Version ist verfügbar.";
-            }
+            const ready = !!(registration.waiting && navigator.serviceWorker.controller);
+            if (hint) hint.hidden = !ready;
+            button.textContent = ready ? "Update installieren" : "Update prüfen";
+            if (ready) status.textContent = "Eine neue Version ist verfügbar.";
         };
         navigator.serviceWorker.addEventListener("controllerchange", () => {
+            showWaiting();
+            status.textContent = "";
             if (requested) window.location.reload();
         });
         navigator.serviceWorker.addEventListener("message", event => {
@@ -65,11 +69,19 @@ function initUpdates() {
                 status.textContent = "Bitte alle anderen Pantilist-Tabs schließen und erneut versuchen.";
             }
         });
-        registration.addEventListener("updatefound", () => {
+        const watchInstall = () => {
             const worker = registration.installing;
-            worker?.addEventListener("statechange", showWaiting);
-        });
+            worker?.addEventListener("statechange", () => {
+                if (worker.state === "redundant" && !registration.waiting) {
+                    status.textContent = "Update konnte nicht geladen werden. Bitte erneut prüfen.";
+                }
+                showWaiting();
+            });
+        };
+        registration.addEventListener("updatefound", watchInstall);
+        watchInstall();
         button.onclick = async () => {
+            if (requested || button.disabled) return;
             if (registration.waiting && navigator.serviceWorker.controller) {
                 if (!await askConfirm("Update installieren? Bereits gespeicherte Listen bleiben erhalten. Noch nicht hinzugefügte Eingaben können verloren gehen.")) return;
                 if (!registration.waiting) return;
@@ -92,7 +104,10 @@ function initUpdates() {
         showWaiting();
         const check = () => registration.update().catch(() => {});
         window.addEventListener("focus", check);
-    }).catch(error => console.warn("Offline-Funktion konnte nicht aktiviert werden.", error));
+    }).catch(error => {
+        if (status) status.textContent = "Updateprüfung momentan nicht verfügbar.";
+        console.warn("Offline-Funktion konnte nicht aktiviert werden.", error);
+    });
 }
 
 //
@@ -100,6 +115,23 @@ function initUpdates() {
 //
 window.addEventListener("DOMContentLoaded", () => {
     initUpdates();
+    const logo = document.getElementById("brandLogo");
+    const choice = document.getElementById("brandChoice");
+    if (logo && choice) {
+        const logoKey = "pantilist_header_logo";
+        try {
+            if (localStorage.getItem(logoKey) === "bag") choice.value = "bag";
+        } catch { /* Use the original logo when storage is unavailable. */ }
+        logo.dataset.logo = choice.value;
+        choice.addEventListener("change", () => {
+            logo.dataset.logo = choice.value;
+            try {
+                localStorage.setItem(logoKey, choice.value);
+            } catch {
+                notify("Die Logoauswahl gilt nur bis zum Neuladen.");
+            }
+        });
+    }
 
 
     //
@@ -133,28 +165,73 @@ window.addEventListener("DOMContentLoaded", () => {
     //
 
     // --- LISTEN AUSWAHL ---
+    const family = bindFamily();
     const listSelect = document.getElementById("listSelect");
     const addListBtn = document.getElementById("addListBtn");
 
-    if (listSelect) {
-        listSelect.onchange = e => {
-            const id = e.target.value;
-
-            if (!state.lists[id]) return;
-
-            const previousList=state.activeList,previousCategory=state.activeCategory;
-            state.activeList = id;
-
-            const list = state.lists[id];
-            state.activeCategory = list.categories[0];
-
-            try{saveLists();}catch{state.activeList=previousList;state.activeCategory=previousCategory;listSelect.value=previousList;return;}
-            renderUI();
-        };
+    const picker = document.getElementById("listPicker");
+    const management = document.getElementById("listManagement");
+    const listOptions = document.getElementById("listPickerOptions");
+    function closeListPicker(focus = true) {
+        picker.hidden = true;
+        management.open = false;
+        listSelect.setAttribute("aria-expanded", "false");
+        if (focus) listSelect.focus();
     }
+    function dismissListPicker(event) {
+        if (event.key === "Escape" && !picker.hidden) {
+            event.preventDefault();
+            closeListPicker();
+        }
+    }
+    listSelect.addEventListener("keydown", dismissListPicker);
+    picker.addEventListener("keydown", dismissListPicker);
+    document.querySelector(".shopping-nav").addEventListener("click", () => {
+        if (!picker.hidden) closeListPicker(false);
+    }, true);
+    listSelect.onclick = () => {
+        if (!picker.hidden) {
+            closeListPicker();
+            return;
+        }
+        listOptions.replaceChildren();
+        for (const [id, list] of Object.entries(state.lists)) {
+            const option = document.createElement("button");
+            option.type = "button";
+            option.textContent = list.name;
+            if (id === state.activeList && !family?.active()) {
+                option.setAttribute("aria-current", "true");
+            }
+            option.onclick = () => {
+                if (id !== state.activeList) {
+                    const previousList = state.activeList;
+                    const previousCategory = state.activeCategory;
+                    state.activeList = id;
+                    state.activeCategory = list.categories[0];
+                    try {
+                        saveLists();
+                    } catch {
+                        state.activeList = previousList;
+                        state.activeCategory = previousCategory;
+                        notify("Die Listenauswahl konnte nicht gespeichert werden.");
+                        return;
+                    }
+                    renderUI();
+                }
+                family?.leave();
+                closeListPicker();
+            };
+            listOptions.append(option);
+        }
+        picker.hidden = false;
+        family?.options(listOptions,closeListPicker);
+        listOptions.scrollTop = 0;
+        listSelect.setAttribute("aria-expanded", "true");
+    };
 
     if (addListBtn) {
         addListBtn.onclick = async () => {
+            closeListPicker();
             const name = (await askName("Name der neuen Liste?"))?.trim();
             if (!name) return;
 
@@ -190,6 +267,7 @@ window.addEventListener("DOMContentLoaded", () => {
             state.activeCategory = "allgemein";
 
             try{saveLists();}catch{delete state.lists[id];state.activeList=previousList;state.activeCategory=previousCategory;return;}
+            family?.leave();
             renderUI();
         };
     }
@@ -197,6 +275,7 @@ window.addEventListener("DOMContentLoaded", () => {
     // Listen-ID beim Umbenennen beibehalten, damit keine Referenzen verloren gehen.
     const renameListBtn = document.getElementById("renameListBtn");
     if (renameListBtn) renameListBtn.onclick = async () => {
+        closeListPicker();
         const list = state.lists[state.activeList];
         const name = (await askName("Neuer Listenname?", list.name))?.trim();
         if (!name || name === list.name) return;
@@ -212,6 +291,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
     const deleteListBtn = document.getElementById("deleteListBtn");
     if (deleteListBtn) deleteListBtn.onclick = async () => {
+        closeListPicker();
         const ids = Object.keys(state.lists);
         if (ids.length <= 1) {
             notify("Mindestens eine Einkaufsliste muss erhalten bleiben.");
@@ -231,6 +311,7 @@ window.addEventListener("DOMContentLoaded", () => {
             state.activeCategory = previousCategory;
             return;
         }
+        family?.leave();
         renderUI();
     };
 
@@ -240,41 +321,39 @@ window.addEventListener("DOMContentLoaded", () => {
 
     if (settingsBtn) settingsBtn.addEventListener("click", openSettings);
     if (closeBtn)    closeBtn.addEventListener("click", closeSettings);
-    // Backdrop click should also close settings
-    const settingsBackdrop = document.getElementById("settingsBackdrop");
-    if (settingsBackdrop) settingsBackdrop.addEventListener("click", closeSettings);
 
     // --- Items ---
     const itemInput = document.getElementById("itemInput");
+    document.getElementById("openShoppingList").addEventListener("click", () => {
+        listSelect.scrollIntoView({block: "start"});
+    });
+    const addPanel = document.getElementById("addItemPanel");
+    const openAddItem = document.getElementById("openAddItem");
+    openAddItem.addEventListener("click", () => {
+        if (family?.active()) return family.compose();
+        const list = state.lists[state.activeList];
+        document.getElementById("addItemListName").textContent = list.name;
+        addPanel.showModal();
+        itemInput.focus();
+    });
+    document.getElementById("closeAddItem").addEventListener("click", () => addPanel.close());
     itemInput.addEventListener("keydown", e => {
-        if (e.key === "Enter") addItem();
+        if (e.key === "Enter" && !e.isComposing) addItem();
     });
 
     
-    // --- Favoriten ---
     const addBtn = document.querySelector(".add-btn");
     if (addBtn) addBtn.onclick = () => addItem();
-    const favInput = document.getElementById("favInput");
-    const favCategorySelect = document.getElementById("favCategorySelect");
-
-    favInput.addEventListener("keydown", e => {
-        if (e.key === "Enter") saveNewFavorite(favCategorySelect.value);
-    });
-
-    document.getElementById("favAddBtn").onclick = () => {
-        saveNewFavorite(favCategorySelect.value);
-    };
-
     // --- Kategorien ---
     const catInput = document.getElementById("catInput");
     catInput.addEventListener("keydown", e => {
-        if (e.key === "Enter") saveNewCategory();
+        if (e.key === "Enter" && !e.isComposing) saveNewCategory();
     });
 
     document.getElementById("catAddBtn").onclick = saveNewCategory;
 
     // --- Suche ---
-    document.getElementById("searchInput").addEventListener("input", filterList);
+    document.getElementById("searchInput").addEventListener("input", () => family?.active() ? family.filter() : filterList());
 
     // --- Settings ---
     document.getElementById("themeSelect").addEventListener("change", changeTheme);

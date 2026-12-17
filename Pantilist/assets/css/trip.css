@@ -1,0 +1,74 @@
+/* Shopping session */
+.shopping-ui .shopping-list-head {align-items:center;flex-wrap:wrap}
+.shopping-ui .trip-start, .shopping-ui #tripBar button, .shopping-ui #tripOptions button {
+    display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;
+    margin:0;padding:6px 10px;border:0;border-radius:12px;box-shadow:none;
+    background:var(--shop-soft);color:var(--shop-ink);font:inherit;font-weight:650;
+}
+.shopping-ui .trip-start {margin-left:auto;font-size:.88rem}
+body.shopping-ui.trip .trip-start, .trip .shopping-nav, .trip .shopping-brand,
+.trip .search-section, .trip .shopping-done-actions, .trip .shopping-history,
+.trip #updateHint, .trip :is(#list,#sharedItems) :is(.item-action-btn,button.item-quantity,.item-quantity-controls) {display:none}
+body.shopping-ui.trip {padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+.trip .app-header .header-left {pointer-events:none}
+body.shopping-ui.trip .shopping-list-head {font-size:1.2rem;font-weight:750;color:var(--shop-text)}
+body.shopping-ui.trip :is(#shoppingProgress,#sharedProgress) {height:13px;border-radius:8px}
+body.shopping-ui.trip :is(#list,#sharedItems) .item-check {flex-basis:56px;min-height:56px}
+body.shopping-ui.trip .check-mark {width:32px;height:32px;border-width:3px;font-size:22px}
+body.shopping-ui.trip-amount :is(#list,#sharedItems) .item-quantity {font-size:1rem;font-weight:650}
+body.shopping-ui.trip-amount.size-compact :is(#list,#sharedItems) .item-quantity {font-size:.875rem}
+/* Preserve the selected theme in the list, sample and shopping controls. */
+body.trip-contrast[data-theme=diablo] {--contrast-surface:#200c13}
+body.trip-contrast[data-theme=forest] {--contrast-surface:#081c10}
+body.trip-contrast[data-theme=blackfantasy] {--contrast-surface:#000}
+body.trip-contrast[data-theme=coreblue] {--contrast-surface:#04152b}
+body.shopping-ui.trip-contrast[data-theme] :is(#shoppingList,#sharedView,.display-preview,#tripBar) {
+    --shop-surface:var(--contrast-surface,#fff);
+    --shop-bg:var(--shop-surface);
+    --shop-text:#000;
+    --shop-muted:var(--shop-text);
+    --shop-border:#565656;
+    --progress-track:#dedede;
+    background:var(--shop-surface);color:var(--shop-text);
+}
+body.shopping-ui.trip-contrast:is([data-theme=diablo],[data-theme=forest],[data-theme=blackfantasy],[data-theme=coreblue])
+:is(#shoppingList,#sharedView,.display-preview,#tripBar) {
+    --shop-text:#fff;--shop-border:#bcbcbc;--progress-track:#404040;
+}
+body.shopping-ui.trip-contrast :is(#list,#sharedItems) li {color:var(--shop-text);opacity:1}
+body.shopping-ui.trip-contrast :is(#list,#sharedItems) li[data-index],
+body.shopping-ui.trip-contrast #settingsPanel .preview-row {
+    background:color-mix(in srgb,var(--category-color,#87bf7c) 12%,var(--shop-surface)) !important;
+    box-shadow:inset 0 0 0 1px var(--shop-border);
+}
+body.shopping-ui.trip-contrast :is(#shoppingList,#sharedView,#tripBar) :focus-visible {outline:3px solid var(--shop-text)}
+body.shopping-ui.trip-contrast :is(#shoppingProgress,#sharedProgress) {background:var(--progress-track)}
+body.shopping-ui.trip-contrast :is(#shoppingProgress,#sharedProgress)::-webkit-progress-bar {background:var(--progress-track)}
+body.shopping-ui.trip-contrast :is(#shoppingProgress,#sharedProgress)::-webkit-progress-value {background:var(--shop-text)}
+body.shopping-ui.trip-contrast :is(#shoppingProgress,#sharedProgress)::-moz-progress-bar {background:var(--shop-text)}
+.shopping-ui #tripBar:not([hidden]) {
+    position:fixed;inset:auto 0 0;z-index:5;box-sizing:border-box;width:min(100%,760px);
+    margin:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;
+    padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+    background:var(--shop-surface);border-top:1px solid var(--shop-border);box-shadow:0 -4px 16px #0001;
+}
+.shopping-ui #tripBar button {min-width:48px;min-height:50px;padding:6px;font-size:clamp(15px,4.6vw,1rem)}
+.shopping-ui #tripBar #tripUndo {flex:1}
+.shopping-ui #tripUndo:disabled {opacity:.55}
+.shopping-ui #tripBar #tripFinish,.shopping-ui #tripOptions button {background:var(--shop-accent);color:white;flex:1}
+#tripStatus:not(:empty) {width:100%;text-align:center;font-size:.85rem}
+#tripStatus:empty {display:none}
+.shopping-ui #tripOptions label {display:flex;align-items:center;gap:12px;min-height:52px;line-height:1.3}
+.shopping-ui #tripOptions input {width:24px;max-width:24px;min-width:24px;height:24px;flex:none;accent-color:var(--shop-accent)}
+.shopping-ui #tripOptions button {width:100%;margin-top:12px}
+
+.shopping-ui.trip #listSelect::after {display:none}
+#settingsPanel #buzzControls {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:6px 0 12px}
+#settingsPanel #buzzControls :is(select,button) {min-height:44px;width:100%;min-width:0;box-sizing:border-box;font:inherit}
+#settingsPanel #buzzTest {background:var(--shop-soft);color:var(--shop-ink);border:1px solid var(--shop-border);border-radius:12px}
+#settingsPanel #buzzStatus:empty {display:none}
+body.shopping-ui #settingsPanel #prefsDisplay .trip-pref {display:flex;align-items:center;gap:10px;min-height:44px}
+body.shopping-ui #settingsPanel #prefsDisplay .trip-pref input {width:22px;max-width:22px;min-width:22px;height:22px;flex:none;accent-color:var(--shop-accent)}
+.shopping-ui.trip-amount .display-preview .preview-quantity {font-size:1rem}
+.shopping-ui.trip-amount.size-compact .display-preview .preview-quantity {font-size:.875rem}
+.shopping-ui .list-section:not(:has(li[data-index])) .trip-start {display:none}

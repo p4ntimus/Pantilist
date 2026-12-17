@@ -4,28 +4,64 @@ import { saveTheme, saveSize } from "./storage.js";
 //
 // SETTINGS PANEL
 //
-export function openSettings() {
+export function openSettings(destination) {
     const panel = document.getElementById("settingsPanel");
-    const backdrop = document.getElementById("settingsBackdrop");
-    if (panel) panel.classList.add("show");
-    if (backdrop) backdrop.classList.add("show");
-    document.body.classList.add("no-scroll");
-    document.documentElement.classList.add("no-scroll");
-    // Fallback: set inline styles to force-disable scroll
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
+    if (panel.open) return;
+    const menu = document.getElementById("settingsMenu");
+    const back = document.getElementById("settingsBack");
+    const title = document.getElementById("settingsTitle");
+    const content = panel.querySelector(".settings-inner");
+    const fromUpdate = destination === "prefsAbout";
+    let trigger = null;
+    let scroll = 0;
+
+    function updateOverview() {
+        const label = id => document.getElementById(id).selectedOptions[0]?.textContent;
+        const theme = label("themeSelect"), size = label("sizeSelect");
+        if (theme && size) document.getElementById("displaySummary").textContent = theme + " · " + size;
+        const build = document.getElementById("appBuild").textContent.split("·").pop().trim();
+        document.getElementById("buildSummary").textContent = build + " · Updates";
+    }
+
+    function showPage(button) {
+        if (!button) updateOverview();
+        const previous = trigger;
+        if (button) scroll = content.scrollTop;
+        trigger = button;
+        menu.hidden = !!button;
+        back.hidden = !button;
+        title.textContent = button ? button.dataset.title || button.querySelector("strong").textContent : "Einstellungen";
+        for (const section of content.querySelectorAll("section")) {
+            section.hidden = section.id !== button?.getAttribute("aria-controls");
+        }
+        content.scrollTop = button ? 0 : scroll;
+        (previous || title).focus({preventScroll: true});
+    }
+
+    menu.onclick = event => {
+        const button = event.target.closest("button");
+        if (button) showPage(button);
+    };
+    back.onclick = () => showPage(null);
+    panel.oncancel = event => {
+        if (trigger) {
+            event.preventDefault();
+            showPage(null);
+        }
+    };
+    document.getElementById("settingsFamily").onclick = () => document.getElementById("familyOpen").click();
+    panel.onclose = () => {
+        const hint = document.getElementById("updateHint");
+        const target = fromUpdate && !hint.hidden ? hint : document.querySelector(".settings-btn");
+        target.focus({preventScroll: true});
+    };
+    showPage(fromUpdate ? menu.querySelector('[aria-controls="prefsAbout"]') : null);
+    panel.showModal();
+    content.scrollTop = 0;
 }
 
 export function closeSettings() {
-    const panel = document.getElementById("settingsPanel");
-    const backdrop = document.getElementById("settingsBackdrop");
-    if (panel) panel.classList.remove("show");
-    if (backdrop) backdrop.classList.remove("show");
-    document.body.classList.remove("no-scroll");
-    document.documentElement.classList.remove("no-scroll");
-    // Remove inline fallback
-    document.body.style.overflow = "";
-    document.documentElement.style.overflow = "";
+    document.getElementById("settingsPanel").close();
 }
 
 //
@@ -53,7 +89,7 @@ export function changeTheme() {
     // PWA Farbe setzen
     const meta = document.getElementById("theme-color-meta");
     if (meta) {
-        meta.setAttribute("content", PWA_COLORS[theme] || "#000000");
+        meta.setAttribute("content", getComputedStyle(document.body).getPropertyValue("--shop-surface").trim() || "#ffffff");
     }
 
     saveTheme();
@@ -96,15 +132,3 @@ export function applySavedSettings() {
     // Größe anwenden
     changeSize();
 }
-
-//
-// PWA Farben
-//
-const PWA_COLORS = {
-    default: "#ff8ac2",
-    forest: "#4caf50",
-    diablo: "#dba0ff",
-    blackfantasy: "#9b59b6",
-    unicorn: "#ff8ac2",
-    coreblue: "#3b82f6"
-};

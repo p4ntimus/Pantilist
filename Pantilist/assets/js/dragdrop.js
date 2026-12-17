@@ -1,6 +1,6 @@
 import { state } from "./state.js";
 import { saveLists } from "./storage.js";
-import { renderUI, renderFavoritesEditor, renderFavoritesMain } from "./ui.js";
+import { renderUI } from "./ui.js";
 
 //
 // DRAG & DROP – KATEGORIEN (innerhalb der aktiven Liste)
@@ -38,42 +38,4 @@ export function moveCategory(from,to) {
     const moved=list.categories.splice(from,1)[0];list.categories.splice(to,0,moved);
     try{saveLists();}catch{list.categories=previous;return false;}
     renderUI();return true;
-}
-
-//
-// DRAG & DROP – FAVORITEN (innerhalb der aktiven Kategorie)
-//
-let dragFavIndex = null;
-
-export function onFavDragStart(e) {
-    dragFavIndex = Number(e.currentTarget.dataset.index);
-    e.dataTransfer.effectAllowed = "move";
-}
-
-export function onFavDragOver(e) {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = "move";
-}
-
-export function onFavDrop(e) {
-    e.preventDefault();
-    const targetIndex = Number(e.currentTarget.dataset.index);
-
-    if (dragFavIndex === null) return;
-    if (dragFavIndex === targetIndex) {
-        dragFavIndex = null;
-        return;
-    }
-
-    const list = state.lists[state.activeList];
-    const favs = list.favorites[state.activeCategory] || [];
-
-    const moved = favs.splice(dragFavIndex, 1)[0];
-    favs.splice(targetIndex, 0, moved);
-
-    dragFavIndex = null;
-
-    saveLists();
-    renderFavoritesEditor();
-    renderFavoritesMain();
 }

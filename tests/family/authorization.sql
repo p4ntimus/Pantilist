@@ -1,0 +1,212 @@
+-- Assertions run with actual PostgreSQL roles and RLS, not mocks of policies.
+\set ON_ERROR_STOP on
+begin;
+create temporary table fixture(k text primary key,v text);
+grant select,insert,update on fixture to authenticated,anon;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+insert into fixture values ('a',public.family_create_household('Haushalt A')::text);
+do $$begin
+ if (select count(*) from public.households)<>1 or
+    (select count(*) from public.household_members where role='admin')<>1 then raise exception 'owner setup failed';end if;
+ begin
+  perform public.family_set_member_role((select v::uuid from fixture where k='a'),auth.uid(),'member');
+  raise exception 'last admin demotion allowed';
+ exception when invalid_parameter_value then null;end;
+ begin
+  perform public.family_remove_member((select v::uuid from fixture where k='a'),auth.uid());
+  raise exception 'last admin removal allowed';
+ exception when invalid_parameter_value then null;end;
+end$$;
+insert into fixture select 'token',token from public.family_invite_with_access((select v::uuid from fixture where k='a'),'check');
+do $$begin
+ begin perform public.family_invite_with_access((select v::uuid from fixture where k='a'),'admin');
+ raise exception 'admin preset allowed';exception when invalid_parameter_value then null;end;
+end$$;
+insert into fixture select 'revoke_id',invitation_id::text from public.family_create_invitation((select v::uuid from fixture where k='a'));
+-- Save other invitation token only in test harness using a second invite.
+with i as (select * from public.family_create_invitation((select v::uuid from fixture where k='a')))
+insert into fixture select 'revoked_token',token from i union all select 'revoked_id',invitation_id::text from i;
+select public.family_revoke_invitation((select v::uuid from fixture where k='a'),(select v::uuid from fixture where k='revoked_id'));
+with i as (select * from public.family_create_invitation((select v::uuid from fixture where k='a')))
+insert into fixture select 'expired_token',token from i union all select 'expired_id',invitation_id::text from i;
+reset role;
+update public.household_invitations set expires_at=clock_timestamp()-interval '1 minute' where id=(select v::uuid from fixture where k='expired_id');
+do $$begin
+ if exists(select 1 from public.household_invitations where octet_length(token_hash)<>32) then raise exception 'invalid token storage';end if;
+end$$;
+set local role authenticated;
+do $$declare h uuid:=(select v::uuid from fixture where k='a');
+begin
+ if has_function_privilege('anon','public.family_open_invitations(uuid)','EXECUTE') then raise exception 'anonymous list';end if;
+ if (select count(*) from public.family_open_invitations(h))<>2 then raise exception 'unexpected pending invitations';end if;
+ perform public.family_revoke_invitation(h,(select v::uuid from fixture where k='revoke_id'));
+ if (select count(*) from public.family_open_invitations(h))<>1 then raise exception 'revoked still visible';end if;
+end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+do $$begin
+ if (select count(*) from public.households)<>0 then raise exception 'outsider sees household';end if;
+ begin perform public.family_create_invitation((select v::uuid from fixture where k='a'));raise exception 'outsider issued invite';exception when insufficient_privilege then null;end;
+ begin perform public.family_open_invitations((select v::uuid from fixture where k='a'));raise exception 'outsider listed invites';exception when insufficient_privilege then null;end;
+ begin perform public.family_accept_invitation((select v from fixture where k='revoked_token'));raise exception 'revoked invite accepted';exception when invalid_parameter_value then null;end;
+ begin perform public.family_accept_invitation((select v from fixture where k='expired_token'));raise exception 'expired invite accepted';exception when invalid_parameter_value then null;end;
+end$$;
+do $$begin
+ begin perform public.family_save_profile((select v::uuid from fixture where k='a'),auth.uid(),'Outsider',null);
+ raise exception 'nonmember profile allowed';exception when insufficient_privilege then null;end;
+end$$;
+do $$begin
+ if has_function_privilege('anon','public.family_invitation_preview(text)','EXECUTE') then raise exception 'anonymous preview';end if;
+ if exists(select from fixture f cross join lateral public.family_invitation_preview(f.v) where f.k in ('expired_token','revoked_token')) then raise exception 'invalid preview';end if;
+ if not exists(select from public.family_invitation_preview((select v from fixture where k='token')) where family_name='Haushalt A' and not already_member) then raise exception 'missing preview';end if;
+end$$;
+select public.family_accept_invitation((select v from fixture where k='token'));
+do $$begin
+ if exists(select from public.family_invitation_preview((select v from fixture where k='token'))) then raise exception 'consumed preview';end if;
+end$$;
+do $review$
+declare h uuid:=(select v::uuid from fixture where k='a'); u uuid:=auth.uid(); r uuid;
+begin
+ select access_request_id into strict r from public.household_members where household_id=h and user_id=u
+   and permissions=array['wish'] and pending_access='check';
+ begin perform public.family_review_access(h,u,r,true);raise exception 'self approval';exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+ begin perform public.family_review_access(h,u,r,false);
+ if not exists(select from public.household_members where household_id=h and user_id=u and permissions=array['wish'] and pending_access is null) then raise exception 'decline failed';end if;
+ raise exception 'rollback decline' using errcode='ZX001';exception when sqlstate 'ZX001' then null;end;
+ perform public.family_review_access(h,u,r,true);
+ if not exists(select from public.household_members where household_id=h and user_id=u and permissions=array['wish','read','check'] and pending_access is null) then raise exception 'approval failed';end if;
+ begin perform public.family_review_access(h,u,r,false);raise exception 'stale review';exception when invalid_parameter_value then null;end;
+ perform public.family_set_permissions(h,u,array['wish']);
+ perform set_config('request.jwt.claim.sub',u::text,true);
+end$review$;
+do $profile$
+declare
+ h uuid:=(select v::uuid from fixture where k='a');
+ admin_id uuid:='00000000-0000-4000-8000-000000000001';
+ member_id uuid:=auth.uid();
+begin
+ begin perform public.family_save_profile(h,admin_id,'Other',null);
+ raise exception 'member edited admin';exception when insufficient_privilege then null;end;
+ begin perform public.family_save_profile(h,member_id,'Test','invalid');
+ raise exception 'invalid picture';exception when check_violation then null;end;
+ perform set_config('request.jwt.claim.sub',admin_id::text,true);
+ perform public.family_save_profile(h,member_id,'Einkauf',repeat('A',36864));
+ perform set_config('request.jwt.claim.sub',member_id::text,true);
+ if not exists(select 1 from public.household_members where user_id=member_id and profile_name='Einkauf' and length(profile_photo)=36864) then raise exception 'admin defaults missing';end if;
+ perform public.family_save_profile(h,member_id,'Alex',repeat('B',36864));
+ perform set_config('request.jwt.claim.sub',admin_id::text,true);
+ begin perform public.family_save_profile(h,member_id,'Name',null);
+ raise exception 'admin changed personal name';exception when insufficient_privilege then null;end;
+ begin perform public.family_save_profile(h,member_id,null,'');
+ raise exception 'admin changed personal photo';exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub',member_id::text,true);
+ perform public.family_save_profile(h,member_id,null,'');
+ if not exists(select 1 from public.household_members where user_id=member_id and profile_name='Alex' and profile_photo is null and not photo_by_member) then raise exception 'photo not removed';end if;
+end$profile$;
+do $$begin
+ if (select count(*) from public.households)<>1 or (select count(*) from public.household_members)<>2 then raise exception 'membership missing';end if;
+ if (select role from public.household_members where user_id=auth.uid())<>'member' then raise exception 'invite elevated privilege';end if;
+ begin perform public.family_set_member_role((select v::uuid from fixture where k='a'),auth.uid(),'admin');raise exception 'member elevated self';exception when insufficient_privilege then null;end;
+ begin update public.household_members set role='admin' where user_id=auth.uid();raise exception 'direct membership update allowed';exception when insufficient_privilege then null;end;
+ begin perform 1 from public.household_invitations;raise exception 'invitation hashes readable';exception when insufficient_privilege then null;end;
+ begin perform public.family_create_invitation((select v::uuid from fixture where k='a'));raise exception 'member issued invite';exception when insufficient_privilege then null;end;
+ begin perform public.family_open_invitations((select v::uuid from fixture where k='a'));raise exception 'member listed invites';exception when insufficient_privilege then null;end;
+end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000003',true);
+insert into fixture values('b',public.family_create_household('Haushalt B')::text);
+do $$begin
+ if (select count(*) from public.households)<>1 or exists(select 1 from public.households where id=(select v::uuid from fixture where k='a')) then raise exception 'cross-household leak';end if;
+ if exists(select 1 from public.household_members where household_id=(select v::uuid from fixture where k='a')) then raise exception 'cross-household member leak';end if;
+ begin perform public.family_accept_invitation((select v from fixture where k='token'));raise exception 'invite replay accepted';exception when invalid_parameter_value then null;end;
+ begin perform public.family_remove_member((select v::uuid from fixture where k='a'),'00000000-0000-4000-8000-000000000002');raise exception 'outsider removed member';exception when insufficient_privilege then null;end;
+end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+select public.family_set_member_role((select v::uuid from fixture where k='a'),'00000000-0000-4000-8000-000000000002','admin');
+select public.family_remove_member((select v::uuid from fixture where k='a'),auth.uid());
+do $$begin
+ if (select count(*) from public.households)<>0 then raise exception 'departed admin still has access';end if;
+end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+do $$begin
+ if (select count(*) from public.household_members where role='admin')<>1 then raise exception 'admin transfer failed';end if;
+end$$;
+reset role;
+set local role anon;
+select set_config('request.jwt.claim.sub','',true);
+do $$begin
+ begin perform public.family_create_household('anonymous');raise exception 'anonymous RPC allowed';exception when insufficient_privilege then null;end;
+ begin perform 1 from public.households;raise exception 'anonymous data read allowed';exception when insufficient_privilege then null;end;
+end$$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+select set_config('request.jwt.claims','{"is_anonymous":true}',true);
+do $assert$begin
+ if (select count(*) from public.households)<>0 then raise exception 'anonymous Auth user sees household';end if;
+ begin perform public.family_create_household('anonymous auth');raise exception 'anonymous Auth user created household';exception when insufficient_privilege then null;end;
+ begin perform family_private.family_create_household('anonymous direct');raise exception 'anonymous Auth user called private function';exception when insufficient_privilege then null;end;
+end$assert$;
+reset role;
+do $assert$begin
+ if exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname like 'family_%' and p.prosecdef) then raise exception 'privileged public function remains';end if;
+end$assert$;
+rollback;
+\echo 'Family authorization scenarios passed (household isolation, invitations, roles, departure, anonymous access).'
+
+-- Test 049: feedback stays private even from household admins.
+begin;
+do $$
+begin
+ if has_function_privilege('anon','public.submit_alpha_feedback(uuid,text,text,text,text,text)','execute')
+ or has_table_privilege('authenticated','family_private.alpha_feedback','select,update,insert,delete')
+ or has_table_privilege('anon','family_private.alpha_feedback','select,update,insert,delete')
+ then raise exception 'unexpected feedback access'; end if;
+end $$;
+set local role authenticated;
+set local request.jwt.claim.sub='00000000-0000-4000-8000-000000000001';
+do $$
+declare op uuid:=gen_random_uuid();
+begin
+ for i in 1..2 loop
+   if public.submit_alpha_feedback(op,'048o5','Einkauf','Gut','Mitglied','Testlauf') is not true then raise exception 'submission failed'; end if;
+ end loop;
+ if public.submit_alpha_feedback(op,'048o5','Einkauf','Gut','Mitglied','Anderer Text') then raise exception 'conflicting retry'; end if;
+ begin
+   perform public.submit_alpha_feedback(gen_random_uuid(),'048o5','Einkauf','Gut','Admin','  ');
+   raise exception 'accepted blank report';
+ exception when check_violation then null; end;
+ begin
+   perform 1 from family_private.alpha_feedback;
+   raise exception 'client read possible';
+ exception when insufficient_privilege then null; end;
+end $$;
+set local request.jwt.claims='{"is_anonymous":true}';
+do $$
+begin
+ perform public.submit_alpha_feedback(gen_random_uuid(),'048o5','Einkauf','Gut','Admin','Test');
+ raise exception 'anonymous user submitted';
+exception when insufficient_privilege then null;
+end $$;
+reset role;
+rollback;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='00000000-0000-4000-8000-000000000001';
+do $$
+declare answer text;
+begin
+ foreach answer in array array['Ja','Vielleicht','Nein'] loop
+  if public.submit_alpha_feedback(gen_random_uuid(),'048o6','Gesamteindruck',answer,'Offen','Prüflauf') is not true then
+    raise exception 'missing overall response';
+  end if;
+ end loop;
+ begin
+   perform public.submit_alpha_feedback(gen_random_uuid(),'048o6','Einkauf','Ja','Offen','Prüflauf');
+   raise exception 'accepted invalid response for ordinary feedback';
+ exception when check_violation then null; end;
+end $$;
+reset role;
+rollback;
+
