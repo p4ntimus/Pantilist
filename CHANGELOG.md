@@ -1,5 +1,9 @@
 # Changelog
 
+## 20.12.2026 · Family 05 · Build 050e2 · Service Worker v103
+
+Einstellungen → Kategorien öffnet bei aktiver Familienliste für Admins deren Kategorieverwaltung. Die Familienliste zeigt auch die ursprünglichen Pastellfarben unverändert. Hinweis bei laufendem Abgleich und bei fehlenden Adminrechten.
+
 ## 20.12.2026 · Family 05 · Build 050e1 · Service Worker v102
 
 Freie Kategoriefarbe über Farbfeld, separate RGB-Regler und Hex-Code mit Live-Vorschau. Die neuen Regler sind auch in der gemeinsamen Kategorieverwaltung für Admins verfügbar.

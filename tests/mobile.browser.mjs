@@ -1525,7 +1525,24 @@ try {
             assert.deepEqual(await page.locator("#sharedItems .item-text").allTextContents(),["Toilettenpapier","Äpfel","Bananen","Reis","Schokolade","Cola","Fanta","Salz"]);
             assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
             const rice=page.locator("#sharedItems > li[data-index]").filter({hasText:"Reis"});
-            assert.equal(await rice.evaluate(e=>e.style.getPropertyValue("--category-color")),"#36b82e");
+            assert.equal(await rice.evaluate(e=>e.style.getPropertyValue("--category-color")),"#d9f4d8");
+            await openPreferences(page,"Categories");await idle();
+            assert.ok(await page.locator("#familyCategories").evaluate(e=>e.open));
+            assert.equal(await page.locator("#settingsPanel").isVisible(),false);
+            assert.equal(await page.locator("#familyListSelect").inputValue(),sharedList);
+            await page.locator("#familyCategoryRows").getByLabel("Essen bearbeiten").tap();
+            await page.locator("#familyCategoryEditor .custom-tint summary").tap();
+            await page.locator("#familyCategoryEditor").getByLabel("Farbcode").fill("#142c68");
+            await page.locator("#familyCategorySave").tap();await idle();
+            await page.locator("#familyCategoryNotice").filter({hasText:"Gespeichert."}).waitFor();
+            await page.locator("#familyCategories > summary").tap();
+            await page.locator("#familyClose").tap();
+            for(const article of ["Reis","Äpfel","Bananen"]){
+                const row=page.locator("#sharedItems li[data-index]").filter({hasText:article});
+                assert.equal(await row.evaluate(e=>getComputedStyle(e).backgroundColor),"rgb(20, 44, 104)");
+                assert.equal(await row.locator(".item-text").evaluate(e=>getComputedStyle(e).color),"rgb(255, 255, 255)");
+            }
+            assert.deepEqual(await stored(page),before);
             assert.deepEqual(await measure("#sharedItems li[data-index]"),baseline[0]);
             assert.match(await rice.innerText(),/2 kg/);
             await page.locator("#openAddItem").click();
@@ -1677,7 +1694,8 @@ try {
             await page.locator("#familyCategoryDestination").selectOption("Essen");
             await dialogClick(page,"#familyCategoryRemove",true);await idle();
             assert.equal(await groups.getByLabel("Brot bearbeiten").count(),0);
-            assert.equal(lists.find(x=>x.id===sharedList).category_revision,0);
+            assert.equal(lists.find(x=>x.id===sharedList).category_revision,1);
+            assert.equal(lists.find(x=>x.id===sharedList).category_config.find(c=>c[0]==="Essen")[1],"#142c68");
             await page.locator("#familyCategories > summary").click();
             await page.setViewportSize(mobile.viewport);
             await go("Members");

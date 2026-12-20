@@ -15,7 +15,14 @@ export function openSettings(destination) {
     let trigger = null;
     let scroll = 0;
 
+    const categories=menu.querySelector('[aria-controls="prefsCategories"]');
+    const familyCategories=document.getElementById("familyCategories");
+    const shared=()=>!document.getElementById("sharedView").hidden;
     function updateOverview() {
+        categories.disabled=shared()&&familyCategories.hidden;
+        categories.querySelector("small").textContent=shared()
+            ? (categories.disabled?"Nur Familienadmins können die Farben ändern":"Farben und Sortierung der Familienliste")
+            : "Farben und Sortierung";
         const label = id => document.getElementById(id).selectedOptions[0]?.textContent;
         const theme = label("themeSelect"), size = label("sizeSelect");
         if (theme && size) document.getElementById("displaySummary").textContent = theme + " · " + size;
@@ -40,6 +47,17 @@ export function openSettings(destination) {
 
     menu.onclick = event => {
         const button = event.target.closest("button");
+        if (button===categories && shared()) {
+            if(familyCategories.hidden){updateOverview();return;}
+            panel.close();
+            document.getElementById("familyOpen").click();
+            if(familyCategories.hidden||!document.getElementById("familyPanel").open)return;
+            document.getElementById("hubLists").click();
+            familyCategories.open=true;
+            familyCategories.querySelector("summary").focus({preventScroll:true});
+            familyCategories.scrollIntoView({block:"start"});
+            return;
+        }
         if (button) showPage(button);
     };
     back.onclick = () => showPage(null);

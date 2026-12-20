@@ -2,14 +2,16 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 20.12.2026 · Family 05 · Build 050e1 · SW v102**  
+**Vorschau vom 20.12.2026 · Family 05 · Build 050e2 · SW v103**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Praxistest vom 20.12.2026 · 050d4
 
 Im Android-Test scheiterte die Erstregistrierung über mobile Daten in Chrome und in der installierten PWA mit P10. Über WLAN ließen sich beide Kanäle aktivieren. Nach Neustart über LTE blieben beide aktiv. Ein Systemhinweis erreichte das gesperrte Gerät bei geschlossener App über LTE. Der App-Punkt erschien und Antippen öffnete den passenden Hinweis. Die Ursache der fehlgeschlagenen Registrierung ist offen. Vergleich mit einem zweiten Gerät und Netz steht aus. Automatisches Vormerken der Auswahl ist ein Vorschlag. Abmeldung, Widerruf sowie der separate Update-Kanal bleiben eigenständige Tests.
 
-## Kategoriefarben · 050e1
+## Kategoriefarben · 050e2
+
+Einstellungen → Kategorien folgt der aktiven Liste. Bei geöffneter Familienliste gelangen Admins direkt zu deren gemeinsamer Verwaltung. Andere Mitglieder sehen einen Hinweis auf die Adminrechte. Die gemeinsame Palette gilt auch für vorhandene Artikel, deren gespeicherte Einzelwerte noch älter sind. Private Einstellungen bleiben getrennt.
 
 Unter Einstellungen → Kategorien auf eine Kategorie tippen. Über das Farbfeld, die Vorschläge oder „Farbe selbst mischen“ eine eigene Farbe wählen und speichern. Die RGB-Regler und der sechsstellige Hex-Code funktionieren direkt in der App. Familienadmins bearbeiten die gemeinsame Palette unter Kategorien verwalten. Bereits gespeicherte Farben bleiben bis zum Speichern unverändert.
 

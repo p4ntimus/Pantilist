@@ -17,19 +17,18 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
     const message=text=>{el("familyShoppingStatus").textContent=text;feedback(text);};
     const pending=new Map(); // request retry IDs remain memory-only.
     const outbox=createFamilyOutbox({get length(){return localStorage.length;},key:i=>localStorage.key(i),getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)});
-    let lastItems=[],catalog=null,managed=false,inlineCategory=false;
+    let lastItems=[],catalog=null,inlineCategory=false;
     // Only shared rows contribute additional categories. Private lists never leave the device.
     const defaults=[
         ["Essen","#d9f4d8","🍎"],["Trinken","#dceefc","🥤"],["Drogerie","#f4d9ee","🧴"],
         ["Haushalt","#e1e9fa","🧽"],["Sonstiges","#ffd966","📦"]
     ];
-    // Map only the original pale presets to stronger list accents. Preserve custom colors.
-    const accents=new Map([["Haushalt","#df2929"],["Essen","#36b82e"],["Trinken","#138de5"],["Drogerie","#dd579d"],["Sonstiges","#efb925"]]);
     function listColor(row){
-        if(managed)row={...row,category_color:catalog?.find(([name])=>name===row.category)?.[1]||row.category_color};
-        const preset=defaults.find(([name])=>name===row.category);
-        if(preset&&(!row.category_color||row.category_color.toLowerCase()===preset[1]))return accents.get(row.category);
-        return row.category_color;
+        // Use the shared palette verbatim, even for the original pastel defaults.
+        const chosen=catalog?.find(([name])=>name===row.category)?.[1];
+        if(validColor(chosen))return chosen;
+        if(validColor(row.category_color))return row.category_color;
+        return defaults.find(([name])=>name===row.category)?.[1]||"#ffd966";
     }
     const units=["Stück","kg","g","l","ml","Packung","Flasche","Dose","Bund","Kasten","Beutel"];
     const validColor=value=>/^#[0-9a-f]{6}$/i.test(value);
@@ -125,7 +124,6 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         const changed=!!categorySnapshot;
         categorySnapshot=snapshot;
         catalog=current?.category_config||null;
-        managed=!!current?.category_revision;
         inlineCategory=role==="admin"&&!catalog;
         itemSnapshot=null;
         if(changed&&composer.open){
@@ -183,6 +181,8 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
             if(h!==household||l!==list)return;
             notice.textContent="Gespeichert. Ansicht wird aktualisiert …";
             await sync();notice.textContent="Gespeichert.";
+        }).then(started=>{
+            if(started===false&&h===household&&l===list)notice.textContent="Abgleich läuft. Bitte gleich erneut speichern.";
         });
     }
     editor.onsubmit=e=>{e.preventDefault();changeCategory(selectedCategory?"edit":"add");};
@@ -312,7 +312,7 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         }
     }
     function clearRows(){
-        categorySnapshot="";catalog=null;managed=false;inlineCategory=false;
+        categorySnapshot="";catalog=null;inlineCategory=false;
         el("familyCategories").open=false;show("familyCategories",false);
         el("familyCategoryRows").replaceChildren();editCategory();notice.textContent="";
         favorites=[];purchases=[];pastLimit=12;
