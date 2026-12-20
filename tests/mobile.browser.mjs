@@ -190,7 +190,7 @@ try {
         await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
         await page.reload();
         await page.tap(".settings-btn");
-        const help=page.locator("#settingsMenu a[href*=datenschutz]");
+        const help=page.locator("#settingsPrivacy");
         await help.waitFor();
         await context.setOffline(true);
         const popup=context.waitForEvent("page");

@@ -5,6 +5,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Pantilist</title>
+  <style>
+    #settingsPrivacy {color:inherit;font:600 .87rem/44px system-ui,sans-serif;text-underline-offset:3px}
+    #settingsBack:not([hidden]) ~ #settingsPrivacy {display:none}
+  </style>
 
   <!-- PWA -->
   <meta name="theme-color" content="#ffe9f5" id="theme-color-meta">
@@ -391,6 +395,7 @@
     <div class="settings-bar">
       <button id="settingsBack" type="button" aria-label="Zurück zur Übersicht" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
       <h2 id="settingsTitle" tabindex="-1" autofocus>Einstellungen</h2>
+      <a id="settingsPrivacy" href="datenschutz.html" target="_blank" rel="noopener noreferrer">Datenschutz</a>
       <button type="button" class="close-btn" aria-label="Einstellungen schließen"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     </div>
     <div class="settings-inner">
@@ -423,7 +428,6 @@
           <span><strong>Über Pantilist</strong><small id="buildSummary">Version und Updates</small></span>
         </button>
         </div>
-        <div style="text-align:center"><a style="color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:8px 0" target="_blank" rel="noopener noreferrer" href="datenschutz.html#kontakt">Datenschutz und Konto löschen lassen</a></div>
       </div>
       <section id="prefsDisplay" hidden>
         <div class="form-row">
@@ -547,7 +551,7 @@
         </form>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 05 · Build 050a</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 05 · Build 050b</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

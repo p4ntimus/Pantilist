@@ -1,5 +1,9 @@
 # Changelog
 
+## 20.12.2026 · Family 05 · Build 050b · Service Worker v94
+
+Datenschutz in der Kopfzeile der Einstellungen hält auf kleinen Displays den Platz für die Menüpunkte frei.
+
 ## 20.12.2026 · Family 05 · Build 050a · Service Worker v93
 
 Offline verfügbare Datenschutz-Kurzhilfe in Einstellungen, Familie, Einladungen, Push und Feedback. Feedback prüft typische Links und E-Mail-Adressen vor dem Kopieren und Senden. Entwürfe werden bei einem Wechsel der Kontoidentität verworfen. Bei fehlgeschlagener Push-Abmeldung kann der Serveraufruf im offenen Fenster wiederholt werden. Die Kontolöschung erfolgt auf Anfrage.
