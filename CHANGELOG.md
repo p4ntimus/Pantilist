@@ -1,5 +1,9 @@
 # Changelog
 
+## 20.12.2026 · Family 05 · Build 050e1 · Service Worker v102
+
+Freie Kategoriefarbe über Farbfeld, separate RGB-Regler und Hex-Code mit Live-Vorschau. Die neuen Regler sind auch in der gemeinsamen Kategorieverwaltung für Admins verfügbar.
+
 ## 20.12.2026 · Family 05 · Build 050e · Service Worker v101
 
 Die gesamte Artikelzeile zeigt die gespeicherte Kategoriefarbe. Namen, Mengen und Bedienelemente verwenden Schwarz oder Weiß entsprechend der Helligkeit. Hoher Kontrast verstärkt den Rahmen. Die Darstellung gilt auch für Familienlisten, erledigte Artikel und den Einkaufsmodus.

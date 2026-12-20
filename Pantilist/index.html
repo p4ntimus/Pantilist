@@ -137,11 +137,11 @@
   </main>
 
   <dialog id="releaseNews" aria-labelledby="newsHeadline">
-    <small>Pantilist · 050e</small>
+    <small>Pantilist · 050e1</small>
     <h2 id="newsHeadline">Was ist neu?</h2>
     <div id="releaseNotes">
-      <p>Deine Kategoriefarbe füllt jetzt die ganze Artikelzeile, auch beim Einkaufen und in Familienlisten.</p>
-      <p>Artikel, Mengen und Häkchen werden je nach Farbe schwarz oder weiß angezeigt. Mit „Hoher Listenkontrast“ bekommen die Zeilen zusätzlich einen kräftigen Rahmen.</p>
+      <p>Du bestimmst die Farbe jeder Kategorie. Tippe unter Einstellungen → Kategorien auf den Namen und dann auf „Farbe wählen“ oder „Farbe selbst mischen“.</p>
+      <p>Die Vorschau zeigt deine Farbe mit passender Schrift. Erst „Speichern“ übernimmt sie für die Artikel der Kategorie.</p>
     </div>
     <div id="systemNotes" hidden>
       <p>Bitte prüfe vor einem Gerätewechsel, ob deine Familienliste synchronisiert ist. Private Listen bleiben auf diesem Gerät. Du kannst sie unter Einstellungen → Datensicherung exportieren.</p>
@@ -311,8 +311,16 @@
                 <label><span id="familyCategoryHeading">Neue Kategorie</span><input id="familyCategoryTitle" maxlength="60" placeholder="z. B. Obst" required></label>
                 <div class="category-pair">
                   <label>Symbol<input id="familyCategoryIcon" maxlength="16" placeholder="🍓"></label>
-                  <label>Farbe<input id="familyCategoryTint" type="color" value="#36b82e"></label>
+                  <label>Farbe wählen<input id="familyCategoryTint" type="color" value="#36b82e"></label>
                 </div>
+                <div class="tint-preview" aria-label="Farbvorschau"></div>
+                <details class="custom-tint">
+                  <summary>Farbe selbst mischen</summary>
+                  <label><span>Rot</span><input type="range" min="0" max="255" data-name="Rot"></label>
+                  <label><span>Grün</span><input type="range" min="0" max="255" data-name="Grün"></label>
+                  <label><span>Blau</span><input type="range" min="0" max="255" data-name="Blau"></label>
+                  <label>Farbcode<input type="text" maxlength="7" placeholder="#3377CC" autocomplete="off" spellcheck="false"></label>
+                </details>
                 <button id="familyCategorySave" type="submit">Kategorie hinzufügen</button>
                 <button id="familyCategoryCancel" type="button" hidden>Abbrechen</button>
                 <label id="familyCategoryTransfer" hidden>Beim Löschen verschieben nach<select id="familyCategoryDestination"></select></label>
@@ -510,7 +518,7 @@
           <input maxlength="80" id="catInput" aria-label="Neue Kategorie" placeholder="Neue Kategorie">
           <button type="button" aria-label="Kategorie hinzufügen" id="catAddBtn">+</button>
         </div>
-        <p class="category-hint">Zum Bearbeiten auf den Namen tippen. Mit den Pfeilen änderst du die Reihenfolge.</p>
+        <p class="category-hint">Tippe auf das Farbfeld oder den Namen, um Farbe und Symbol zu ändern. Mit den Pfeilen änderst du die Reihenfolge.</p>
         <div id="categoryEditor"></div>
         <div role="status" id="categoryStatus"></div>
       </section>
@@ -585,7 +593,7 @@
       <section id="prefsAbout" hidden>
         <button type="button" id="releaseOpen">Was ist neu?</button>
         <button type="button" id="systemOpen">Systemhinweise</button>
-        <div class="app-build-bar"><span id="appBuild">Family 05 · Build 050e</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 05 · Build 050e1</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>
@@ -597,8 +605,16 @@
       <label>Name<input id="categoryName" required maxlength="80" autocomplete="off"></label>
       <div class="category-fields">
         <label>Symbol<input id="categoryEmoji" maxlength="24" autocomplete="off" placeholder="📦"></label>
-        <label>Farbe<input type="color" id="categoryColor"></label>
+        <label>Farbe wählen<input type="color" id="categoryColor"></label>
       </div>
+      <div class="tint-preview" aria-label="Farbvorschau"></div>
+      <details class="custom-tint">
+        <summary>Farbe selbst mischen</summary>
+        <label><span>Rot</span><input type="range" min="0" max="255" data-name="Rot"></label>
+        <label><span>Grün</span><input type="range" min="0" max="255" data-name="Grün"></label>
+        <label><span>Blau</span><input type="range" min="0" max="255" data-name="Blau"></label>
+        <label>Farbcode<input type="text" maxlength="7" placeholder="#3377CC" autocomplete="off" spellcheck="false"></label>
+      </details>
       <div id="categoryColors" role="group" aria-label="Farbvorschläge"></div>
       <div class="shopping-dialog-actions">
         <button type="button" id="categoryCancel">Abbrechen</button>

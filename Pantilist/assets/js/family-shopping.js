@@ -1,7 +1,7 @@
 // Family 03b: separate cloud lists and a scoped durable mutation outbox.
 import {starterSuggestions} from "./catalog.js";
 import {parseArticle,normalizeText,rankSuggestions} from "./history.js";
-import {pulse,renderShoppingRows,filterShoppingRows} from "./ui.js";
+import {pulse,renderShoppingRows,filterShoppingRows,bindCategoryTint} from "./ui.js";
 import {createFamilyOutbox} from "./family-outbox.js";
 import {bindFamilyInbox} from "./family-inbox.js";
 export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
@@ -106,7 +106,7 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         el("familyCategoryTitle").value=selectedCategory;
         el("familyCategoryTitle").readOnly=reserved;
         el("familyCategoryIcon").value=entry?.[2]||"";
-        el("familyCategoryTint").value=entry?.[1]||"#36b82e";
+        bindCategoryTint(el("familyCategoryTint"),entry?.[1]||"#36b82e");
         el("familyCategoryHeading").textContent=entry?"Kategorie bearbeiten":"Neue Kategorie";
         el("familyCategorySave").textContent=entry?"Änderungen speichern":"Kategorie hinzufügen";
         const target=el("familyCategoryDestination");target.replaceChildren();

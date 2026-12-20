@@ -528,6 +528,42 @@ export function renderCategoryEditor() {
     });
 }
 
+// Keep a single submitted color. The inline controls also work without a native picker.
+export function bindCategoryTint(color, initial, palette=null) {
+    const form=color.form;
+    const details=form.querySelector(".custom-tint");
+    const code=details.querySelector('input[type="text"]');
+    const sliders=[...details.querySelectorAll('input[type="range"]')];
+    const sample=form.querySelector(".tint-preview");
+    const update=(value,typing=false)=>{
+        color.value=safeColor(value);
+        const hex=color.value;
+        if(!typing)code.value=hex;
+        code.setCustomValidity("");
+        sample.style.backgroundColor=hex;
+        sample.style.color=categoryInk(hex);
+        sample.textContent="Aa · "+hex.toUpperCase();
+        sliders.forEach((slider,i)=>{
+            slider.value=parseInt(hex.slice(1+i*2,3+i*2),16);
+            slider.previousElementSibling.textContent=slider.dataset.name+" "+slider.value;
+        });
+        if(palette)for(const button of palette.children){
+            button.setAttribute("aria-pressed",String(button.dataset.color===hex));
+            button.onclick=()=>update(button.dataset.color);
+        }
+    };
+    color.oninput=color.onchange=()=>update(color.value);
+    code.oninput=()=>{
+        const raw=code.value.trim().replace(/^#/,"");
+        if(/^[0-9a-f]{6}$/i.test(raw))update("#"+raw,true);
+        else code.setCustomValidity("Bitte sechs Zeichen von 0 bis 9 oder A bis F eingeben.");
+    };
+    code.oninvalid=()=>{details.open=true;};
+    for(const slider of sliders)slider.oninput=()=>update("#"+sliders.map(s=>Number(s.value).toString(16).padStart(2,"0")).join(""));
+    details.open=false;
+    update(initial);
+}
+
 function openCategoryEditor(list, cat, index) {
     const el = id => document.getElementById(id);
     const dialog = el("categoryDialog");
@@ -537,7 +573,6 @@ function openCategoryEditor(list, cat, index) {
     const name = el("categoryName");
     name.value = categoryLabel(list, cat);
     emoji.value = meta.emoji || "📦";
-    color.value = safeColor(meta.color);
     const palette = el("categoryColors");
     palette.replaceChildren();
     for (const [label, value] of [["Blau","#c9e6ff"],["Grün","#c7edce"],["Gelb","#ffe398"],
@@ -546,16 +581,10 @@ function openCategoryEditor(list, cat, index) {
         swatch.type = "button";
         swatch.style.backgroundColor = value;
         swatch.setAttribute("aria-label", label);
-        swatch.onclick = () => { color.value = value; color.oninput(); };
         palette.appendChild(swatch);
         swatch.dataset.color = value;
     }
-    color.oninput = () => {
-        for (const button of palette.children) {
-            button.setAttribute("aria-pressed", String(button.dataset.color === color.value));
-        }
-    };
-    color.oninput();
+    bindCategoryTint(color,meta.color,palette);
     const removal = el("categoryRemoval");
     const destination = el("categoryDestination");
     removal.open = false;
