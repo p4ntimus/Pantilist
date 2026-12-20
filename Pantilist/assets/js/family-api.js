@@ -168,9 +168,15 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
         addItem:(household,list,requestId,name,quantity,unit)=>rpc("family_add_item",{p_household:id(household),p_list:id(list),p_request:id(requestId),p_name:String(name).trim(),p_quantity:quantity,p_unit:String(unit).trim()}),
         submitRequest:(household,list,requestId,name,quantity,unit)=>rpc("family_submit_request",{p_household:id(household),p_list:id(list),p_request:id(requestId),p_name:String(name).trim(),p_quantity:quantity,p_unit:String(unit).trim()}),
         decideRequest:(household,requestId,decision)=>rpc("family_decide_request",{p_household:id(household),p_request:id(requestId),p_decision:decision}),
-        appChannels:(endpoint,kind=null,enabled=null,keys=null)=>rpc("app_channels",{
-            p_endpoint:endpoint,p_kind:kind,p_enabled:enabled,p_key:keys?.p256dh||null,p_auth:keys?.auth||null
-        }),
+        async appChannels(endpoint,kind=null,enabled=null,keys){
+            if(!keys?.p256dh||!keys?.auth)throw Error("Gerätenachweis fehlt.");
+            // Identical for signed-in and signed-out browsers. Never send a family JWT.
+            const state=await request("/rest/v1/rpc/device_notifications",{auth:false,method:"POST",
+                body:{p_endpoint:endpoint,p_kind:kind,p_enabled:enabled,p_key:keys.p256dh,p_auth:keys.auth}});
+            if(!state||["family","updates","notices"].some(k=>typeof state[k]!=="boolean"))
+                throw Error("Gerätestatus nicht bestätigt.");
+            return state;
+        },
         pushDeviceStatus:(household,endpoint)=>rpc("family_push_device_status",{p_household:id(household),p_endpoint:endpoint||null}),
         registerPush:(household,subscription)=>rpc("family_register_push",{p_household:id(household),p_endpoint:subscription.endpoint,p_p256dh:subscription.keys.p256dh,p_auth:subscription.keys.auth}),
         unregisterPushEndpoint:endpoint=>rpc("family_unregister_push_endpoint",{p_endpoint:endpoint}),

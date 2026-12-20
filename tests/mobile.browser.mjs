@@ -1881,6 +1881,55 @@ try {
             assert.deepEqual(errors,[]);
         }finally{await context.close();}
     });
+    await test("mobile: Chrome PWA guest subscribes once, recovers from failure and keeps family registration",async()=>{
+        const context=await browser.newContext({...mobile,serviceWorkers:"block"});
+        try{
+            const page=await context.newPage();
+            page.setDefaultTimeout(7000);
+            const state={updates:false,notices:false,family:true};
+            const requests=[];
+            let fail=true;
+            await page.route("**/assets/js/family-config.js",r=>r.fulfill({contentType:"text/javascript",body:'export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test",vapidPublicKey:"B"+"a".repeat(86)};'}));
+            await page.route("https://test-project.supabase.co/**",r=>{
+                const headers={"access-control-allow-origin":"*","access-control-allow-headers":"apikey,authorization,content-type","access-control-allow-methods":"POST,GET,OPTIONS"};
+                if(r.request().method()==="OPTIONS")return r.fulfill({status:204,headers});
+                if(!r.request().url().endsWith("/device_notifications"))return r.fulfill({headers,json:{}});
+                const b=r.request().postDataJSON();
+                requests.push(r.request().headers().authorization);
+                if(b.p_enabled!==null){
+                    if(fail){fail=false;return r.fulfill({status:503,headers,json:{}});}
+                    state[b.p_kind==="app-update"?"updates":"notices"]=b.p_enabled;
+                }
+                return r.fulfill({headers,json:state});
+            });
+            await page.addInitScript(()=>{
+                const endpoint="https://fcm.googleapis.com/fcm/send/synthetic";
+                window.subCount=0;window.unsubCount=0;
+                let sub=null;
+                const manager={getSubscription:async()=>sub,subscribe:async()=>{
+                    window.subCount++;
+                    return sub={endpoint,unsubscribe:async()=>{window.unsubCount++;return true;},toJSON:()=>({endpoint,keys:{auth:"a".repeat(22),p256dh:"B"+"a".repeat(86)}})};
+                }};
+                Object.defineProperty(globalThis,"Notification",{configurable:true,value:{permission:"default",requestPermission:async()=>"granted"}});
+                Object.defineProperty(globalThis,"PushManager",{configurable:true,value:function(){}});
+                Object.defineProperty(navigator.serviceWorker,"getRegistration",{configurable:true,value:async()=>({active:true,pushManager:manager})});
+            });
+            await page.goto(url);
+            await openPreferences(page,"Push");
+            const updates=page.locator('[data-channel="app-update"]');
+            await updates.tap();
+            await page.locator("#channelRetry").waitFor();
+            assert.equal(await updates.isChecked(),false);
+            await updates.tap();
+            await page.locator("#channelStatus").filter({hasText:"aktiviert"}).waitFor();
+            assert.equal(state.updates,true);
+            await updates.tap();
+            await page.locator("#channelStatus").filter({hasText:"deaktiviert"}).waitFor();
+            assert.equal(state.updates,false);
+            assert.ok(requests.length>=3&&requests.every(x=>!x));
+            assert.deepEqual(await page.evaluate(()=>[window.subCount,window.unsubCount]),[1,0]);
+        }finally{await context.close();}
+    });
     await test("mobile: two app channels have independent preferences",async()=>fresh(async page=>{
         await page.evaluate(async()=>{
             const {bindFamilyPush}=await import("./assets/js/family-push.js");

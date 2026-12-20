@@ -137,11 +137,11 @@
   </main>
 
   <dialog id="releaseNews" aria-labelledby="newsHeadline">
-    <small>Pantilist · 050d1</small>
+    <small>Pantilist · 050d2</small>
     <h2 id="newsHeadline">Was ist neu?</h2>
     <div id="releaseNotes">
-      <p>Danke, dass du Pantilist testest! Du entscheidest jetzt selbst, ob du über Updates und wichtige Systemhinweise informiert werden möchtest.</p>
-      <p>Beides ist zunächst aus. Unter <strong>Einstellungen → Benachrichtigungen</strong> kannst du die Hinweise einzeln aktivieren. Deine Einkaufsanfragen bleiben wie bisher eingestellt.</p>
+      <p>Danke für deine Rückmeldung! Du kannst Updates und wichtige Systemhinweise jetzt auch ohne Google-Konto einschalten.</p>
+      <p>Die Auswahl gilt für dieses Browserprofil und bleibt beim Abmelden erhalten. Unter <strong>Einstellungen → Benachrichtigungen</strong> kannst du die Hinweise einzeln aktivieren. Deine Einkaufsanfragen bleiben wie bisher eingestellt.</p>
       <p>Vor der Google-Anmeldung erfährst du jetzt auch, welche Profildaten verarbeitet werden.</p>
     </div>
     <div id="systemNotes" hidden>
@@ -519,11 +519,12 @@
         <h3>Einkaufsanfragen</h3>
         <p>Als Admin kannst du diese in deiner Familie unter „Benachrichtigungen“ ein- oder ausschalten.</p>
         <button type="button" id="settingsFamily">Familienbereich öffnen</button>
-        <h3>Auf diesem Gerät</h3>
-        <p>Hinweise können auf dem Sperrbildschirm erscheinen. <a style="color:inherit" href="datenschutz.html#push" target="_blank" rel="noopener noreferrer">Datenschutz</a></p>
+        <h3>Auf diesem Gerät · ohne Konto</h3>
+        <p>Deine Auswahl bleibt beim Abmelden erhalten. Hinweise können auf dem Sperrbildschirm erscheinen. <a style="color:inherit" href="datenschutz.html#push" target="_blank" rel="noopener noreferrer">Datenschutz</a></p>
         <label class="channel"><input type="checkbox" data-channel="app-update" disabled><span><strong>App-Updates</strong><small>Wenn eine neue Version erscheint</small></span></label>
-        <label class="channel"><input type="checkbox" data-channel="system-info" disabled><span><strong>Systemhinweise</strong><small>Wichtige Hinweise zum Betrieb</small></span></label>
+        <label class="channel"><input type="checkbox" data-channel="system-info" disabled><span><strong>News und Systemhinweise</strong><small>Wichtige Neuigkeiten zum Betrieb</small></span></label>
         <p role="status" id="channelStatus"></p>
+        <button id="channelRetry" type="button" hidden>Erneut prüfen</button>
       </section>
       <section id="prefsBackup" hidden>
         <p>Sichere Listen, Artikel, Kategorien, Favoriten und Verlauf als JSON-Datei.</p>
@@ -585,7 +586,7 @@
       <section id="prefsAbout" hidden>
         <button type="button" id="releaseOpen">Was ist neu?</button>
         <button type="button" id="systemOpen">Systemhinweise</button>
-        <div class="app-build-bar"><span id="appBuild">Family 05 · Build 050d1</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 05 · Build 050d2</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

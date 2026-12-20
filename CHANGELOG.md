@@ -1,5 +1,9 @@
 # Changelog
 
+## 20.12.2026 · Family 05 · Build 050d2 · Service Worker v98
+
+Updates und News lassen sich ohne Google-Anmeldung verwalten. Die App verwendet vorhandene Push-Abos auch nach einer fehlenden Serverbestätigung weiter und prüft den tatsächlichen Status. Getrennte Fehlerhinweise und „Erneut prüfen“ ersetzen die Sammelmeldung. Familienanfragen bleiben an die Adminrolle gebunden.
+
 ## 20.12.2026 · Family 05 · Build 050d1 · Service Worker v97
 
 Feste Breite der Kontrollkästchen auf schmalen Geräten. Der Systemhinweis benennt das Thema des Gerätetauschs bereits in der Vorschau.

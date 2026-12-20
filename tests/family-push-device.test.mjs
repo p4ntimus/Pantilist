@@ -63,16 +63,16 @@ test("failed revocation of a pre-existing endpoint can be repeated after unsubsc
  assert.deepEqual(x.calls,["revoke","unsubscribe","revoke"]);
 });
 
-test("turning off shopping preserves other channels, logout revokes both",async()=>{
+test("turning off shopping preserves other channels, logout keeps device preferences",async()=>{
  const actions=[];
- const sub={endpoint,unsubscribe:async()=>{actions.push("unsubscribe");return true;}};
+ const sub={endpoint,toJSON:()=>({endpoint,keys:{auth:"a".repeat(22),p256dh:"B"+"a".repeat(86)}}),unsubscribe:async()=>{actions.push("unsubscribe");return true;}};
  const api={
   getSession:()=>({userId:house}),unregisterPushEndpoint:async()=>actions.push("family-off"),
-  appChannels:async(e,kind)=>{assert.equal(e,endpoint);actions.push(kind||"status");return {notices:!kind};}
+  appChannels:async(e,kind)=>{assert.equal(e,endpoint);actions.push(kind||"status");return {family:true,notices:!kind};}
  };
  const device=createPushDevice({api,key,supported:true,registration:async()=>({active:true,pushManager:{getSubscription:async()=>sub}})});
  await device.disable();
  assert.deepEqual(actions,["status","family-off"]);
  await device.disable(true);
- assert.deepEqual(actions.slice(2),["all-off","family-off","unsubscribe"]);
+ assert.deepEqual(actions.slice(2),["status","family-off"]);
 });

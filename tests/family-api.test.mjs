@@ -137,3 +137,20 @@ test("expired email code allows a fresh login and keeps permission errors distin
     assert.equal(api.getSession().userId, user);
     await assert.rejects(api.households(), /Keine Berechtigung/);
 });
+
+test("device notifications work without user credentials and reject incomplete status",async()=>{
+ const state={updates:true,notices:false,family:false};
+ const keys={auth:"a".repeat(22),p256dh:"B"+"b".repeat(86)};
+ let fail=false;
+ const api=createFamilyApi(config,async(url,options)=>{
+  assert.equal(url,config.url+"/rest/v1/rpc/device_notifications");
+  assert.equal(options.headers.Authorization,undefined);
+  assert.equal(options.credentials,"omit");
+  assert.equal(JSON.parse(options.body).p_auth,keys.auth);
+  return Response.json(fail?{}:state);
+ });
+ assert.equal(api.getSession(),null);
+ assert.deepEqual(await api.appChannels("test","app-update",true,keys),state);
+ fail=true;
+ await assert.rejects(api.appChannels("test",null,null,keys),/nicht bestätigt/);
+});

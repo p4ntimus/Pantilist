@@ -2,12 +2,12 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 20.12.2026 · Family 05 · Build 050d1 · SW v97**  
+**Vorschau vom 20.12.2026 · Family 05 · Build 050d2 · SW v98**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
-## Benachrichtigungen · 050d
+## Benachrichtigungen · 050d2
 
-Unter Einstellungen → Benachrichtigungen können angemeldete Personen im Test Updates und Systemhinweise unabhängig pro Browserprofil aktivieren. Anfragen bleiben an die Adminrolle der Familie gebunden. Die Abmeldung trennt alle Push-Kanäle dieses Browserprofils. Bestehende Geräte werden nicht in neue Kanäle übernommen.
+Unter Einstellungen → Benachrichtigungen lassen sich Updates und Systemhinweise ohne Konto pro Browserprofil aktivieren. Anfragen bleiben an die Adminrolle der Familie gebunden. Die Abmeldung trennt Familienanfragen. Die App-Kanäle bleiben aktiv, wenn die Abmeldung erfolgreich ist. Die Gerätefunktion sendet keine Kontoanmeldung. Sie prüft bei jedem Zugriff die Schlüssel des Browser-Abos und speichert keine Konto-ID. Für die geschlossene Alpha begrenzt die Datenbank neue Anmeldungen auf 100 Geräte und drosselt sie ab 12 kürzlich geänderten Geräten pro Minute. Bestehende Geräte werden nicht in neue Kanäle übernommen.
 
 Bei einer neuen Version erscheint „Was ist neu?“ einmal pro Browserprofil. Der Text ist unter „Über Pantilist“ erneut abrufbar. Ein neuer Versionshinweis muss zum jeweiligen Build passen. Vor Versand Texte im Service Worker und in der App prüfen. Der Worker zeigt nur fest definierte Meldungen. Bei der ersten Migration auf v96 kennen ältere Worker die neuen Kanäle noch nicht.
 
