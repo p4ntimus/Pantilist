@@ -1889,7 +1889,9 @@ try {
             const state={updates:false,notices:false,family:true};
             const requests=[];
             let fail=true;
-            await page.route("**/assets/js/family-config.js",r=>r.fulfill({contentType:"text/javascript",body:'export const familyConfig={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test",vapidPublicKey:"B"+"a".repeat(86)};'}));
+            const {getFamilyConfig,developmentHost}=await import("../Pantilist/assets/js/family-config.js");
+            const config={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test",vapidPublicKey:getFamilyConfig(developmentHost).vapidPublicKey};
+            await page.route("**/assets/js/family-config.js",r=>r.fulfill({contentType:"text/javascript",body:"export const familyConfig="+JSON.stringify(config)+";"}));
             await page.route("https://test-project.supabase.co/**",r=>{
                 const headers={"access-control-allow-origin":"*","access-control-allow-headers":"apikey,authorization,content-type","access-control-allow-methods":"POST,GET,OPTIONS"};
                 if(r.request().method()==="OPTIONS")return r.fulfill({status:204,headers});
@@ -1919,6 +1921,7 @@ try {
             const updates=page.locator('[data-channel="app-update"]');
             await updates.tap();
             await page.locator("#channelRetry").waitFor();
+            assert.match(await page.innerText("#channelStatus"),/vorübergehend/);
             assert.equal(await updates.isChecked(),false);
             await updates.tap();
             await page.locator("#channelStatus").filter({hasText:"aktiviert"}).waitFor();
