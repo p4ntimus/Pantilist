@@ -39,3 +39,62 @@ export function moveCategory(from,to) {
     try{saveLists();}catch{list.categories=previous;return false;}
     renderUI();return true;
 }
+
+// Capture only the grip, so a swipe on the rest of the row still scrolls.
+export function addCategoryGrip(row,scrollBox,move) {
+    const grip=document.createElement("span");
+    grip.className="category-grip";
+    grip.setAttribute("aria-hidden","true"); // Adjacent arrow buttons provide keyboard access.
+    grip.textContent="⠿";
+    grip.title="Zum Verschieben ziehen";
+    row.prepend(grip);
+    grip.onpointerdown=e=>{
+        if(!e.isPrimary||e.button!==0||row.parentElement.querySelector(".category-dragging"))return;
+        e.preventDefault();
+        const rows=[...row.parentElement.children].filter(r=>r.querySelector(".category-grip"));
+        const from=rows.indexOf(row),id=e.pointerId;
+        const origin=row.getBoundingClientRect();
+        const offset=e.clientY-origin.top;
+        let y=e.clientY,target=from,frame,ended=false;
+        grip.setPointerCapture(id);
+        row.classList.add("category-dragging");
+        function draw(){
+            // All hit testing uses the other rows in their original positions.
+            const center=y-offset+origin.height/2;
+            let next=0;
+            for(const other of rows){
+                if(other===row)continue;
+                const rect=other.getBoundingClientRect();
+                if(center>rect.top+rect.height/2)next++;
+            }
+            rows[target].classList.remove("drop-before","drop-after");
+            target=next;
+            if(target!==from)rows[target].classList.add(target<from?"drop-before":"drop-after");
+            row.style.translate="none";
+            const top=row.getBoundingClientRect().top;
+            row.style.translate="0 "+(y-offset-top)+"px";
+        }
+        function tick(){
+            if(!row.isConnected||!row.getClientRects().length){finish(false);return;}
+            const bounds=scrollBox.getBoundingClientRect();
+            const top=bounds.top+(scrollBox.id==="familyPanel"?72:0);
+            const dy=y<top+32?-7:y>bounds.bottom-32?7:0;
+            if(dy&&Math.abs(y-e.clientY)>4){scrollBox.scrollTop+=dy;draw();}
+            frame=requestAnimationFrame(tick);
+        }
+        function finish(save){
+            if(ended)return;
+            ended=true;cancelAnimationFrame(frame);
+            grip.onpointermove=grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=null;
+            if(grip.hasPointerCapture(id))grip.releasePointerCapture(id);
+            row.style.removeProperty("translate");
+            row.classList.remove("category-dragging");
+            rows[target].classList.remove("drop-before","drop-after");
+            if(save&&row.isConnected&&target!==from)move(from,target);
+        }
+        grip.onpointermove=event=>{if(event.pointerId===id){y=event.clientY;draw();}};
+        grip.onpointerup=event=>{if(event.pointerId===id){y=event.clientY;draw();finish(true);}};
+        grip.onpointercancel=grip.onlostpointercapture=event=>{if(event.pointerId===id)finish(false);};
+        frame=requestAnimationFrame(tick);
+    };
+}

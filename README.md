@@ -2,12 +2,16 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 20.12.2026 · Family 05 · Build 050e2 · SW v103**  
+**Vorschau vom 20.12.2026 · Family 05 · Build 050f · SW v104**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Praxistest vom 20.12.2026 · 050d4
 
 Im Android-Test scheiterte die Erstregistrierung über mobile Daten in Chrome und in der installierten PWA mit P10. Über WLAN ließen sich beide Kanäle aktivieren. Nach Neustart über LTE blieben beide aktiv. Ein Systemhinweis erreichte das gesperrte Gerät bei geschlossener App über LTE. Der App-Punkt erschien und Antippen öffnete den passenden Hinweis. Die Ursache der fehlgeschlagenen Registrierung ist offen. Vergleich mit einem zweiten Gerät und Netz steht aus. Automatisches Vormerken der Auswahl ist ein Vorschlag. Abmeldung, Widerruf sowie der separate Update-Kanal bleiben eigenständige Tests.
+
+## Kategorien sortieren · 050f
+
+Den Griff ⠿ neben dem farbigen Namen mit Finger oder Maus ziehen. Die Pfeile bleiben für Einzelschritte. In der Familienliste gilt die Reihenfolge für alle Mitglieder. Die Funktion family_move_category prüft über die bestehende Kategorieverwaltung Adminrechte und Listenrevision und speichert alle Schritte in einer Transaktion. „Sonstiges“ bleibt dort am Ende.
 
 ## Kategoriefarben · 050e2
 

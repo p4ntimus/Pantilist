@@ -751,7 +751,7 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 #categoryEditor { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
 .shopping-ui #settingsPanel #categoryEditor .cat-editor-item {
     display: grid;
-    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-columns: 44px minmax(0,1fr) auto;
     align-items: center;
     gap: 6px;
     padding: 6px;
@@ -782,6 +782,17 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
     font-size: 1.15rem;
     overflow: hidden;
 }
+.shopping-ui :is(#categoryEditor,#familyCategoryRows) .category-grip {
+    display:grid;place-items:center;align-self:stretch;width:44px;min-height:44px;
+    color:var(--shop-text);font:1.55rem/1 system-ui;cursor:grab;
+    touch-action:none;user-select:none;-webkit-touch-callout:none;
+}
+.shopping-ui :is(#categoryEditor,#familyCategoryRows) .category-dragging {
+    position:relative;z-index:2;opacity:.85;box-shadow:0 6px 16px #0004;
+}
+.category-dragging .category-grip {cursor:grabbing}
+:is(#categoryEditor,#familyCategoryRows) .drop-before {box-shadow:0 -3px var(--shop-text)}
+:is(#categoryEditor,#familyCategoryRows) .drop-after {box-shadow:0 3px var(--shop-text)}
 #categoryEditor .cat-order-actions button { font-size: 1.25rem; border-radius: 12px; }
 #categoryStatus { color: var(--shop-muted); font-size: .88rem; margin-top: 8px; }
 #categoryDialog { overscroll-behavior: contain; }
@@ -1016,9 +1027,10 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
 #familyCategories {padding:.6rem 0; min-width:0}
 #familyCategories summary {cursor:pointer; padding:.75rem 0; font-weight:650}
 #familyCategories p,#familyCategoryNotice {font-size:.9rem;overflow-wrap:anywhere}
-.shopping-ui #familyPanel #familyCategoryRows .category-line {display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px;margin-bottom:6px}
+.shopping-ui #familyPanel #familyCategoryRows .category-line {display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;gap:4px;margin-bottom:6px}
 .shopping-ui #familyPanel #familyCategoryRows .category-line button {box-sizing:border-box;transform:none;padding:4px;min-width:0;min-height:44px;width:auto;justify-self:stretch;margin:0}
-.shopping-ui #familyPanel #familyCategoryRows .category-line button:first-child {text-align:left;padding-left:9px;overflow-wrap:anywhere;white-space:normal;border-inline-start:7px solid var(--tint)}
+.shopping-ui #familyPanel #familyCategoryRows .category-line button[data-title] {text-align:left;padding-inline:8px;overflow-wrap:anywhere;white-space:normal;grid-column:2;border:0}
+.shopping-ui #familyPanel #familyCategoryRows .category-line button[data-title]:first-child {grid-column:1/-1}
 .shopping-ui #familyPanel #familyCategoryRows .category-line button[aria-pressed=true] {outline:2px solid currentColor;outline-offset:-2px}
 #familyCategoryEditor {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:12px 0;scroll-margin:20px}
 #familyCategoryEditor .category-pair {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}

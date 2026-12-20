@@ -1,5 +1,9 @@
 # Changelog
 
+## 20.12.2026 · Family 05 · Build 050f · Service Worker v104
+
+Vollfarbige Kategorienamen mit heller oder dunkler Schrift. Neue Griffe für Touch und Maus in privaten und gemeinsamen Listen. Eine Verschiebung über mehrere Plätze wird beim Loslassen gespeichert. Pfeile bleiben erhalten.
+
 ## 20.12.2026 · Family 05 · Build 050e2 · Service Worker v103
 
 Einstellungen → Kategorien öffnet bei aktiver Familienliste für Admins deren Kategorieverwaltung. Die Familienliste zeigt auch die ursprünglichen Pastellfarben unverändert. Hinweis bei laufendem Abgleich und bei fehlenden Adminrechten.

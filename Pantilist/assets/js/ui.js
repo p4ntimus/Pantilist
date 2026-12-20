@@ -6,7 +6,7 @@ import { addItem, deleteArticle, updateArticle, getPendingUndo, undoDeletion } f
 import { suggestions, normalizeHistory, parseArticle } from "./history.js";
 import { editCategory, deleteCategory } from "./categories.js";
 import { 
-    onCatDragStart, onCatDragOver, onCatDrop, moveCategory
+    onCatDragStart, onCatDragOver, onCatDrop, moveCategory, addCategoryGrip
 } from "./dragdrop.js";
 //
 // DOM ELEMENTE CACHEN
@@ -168,7 +168,7 @@ export function renderListSelector() {
 // KATEGORIEN ALS TABS
 //
 // Pick the higher-contrast text color for the user's own background.
-function categoryInk(hex) {
+export function categoryInk(hex) {
     const [r, g, b] = [1,3,5].map(i => {
         const c = parseInt(hex.slice(i,i+2),16) / 255;
         return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
@@ -508,6 +508,11 @@ export function renderCategoryEditor() {
         symbol.textContent = meta.emoji || "📦";
         row.querySelector(".category-name").textContent = name;
         const edit = row.querySelector(".category-edit");
+        edit.style.backgroundColor=safeColor(meta.color);
+        edit.style.color=categoryInk(safeColor(meta.color));
+        addCategoryGrip(row,container.closest(".settings-inner"),(from,to)=>{
+            if(moveCategory(from,to))document.getElementById("categoryStatus").textContent=name+" · Position "+(to+1)+" von "+categories.length;
+        });
         edit.setAttribute("aria-label", name + " bearbeiten");
         edit.onclick = () => openCategoryEditor(list, cat, index);
         for (const [direction, step, label] of [["up",-1,"oben"],["down",1,"unten"]]) {

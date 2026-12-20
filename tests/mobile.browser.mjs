@@ -981,6 +981,17 @@ try {
         assert.equal(((await active(page)).history||[]).length,0);
         assert.equal(await page.locator("#shoppingUndo").isVisible(),false);
     }));
+    await test("mobile: drag a private category across several positions and reload",async()=>fresh(async page=>{
+        await openPreferences(page,"Categories");
+        const rows=page.locator("#categoryEditor .cat-editor-item");
+        await rows.first().evaluate(e=>e.scrollIntoView({block:"start"}));
+        const source=rows.nth(3).locator(".category-grip");
+        assert.equal(await source.evaluate(e=>getComputedStyle(e).touchAction),"none");
+        await source.dragTo(rows.first().locator(".category-grip"));
+        assert.deepEqual((await active(page)).categories.slice(0,4),["drogerie","haushalt","essen","trinken"]);
+        await page.reload();
+        assert.equal((await active(page)).categories[0],"drogerie");
+    }));
     await test("mobile: reorder categories with touch buttons and persist",async()=>fresh(async page=>{
         await openComposer(page);
         await page.locator("#categoryTabs button").filter({hasText:"Essen"}).click();await add(page,"Brot");
@@ -1179,6 +1190,13 @@ try {
                 const b=req.postDataJSON(),row=requests.find(x=>x.id===b.p_request);
                 row.status=b.p_decision;if(row.status==="approved"&&!items.some(x=>x.id===row.id))items.push({...row,completed:false,version:1});
                 data=row.status==="approved"?row.id:null;
+            }else if(path.endsWith("/family_move_category")){
+                const b=req.postDataJSON(),target=lists.find(x=>x.id===b.p_list);
+                assert.equal(b.p_revision,target.category_revision);
+                const cfg=target.category_config,from=cfg.findIndex(x=>x[0]===b.p_old);
+                assert.ok(from>=0&&from<cfg.length-1&&from+b.p_delta>=0&&from+b.p_delta<cfg.length-1);
+                cfg.splice(from+b.p_delta,0,...cfg.splice(from,1));
+                target.category_revision+=Math.abs(b.p_delta);
             }else if(path.endsWith("/family_change_category")){
                 const b=req.postDataJSON(),target=lists.find(x=>x.id===b.p_list);
                 assert.equal(b.p_revision,target.category_revision||0);
@@ -1530,7 +1548,19 @@ try {
             assert.ok(await page.locator("#familyCategories").evaluate(e=>e.open));
             assert.equal(await page.locator("#settingsPanel").isVisible(),false);
             assert.equal(await page.locator("#familyListSelect").inputValue(),sharedList);
-            await page.locator("#familyCategoryRows").getByLabel("Essen bearbeiten").tap();
+            const lines=page.locator("#familyCategoryRows .category-line");
+            const grips=lines.locator(".category-grip");
+            assert.equal(await lines.last().locator(".category-grip").count(),0);
+            const food=page.locator("#familyCategoryRows").getByLabel("Essen bearbeiten");
+            assert.equal(await food.evaluate(e=>getComputedStyle(e).backgroundColor),"rgb(217, 244, 216)");
+            await lines.first().evaluate(e=>e.scrollIntoView({block:"start"}));
+            await grips.nth(4).dragTo(grips.first());await idle();
+            assert.match(await lines.first().innerText(),/Vorrat/);
+            await lines.first().evaluate(e=>e.scrollIntoView({block:"start"}));
+            await grips.first().dragTo(grips.nth(4));await idle();
+            assert.match(await lines.nth(4).innerText(),/Vorrat/);
+            assert.match(await lines.last().innerText(),/Sonstiges/);
+            await food.tap();
             await page.locator("#familyCategoryEditor .custom-tint summary").tap();
             await page.locator("#familyCategoryEditor").getByLabel("Farbcode").fill("#142c68");
             await page.locator("#familyCategorySave").tap();await idle();
@@ -1694,7 +1724,7 @@ try {
             await page.locator("#familyCategoryDestination").selectOption("Essen");
             await dialogClick(page,"#familyCategoryRemove",true);await idle();
             assert.equal(await groups.getByLabel("Brot bearbeiten").count(),0);
-            assert.equal(lists.find(x=>x.id===sharedList).category_revision,1);
+            assert.equal(lists.find(x=>x.id===sharedList).category_revision,9);
             assert.equal(lists.find(x=>x.id===sharedList).category_config.find(c=>c[0]==="Essen")[1],"#142c68");
             await page.locator("#familyCategories > summary").click();
             await page.setViewportSize(mobile.viewport);

@@ -1,7 +1,8 @@
 // Family 03b: separate cloud lists and a scoped durable mutation outbox.
 import {starterSuggestions} from "./catalog.js";
 import {parseArticle,normalizeText,rankSuggestions} from "./history.js";
-import {pulse,renderShoppingRows,filterShoppingRows,bindCategoryTint} from "./ui.js";
+import {addCategoryGrip} from "./dragdrop.js";
+import {categoryInk,pulse,renderShoppingRows,filterShoppingRows,bindCategoryTint} from "./ui.js";
 import {createFamilyOutbox} from "./family-outbox.js";
 import {bindFamilyInbox} from "./family-inbox.js";
 export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
@@ -138,7 +139,7 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         if(!admin)return;
         for(const [index,entry] of paletteFor(list).entries()){
             const [name,hex,icon]=entry,line=document.createElement("div");
-            line.className="category-line";line.style.setProperty("--tint",hex);
+            line.className="category-line";
             function button(label,title,click){
                 const b=document.createElement("button");b.type="button";b.textContent=label;
                 b.setAttribute("aria-label",title);b.onclick=click;line.append(b);return b;
@@ -147,15 +148,18 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
                 editCategory(entry);notice.textContent="";
                 editor.scrollIntoView({block:"nearest"});
             });
+            select.style.backgroundColor=hex;
+            select.style.color=categoryInk(hex);
             select.dataset.title=name;select.setAttribute("aria-pressed","false");
             if(name!=="Sonstiges"){
-                if(index>0)button("↑",name+" nach oben",()=>changeCategory("up",name)).style.gridColumn="2";
-                if(index<paletteFor(list).length-2)button("↓",name+" nach unten",()=>changeCategory("down",name)).style.gridColumn="3";
+                addCategoryGrip(line,el("familyPanel"),(from,to)=>changeCategory("move",name,to-from));
+                if(index>0)button("↑",name+" nach oben",()=>changeCategory("up",name)).style.gridColumn="3";
+                if(index<paletteFor(list).length-2)button("↓",name+" nach unten",()=>changeCategory("down",name)).style.gridColumn="4";
             }
             root.append(line);
         }
     }
-    function changeCategory(action,old=selectedCategory){
+    function changeCategory(action,old=selectedCategory,delta=0){
         const h=household,l=list,rev=configFor(l)?.category_revision||0;
         const name=action==="transfer"?el("familyCategoryDestination").value:el("familyCategoryTitle").value.trim(),icon=el("familyCategoryIcon").value.trim(),color=el("familyCategoryTint").value;
         if(!l||role!=="admin")return;
@@ -170,17 +174,22 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
             if(h!==household||l!==list)return;
             notice.textContent="Wird gespeichert …";
             try{
-                await api.changeCategory(h,l,rev,action,old,name,color,icon);
+                if(action==="move")await api.moveCategory(h,l,rev,old,delta);
+                else await api.changeCategory(h,l,rev,action,old,name,color,icon);
             }catch(error){
                 if(error.code==="conflict"){
                     await sync();
-                    notice.textContent="Bitte die aktuelle Reihenfolge prüfen. Beim Löschen dürfen keine gleichnamigen Favoriten in der Zielkategorie entstehen.";
+                    notice.textContent=action==="move"?"Reihenfolge wurde inzwischen geändert. Bitte erneut ziehen.":"Bitte die aktuelle Reihenfolge prüfen. Beim Löschen dürfen keine gleichnamigen Favoriten in der Zielkategorie entstehen.";
                 }else notice.textContent="Nicht gespeichert. Bitte Verbindung und Rechte prüfen.";
                 return;
             }
             if(h!==household||l!==list)return;
             notice.textContent="Gespeichert. Ansicht wird aktualisiert …";
             await sync();notice.textContent="Gespeichert.";
+            if(action==="move"&&h===household&&l===list){
+                const moved=[...el("familyCategoryRows").querySelectorAll("[data-title]")].find(b=>b.dataset.title===old);
+                moved?.scrollIntoView({block:"nearest"});
+            }
         }).then(started=>{
             if(started===false&&h===household&&l===list)notice.textContent="Abgleich läuft. Bitte gleich erneut speichern.";
         });
