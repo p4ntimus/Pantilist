@@ -1,5 +1,9 @@
 # Changelog
 
+## 20.12.2026 · Family 05 · Build 050d4 · Service Worker v100
+
+Bei P06 kann eine eigene Registrierung für Updates und News die Anmeldung übernehmen. Sie verwendet denselben Browser-Push-Dienst, bearbeitet keine Familienanfragen und verwaltet keinen Offline-Cache. P09 und P10 unterscheiden Fehler beim Start und beim erneuten Anmelden.
+
 ## 20.12.2026 · Family 05 · Build 050d3 · Service Worker v99
 
 Updates und News warten auf die Aktivierung des Hintergrunddienstes. Bei vorübergehendem AbortError folgt ein einzelner Wiederholungsversuch mit erneuter Abo-Prüfung. Bei erneutem Abbruch gibt es einen Diagnosecode und eine Schaltfläche für den gewählten Kanal.

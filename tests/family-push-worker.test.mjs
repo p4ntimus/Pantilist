@@ -48,3 +48,13 @@ test("updates and system notices never open family requests or reflect custom pa
   assert.deepEqual(w.opened,[scope+"#"+target]);
  }
 });
+test("device notices scope opens the app root and ignores family messages",async()=>{
+ const w=worker(scope+"_device-notices/");
+ for(const kind of ["family-request","app-update","system-info"]){
+  await w.dispatch("push",{data:{json:()=>({kind})}});
+  await w.dispatch("notificationclick",{notification:{tag:"pantilist-"+kind,close(){}}});
+ }
+ assert.equal(w.notifications.length,2);
+ assert.equal(w.notifications[0].options.icon,scope+"assets/img/icon-192.png");
+ assert.deepEqual(w.opened,[scope+"#neu",scope+"#system"]);
+});

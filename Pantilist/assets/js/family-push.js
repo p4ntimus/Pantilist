@@ -34,7 +34,7 @@ export function pushFailure(stage,error){
    limit:"Der Browser meldet zu viele Push-Anmeldungen. (P03)",
    network:"Der Push-Dienst ist nicht erreichbar. Wechsle zwischen WLAN und mobilen Daten. (P04)",
    unavailable:"Der Push-Dienst ist derzeit nicht verfügbar. Versuche es später erneut. (P05)",
-   service:"Der Push-Dienst meldet einen Fehler. Wechsle das Netz und versuche es erneut. (P06)",
+   service:"Der Push-Dienst meldet einen Fehler. (P06)",
    key:"Der Browser meldet ein Problem mit dem Push-Schlüssel. Bitte melde diesen Code. (P07)",
    unknown:"Der Browser hat die Anmeldung abgebrochen. (P08)"
   }[abortReason(error)];
@@ -230,6 +230,39 @@ function bindAnnouncements(api,key,supported){
    return ready.pushManager;
   }finally{clearTimeout(timeout);}
  }
+ const noticeScope=new URL("./_device-notices/",location.href).href;
+ async function noticeManager(create){
+  // getRegistration also matches the parent scope. Only use the exact child.
+  let reg=await navigator.serviceWorker.getRegistration(noticeScope);
+  if(reg?.scope!==noticeScope){
+   if(!create)return null;
+   reg=await navigator.serviceWorker.register("./service-worker.js",{scope:noticeScope,updateViaCache:"none"});
+  }
+  if(reg?.scope!==noticeScope)throw Error();
+  const worker=reg.active||reg.waiting||reg.installing;
+  if(!worker||!reg.pushManager)throw Error();
+  if(worker.state!=="activated"){
+   await new Promise((resolve,reject)=>{
+    const finish=()=>{
+     clearTimeout(timer);
+     worker.removeEventListener("statechange",check);
+     if(worker.state==="activated")resolve();else reject(Error());
+    };
+    const check=()=>{if(["activated","redundant"].includes(worker.state))finish();};
+    const timer=setTimeout(finish,8000);
+    worker.addEventListener("statechange",check);
+    check();
+   });
+  }
+  return reg.pushManager;
+ }
+ async function currentDevice(){
+  const alt=await noticeManager(false);
+  const existing=await alt?.getSubscription();
+  if(existing)return {m:alt,sub:existing};
+  const m=await manager();
+  return {m,sub:await m.getSubscription()};
+ }
  async function subscribe(m){
   const options={userVisibleOnly:true,applicationServerKey:decodePublicKey(key)};
   try{return {sub:await m.subscribe(options),created:true};}
@@ -240,10 +273,23 @@ function bindAnnouncements(api,key,supported){
    await new Promise(resolve=>setTimeout(resolve,1500));
    if(Notification.permission!=="granted"||!navigator.onLine)throw error;
    // Reacquire the worker after a possible app update. Never tear down family push.
-   const current=await manager();
-   const existing=await current.getSubscription();
+   const current=await currentDevice();
+   if(current.sub)return {sub:current.sub,created:false};
+   if(abortReason(error)!=="service")return {sub:await current.m.subscribe(options),created:true};
+   status.textContent="Pantilist versucht eine getrennte Anmeldung für Updates und News …";
+   let alt;
+   try{alt=await noticeManager(true);}
+   catch{throw Error("notice-worker");}
+   const existing=await alt.getSubscription();
    if(existing)return {sub:existing,created:false};
-   return {sub:await current.subscribe(options),created:true};
+   if(Notification.permission!=="granted"||!navigator.onLine)throw error;
+   try{return {sub:await alt.subscribe(options),created:true};}
+   catch(second){
+    const late=await alt.getSubscription();
+    if(late)return {sub:late,created:false};
+    if(second?.name==="AbortError"&&abortReason(second)==="service")throw Error("both-failed");
+    throw second;
+   }
   }
  }
  function explain(stage,error){
@@ -251,6 +297,8 @@ function bindAnnouncements(api,key,supported){
   if(error?.code==="network"||!navigator.onLine)return "Keine Verbindung zum Push-Server. Bitte erneut versuchen.";
   if(error?.code==="retry")return "Geräteanmeldung vorübergehend nicht verfügbar. Bitte später erneut versuchen.";
   if(error?.code==="forbidden")return "Gerät konnte nicht bestätigt werden. Bitte aktualisiere Pantilist und prüfe den Status erneut.";
+  if(stage==="subscribe"&&error?.message==="notice-worker")return "Die getrennte Anmeldung konnte nicht gestartet werden. (P09)";
+  if(stage==="subscribe"&&error?.message==="both-failed")return "Chrome meldet bei beiden Anmeldungen einen Push-Dienstfehler. Bitte teste dieselbe Adresse in einem normalen Chrome-Tab. (P10)";
   if(stage==="save")return "Der Server hat die Änderung nicht bestätigt. Bitte Status erneut prüfen.";
   if(stage==="read")return "Gerätestatus konnte nicht geladen werden. Bitte erneut prüfen.";
   return pushFailure(stage,error);
@@ -266,7 +314,7 @@ function bindAnnouncements(api,key,supported){
   status.textContent="Einstellungen werden geladen …";
   let stage="worker";
   try{
-   const sub=await (await manager()).getSubscription();
+   const {sub}=await currentDevice();
    stage="provider";
    if(sub)serializePush(sub);
    stage="read";
@@ -290,8 +338,7 @@ function bindAnnouncements(api,key,supported){
   try{
    if(on&&Notification.permission!=="granted"&&await Notification.requestPermission()!=="granted")throw Error();
    stage="worker";
-   const m=await manager();
-   let sub=await m.getSubscription();
+   let {m,sub}=await currentDevice();
    stage="subscribe";
    if(on&&!sub){
     const result=await subscribe(m);

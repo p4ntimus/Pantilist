@@ -1,5 +1,5 @@
 // Bei jeder Veröffentlichung mit geänderten App-Dateien die Version erhöhen.
-const CACHE_VERSION = "v99";
+const CACHE_VERSION = "v100";
 const CACHE_PREFIX = "pantilist-" + self.registration.scope + "-";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const ASSETS = [
@@ -47,9 +47,12 @@ const ASSETS = [
     "./assets/img/icon-512.png"
 ];
 const assetURLs = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
-const root = new URL("./", self.registration.scope);
+// A separate registration for device notices must never cache or control the app.
+const noticesOnly = self.registration.scope.endsWith("/_device-notices/");
+const root = new URL(noticesOnly?"../":"./", self.registration.scope);
 const index = new URL("index.html", root);
 
+if(!noticesOnly){
 self.addEventListener("install", event => {
     event.waitUntil(caches.open(CACHE_NAME).then(cache =>
         cache.addAll([...assetURLs].map(url => new Request(url, {cache: "reload"})))
@@ -94,6 +97,8 @@ self.addEventListener("fetch", event => {
         .catch(() => new Response("Offline: Datei nicht verfügbar.", {status: 503})));
 });
 
+}
+
 // Family 04b: receive only a fixed generic event, only on the development host.
 // Never display user-provided text, household IDs, article names or payload URLs.
 const pushPreview = root.protocol==="https:"&&root.hostname==="pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app";
@@ -110,7 +115,7 @@ self.addEventListener("push",event=>{
         }));
         return;
     }
-    if(payload?.kind!=="family-request")return;
+    if(noticesOnly||payload?.kind!=="family-request")return;
     event.waitUntil(self.registration.showNotification("Pantilist",{
         body:"Neue Einkaufsanfrage. Öffne Pantilist, um deine Anfragen zu prüfen.",
         icon:new URL("assets/img/icon-192.png",root).href,
@@ -119,7 +124,7 @@ self.addEventListener("push",event=>{
 });
 self.addEventListener("notificationclick",event=>{
     const tag=event.notification.tag;
-    if(!pushPreview||![pushTag,"pantilist-app-update","pantilist-system-info"].includes(tag))return;
+    if(!pushPreview||(noticesOnly&&tag===pushTag)||![pushTag,"pantilist-app-update","pantilist-system-info"].includes(tag))return;
     const target=tag===pushTag?"anfragen":tag==="pantilist-app-update"?"neu":"system";
     event.notification.close();
     event.waitUntil((async()=>{

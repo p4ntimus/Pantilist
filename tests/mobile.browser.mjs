@@ -1946,7 +1946,7 @@ try {
             let current=null;
             const manager={getSubscription:async()=>current,subscribe:async()=>{
                 window.attempts++;
-                if(window.attempts<=2)throw new DOMException("Registration failed - push service error secret","AbortError");
+                if(window.attempts<=2)throw new DOMException("Registration failed - could not connect to push server secret","AbortError");
                 if(window.attempts===3){
                     current=sub;
                     throw new DOMException("late result","AbortError");
@@ -1966,7 +1966,7 @@ try {
         const retry=page.locator("#channelRetry");
         await retry.waitFor({timeout:6000});
         assert.match(await retry.innerText(),/News und Systemhinweise erneut aktivieren/);
-        assert.match(await page.innerText("#channelStatus"),/P06/);
+        assert.match(await page.innerText("#channelStatus"),/P04/);
         assert.doesNotMatch(await page.innerText("#channelStatus"),/secret/);
         assert.deepEqual(await page.evaluate(()=>[window.attempts,window.writes]),[2,[]]);
         assert.equal(await news.isChecked(),false);
@@ -1975,6 +1975,45 @@ try {
         assert.deepEqual(await page.evaluate(()=>[window.attempts,window.writes]),[3,[["system-info",true]]]);
         assert.equal(await news.isChecked(),true);
         assert.equal(await page.locator('[data-channel="app-update"]').isChecked(),false);
+    }));
+    await test("mobile: P06 uses a real isolated worker, persists opt-in and reports double failure",async()=>fresh(async page=>{
+        await page.evaluate(async()=>{
+            await navigator.serviceWorker.ready;
+            const {bindFamilyPush}=await import("./assets/js/family-push.js");
+            const {getFamilyConfig,developmentHost}=await import("./assets/js/family-config.js");
+            const key=getFamilyConfig(developmentHost).vapidPublicKey;
+            Object.defineProperty(globalThis,"Notification",{configurable:true,value:{permission:"granted"}});
+            const endpoint="https://fcm.googleapis.com/fcm/send/synthetic";
+            window.calls=[];
+            let sub=null,enabled=false;
+            const fail=()=>{throw new DOMException("Registration failed - push service error","AbortError");};
+            const main={getSubscription:async()=>null,subscribe:async()=>{window.calls.push("main");fail();}};
+            const alt={getSubscription:async()=>sub,subscribe:async()=>{
+                window.calls.push("alt");
+                if(window.calls.length===2)fail();
+                return sub={endpoint,unsubscribe:async()=>{window.calls.push("off");sub=null;return true;},toJSON:()=>({endpoint,keys:{auth:"a".repeat(22),p256dh:"B"+"a".repeat(86)}})};
+            }};
+            Object.defineProperty(ServiceWorkerRegistration.prototype,"pushManager",{configurable:true,get(){return this.scope.endsWith("/_device-notices/")?alt:main;}});
+            const api={appChannels:async(e,kind,value)=>{
+                if(kind){window.calls.push(kind);enabled=value;}
+                return {updates:enabled,notices:false,family:false};
+            }};
+            bindFamilyPush({api,key,run:fn=>fn()});
+        });
+        await openPreferences(page,"Push");
+        const updates=page.locator('[data-channel="app-update"]');
+        await updates.tap();
+        await page.locator("#channelStatus").filter({hasText:"P10"}).waitFor();
+        assert.equal(await updates.isChecked(),false);
+        await page.locator("#channelRetry").tap();
+        await page.locator("#channelStatus").filter({hasText:"aktiviert"}).waitFor();
+        await page.locator("#settingsBack").click();
+        await page.locator('[aria-controls="prefsPush"]').click();
+        await page.locator('[data-channel="app-update"]:enabled:checked').waitFor();
+        assert.equal(await page.evaluate(async()=>(await navigator.serviceWorker.getRegistration()).scope),url);
+        await updates.tap();
+        await page.locator("#channelStatus").filter({hasText:"deaktiviert"}).waitFor();
+        assert.deepEqual(await page.evaluate(()=>window.calls),["main","alt","main","alt","app-update","app-update","off"]);
     }));
     await test("mobile: two app channels have independent preferences",async()=>fresh(async page=>{
         await page.evaluate(async()=>{
