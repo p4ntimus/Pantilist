@@ -37,7 +37,8 @@ export function createPushDevice({api,key,notification,registration,supported}){
   const {subscription}=await current();
   const result=await api.pushDeviceStatus(household,subscription?.endpoint||null);
   if(typeof result?.registered!=="boolean"||typeof result?.enrollment!=="boolean")throw Error("Gerätestatus nicht bestätigt.");
-  return {available:true,...result,pendingRemoval:!subscription&&!!cached,hasSubscription:!!subscription,permission:notification.permission};
+  const shared=subscription&&api.appChannels?await api.appChannels(subscription.endpoint):null;
+  return {available:true,...result,appOnly:!!(shared&&!shared.family&&(shared.updates||shared.notices)),pendingRemoval:!subscription&&!!cached,hasSubscription:!!subscription,permission:notification.permission};
  }
  async function enable(household,progress=()=>{}){
   if(!supported||!key||!api.getSession())throw Error("Push-Anmeldung nicht verfügbar.");
@@ -55,7 +56,10 @@ export function createPushDevice({api,key,notification,registration,supported}){
   try{before=await api.pushDeviceStatus(household,existing?.endpoint||null);}
   catch(error){throw Error(pushFailure("status",error));}
   if(!before?.enrollment)throw Error(pushFailure("disabled"));
-  if(existing&&!before.registered)throw Error(pushFailure("existing"));
+  if(existing&&!before.registered){
+   const state=await api.appChannels?.(existing.endpoint);
+   if(!state||state.family||!(state.updates||state.notices))throw Error(pushFailure("existing"));
+  }
   let sub=existing,created=false,stage="subscribe";
   try{
    progress("3/4 – Browser erstellt das Push-Abo. Das kann kurz dauern.");
@@ -75,11 +79,24 @@ export function createPushDevice({api,key,notification,registration,supported}){
    throw Error(pushFailure(stage,error));
   }
  }
- async function disable(){
+ async function disable(logout=false){
   if(!supported||!key)return {local:true,server:true};
   const {subscription}=await current();
   const endpoint=subscription?.endpoint||cached;
   let server=true,local=true;
+  if(endpoint&&api.appChannels&&api.getSession()){
+   try{
+    const app=logout?await api.appChannels(endpoint,"all-off",false):await api.appChannels(endpoint);
+    if(!logout&&(app.updates||app.notices)){
+     await api.unregisterPushEndpoint(endpoint);
+     cached=null;
+     return {server:true,local:true};
+    }
+   }catch{
+    if(!logout)throw Error("Abmeldung erneut versuchen.");
+    server=false;
+   }
+  }
   if(endpoint){cached=endpoint;try{if(!api.getSession())server=false;else await api.unregisterPushEndpoint(endpoint);}catch{server=false;}}
   if(subscription){try{local=await subscription.unsubscribe();}catch{local=false;}}
   if(server&&local)cached=null;
@@ -91,6 +108,7 @@ export function bindFamilyPush({api,key,run}){
  const el=id=>document.getElementById(id);
  const supported=!!(globalThis.isSecureContext&&globalThis.Notification&&navigator.serviceWorker&&globalThis.PushManager&&key);
  const device=createPushDevice({api,key,supported,notification:globalThis.Notification,registration:()=>navigator.serviceWorker.getRegistration()});
+ bindAnnouncements(api,key,supported);
  let household="",generation=0,canEnable=false;
  function clear(){generation++;household="";canEnable=false;el("familyPush").hidden=true;el("familyPushState").textContent="";el("familyPushFeedback").textContent="";el("familyPushEnable").disabled=true;el("familyPushDisable").disabled=true;}
  async function refresh(h,role){
@@ -105,10 +123,10 @@ export function bindFamilyPush({api,key,run}){
     el("familyPushState").textContent="Abmeldung noch offen. Bitte erneut deaktivieren, solange dieses Fenster geöffnet ist.";
     return;
    }
-   canEnable=s.enrollment&&!s.hasSubscription&&s.permission!=="denied";
+   canEnable=s.enrollment&&(!s.hasSubscription||s.appOnly)&&s.permission!=="denied";
    el("familyPushEnable").disabled=!canEnable;
-   el("familyPushDisable").disabled=!s.hasSubscription;
-   el("familyPushState").textContent=s.registered?"Gerät für diesen Haushalt registriert.":s.hasSubscription?"Browser-Abo vorhanden, nicht für diesen Haushalt bestätigt. Zuerst deaktivieren.":s.permission==="denied"?"Benachrichtigungen sind in den Browser-Einstellungen blockiert.":s.enrollment?"Gerät nicht registriert. Freiwillige Testanmeldung möglich.":"Geräteanmeldung noch nicht freigegeben.";
+   el("familyPushDisable").disabled=!s.hasSubscription||s.appOnly;
+   el("familyPushState").textContent=s.registered?"Einkaufsanfragen für diesen Haushalt aktiv.":s.appOnly?"Einkaufsanfragen ausgeschaltet. Andere Kanäle bleiben aktiv.":s.hasSubscription?"Browser-Abo vorhanden, nicht für diesen Haushalt bestätigt. Zuerst deaktivieren.":s.permission==="denied"?"Benachrichtigungen sind in den Browser-Einstellungen blockiert.":s.enrollment?"Gerät nicht registriert. Freiwillige Testanmeldung möglich.":"Geräteanmeldung noch nicht freigegeben.";
   }catch{if(g===generation){el("familyPushState").textContent="Gerätestatus nicht verfügbar. Bitte aktualisieren.";el("familyPushDisable").disabled=!supported;}}
  }
  el("familyPushEnable").onclick=async()=>{
@@ -131,5 +149,69 @@ export function bindFamilyPush({api,key,run}){
   catch{message="Abmeldung nicht bestätigt. Browser-Berechtigung entfernen und erneut prüfen.";}
   await refresh(h,"admin");el("familyPushFeedback").textContent=message;
  });
- return {clear,refresh,disable:()=>device.disable()};
+ return {clear,refresh,disable:()=>device.disable(true)};
+}
+
+// A single PushManager subscription may serve independent channel registrations.
+function bindAnnouncements(api,key,supported){
+ const panel=document.getElementById("prefsPush");
+ if(!panel)return;
+ const switches=[...panel.querySelectorAll("[data-channel]")];
+ const status=document.getElementById("channelStatus");
+ let busy=false,version=0;
+ const lock=()=>switches.forEach(input=>{input.disabled=true;});
+ function display(state,message){
+  for(const input of switches){
+   input.checked=!!state[input.dataset.channel==="app-update"?"updates":"notices"];
+   input.disabled=false;
+  }
+  status.textContent=message;
+ }
+ async function refresh(){
+  if(busy)return;
+  const my=++version;
+  lock();
+  switches.forEach(input=>{input.checked=false;});
+  if(!api.getSession()){status.textContent="Für Push bitte unter Familie anmelden.";return;}
+  if(!supported){status.textContent="Push ist in diesem Browser nicht verfügbar.";return;}
+  status.textContent="Einstellungen werden geladen …";
+  try{
+   const manager=(await navigator.serviceWorker.getRegistration())?.pushManager;
+   if(!manager)throw Error();
+   const sub=await manager.getSubscription();
+   const state=sub?await api.appChannels(sub.endpoint):{};
+   if(my===version)display(state,"Gilt für dieses Browserprofil. Beide Kanäle sind freiwillig.");
+  }catch{if(my===version)status.textContent="Status nicht verfügbar. Bitte öffne die Einstellungen erneut.";}
+ }
+ document.querySelector('[aria-controls="prefsPush"]').addEventListener("click",refresh);
+ for(const input of switches)input.onchange=async()=>{
+  if(busy)return;
+  const user=api.getSession()?.userId;
+  if(!user)return refresh();
+  const on=input.checked;
+  const channel=input.dataset.channel;
+  lock();busy=true;version++;
+  status.textContent="Wird gespeichert …";
+  let created;
+  try{
+   if(on&&Notification.permission!=="granted"&&await Notification.requestPermission()!=="granted")throw Error();
+   const manager=(await navigator.serviceWorker.getRegistration())?.pushManager;
+   let sub=await manager.getSubscription();
+   if(on&&!sub)sub=created=await manager.subscribe({userVisibleOnly:true,applicationServerKey:decodePublicKey(key)});
+   if(!sub||api.getSession()?.userId!==user)throw Error();
+   const state=await api.appChannels(sub.endpoint,channel,on,on?serializePush(sub).keys:null);
+   created=null;
+   if(!state.family&&!state.updates&&!state.notices)await sub.unsubscribe();
+   if(api.getSession()?.userId!==user)throw Error();
+   display(state,on?"Benachrichtigung aktiviert.":"Benachrichtigung deaktiviert.");
+  }catch{
+   if(created){
+    try{await api.appChannels(created.endpoint,"all-off",false);}catch{}
+    try{await created.unsubscribe();}catch{}
+   }
+   busy=false;
+   await refresh();
+   status.textContent=Notification.permission==="denied"?"Browserfreigabe blockiert. Prüfe die Website-Einstellungen.":"Änderung nicht bestätigt. Bitte Status prüfen und erneut versuchen.";
+  }finally{busy=false;}
+ };
 }

@@ -115,6 +115,32 @@ function initUpdates() {
 //
 window.addEventListener("DOMContentLoaded", () => {
     initUpdates();
+    const news=document.getElementById("releaseNews");
+    const initialHash=window.location?.hash;
+    const direct=["#neu","#system"].includes(initialHash)&&!location.search;
+    if(direct)history.replaceState(history.state,"",location.pathname);
+    const build=document.getElementById("appBuild").textContent;
+    const seen="pantilist:release";
+    function showNews(system=false){
+        document.getElementById("releaseNotes").hidden=system;
+        document.getElementById("systemNotes").hidden=!system;
+        document.getElementById("newsHeadline").textContent=system?"Systemhinweis":"Was ist neu?";
+        if(!news.open)news.showModal();
+        news.scrollTop=0;
+        if(!system)try{localStorage.setItem(seen,build);}catch{}
+    }
+    document.getElementById("releaseOpen").onclick=()=>showNews();
+    document.getElementById("systemOpen").onclick=()=>showNews(true);
+    navigator.serviceWorker?.addEventListener("message",e=>{
+        if(e.data?.type==="OPEN_RELEASE")showNews();
+        if(e.data?.type==="OPEN_SYSTEM")showNews(true);
+    });
+    let updated=false;
+    try{
+        const previous=localStorage.getItem(seen);
+        updated=previous?previous!==build:!!localStorage.getItem("pantilist_lists_v2");
+        if(!updated&&!previous)localStorage.setItem(seen,build);
+    }catch{}
     const logo = document.getElementById("brandLogo");
     const choice = document.getElementById("brandChoice");
     if (logo && choice) {
@@ -149,6 +175,12 @@ window.addEventListener("DOMContentLoaded", () => {
         return;
     }
     watchStorage();
+    if(direct)showNews(initialHash==="#system");
+    else if(updated&&!initialHash&&!location.search){
+        queueMicrotask(()=>{
+            if(!document.querySelector("dialog[open]")&&localStorage.getItem(seen)!==build)showNews();
+        });
+    }
 
     //
     // 2. UI aufbauen

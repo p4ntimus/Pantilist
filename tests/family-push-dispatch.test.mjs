@@ -10,8 +10,8 @@ function setup({cfg={},rows=[row],validation=true,http=201,ack=true,prepare,netw
  const calls=[],sends=[],builds=[];
  const handler=createHandler({getConfig:()=>({enabled:true,dispatchToken:token,privateJwk,contact,...cfg}),rpc:async(name,body)=>{
   calls.push({name,body});
-  if(name==="family_push_claim")return rows;
-  if(name==="family_push_validate")return validation;
+  if(name==="pantilist_push_claim")return rows;
+  if(name.endsWith("_validate"))return validation;
   return ack;
  },buildRequest:async options=>{builds.push(options);return prepare?prepare(options):{endpoint:options.subscription.endpoint,headers:{"Content-Encoding":"aes128gcm",Authorization:"vapid test-only"},body:new Uint8Array([1])};},
  fetcher:async(url,options)=>{sends.push({url,options});if(networkError)throw Error("network");return new Response(null,{status:http});}});
@@ -26,7 +26,7 @@ test("dispatcher refuses unauthenticated, disabled and bad-key requests before c
 });
 test("dispatcher claims bounded batch, validates before sending and uses generic payload",async()=>{
  const x=setup();const r=await x.run();assert.equal(r.status,200);assert.equal((await r.json()).accepted,1);
- assert.deepEqual(x.calls.map(c=>c.name),["family_push_claim","family_push_validate","family_push_ack"]);
+ assert.deepEqual(x.calls.map(c=>c.name),["pantilist_push_claim","family_push_validate","family_push_ack"]);
  assert.deepEqual(x.calls[0].body,{p_limit:3});assert.equal(x.calls[2].body.p_result,"sent");
  assert.deepEqual(x.builds[0].message.payload,{kind:"family-request"});assert.equal(x.builds[0].message.options.ttl,300);
  assert.equal(x.sends[0].options.redirect,"error");assert.equal(x.sends[0].url,row.endpoint);
@@ -47,7 +47,7 @@ test("RPC uses only fixed development URL and allowlisted functions",async()=>{
  let call;
  const rpc=createRpc({url:"https://qnmehyuqbiaeyayyplcp.supabase.co",serviceKey:"fake-test-only",fetcher:async(url,options)=>{call={url,options};return new Response("[]");}});
  await assert.rejects(rpc("other",{}));assert.equal(call,undefined);
- await rpc("family_push_claim",{p_limit:3});assert.equal(call.options.redirect,"error");assert.equal(call.options.headers.Authorization,"Bearer fake-test-only");
+ await rpc("pantilist_push_claim",{p_limit:3});assert.equal(call.options.redirect,"error");assert.equal(call.options.headers.Authorization,"Bearer fake-test-only");
 });
 test("VAPID rejects mismatched key pair and invalid contact",async()=>{
  await validateVapid(privateJwk,contact);
@@ -67,4 +67,17 @@ test("WNS dispatch uses restricted endpoint, raw headers and no redirects",async
  assert.equal(headers.get("topic"),null);assert.equal(x.sends[0].options.redirect,"error");
  const y=setup({rows:[{...row,endpoint}],http:400});await y.run();assert.equal(y.calls.at(-1).body.p_result,"retry");
  for(const bad of ["https://wns2-db5p.notify.windows.com.evil.example/w/?token=x","https://wns2-db5p.notify.windows.com@evil.example/w/?token=x","https://wns2-db5p.notify.windows.com:444/w/?token=x","https://wns2-db5p.notify.windows.com/other?token=x",endpoint+"&foo=x",endpoint+"#fragment",endpoint+"%ZZ"]){const z=setup({rows:[{...row,endpoint:bad}]});await z.run();assert.equal(z.sends.length,0);}
+});
+
+test("announcements use fixed kinds, separate leases and no arbitrary content",async()=>{
+ for(const kind of ["app-update","system-info"]){
+  const x=setup({rows:[{...row,kind,body:"private"}]});
+  await x.run();
+  assert.deepEqual(x.builds[0].message.payload,{kind});
+  assert.deepEqual(x.calls.map(c=>c.name),["pantilist_push_claim","pantilist_push_validate","pantilist_push_ack"]);
+  const revoked=setup({rows:[{...row,kind}],validation:false});
+  await revoked.run();assert.equal(revoked.sends.length,0);
+ }
+ const bad=setup({rows:[{...row,kind:"unknown"}]});
+ assert.equal((await bad.run()).status,503);assert.equal(bad.sends.length,0);
 });

@@ -33,6 +33,15 @@
   <link rel="stylesheet" href="assets/css/shopping.css">
   <link rel="stylesheet" href="assets/css/trip.css">
   <link rel="stylesheet" href="assets/css/refinements.css">
+  <style>
+    #prefsPush label.channel{display:flex;align-items:center;gap:14px;padding:14px 10px;margin:8px 0;background:var(--shop-surface);border:1px solid var(--shop-border);border-radius:14px;cursor:pointer}
+    #prefsPush label.channel input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--shop-accent)}
+    .channel small{display:block;color:var(--shop-muted);margin-top:4px}
+    #releaseNews{box-sizing:border-box;width:min(92vw,26rem);max-height:85dvh;overflow:auto;padding:22px;border:1px solid var(--shop-border);border-radius:22px;background:var(--shop-surface);color:var(--shop-text);font:1rem/1.45 system-ui,sans-serif}
+    #releaseNews::backdrop{background:#10152088}
+    #releaseNews h2{margin:.25rem 0;color:var(--shop-ink)}
+    #releaseNews button{width:100%;min-height:48px;background:var(--shop-accent);color:white;border:0;border-radius:12px;font:600 1rem system-ui}
+  </style>
 </head>
 
 <body class="size-normal shopping-ui" data-theme="default">
@@ -124,6 +133,19 @@
     <button id="updateHint" type="button" aria-haspopup="dialog" hidden>Update verfügbar · Details ansehen</button>
   </main>
 
+  <dialog id="releaseNews" aria-labelledby="newsHeadline">
+    <small>Pantilist · 050d</small>
+    <h2 id="newsHeadline">Was ist neu?</h2>
+    <div id="releaseNotes">
+      <p>Danke, dass du Pantilist testest! Du entscheidest jetzt selbst, ob du über Updates und wichtige Systemhinweise informiert werden möchtest.</p>
+      <p>Beides ist zunächst aus. Unter <strong>Einstellungen → Benachrichtigungen</strong> kannst du die Hinweise einzeln aktivieren. Deine Einkaufsanfragen bleiben wie bisher eingestellt.</p>
+      <p>Vor der Google-Anmeldung erfährst du jetzt auch, welche Profildaten verarbeitet werden.</p>
+    </div>
+    <div id="systemNotes" hidden>
+      <p>Bitte prüfe vor einem Gerätewechsel, ob deine Familienliste synchronisiert ist. Private Listen bleiben auf diesem Gerät. Du kannst sie unter Einstellungen → Datensicherung exportieren.</p>
+    </div>
+    <form method="dialog"><button autofocus>Verstanden</button></form>
+  </dialog>
   <nav class="shopping-nav" aria-label="Hauptnavigation">
     <button id="openShoppingList" type="button" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 12h10l3-8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>Listen</button>
     <button id="openAddItem" type="button" aria-label="Artikeleingabe öffnen"><span aria-hidden="true">+</span>Artikel</button>
@@ -373,8 +395,8 @@
           <p>Freiwillig: Dieses Browserprofil für eine Familie registrieren. Auf dem Sperrbildschirm erscheint nur ein allgemeiner Hinweis. Beim ausdrücklichen Abmelden wird das Gerät nach Möglichkeit abgemeldet.</p>
           <p id="familyPushState" role="status" aria-live="polite"></p>
           <small>Freiwillig. Hinweise können auf dem Sperrbildschirm erscheinen. <a style="color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:8px 0" target="_blank" rel="noopener noreferrer" href="datenschutz.html#push">Datenschutz</a></small>
-          <button id="familyPushEnable" type="button" disabled>Dieses Gerät registrieren</button>
-          <button id="familyPushDisable" type="button" disabled>Benachrichtigungen deaktivieren</button>
+          <button id="familyPushEnable" type="button" disabled>Einkaufsanfragen aktivieren</button>
+          <button id="familyPushDisable" type="button" disabled>Einkaufsanfragen deaktivieren</button>
           <p id="familyPushFeedback" role="status" aria-live="polite"></p>
         </details>
       </div>
@@ -412,9 +434,9 @@
         </button>
         </div>
         <div class="prefs-group">
-        <button type="button" aria-controls="prefsPush" data-title="Familien-Push">
+        <button type="button" aria-controls="prefsPush" data-title="Benachrichtigungen">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 2 4 0"/></svg>
-          <span><strong>Benachrichtigungen</strong><small>Familienanfragen</small></span>
+          <span><strong>Benachrichtigungen</strong><small>Anfragen, Updates und System</small></span>
         </button>
         <button type="button" aria-controls="prefsBackup">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
@@ -491,8 +513,14 @@
         <div role="status" id="categoryStatus"></div>
       </section>
       <section id="prefsPush" hidden>
-        <p>Als Admin kannst du Mitteilungen für neue Einkaufsanfragen einrichten. Wähle dazu deine Familie und öffne „Benachrichtigungen“.</p>
+        <h3>Einkaufsanfragen</h3>
+        <p>Als Admin kannst du diese in deiner Familie unter „Benachrichtigungen“ ein- oder ausschalten.</p>
         <button type="button" id="settingsFamily">Familienbereich öffnen</button>
+        <h3>Auf diesem Gerät</h3>
+        <p>Hinweise können auf dem Sperrbildschirm erscheinen. <a style="color:inherit" href="datenschutz.html#push" target="_blank" rel="noopener noreferrer">Datenschutz</a></p>
+        <label class="channel"><input type="checkbox" data-channel="app-update" disabled><span><strong>App-Updates</strong><small>Wenn eine neue Version erscheint</small></span></label>
+        <label class="channel"><input type="checkbox" data-channel="system-info" disabled><span><strong>Systemhinweise</strong><small>Wichtige Hinweise zum Betrieb</small></span></label>
+        <p role="status" id="channelStatus"></p>
       </section>
       <section id="prefsBackup" hidden>
         <p>Sichere Listen, Artikel, Kategorien, Favoriten und Verlauf als JSON-Datei.</p>
@@ -552,7 +580,9 @@
         </form>
       </section>
       <section id="prefsAbout" hidden>
-        <div class="app-build-bar"><span id="appBuild">Family 05 · Build 050c</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <button type="button" id="releaseOpen">Was ist neu?</button>
+        <button type="button" id="systemOpen">Systemhinweise</button>
+        <div class="app-build-bar"><span id="appBuild">Family 05 · Build 050d</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

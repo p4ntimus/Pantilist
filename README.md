@@ -2,8 +2,16 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 20.12.2026 · Family 05 · Build 050c · SW v95**  
+**Vorschau vom 20.12.2026 · Family 05 · Build 050d · SW v96**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
+
+## Benachrichtigungen · 050d
+
+Unter Einstellungen → Benachrichtigungen können angemeldete Personen im Test Updates und Systemhinweise unabhängig pro Browserprofil aktivieren. Anfragen bleiben an die Adminrolle der Familie gebunden. Die Abmeldung trennt alle Push-Kanäle dieses Browserprofils. Bestehende Geräte werden nicht in neue Kanäle übernommen.
+
+Bei einer neuen Version erscheint „Was ist neu?“ einmal pro Browserprofil. Der Text ist unter „Über Pantilist“ erneut abrufbar. Ein neuer Versionshinweis muss zum jeweiligen Build passen. Vor Versand Texte im Service Worker und in der App prüfen. Der Worker zeigt nur fest definierte Meldungen. Bei der ersten Migration auf v96 kennen ältere Worker die neuen Kanäle noch nicht.
+
+**Betrieb nur im Testprojekt.** Vor einem autorisierten Versand als Projektleitung genau einmal die private Datenbankfunktion `family_private.enqueue_announcement` mit dem Typ `app-update` oder `system-info` aufrufen. Der Rückgabewert zählt neu vorgemerkte Geräte, keine bestätigten Zustellungen. Keine automatischen Aussendungen beim Deployment. Keine Schlüssel, Nutzerdaten oder Freitexte an die Versandfunktion übergeben. Familienanfragen haben Vorrang. Offene Meldungen desselben Typs werden zusammengefasst. Drei Zustellversuche innerhalb einer Stunde, erneute Prüfung vor Versand. Wiederholte Aufrufe nach Abschluss lösen erneuten Versand aus.
 
 ## Google-Anmeldung im Test
 

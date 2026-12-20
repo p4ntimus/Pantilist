@@ -85,6 +85,20 @@ async function controlled(page) {
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
 }
 try {
+    await test("mobile: release notes once after an upgrade, independent disabled opt-ins",async()=>fresh(async page=>{
+        await page.evaluate(()=>localStorage.setItem("pantilist:release","previous"));
+        await page.reload();
+        await page.locator("#releaseNews[open]").waitFor();
+        await page.tap("#releaseNews button");
+        await page.reload();
+        assert.equal(await page.locator("#releaseNews").isVisible(),false);
+        await openPreferences(page,"Push");
+        assert.equal(await page.locator("#prefsPush [data-channel]:disabled:not(:checked)").count(),2);
+        await page.goto(url+"?reset=1");
+        await page.goto(url+"#system");
+        await page.locator("#systemNotes").waitFor();
+        assert.equal(await page.locator("#releaseNotes").isVisible(),false);
+    }));
     await test("mobile: shopping mode, large amounts, safe taps, undo and exit",async()=>fresh(async page=>{
         await add(page,"1,5 kg Kartoffeln aus regionalem Anbau");
         await page.click("#shoppingList .trip-start");
@@ -387,7 +401,7 @@ try {
                     await page.locator("#themeSelect").selectOption("forest");
                 }
                 if(key==="Push"){
-                    assert.equal(await page.locator("#settingsTitle").innerText(),"Familien-Push");
+                    assert.equal(await page.locator("#settingsTitle").innerText(),"Benachrichtigungen");
                     await page.locator("#settingsFamily").tap();
                     assert.ok(await page.locator("#familyPanel").isVisible());
                     await page.locator("#familyClose").tap();
@@ -1867,6 +1881,35 @@ try {
             assert.deepEqual(errors,[]);
         }finally{await context.close();}
     });
+    await test("mobile: two app channels have independent preferences",async()=>fresh(async page=>{
+        await page.evaluate(async()=>{
+            const {bindFamilyPush}=await import("./assets/js/family-push.js");
+            const {getFamilyConfig,developmentHost}=await import("./assets/js/family-config.js");
+            const key=getFamilyConfig(developmentHost).vapidPublicKey;
+            Object.defineProperty(globalThis,"Notification",{configurable:true,value:{permission:"granted"}});
+            Object.defineProperty(globalThis,"PushManager",{configurable:true,value:function(){}});
+            const endpoint="https://fcm.googleapis.com/fcm/send/synthetic";
+            const sub={endpoint,toJSON:()=>({endpoint,keys:{auth:"a".repeat(22),p256dh:"B"+"a".repeat(86)}})};
+            Object.defineProperty(navigator.serviceWorker,"getRegistration",{configurable:true,value:async()=>({active:true,pushManager:{getSubscription:async()=>sub}})});
+            const state={family:true,notices:false,updates:false};
+            const api={getSession:()=>({userId:"test"}),appChannels:async(e,kind,value)=>{
+                if(kind)state[kind==="app-update"?"updates":"notices"]=value;
+                return state;
+            }};
+            bindFamilyPush({api,key,run:fn=>fn()});
+        });
+        await openPreferences(page,"Push");
+        const updates=page.locator('[data-channel="app-update"]'),system=page.locator('[data-channel="system-info"]');
+        await updates.check();
+        assert.equal(await system.isChecked(),false);
+        await system.check();
+        await updates.uncheck();
+        assert.equal(await system.isChecked(),true);
+        await page.locator("#settingsBack").click();
+        await page.locator('[aria-controls="prefsPush"]').click();
+        await page.locator('[data-channel="system-info"]:enabled:checked').waitFor();
+        assert.equal(await updates.isChecked(),false);
+    }));
     await test("mobile: push UI shows local progress and safe failure, including busy guard",async()=>fresh(async page=>{
         await page.evaluate(async()=>{
             const {bindFamilyPush}=await import("./assets/js/family-push.js");
@@ -1957,6 +2000,7 @@ try {
             await page.waitForFunction(()=>document.querySelector("#updateAppBtn").textContent==="Update installieren",{},{timeout:20000});
             await dialogClick(page,"#updateAppBtn",true);
             await page.locator("#appBuild").filter({hasText:"Browser test next build"}).waitFor({state:"attached",timeout:20000});
+            await page.locator("#releaseNews button").click();
             await restored();
             await ctx.setOffline(true);await page.reload();
             await page.locator("#listResume").filter({hasText:"Offline"}).waitFor({timeout:5000});
@@ -1998,6 +2042,7 @@ try {
             await other.close();
             await dialogClick(page,"#updateAppBtn",true);
             await page.locator("#appBuild").filter({hasText:"Browser test next build"}).waitFor({state:"attached",timeout:20000});
+            await page.locator("#releaseNews button").click();
             assert.equal(await page.locator("#updateHint").isVisible(),false);
             await openPreferences(page,"About");
             assert.equal(await page.locator("#appBuild").innerText(),"Browser test next build");

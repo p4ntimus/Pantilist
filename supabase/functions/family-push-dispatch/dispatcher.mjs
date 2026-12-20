@@ -4,7 +4,7 @@ const endpointPattern=/^https:\/\/fcm\.googleapis\.com\/fcm\/send\/[A-Za-z0-9_:-
 const wnsPattern=/^https:\/\/wns2-[a-z0-9]{1,20}\.notify\.windows\.com\/w\/\?token=(?:[A-Za-z0-9._~+\/=-]|%[0-9A-Fa-f]{2})+$/;
 const pushProvider=value=>typeof value==="string"&&value.length<=2048&&!/[\r\n]/.test(value)?(endpointPattern.test(value)?"fcm":wnsPattern.test(value)?"wns":null):null;
 const validEndpoint=value=>!!pushProvider(value);
-const validRow=row=>row&&[row.subscription_id,row.event_id,row.lease_id].every(x=>typeof x==="string"&&uuid.test(x));
+const validRow=row=>row&&[undefined,"family-request","app-update","system-info"].includes(row.kind)&&[row.subscription_id,row.event_id,row.lease_id].every(x=>typeof x==="string"&&uuid.test(x));
 const response=(status,body)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 const encoder=new TextEncoder();
 async function equalSecret(a,b){
@@ -26,7 +26,7 @@ export async function validateVapid(jwk,contact){
 }
 export function createRpc({url,serviceKey,fetcher=fetch}){
  if(url!=="https://qnmehyuqbiaeyayyplcp.supabase.co"||typeof serviceKey!=="string"||!serviceKey.length)throw Error("Invalid server configuration");
- const allowed=new Set(["family_push_claim","family_push_validate","family_push_ack"]);
+ const allowed=new Set(["pantilist_push_claim","family_push_validate","family_push_ack","pantilist_push_validate","pantilist_push_ack"]);
  return async(name,body)=>{
   if(!allowed.has(name))throw Error("Invalid RPC");
   const res=await fetcher(url+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:serviceKey,Authorization:"Bearer "+serviceKey,"Content-Type":"application/json"},body:JSON.stringify(body),redirect:"error",cache:"no-store",signal:AbortSignal.timeout(5000)});
@@ -45,10 +45,12 @@ export function createHandler({getConfig,rpc,buildRequest,fetcher=fetch}){
   try{jwk=await validateVapid(cfg.privateJwk,cfg.contact);}catch{return response(503,{error:"configuration_unavailable"});}
   const stats={claimed:0,accepted:0,retried:0,removed:0,invalid:0,skipped:0,unconfirmed:0};
   let rows;
-  try{rows=await rpc("family_push_claim",{p_limit:3});if(!Array.isArray(rows)||rows.length>3||!rows.every(validRow))throw Error("Invalid claim");}
+  try{rows=await rpc("pantilist_push_claim",{p_limit:3});if(!Array.isArray(rows)||rows.length>3||!rows.every(validRow))throw Error("Invalid claim");}
   catch{return response(503,{error:"queue_unavailable"});}
   stats.claimed=rows.length;
   await Promise.all(rows.map(async row=>{
+   const kind=row.kind||"family-request";
+   const prefix=kind==="family-request"?"family_push_":"pantilist_push_";
    const args={p_subscription:row.subscription_id,p_event:row.event_id,p_lease:row.lease_id};
    let outcome;
    try{
@@ -56,11 +58,11 @@ export function createHandler({getConfig,rpc,buildRequest,fetcher=fetch}){
     else{
      // Use audited protocol primitives supplied by a pinned library; no homegrown encryption.
      let prepared;
-     try{prepared=await buildRequest({privateJWK:jwk,subscription:{endpoint:row.endpoint,keys:{p256dh:row.p256dh,auth:row.auth_secret}},message:{payload:{kind:"family-request"},adminContact:cfg.contact,options:{ttl:300,urgency:"normal",topic:"pantilist-family-request"}}});}
+     try{prepared=await buildRequest({privateJWK:jwk,subscription:{endpoint:row.endpoint,keys:{p256dh:row.p256dh,auth:row.auth_secret}},message:{payload:{kind},adminContact:cfg.contact,options:{ttl:300,urgency:"normal",topic:"pantilist-"+kind}}});}
      catch{outcome="invalid";}
      if(prepared){
       if(prepared.endpoint!==row.endpoint||!validEndpoint(prepared.endpoint)||new Headers(prepared.headers).get("content-encoding")!=="aes128gcm"||!/^vapid /i.test(new Headers(prepared.headers).get("authorization")||"")){outcome="invalid";}
-      else if(await rpc("family_push_validate",args)!==true){stats.skipped++;outcome="retry";}
+      else if(await rpc(prefix+"validate",args)!==true){stats.skipped++;outcome="retry";}
       else{
        try{
         const headers=new Headers(prepared.headers);
@@ -78,7 +80,7 @@ export function createHandler({getConfig,rpc,buildRequest,fetcher=fetch}){
       }
      }
     }
-    const ack=await rpc("family_push_ack",{...args,p_result:outcome||"retry"});
+    const ack=await rpc(prefix+"ack",{...args,p_result:outcome||"retry"});
     if(ack!==true){stats.unconfirmed++;return;}
     stats[({sent:"accepted",retry:"retried",gone:"removed",invalid:"invalid"})[outcome||"retry"]]++;
    }catch{stats.unconfirmed++;/* lease expires; no endpoint or exception details logged */}

@@ -1,5 +1,5 @@
 // Bei jeder Veröffentlichung mit geänderten App-Dateien die Version erhöhen.
-const CACHE_VERSION = "v95";
+const CACHE_VERSION = "v96";
 const CACHE_PREFIX = "pantilist-" + self.registration.scope + "-";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const ASSETS = [
@@ -102,6 +102,14 @@ self.addEventListener("push",event=>{
     if(!pushPreview)return;
     let payload;
     try{payload=event.data?.json();}catch{return;}
+    if(payload?.kind==="app-update"||payload?.kind==="system-info"){
+        const update=payload.kind==="app-update";
+        event.waitUntil(self.registration.showNotification(update?"Pantilist · Neues Update":"Pantilist · Systemhinweis",{
+            body:update?"Eine neue Version ist da! Öffne Pantilist und entdecke, was sich für dich verbessert hat. Danke fürs Testen!":"Bitte prüfe den aktuellen Betriebshinweis in Pantilist.",
+            icon:new URL("assets/img/icon-192.png",root).href,tag:"pantilist-"+payload.kind
+        }));
+        return;
+    }
     if(payload?.kind!=="family-request")return;
     event.waitUntil(self.registration.showNotification("Pantilist",{
         body:"Neue Einkaufsanfrage. Öffne Pantilist, um deine Anfragen zu prüfen.",
@@ -110,7 +118,9 @@ self.addEventListener("push",event=>{
     }));
 });
 self.addEventListener("notificationclick",event=>{
-    if(!pushPreview||event.notification.tag!==pushTag)return;
+    const tag=event.notification.tag;
+    if(!pushPreview||![pushTag,"pantilist-app-update","pantilist-system-info"].includes(tag))return;
+    const target=tag===pushTag?"anfragen":tag==="pantilist-app-update"?"neu":"system";
     event.notification.close();
     event.waitUntil((async()=>{
         const windows=await self.clients.matchAll({type:"window",includeUncontrolled:true});
@@ -121,10 +131,10 @@ self.addEventListener("notificationclick",event=>{
         if(app&&typeof app.focus==="function"&&typeof app.postMessage==="function"){
             try{
                 await app.focus();
-                app.postMessage({type:"OPEN_FAMILY_INBOX"});
+                app.postMessage({type:target==="anfragen"?"OPEN_FAMILY_INBOX":target==="neu"?"OPEN_RELEASE":"OPEN_SYSTEM"});
                 return;
             }catch{}
         }
-        await self.clients.openWindow(new URL("#anfragen",root).href);
+        await self.clients.openWindow(new URL("#"+target,root).href);
     })());
 });

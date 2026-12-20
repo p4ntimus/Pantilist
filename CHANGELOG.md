@@ -1,5 +1,9 @@
 # Changelog
 
+## 20.12.2026 · Family 05 · Build 050d · Service Worker v96
+
+Neue freiwillige Push-Kanäle für Updates und Systemhinweise. Die bisherige Freigabe für Einkaufsanfragen bleibt getrennt. „Was ist neu?“ informiert beim Versionswechsel und ist unter „Über Pantilist“ wieder abrufbar.
+
 ## 20.12.2026 · Family 05 · Build 050c · Service Worker v95
 
 Google-Basisprofil vor der Anmeldung erklärt. Keine Vorbelegung des Anzeigenamens aus Google. Die App räumt abgebrochene Anmeldungen beim nächsten regulären Start im selben Tab auf. Der Datenschutzbereich erklärt Sitzungen und die Trennung von Google.
