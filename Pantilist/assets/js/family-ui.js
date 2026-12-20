@@ -434,7 +434,7 @@ export function bindFamily(){
                 el("familyProfileStatus").textContent=message;
                 status(message);
             };
-            const makeEditor=()=>profileEditor({...options,suggestion:api.profileSuggestion(),
+            const makeEditor=()=>profileEditor({...options,
                 save:(name,photo)=>run(async()=>{
                     if(h!==selected||user.userId!==api.getSession()?.userId||!row.isConnected)return;
                     await api.saveProfile(h,member.user_id,name,photo);

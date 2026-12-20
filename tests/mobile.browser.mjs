@@ -198,6 +198,8 @@ try {
         const info=await popup;
         await info.locator("#kontakt").waitFor({timeout:5000});
         assert.match(await info.innerText("body"),/Bitte lösche mein Pantilist-Konto/);
+        assert.ok(await info.locator("#familie").isVisible());
+        assert.match(await info.innerText("#familie"),/Google-Verbindung beenden/);
         await info.close();
         await context.setOffline(false);
         await page.tap('[aria-controls="prefsFeedback"]');
@@ -312,6 +314,8 @@ try {
             await page.goto(url);
             await page.locator("#familyOpen").click();
             await page.locator("#familyGoogleRetry").waitFor();
+            assert.ok(await page.locator("#googlePrivacy").isVisible());
+            assert.equal(await page.locator("#googlePrivacy a").getAttribute("href"),"datenschutz.html#familie");
             assert.match(await page.innerText("#familyGoogleHint"),/nicht verfügbar/);
             assert.equal(await page.locator("#familyEmailForm,#familyVerifyForm,#familyOtp,input[type=email]").count(),0);
             assert.doesNotMatch(await page.innerText("#familyPanel"),/Resend|E-Mail-Code|Anmeldecode/);
@@ -347,6 +351,8 @@ try {
             assert.equal(page.url(),url);
             assert.equal(challenge.get("redirect_to"),url);
             assert.equal(challenge.get("provider"),"google");
+            assert.equal(challenge.has("scopes"),false);
+            assert.equal(challenge.has("scope"),false);
             assert.equal(challenge.get("code_challenge_method"),"s256");
             assert.equal(token.auth_code,"example");
             const {createHash}=await import("node:crypto");
@@ -1023,7 +1029,7 @@ try {
             let data=null;
             if(path.endsWith("/authorize"))return r.fulfill({status:302,headers:{location:url.searchParams.get("redirect_to")+"?code=example"}});
             if(path.endsWith("/settings"))data={external:{google:true}};
-            else if(url.searchParams.get("grant_type")==="pkce")data={user:{id:user},access_token:"test-only-jwt",refresh_token:"test-only-refresh",expires_in:3600};
+            else if(url.searchParams.get("grant_type")==="pkce")data={user:{id:user,user_metadata:{full_name:"Google Testname",picture:"https://example.org/avatar.png"}},access_token:"test-only-jwt",refresh_token:"test-only-refresh",expires_in:3600};
             else if(path.endsWith("/family_create_household")){rows.push({household_id:home,role:"admin",households:{id:home,name:"Unser Haushalt"}});data=home;}
             else if(path.endsWith("/family_invitation_preview"))data=[{family_name:"Zweiter Haushalt",already_member:false}];
             else if(path.endsWith("/family_accept_invitation")){rows.push({household_id:other,role:"member",households:{id:other,name:"Zweiter Haushalt"}});data=other;}
@@ -1597,6 +1603,7 @@ try {
             assert.doesNotMatch(await page.locator("#familyMembers").innerText(),/00000000/);
             await page.setViewportSize({width:320,height:680});
             await mine.locator(".profile-head").click();
+            assert.equal(await mine.getByLabel("Anzeigename").inputValue(),"");
             await mine.getByLabel("Anzeigename").fill("Alex");
             const imageData=await page.evaluate(()=>{
                 const c=document.createElement("canvas");c.width=60;c.height=40;

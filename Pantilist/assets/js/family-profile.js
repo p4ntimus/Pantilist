@@ -57,17 +57,17 @@ export function profileHead({member,index,self,admin,access}){
     head.append(avatar(title,member.profile_photo,member.user_id),info);
     return head;
 }
-export function profileEditor({member,index,self,admin,suggestion,save}){
+export function profileEditor({member,index,self,admin,save}){
     const title=member.profile_name||(self?"Du":displayName(member,index));
     const changeName=self||!member.name_by_member,changePhoto=self||!member.photo_by_member;
     if(!self&&(!admin||(!changeName&&!changePhoto)))return null;
     const editor=node(self?"div":"details"),form=node("form");
     editor.className="profile-editor";
     editor.append(node(self?"strong":"summary",self?"Mein Profil bearbeiten":"Familienprofil ergänzen"),form);
-    const hint=node("small",self?"Name und Bild sind nur in dieser Familie sichtbar.":"Eigene Angaben des Mitglieds haben Vorrang. Verwende Fotos nur mit Zustimmung.");
+    const hint=node("small",self?"Wähle einen Spitznamen. Deine Familie sieht diesen Namen. Bitte im Test kein persönliches Foto verwenden.":"Eigene Angaben des Mitglieds haben Vorrang. Verwende Fotos nur mit Zustimmung.");
     const label=node("label","Anzeigename"),input=node("input");
     input.type="text";input.maxLength=32;input.autocomplete="off";input.placeholder="z. B. Papa";
-    input.value=member.profile_name||(self?suggestion:"");input.disabled=!changeName;
+    input.value=member.profile_name||"";input.disabled=!changeName;
     label.append(input);
     const preview=node("div"),file=node("input"),pick=node("button","Foto wählen"),remove=node("button","Bild entfernen");
     const actions=node("div");actions.className="profile-actions";

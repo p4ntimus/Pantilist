@@ -1,5 +1,9 @@
 # Changelog
 
+## 20.12.2026 · Family 05 · Build 050c · Service Worker v95
+
+Google-Basisprofil vor der Anmeldung erklärt. Keine Vorbelegung des Anzeigenamens aus Google. Die App räumt abgebrochene Anmeldungen beim nächsten regulären Start im selben Tab auf. Der Datenschutzbereich erklärt Sitzungen und die Trennung von Google.
+
 ## 20.12.2026 · Family 05 · Build 050b · Service Worker v94
 
 Datenschutz in der Kopfzeile der Einstellungen hält auf kleinen Displays den Platz für die Menüpunkte frei.

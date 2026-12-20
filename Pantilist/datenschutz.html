@@ -15,7 +15,7 @@ a{color:#882452;text-underline-offset:.2rem}section{scroll-margin:1rem}p{margin:
 </style>
 </head>
 <body>
-<header>Pantilist · Geschlossene Alpha · 20.12.2026 · Version 1
+<header>Pantilist · Geschlossene Alpha · 20.12.2026 · Version 2
 <h1>Deine Daten im Test</h1>
 Bitte nutze einen Spitznamen und erfundene Artikel. Lass Fotos, Angaben zu Kindern, Gesundheitsdaten und andere vertrauliche Informationen weg. Teile Zugang und Einladungen nur privat.</header>
 <main>
@@ -24,7 +24,17 @@ Bitte nutze einen Spitznamen und erfundene Artikel. Lass Fotos, Angaben zu Kinde
 <section id="geraet"><h2>Auf deinem Gerät</h2>
 <p>Vercel liefert Pantilist aus und erhält dabei technische Verbindungsdaten wie die IP-Adresse. Der Browser speichert App-Dateien für die Offline-Nutzung. Private Listen, Verlauf, Kategorien, Favoriten, Einstellungen und lokale Sicherungen bleiben im Browserprofil. Wer es mitbenutzt, kann sie sehen. Du brauchst dafür kein Konto.</p></section>
 <section id="familie"><h2>Google und deine Familie</h2>
-<p>Für die Familienfunktionen meldest du dich über Google an. Google und Supabase verarbeiten dafür Kontodaten wie E-Mail-Adresse und Kennung. „Angemeldet bleiben“ speichert die Sitzung länger im Browser. Wähle das nur auf einem eigenen Gerät.</p>
+<p>Du kannst private Listen ohne Google nutzen. Für eine Familie und das Senden von Feedback brauchst du im Test ein Konto. Erst mit „Mit Google anmelden“ startest du die Weiterleitung zu Google über Supabase. Google erfährt dabei, dass du diese Anmeldung verwendest.</p>
+<h3>Welche Daten erhält Pantilist?</h3>
+<p>Supabase Auth verwaltet dein Pantilist-Konto. Zur Zuordnung der Anmeldung speichert der Dienst die Google-Kennung, deine E-Mail-Adresse und deren Bestätigungsstatus. Das übermittelte Basisprofil kann auch deinen Namen und die Adresse des Profilbilds enthalten. Diese Angaben können im Anmeldekonto gespeichert sein. Pantilist fordert für diese Anmeldung keinen Zugriff auf Gmail, Drive, Kontakte oder Kalender an.</p>
+<p>Google-Name, Bild und E-Mail werden nicht automatisch als Familienprofil angezeigt. Ein früher selbst gespeicherter Name bleibt bestehen. Ändere ihn bei Bedarf in deinem Familienprofil. Für diesen Test empfehlen wir einen Spitznamen ohne Foto.</p>
+<h3>Was bleibt im Browser?</h3>
+<p>Während der Weiterleitung speichert der Tab vorübergehend Anmeldedaten und gegebenenfalls den Einladungscode. Die App akzeptiert die Rückkehr bis zu zehn Minuten nach dem Start. Sie entfernt den Zwischeneintrag bei der Rückkehr oder beim nächsten regulären Start in diesem Tab.</p>
+<p>Nach der Anmeldung speichert der Browser deine Konto-ID und Sitzungsdaten. Der Zugriffstoken kann Profilangaben enthalten. Ohne „Angemeldet bleiben“ nutzt die App den Speicher des Tabs. Mit dieser Option speichert sie zusätzlich einen Schlüssel zur Erneuerung der Sitzung im Browserprofil. Nutze das nur auf deinem eigenen Gerät und melde dich nach dem Test ab.</p>
+<h3>Google-Verbindung beenden</h3>
+<p>Öffne die <a href="https://myaccount.google.com/connections" rel="noopener noreferrer" target="_blank">Verbindungen deines Google-Kontos</a> und entferne dort die Verbindung zur App. Das beendet weder sicher eine bereits aktive Pantilist-Sitzung noch löscht es bereits übermittelte Daten. Melde dich auch in Pantilist ab. Für die <a href="#kontakt">Löschung deines Pantilist-Kontos</a> kontaktiere die Projektleitung. Dein Google-Konto bleibt dabei bestehen.</p>
+<p>Weitere Informationen bei <a href="https://policies.google.com/privacy?hl=de" rel="noopener noreferrer" target="_blank">Google</a> und <a href="https://supabase.com/privacy" rel="noopener noreferrer" target="_blank">Supabase</a>.</p>
+<h3>Was sehen Familienmitglieder?</h3>
 <p>Die Testdatenbank bei Supabase liegt in Frankfurt am Main. Sie speichert Familienzugehörigkeit, Profilangaben, Einladungen, Rollen, Rechte, gemeinsame Artikel, Mengen, Notizen und Einkaufsanfragen. Auch andere Mitglieder können Angaben hinzufügen. Mitglieder sehen Profilangaben und je nach Berechtigung Listen sowie eigene oder zu entscheidende Anfragen.</p></section>
 <section id="push"><h2>Freiwillige Benachrichtigungen</h2>
 <p>Für Push speichert der Server die Zustelladresse und Schlüssel mit Konto und Familie. Der Push-Dienst des Browsers stellt den Hinweis zu. Auf dem Sperrbildschirm kann eine neue Anfrage angezeigt werden, ohne Namen oder Artikel.</p>

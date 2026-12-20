@@ -2,8 +2,12 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 20.12.2026 · Family 05 · Build 050b · SW v94**  
+**Vorschau vom 20.12.2026 · Family 05 · Build 050c · SW v95**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
+
+## Google-Anmeldung im Test
+
+Vor dem Login nennt die App die Daten des Basisprofils. Supabase Auth kann diese im Konto und im Zugriffstoken verarbeiten. Es gibt keine automatische Übernahme des Google-Vornamens in den Profileditor mehr. Bestehende Familienprofile bleiben unverändert. Die App fordert keine zusätzlichen Google-Berechtigungen an. Vor der Erweiterung den tatsächlichen Google-Zustimmungsbildschirm, die OAuth-Konfiguration und den Kontakt- und Löschweg prüfen. Die Trennung von Google ersetzt keine Kontolöschung.
 
 ## Geschlossene Alpha · 20.12.2026
 

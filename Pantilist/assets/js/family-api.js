@@ -6,7 +6,6 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
     const session = familySession(configured ? base : "", request);
     const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const getSession = session.info;
-    let googleSuggestion=null;
     async function request(path,{method="GET",body,auth=true,token=null}={}){
         if(!configured)throw Error("Familienserver ist noch nicht eingerichtet.");
         if(auth&&!getSession()&&!token)throw Error("Bitte erneut anmelden.");
@@ -81,7 +80,11 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
             const params=new URLSearchParams(location.search);
             const hash=new URLSearchParams(location.hash.slice(1));
             const failed=params.has("error")||hash.has("error")||hash.has("access_token");
-            if(!failed&&!params.has("code"))return null;
+            if(!failed&&!params.has("code")){
+                // A normal app start in this tab cannot complete an abandoned redirect.
+                try{sessionStorage.removeItem(pendingKey);}catch{}
+                return null;
+            }
             history.replaceState(history.state,"",location.pathname);
             let pending;
             try{
@@ -90,19 +93,18 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
                 pending=JSON.parse(raw);
             }catch{ /* No valid login in this tab. */ }
             if(getSession())return null;
-            if(Number.isFinite(pending?.created)&&Date.now()-pending.created<=600000&&/^[0-9a-f]{64}$/.test(pending.invite))onInvite?.(pending.invite);
+            const age=Date.now()-pending?.created;
+            const valid=Number.isFinite(pending?.created)&&age>=0&&age<=600000&&
+                /^[A-Za-z0-9_-]{43}$/.test(pending.verifier);
+            if(valid&&/^[0-9a-f]{64}$/.test(pending.invite))onInvite?.(pending.invite);
             const code=params.get("code");
             return async()=>{
                 if(failed)throw Error("Google-Anmeldung abgebrochen oder fehlgeschlagen. Bitte erneut versuchen.");
-                if(!code||!Number.isFinite(pending?.created)||Date.now()-pending.created>600000||
-                    !/^[A-Za-z0-9_-]{43}$/.test(pending.verifier))throw Error("Bitte Google-Anmeldung in diesem Tab neu starten.");
+                if(!code||!valid)throw Error("Bitte Google-Anmeldung in diesem Tab neu starten.");
                 const data=await request("/auth/v1/token?grant_type=pkce",{auth:false,method:"POST",
                     body:{auth_code:code,code_verifier:pending.verifier}});
                 if(getSession())throw Error("Bereits angemeldet.");
                 session.save(data,pending.remember===true);
-                const meta=data.user?.user_metadata;
-                const first=meta?.given_name||meta?.full_name;
-                googleSuggestion={user:data.user.id,name:typeof first==="string"&&!first.includes("@")?first.trim().split(/\s+/)[0].slice(0,32):""};
                 return pending.inbox===true;
             };
         },
@@ -119,7 +121,6 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
             return getSession();
         },
         async signOut(){
-            googleSuggestion=null;
             const token = session.token();
             session.clear();
             if(token)await request("/auth/v1/logout?scope=local",{method:"POST",token});
@@ -129,7 +130,6 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
             const rows=await request("/rest/v1/household_members?select=household_id,role,households(id,name)&user_id=eq."+id(user.userId));
             return rows.map(row=>({id:id(row.household_id),name:String(row.households.name),role:row.role}));
         },
-        profileSuggestion:()=>googleSuggestion?.user===getSession()?.userId?googleSuggestion?.name||"":"",
         saveProfile:(household,user,name,photo)=>rpc("family_save_profile",{p_household:id(household),p_user:id(user),p_name:name,p_photo:photo}),
         members:(household,profiles=false)=>request("/rest/v1/household_members?select=user_id,role,permissions"+
             (profiles?",pending_access,access_request_id,profile_name,profile_photo,name_by_member,photo_by_member":"")+"&household_id=eq."+id(household)+"&order=joined_at.asc,user_id.asc"),
