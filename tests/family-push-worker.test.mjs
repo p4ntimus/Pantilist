@@ -40,10 +40,10 @@ test("notification click focuses only a known same-origin app or opens fixed inb
 test("updates and system notices never open family requests or reflect custom payloads",async()=>{
  for(const [kind,target] of [["app-update","neu"],["system-info","system"]]){
   const w=worker();
-  await w.dispatch("push",{data:{json:()=>({kind,body:"private",url:"https://evil.example"})}});
+  await w.dispatch("push",{data:{json:()=>({kind,body:"UNTRUSTED_BODY_123",url:"https://evil.example"})}});
   const n=w.notifications[0];
   assert.equal(n.options.tag,"pantilist-"+kind);
-  assert.doesNotMatch(n.options.body,/private|Einkaufsanfrage/);
+  assert.doesNotMatch(n.options.body,/UNTRUSTED_BODY_123|Einkaufsanfrage/);
   await w.dispatch("notificationclick",{notification:{tag:n.options.tag,close(){}}});
   assert.deepEqual(w.opened,[scope+"#"+target]);
  }
