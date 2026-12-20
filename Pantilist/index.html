@@ -35,7 +35,10 @@
   <link rel="stylesheet" href="assets/css/refinements.css">
   <style>
     #prefsPush label.channel{display:flex;align-items:center;gap:14px;padding:14px 10px;margin:8px 0;background:var(--shop-surface);border:1px solid var(--shop-border);border-radius:14px;cursor:pointer}
-    #prefsPush label.channel input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--shop-accent)}
+    #settingsPanel #prefsPush label.channel{box-sizing:border-box;width:100%;min-width:0;white-space:normal}
+    #prefsPush .channel span{min-width:0;overflow-wrap:anywhere}
+    #settingsPanel #prefsPush label.channel input[type=checkbox]{width:24px;min-height:24px;height:24px;flex:0 0 24px;margin:0;accent-color:var(--shop-accent)}
+    #settingsPanel #prefsAbout>button{display:block;width:100%;min-height:46px;color:var(--shop-ink);background:var(--shop-soft);border-radius:12px;margin:0 0 10px;box-sizing:border-box}
     .channel small{display:block;color:var(--shop-muted);margin-top:4px}
     #releaseNews{box-sizing:border-box;width:min(92vw,26rem);max-height:85dvh;overflow:auto;padding:22px;border:1px solid var(--shop-border);border-radius:22px;background:var(--shop-surface);color:var(--shop-text);font:1rem/1.45 system-ui,sans-serif}
     #releaseNews::backdrop{background:#10152088}
@@ -134,7 +137,7 @@
   </main>
 
   <dialog id="releaseNews" aria-labelledby="newsHeadline">
-    <small>Pantilist · 050d</small>
+    <small>Pantilist · 050d1</small>
     <h2 id="newsHeadline">Was ist neu?</h2>
     <div id="releaseNotes">
       <p>Danke, dass du Pantilist testest! Du entscheidest jetzt selbst, ob du über Updates und wichtige Systemhinweise informiert werden möchtest.</p>
@@ -582,7 +585,7 @@
       <section id="prefsAbout" hidden>
         <button type="button" id="releaseOpen">Was ist neu?</button>
         <button type="button" id="systemOpen">Systemhinweise</button>
-        <div class="app-build-bar"><span id="appBuild">Family 05 · Build 050d</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 05 · Build 050d1</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

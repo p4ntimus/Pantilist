@@ -1,5 +1,5 @@
 // Bei jeder Veröffentlichung mit geänderten App-Dateien die Version erhöhen.
-const CACHE_VERSION = "v96";
+const CACHE_VERSION = "v97";
 const CACHE_PREFIX = "pantilist-" + self.registration.scope + "-";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const ASSETS = [
@@ -105,7 +105,7 @@ self.addEventListener("push",event=>{
     if(payload?.kind==="app-update"||payload?.kind==="system-info"){
         const update=payload.kind==="app-update";
         event.waitUntil(self.registration.showNotification(update?"Pantilist · Neues Update":"Pantilist · Systemhinweis",{
-            body:update?"Eine neue Version ist da! Öffne Pantilist und entdecke, was sich für dich verbessert hat. Danke fürs Testen!":"Bitte prüfe den aktuellen Betriebshinweis in Pantilist.",
+            body:update?"Eine neue Version ist da! Öffne Pantilist und entdecke, was sich für dich verbessert hat. Danke fürs Testen!":"Du wechselst dein Gerät? So sicherst du deine privaten Listen vor dem Wechsel.",
             icon:new URL("assets/img/icon-192.png",root).href,tag:"pantilist-"+payload.kind
         }));
         return;
