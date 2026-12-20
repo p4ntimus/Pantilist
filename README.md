@@ -2,10 +2,12 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 20.12.2026 · Family 05 · Build 050d2 · SW v98**  
+**Vorschau vom 20.12.2026 · Family 05 · Build 050d3 · SW v99**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
-## Benachrichtigungen · 050d2
+## Benachrichtigungen · 050d3
+
+Bei einem möglichen vorübergehenden Abbruch der Push-Anmeldung wartet Pantilist 1,5 Sekunden und prüft das Abo vor einem zweiten Versuch. Bleibt der Fehler bestehen, bitte den Code P01 bis P08 melden. Keine Website-Daten löschen. Die Codes stehen für Hintergrunddienst, Speicher, Registrierungslimit, Verbindung, Dienst nicht verfügbar, Dienstfehler, Schlüssel oder sonstigen Abbruch.
 
 Unter Einstellungen → Benachrichtigungen lassen sich Updates und Systemhinweise ohne Konto pro Browserprofil aktivieren. Anfragen bleiben an die Adminrolle der Familie gebunden. Die Abmeldung trennt Familienanfragen. Die App-Kanäle bleiben aktiv, wenn die Abmeldung erfolgreich ist. Die Gerätefunktion sendet keine Kontoanmeldung. Sie prüft bei jedem Zugriff die Schlüssel des Browser-Abos und speichert keine Konto-ID. Für die geschlossene Alpha begrenzt die Datenbank neue Anmeldungen auf 100 Geräte und drosselt sie ab 12 kürzlich geänderten Geräten pro Minute. Bestehende Geräte werden nicht in neue Kanäle übernommen.
 

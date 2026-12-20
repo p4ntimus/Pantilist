@@ -1933,6 +1933,49 @@ try {
             assert.deepEqual(await page.evaluate(()=>[window.subCount,window.unsubCount]),[1,0]);
         }finally{await context.close();}
     });
+    await test("mobile: guest retries AbortError once, then explicitly retries only the selected channel",async()=>fresh(async page=>{
+        await page.evaluate(async()=>{
+            const {bindFamilyPush}=await import("./assets/js/family-push.js");
+            const {getFamilyConfig,developmentHost}=await import("./assets/js/family-config.js");
+            const key=getFamilyConfig(developmentHost).vapidPublicKey;
+            Object.defineProperty(globalThis,"Notification",{configurable:true,value:{permission:"granted"}});
+            Object.defineProperty(globalThis,"PushManager",{configurable:true,value:function(){}});
+            const endpoint="https://fcm.googleapis.com/fcm/send/synthetic";
+            const sub={endpoint,toJSON:()=>({endpoint,keys:{auth:"a".repeat(22),p256dh:"B"+"a".repeat(86)}})};
+            window.attempts=0;window.writes=[];
+            let current=null;
+            const manager={getSubscription:async()=>current,subscribe:async()=>{
+                window.attempts++;
+                if(window.attempts<=2)throw new DOMException("Registration failed - push service error secret","AbortError");
+                if(window.attempts===3){
+                    current=sub;
+                    throw new DOMException("late result","AbortError");
+                }
+                throw Error("Duplicate registration");
+            }};
+            Object.defineProperty(navigator.serviceWorker,"getRegistration",{configurable:true,value:async()=>({active:true,pushManager:manager})});
+            const api={appChannels:async(e,kind,value)=>{
+                if(kind)window.writes.push([kind,value]);
+                return {updates:false,notices:true,family:true};
+            }};
+            bindFamilyPush({api,key,run:fn=>fn()});
+        });
+        await openPreferences(page,"Push");
+        const news=page.locator('[data-channel="system-info"]');
+        await news.tap();
+        const retry=page.locator("#channelRetry");
+        await retry.waitFor({timeout:6000});
+        assert.match(await retry.innerText(),/News und Systemhinweise erneut aktivieren/);
+        assert.match(await page.innerText("#channelStatus"),/P06/);
+        assert.doesNotMatch(await page.innerText("#channelStatus"),/secret/);
+        assert.deepEqual(await page.evaluate(()=>[window.attempts,window.writes]),[2,[]]);
+        assert.equal(await news.isChecked(),false);
+        await retry.tap();
+        await page.locator("#channelStatus").filter({hasText:"aktiviert"}).waitFor({timeout:6000});
+        assert.deepEqual(await page.evaluate(()=>[window.attempts,window.writes]),[3,[["system-info",true]]]);
+        assert.equal(await news.isChecked(),true);
+        assert.equal(await page.locator('[data-channel="app-update"]').isChecked(),false);
+    }));
     await test("mobile: two app channels have independent preferences",async()=>fresh(async page=>{
         await page.evaluate(async()=>{
             const {bindFamilyPush}=await import("./assets/js/family-push.js");

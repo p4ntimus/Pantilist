@@ -1,5 +1,9 @@
 # Changelog
 
+## 20.12.2026 · Family 05 · Build 050d3 · Service Worker v99
+
+Updates und News warten auf die Aktivierung des Hintergrunddienstes. Bei vorübergehendem AbortError folgt ein einzelner Wiederholungsversuch mit erneuter Abo-Prüfung. Bei erneutem Abbruch gibt es einen Diagnosecode und eine Schaltfläche für den gewählten Kanal.
+
 ## 20.12.2026 · Family 05 · Build 050d2 · Service Worker v98
 
 Updates und News lassen sich ohne Google-Anmeldung verwalten. Die App verwendet vorhandene Push-Abos auch nach einer fehlenden Serverbestätigung weiter und prüft den tatsächlichen Status. Getrennte Fehlerhinweise und „Erneut prüfen“ ersetzen die Sammelmeldung. Familienanfragen bleiben an die Adminrolle gebunden.

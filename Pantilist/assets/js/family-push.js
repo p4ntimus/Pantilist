@@ -15,7 +15,31 @@ export function serializePush(subscription){
  return {endpoint:value.endpoint,keys:{p256dh:value.keys.p256dh,auth:value.keys.auth}};
 }
 // Only fixed labels and known DOMException names reach the UI; no subscription URLs or keys.
+function abortReason(error){
+ const message=String(error?.message||"").toLowerCase();
+ if(message.includes("no service worker"))return "worker";
+ if(message.includes("storage error"))return "storage";
+ if(message.includes("registration limit"))return "limit";
+ if(message.includes("could not connect"))return "network";
+ if(message.includes("push service not available"))return "unavailable";
+ if(message.includes("push service error"))return "service";
+ if(/sender id|applicationserverkey|public key/.test(message))return "key";
+ return "unknown";
+}
 export function pushFailure(stage,error){
+ if(stage==="subscribe"&&error?.name==="AbortError"){
+  const hint={
+   worker:"Der Hintergrunddienst ist noch nicht bereit. Öffne Pantilist erneut. (P01)",
+   storage:"Der Browser meldet einen Speicherfehler. Prüfe den freien Gerätespeicher. (P02)",
+   limit:"Der Browser meldet zu viele Push-Anmeldungen. (P03)",
+   network:"Der Push-Dienst ist nicht erreichbar. Wechsle zwischen WLAN und mobilen Daten. (P04)",
+   unavailable:"Der Push-Dienst ist derzeit nicht verfügbar. Versuche es später erneut. (P05)",
+   service:"Der Push-Dienst meldet einen Fehler. Wechsle das Netz und versuche es erneut. (P06)",
+   key:"Der Browser meldet ein Problem mit dem Push-Schlüssel. Bitte melde diesen Code. (P07)",
+   unknown:"Der Browser hat die Anmeldung abgebrochen. (P08)"
+  }[abortReason(error)];
+  return "Browser konnte kein Push-Abo erstellen (AbortError). "+hint;
+ }
  const names=new Set(["NotAllowedError","AbortError","InvalidStateError","NotSupportedError","SecurityError","NetworkError","NotFoundError","TimeoutError"]);
  const suffix=names.has(error?.name)?" ("+error.name+")":"";
  return ({
@@ -181,7 +205,22 @@ function bindAnnouncements(api,key,supported){
  const retry=document.getElementById("channelRetry");
  async function manager(){
   const registration=await navigator.serviceWorker.getRegistration();
-  if(registration?.active&&registration.pushManager)return registration.pushManager;
+  if(registration?.active&&registration.pushManager){
+   const worker=registration.active;
+   if(worker.state!=="activating")return registration.pushManager;
+   await new Promise((resolve,reject)=>{
+    const done=()=>{
+     clearTimeout(timer);
+     worker.removeEventListener("statechange",changed);
+     if(worker.state==="activated")resolve();else reject(Error());
+    };
+    const changed=()=>{if(worker.state!=="activating")done();};
+    const timer=setTimeout(done,5000);
+    worker.addEventListener("statechange",changed);
+    changed();
+   });
+   return registration.pushManager;
+  }
   let timeout;
   try{
    const ready=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>{
@@ -190,6 +229,22 @@ function bindAnnouncements(api,key,supported){
    if(!ready?.pushManager)throw Error();
    return ready.pushManager;
   }finally{clearTimeout(timeout);}
+ }
+ async function subscribe(m){
+  const options={userVisibleOnly:true,applicationServerKey:decodePublicKey(key)};
+  try{return {sub:await m.subscribe(options),created:true};}
+  catch(error){
+   if(error?.name!=="AbortError"||["storage","limit","key"].includes(abortReason(error))||
+      Notification.permission!=="granted"||!navigator.onLine)throw error;
+   status.textContent="Anmeldung unterbrochen. Pantilist versucht es noch einmal …";
+   await new Promise(resolve=>setTimeout(resolve,1500));
+   if(Notification.permission!=="granted"||!navigator.onLine)throw error;
+   // Reacquire the worker after a possible app update. Never tear down family push.
+   const current=await manager();
+   const existing=await current.getSubscription();
+   if(existing)return {sub:existing,created:false};
+   return {sub:await current.subscribe(options),created:true};
+  }
  }
  function explain(stage,error){
   if(Notification.permission==="denied")return "Benachrichtigungen blockiert. Prüfe in Android die App-Berechtigung und in Chrome die Website-Einstellungen.";
@@ -200,8 +255,10 @@ function bindAnnouncements(api,key,supported){
   if(stage==="read")return "Gerätestatus konnte nicht geladen werden. Bitte erneut prüfen.";
   return pushFailure(stage,error);
  }
- async function refresh(){
-  if(busy)return;
+ async function refresh(reconcile=false){
+  if(busy&&reconcile!==true)return;
+  retry.onclick=refresh;
+  retry.textContent="Erneut prüfen";
   const my=++version;
   lock();retry.hidden=true;
   switches.forEach(input=>{input.checked=false;});
@@ -223,9 +280,10 @@ function bindAnnouncements(api,key,supported){
  }
  retry.onclick=refresh;
  document.querySelector('[aria-controls="prefsPush"]').addEventListener("click",refresh);
- for(const input of switches)input.onchange=async()=>{
+ for(const input of switches)input.onchange=()=>change(input,input.checked);
+ async function change(input,on){
   if(busy)return;
-  const on=input.checked,channel=input.dataset.channel;
+  const channel=input.dataset.channel;
   lock();busy=true;version++;retry.hidden=true;
   status.textContent="Wird gespeichert …";
   let stage="permission",created;
@@ -235,7 +293,11 @@ function bindAnnouncements(api,key,supported){
    const m=await manager();
    let sub=await m.getSubscription();
    stage="subscribe";
-   if(on&&!sub)sub=created=await m.subscribe({userVisibleOnly:true,applicationServerKey:decodePublicKey(key)});
+   if(on&&!sub){
+    const result=await subscribe(m);
+    sub=result.sub;
+    if(result.created)created=sub;
+   }
    if(!sub)throw Error();
    stage="provider";
    const value=serializePush(sub);
@@ -252,12 +314,15 @@ function bindAnnouncements(api,key,supported){
    if(created&&stage==="provider")try{await created.unsubscribe();}catch{}
    input.checked=!on;
    const reason=explain(stage,error);
-   busy=false;
-   await refresh();
+   await refresh(true);
    if(input.disabled||input.checked!==on){
+    if(!input.disabled&&on&&stage==="subscribe"&&Notification.permission==="granted"){
+     retry.textContent=(channel==="app-update"?"App-Updates":"News und Systemhinweise")+" erneut aktivieren";
+     retry.onclick=()=>change(input,true);
+    }
     status.textContent=reason;
     retry.hidden=false;
    }else status.textContent=on?"Benachrichtigung aktiviert.":"Benachrichtigung deaktiviert.";
   }finally{busy=false;}
- };
+ }
 }
