@@ -1,5 +1,9 @@
 # Changelog
 
+## 20.12.2026 · Family 05 · Build 050a · Service Worker v93
+
+Offline verfügbare Datenschutz-Kurzhilfe in Einstellungen, Familie, Einladungen, Push und Feedback. Feedback prüft typische Links und E-Mail-Adressen vor dem Kopieren und Senden. Entwürfe werden bei einem Wechsel der Kontoidentität verworfen. Bei fehlgeschlagener Push-Abmeldung kann der Serveraufruf im offenen Fenster wiederholt werden. Die Kontolöschung erfolgt auf Anfrage.
+
 ## 17.12.2026 · Family 04 · Build 048o6 · Service Worker v92
 
 Einstellungen → Feedback bietet jetzt eine eigene Abschlussbewertung. Die Testpersonen entscheiden unabhängig, ob sie Pantilist wieder nutzen würden, und können ihre Gründe und einen Änderungswunsch ergänzen. Einzelmeldungen und Gesamteindruck lassen sich getrennt senden oder kopieren.

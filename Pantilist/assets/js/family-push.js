@@ -37,7 +37,7 @@ export function createPushDevice({api,key,notification,registration,supported}){
   const {subscription}=await current();
   const result=await api.pushDeviceStatus(household,subscription?.endpoint||null);
   if(typeof result?.registered!=="boolean"||typeof result?.enrollment!=="boolean")throw Error("Gerätestatus nicht bestätigt.");
-  return {available:true,...result,hasSubscription:!!subscription,permission:notification.permission};
+  return {available:true,...result,pendingRemoval:!subscription&&!!cached,hasSubscription:!!subscription,permission:notification.permission};
  }
  async function enable(household,progress=()=>{}){
   if(!supported||!key||!api.getSession())throw Error("Push-Anmeldung nicht verfügbar.");
@@ -69,7 +69,7 @@ export function createPushDevice({api,key,notification,registration,supported}){
   }catch(error){
    // An uncertain registration must not leave an active browser subscription.
    if(created&&sub){
-    try{await api.unregisterPushEndpoint(sub.endpoint);}catch{}
+    try{await api.unregisterPushEndpoint(sub.endpoint);cached=null;}catch{}
     try{await sub.unsubscribe();}catch{}
    }
    throw Error(pushFailure(stage,error));
@@ -80,7 +80,7 @@ export function createPushDevice({api,key,notification,registration,supported}){
   const {subscription}=await current();
   const endpoint=subscription?.endpoint||cached;
   let server=true,local=true;
-  if(endpoint){try{if(!api.getSession())server=false;else await api.unregisterPushEndpoint(endpoint);}catch{server=false;}}
+  if(endpoint){cached=endpoint;try{if(!api.getSession())server=false;else await api.unregisterPushEndpoint(endpoint);}catch{server=false;}}
   if(subscription){try{local=await subscription.unsubscribe();}catch{local=false;}}
   if(server&&local)cached=null;
   return {server,local};
@@ -100,6 +100,11 @@ export function bindFamilyPush({api,key,run}){
   try{
    const s=await device.status(h);if(g!==generation)return;
    if(!s.available){el("familyPushState").textContent="Dieser Browser unterstützt den Push-Test nicht.";return;}
+   if(s.pendingRemoval){
+    el("familyPushDisable").disabled=false;
+    el("familyPushState").textContent="Abmeldung noch offen. Bitte erneut deaktivieren, solange dieses Fenster geöffnet ist.";
+    return;
+   }
    canEnable=s.enrollment&&!s.hasSubscription&&s.permission!=="denied";
    el("familyPushEnable").disabled=!canEnable;
    el("familyPushDisable").disabled=!s.hasSubscription;

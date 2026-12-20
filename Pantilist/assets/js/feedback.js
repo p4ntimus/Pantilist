@@ -28,7 +28,7 @@ export function bindFeedback(api) {
     }
     function refresh(){
         const user=api.getSession()?.userId;
-        if(owner && user!==owner){
+        if(user!==owner){
             form.reset();
             clearCopy();
             status.textContent="";
@@ -53,6 +53,14 @@ export function bindFeedback(api) {
     function read(){
         note.setCustomValidity(single.disabled||note.value.trim()?"":"Bitte beschreibe kurz deine Erfahrung.");
         if(!form.reportValidity())return;
+        const sensitive = /(?:https?:\/\/|_vercel_share=|#invite=|[^\s@]+@[^\s@]+\.[^\s@]+)/i;
+        for(const area of form.querySelectorAll("textarea:enabled:not([readonly])")){
+            if(sensitive.test(area.value)){
+                message("Bitte entferne Links und E-Mail-Adressen aus deinem Feedback.");
+                area.focus();
+                return;
+            }
+        }
         const {topic,outcome,perspective,reuse,reason,change}=Object.fromEntries(new FormData(form));
         if(!overall.disabled){
             const lines=["Erneut nutzen: "+reuse];

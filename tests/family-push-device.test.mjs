@@ -54,3 +54,11 @@ test("Edge WNS web push accepted but arbitrary endpoints, ports and paths reject
  assert.equal(serializePush(value(wns)).endpoint,wns);
  for(const bad of ["https://wns2-db5p.notify.windows.com.evil.example/w/?token=x","https://wns2-db5p.notify.windows.com@evil.example/w/?token=x","https://wns2-db5p.notify.windows.com:444/w/?token=x","https://wns2-db5p.notify.windows.com/other?token=x",wns+"&foo=x",wns+"#fragment",wns+"%ZZ",wns+"\n"]){assert.throws(()=>serializePush(value(bad)));}
 });
+
+test("failed revocation of a pre-existing endpoint can be repeated after unsubscribe",async()=>{
+ const x=setup({existing:true,serverFail:true});
+ await x.device.disable();
+ assert.equal((await x.device.status(house)).pendingRemoval,true);
+ await x.device.disable();
+ assert.deepEqual(x.calls,["revoke","unsubscribe","revoke"]);
+});

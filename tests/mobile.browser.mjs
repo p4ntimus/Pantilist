@@ -186,6 +186,28 @@ try {
         assert.ok(await page.isHidden("#buzzTest"));
         assert.match(await page.innerText("#buzzStatus"),/keine Vibration/);
     }));
+    await test("mobile: signed-out privacy help offline and sensitive feedback blocked",async()=>fresh(async (page,context)=>{
+        await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+        await page.reload();
+        await page.tap(".settings-btn");
+        const help=page.locator("#settingsMenu a[href*=datenschutz]");
+        await help.waitFor();
+        await context.setOffline(true);
+        const popup=context.waitForEvent("page");
+        await help.tap();
+        const info=await popup;
+        await info.locator("#kontakt").waitFor({timeout:5000});
+        assert.match(await info.innerText("body"),/Bitte lösche mein Pantilist-Konto/);
+        await info.close();
+        await context.setOffline(false);
+        await page.tap('[aria-controls="prefsFeedback"]');
+        await page.check('#feedbackForm [value="Unklar"]');
+        for(const value of ["test@example.org","https://example.org/#invite=abc"]){
+            await page.fill("#feedbackNote",value);
+            await page.tap("#feedbackCopy");
+            assert.match(await page.innerText("#feedbackStatus"),/entferne Links/);
+        }
+    }));
     await test("mobile: feedback can be copied without login and contains no shopping data",async()=>fresh(async page=>{
         await add(page,"Privater Artikel");
         await page.evaluate(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async text=>{window.copied=text;}}}));

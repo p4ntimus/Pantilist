@@ -2,8 +2,17 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 17.12.2026 · Family 04 · Build 048o6 · SW v92**  
+**Vorschau vom 20.12.2026 · Family 05 · Build 050a · SW v93**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
+
+## Geschlossene Alpha · 20.12.2026
+
+Familienbeitritt, Push und Einkaufsanfragen wurden im Praxistest bestätigt. Der [Datenschutzhinweis](Pantilist/datenschutz.html) ist eine Kurzhilfe. Die persönliche Testinformation mit Kontaktdaten wird getrennt und privat bereitgestellt. Keine echten Testinhalte, keine weiteren Haushalte vor Abschluss der Prüfung. Keine Freigabe für den öffentlichen Betrieb.
+
+- Bei Anfragen privat den Eingang, die Frist und die Bearbeitung festhalten. Identität mit möglichst wenigen Informationen prüfen. Keine Passwörter oder Zugriffscodes verlangen. Gemeinsame Daten, letzte Adminrolle, Gerätesitzungen und Sicherungen vor einer Löschung einzeln prüfen.
+- Offene Prüfungen umfassen Zwecke und Rechtsgrundlagen pro Datenfluss, Gerätezugriffe, Empfänger und Verträge, Länder, Protokolle, Löschfristen, Sicherungen und den Umgang mit Vorfällen. Keine automatischen Löschungen im laufenden Test.
+- Mit synthetischen Konten in zwei getrennten Haushalten Rollenwechsel, Austritt, widerrufene Rechte, Push nach Widerruf, Offline-Rückkehr, Kontowechsel, lokale Löschung und Wiederherstellung testen. Push-Wiederholung ist nur im selben geöffneten Fenster möglich.
+- Prüfen, ob die persönliche Information beide Teilnehmenden erreicht hat. Kopien der Kontaktdaten gehören nicht ins öffentliche Repository.
 
 ## Stand vor dem Familientest · 17.12.2026
 

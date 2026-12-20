@@ -1,5 +1,5 @@
 // Bei jeder Veröffentlichung mit geänderten App-Dateien die Version erhöhen.
-const CACHE_VERSION = "v92";
+const CACHE_VERSION = "v93";
 const CACHE_PREFIX = "pantilist-" + self.registration.scope + "-";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const ASSETS = [
@@ -7,6 +7,7 @@ const ASSETS = [
     "./assets/css/refinements.css",
     "./assets/js/trip.js",
     "./index.html",
+    "./datenschutz.html",
     "./manifest.json",
     "./assets/css/style.css",
     "./assets/css/shopping.css",
@@ -80,6 +81,7 @@ self.addEventListener("fetch", event => {
     const request = event.request;
     if (request.method !== "GET") return;
     const url = new URL(request.url);
+    url.hash = "";
     if (url.origin !== root.origin) return;
     const isAppNavigation = request.mode === "navigate" &&
         (url.pathname === root.pathname || url.pathname === index.pathname);
