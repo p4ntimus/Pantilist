@@ -2,8 +2,16 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 20.12.2026 · Family 05 · Build 050d4 · SW v100**  
+**Vorschau vom 20.12.2026 · Family 05 · Build 050e · SW v101**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
+
+## Praxistest vom 20.12.2026 · 050d4
+
+Im Android-Test scheiterte die Erstregistrierung über mobile Daten in Chrome und in der installierten PWA mit P10. Über WLAN ließen sich beide Kanäle aktivieren. Nach Neustart über LTE blieben beide aktiv. Ein Systemhinweis erreichte das gesperrte Gerät bei geschlossener App über LTE. Der App-Punkt erschien und Antippen öffnete den passenden Hinweis. Die Ursache der fehlgeschlagenen Registrierung ist offen. Vergleich mit einem zweiten Gerät und Netz steht aus. Automatisches Vormerken der Auswahl ist ein Vorschlag. Abmeldung, Widerruf sowie der separate Update-Kanal bleiben eigenständige Tests.
+
+## Kategoriefarben · 050e
+
+Private und gemeinsame Artikelzeilen verwenden die gewählte Farbe vollflächig, auch im Einkaufsmodus. Die Textfarbe folgt der Helligkeit. Hoher Kontrast verstärkt die Kontur. Auf dem Smartphone noch mit Rot, Magenta und Grün gegen die Farbauswahl prüfen.
 
 ## Benachrichtigungen · 050d4
 
@@ -163,7 +171,7 @@ Private und gemeinsame Listen verwenden dieselbe Einkaufsansicht. Die Standardli
 
 Bei gefüllter privater oder gemeinsamer Liste startet „Einkaufen“ die vereinfachte Ansicht. Sie zeigt größere Häkchen und Fortschritt. Der letzte Haken lässt sich unten zurücknehmen, sofern die Zeile noch verfügbar ist und die Rechte und der Abgleich es erlauben. Die bestehenden Löschaktionen, die Mengenbearbeitung und der Listenwechsel sind im Modus ausgeblendet oder gesperrt. Beenden und Neuladen führen in die normale Ansicht.
 
-Hoher Listenkontrast und Mengen in Artikelgröße bleiben unabhängig vom Modus auf diesem Gerät gespeichert. Beides lässt sich unter Darstellung und im Einkaufsmodus einstellen. Hoher Kontrast erhält die Farbwelt der Liste, der Vorschau und der Einkaufsleiste. Die vier dunklen Designs zeigen weiße Schrift auf dunklem Grund. Beide hellen Designs zeigen schwarze Schrift auf Weiß.
+Hoher Listenkontrast und Mengen in Artikelgröße bleiben unabhängig vom Modus auf diesem Gerät gespeichert. Beides lässt sich unter Darstellung und im Einkaufsmodus einstellen. Hoher Kontrast erhält die Farbwelt der Liste, der Vorschau und der Einkaufsleiste. Außerhalb der farbigen Artikelzeilen zeigen die vier dunklen Designs weiße Schrift auf dunklem Grund und die beiden hellen Designs schwarze Schrift auf Weiß.
 
 Unter Einstellungen → Darstellung lässt sich „Beim Abhaken vibrieren“ aktivieren. „Vibration testen“ probiert die Dauer auch bei ausgeschaltetem Häkchen aus. Kurz, Mittel und Lang entsprechen 25, 60 und 100 ms. Der Schalter im Einkaufsmodus gilt ebenfalls für beide Ansichten. Bildschirm wach halten bleibt auf den Einkaufsmodus beschränkt.
 

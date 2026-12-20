@@ -140,7 +140,7 @@ try {
                 return {text:style("#list .item-text").color, surfaces:
                     ["#shoppingList","#sharedView",".display-preview","#tripBar"].map(selector=>style(selector).backgroundColor)};
             });
-            assert.equal(colors.text,dark?"rgb(255, 255, 255)":"rgb(0, 0, 0)",theme);
+            assert.equal(colors.text,await page.locator("#list .item-quantity").first().evaluate(el=>getComputedStyle(el).color),theme);
             for(const surface of colors.surfaces){
                 assert.equal(surface,colors.surfaces[0],theme);
                 assert.equal(surface==="rgb(255, 255, 255)",!dark,theme);
@@ -572,7 +572,7 @@ try {
         await page.locator("#articleSuggestions button").filter({hasText:"Favorit"}).click();
         await page.locator("#closeAddItem").click();
         const row = page.locator("#list li[data-index]").filter({hasText:"Wasser"}).first();
-        assert.equal(await row.evaluate(el => getComputedStyle(el).borderInlineStartWidth), "5px");
+        assert.equal(await row.evaluate(el => getComputedStyle(el).borderInlineStartWidth), "0px");
         assert.ok((await active(page)).items.some(i=>i.text==="Wasser"));
     }));
     await test("mobile: remove a single older purchase, preserve favorites and override suggested amount",async()=>fresh(async page=>{
@@ -692,6 +692,39 @@ try {
         assert.equal(await page.locator("#addItemPanel").evaluate(p=>p.getAnimations({subtree:true}).length),0);
         await page.click("#closeAddItem");
         assert.equal(await page.locator("#list .item-text").textContent(),"Brot");
+    }));
+    await test("mobile: full category fill and readable controls in both lists",async()=>fresh(async page=>{
+        const failures=await page.evaluate(async()=>{
+            const {renderShoppingRows}=await import("./assets/js/ui.js");
+            const errors=[];
+            const colors=["#ff0000","#ff00ff","#00ff00","#00ffff","#0000ff","#141414","#ffffff"];
+            const list={categories:colors,categoryMeta:Object.fromEntries(colors.map(color=>[color,{color}]))};
+            const items=colors.flatMap(color=>[false,true].map(done=>({color,category:color,text:"Test",count:1,done})));
+            const rgb=hex=>"rgb("+hex.slice(1).match(/../g).map(x=>parseInt(x,16)).join(", ")+")";
+            for(const shared of [false,true]){
+                const ul=document.querySelector(shared?"#sharedItems":"#list");
+                renderShoppingRows(ul,list,items,colors.length,shared,true,true);
+                for(const theme of ["forest","diablo","blackfantasy","unicorn","coreblue","default"])
+                for(const trip of [false,true])for(const contrast of [false,true]){
+                    document.body.dataset.theme=theme;
+                    document.body.classList.toggle("trip",trip);
+                    document.body.classList.toggle("trip-contrast",contrast);
+                    for(const row of ul.querySelectorAll("li[data-index]")){
+                        const hex=items[row.dataset.index].color;
+                        const ink=rgb(["#141414","#0000ff"].includes(hex)?"#ffffff":"#000000");
+                        const bg=getComputedStyle(row).backgroundColor;
+                        if(bg!==rgb(hex))errors.push([hex,bg,theme,trip,contrast]);
+                        for(const sel of [".item-text",".item-quantity",".item-action-btn",".check-mark"]){
+                            const style=getComputedStyle(row.querySelector(sel));
+                            const value=sel===".check-mark"?style.borderTopColor:style.color;
+                            if(value!==ink)errors.push([sel,hex,value,theme,trip,contrast]);
+                        }
+                    }
+                }
+            }
+            return errors.slice(0,6);
+        });
+        assert.deepEqual(failures,[]);
     }));
     await test("mobile: reading sizes, touch targets and category contrast across all themes",async()=>fresh(async page=>{
         await page.setViewportSize({width:320,height:568});

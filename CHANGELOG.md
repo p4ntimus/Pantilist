@@ -1,6 +1,12 @@
 # Changelog
 
+## 20.12.2026 · Family 05 · Build 050e · Service Worker v101
+
+Die gesamte Artikelzeile zeigt die gespeicherte Kategoriefarbe. Namen, Mengen und Bedienelemente verwenden Schwarz oder Weiß entsprechend der Helligkeit. Hoher Kontrast verstärkt den Rahmen. Die Darstellung gilt auch für Familienlisten, erledigte Artikel und den Einkaufsmodus.
+
 ## 20.12.2026 · Family 05 · Build 050d4 · Service Worker v100
+
+Praxistest auf Android bestanden für den Empfang eines Systemhinweises bei geschlossener PWA über LTE einschließlich App-Punkt und Weiterleitung. Erstaktivierung im WLAN erfolgreich, über mobile Daten weiterhin P10.
 
 Bei P06 kann eine eigene Registrierung für Updates und News die Anmeldung übernehmen. Sie verwendet denselben Browser-Push-Dienst, bearbeitet keine Familienanfragen und verwaltet keinen Offline-Cache. P09 und P10 unterscheiden Fehler beim Start und beim erneuten Anmelden.
 

@@ -18,18 +18,9 @@
 }
 .shopping-ui :is(#list,#sharedItems) li[data-index] {
     border-radius:13px;
-    border-inline-start:5px solid var(--category-color);
-    border-inline-start-color:oklch(from var(--category-color) min(l,.72) min(calc(c * 3),.15) h);
     box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--shop-text) 9%,transparent);
     border-bottom:0;
     margin-block:4px;
-}
-.shopping-ui:is([data-theme=forest],[data-theme=diablo],[data-theme=blackfantasy],[data-theme=coreblue]):not(.trip-contrast)
-:is(#list,#sharedItems) li[data-index]:not(.done) {
-    --stripe:var(--category-color);
-    @supports (color:oklch(from red l c h)) { --stripe:oklch(from var(--category-color) .82 min(calc(c * 3),.145) h); }
-    border-inline-start-color:var(--stripe);
-    background:color-mix(in srgb,var(--stripe) 20%,var(--shop-surface)) !important;
 }
 .shopping-ui :is(#list,#sharedItems) li:not(.done) .check-mark {border-color:var(--shop-text)}
 .shopping-ui :is(#list,#sharedItems) .item-quantity {

@@ -38,8 +38,7 @@ body.shopping-ui.trip-contrast:is([data-theme=diablo],[data-theme=forest],[data-
 body.shopping-ui.trip-contrast :is(#list,#sharedItems) li {color:var(--shop-text);opacity:1}
 body.shopping-ui.trip-contrast :is(#list,#sharedItems) li[data-index],
 body.shopping-ui.trip-contrast #settingsPanel .preview-row {
-    background:color-mix(in srgb,var(--category-color,#87bf7c) 12%,var(--shop-surface)) !important;
-    box-shadow:inset 0 0 0 1px var(--shop-border);
+    box-shadow:inset 0 0 0 2px var(--shop-text);
 }
 body.shopping-ui.trip-contrast :is(#shoppingList,#sharedView,#tripBar) :focus-visible {outline:3px solid var(--shop-text)}
 body.shopping-ui.trip-contrast :is(#shoppingProgress,#sharedProgress) {background:var(--progress-track)}

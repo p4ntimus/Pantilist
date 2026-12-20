@@ -22,17 +22,22 @@ body.shopping-ui [hidden]{display:none!important}
 .shopping-ui .tabs-container{gap:5px!important;padding:2px!important}
 .shopping-ui .tabs-container button{font-size:.9rem;min-height:46px;margin:0 2px;padding:6px 10px;border-radius:9px;color:var(--category-ink)!important;box-shadow:none}
 .shopping-ui .tabs-container button[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:-2px}
-/* Keep the exact category color at the edge and preserve theme contrast for text. */
+/* Use the saved color and the same foreground as the category selector. */
 .shopping-ui :is(#list,#sharedItems) li[data-index] {
-    box-sizing: border-box;
-    border-inline-start: 5px solid var(--category-color);
-    border-radius: 8px;
-    padding-inline: 5px;
-    margin-block: 3px;
-    background: color-mix(in srgb, var(--category-color) 22%, var(--shop-surface)) !important;
+    --shop-text:var(--category-ink);
+    --shop-muted:var(--category-ink);
+    --shop-soft:var(--category-color);
+    box-sizing:border-box;
+    padding-inline:10px 5px;
+    background:var(--category-color) !important;
 }
-.shopping-ui :is(#list,#sharedItems) li.done[data-index] {
-    background: color-mix(in srgb, var(--category-color) 10%, var(--shop-surface)) !important;
+.shopping-ui :is(#list,#sharedItems) li.done[data-index] .check-mark {
+    color:var(--category-color);
+    background:var(--category-ink);
+    border-color:var(--category-ink);
+}
+.shopping-ui :is(#list,#sharedItems) li[data-index] :is(.item-quantity[aria-expanded=true],.item-quantity-controls button) {
+    box-shadow:inset 0 0 0 1px var(--category-ink);
 }
 .shopping-list-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .shopping-list-head h2{margin:0;font-size:1.12rem}
@@ -906,8 +911,10 @@ html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidde
     gap: 10px;
     padding: 12px 10px;
     border-radius: 8px;
-    border-inline-start: 5px solid #87bf7c;
-    background: color-mix(in srgb, #87bf7c 22%, var(--shop-surface));
+    --shop-muted:#000;
+    --shop-text:#000;
+    color:#000;
+    background:#87bf7c;
 }
 .preview-quantity { margin-inline-start: auto; font-size: .9rem; }
 

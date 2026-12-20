@@ -242,7 +242,7 @@ export function renderShoppingRows(listEl,list,items,doneCount,shared=false,canE
         const action=shared
             ? (canEdit||canDelete ? `<button type="button" class="item-action-btn" aria-label="${articleName} ${canEdit?"bearbeiten":"löschen"}">⋯</button>` : "")
             : `<button class="item-action-btn" type="button" aria-label="Artikelaktionen öffnen" data-index="${index}">⋯</button>`;
-        return `${heading}<li class="${item.done ? "done" : ""}" data-index="${index}" style="--category-color:${color}">
+        return `${heading}<li class="${item.done ? "done" : ""}" data-index="${index}" style="--category-color:${color};--category-ink:${categoryInk(color)}">
             <div class="item-row"><button class="item-check" type="button" role="checkbox" aria-checked="${item.done === true}" aria-label="${escapeHTML(item.text)}">
                 <span class="check-mark" aria-hidden="true">${item.done ? "✓" : ""}</span>
             </button>
