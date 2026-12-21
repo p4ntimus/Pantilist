@@ -1,5 +1,9 @@
 # Changelog
 
+## 21.12.2026 · Family 05 · Build 050g · Service Worker v105
+
+Abgebrochene oder fremde Desktop-Ziehvorgänge werden verworfen. Bei P10 gibt es einen WLAN-Hinweis und eine freiwillige, einzeln widerrufbare Vormerkung für 24 Stunden. Erst nach Bestätigung erscheint das Häkchen. Datenschutzhinweis auf Version 5 aktualisiert.
+
 ## 21.12.2026 · Projektprüfung · weiterhin Build 050f
 
 Testprotokoll und Roadmap aktualisiert. Der Empfang eines Systemhinweises über LTE wurde bestätigt. Die Erstaktivierung über mobile Daten bleibt offen. Beim Abbrechen der privaten Desktop-Sortierung kann ein alter Startindex erhalten bleiben. Die Reproduktion und die nächsten Zwei-Geräte-Tests stehen im [Projektstand](README.md#projektstand--21122026). Keine Änderung am App-Code.

@@ -199,10 +199,60 @@ function bindAnnouncements(api,key,supported){
   for(const input of switches){
    input.checked=!!state[input.dataset.channel==="app-update"?"updates":"notices"];
    input.disabled=false;
+   if(input.checked)forget(input);
   }
+  drawPending();
   status.textContent=message;
  }
  const retry=document.getElementById("channelRetry");
+ const offer=document.getElementById("channelQueue");
+ const pendingBox=document.getElementById("channelPending");
+ const label=input=>input.dataset.channel==="app-update"?"App-Updates":"News und Systemhinweise";
+ const pendingKey=input=>"pantilist_pending_push_"+input.dataset.channel;
+ const lifetime=24*60*60*1000;
+ function forget(input){
+  try{localStorage.removeItem(pendingKey(input));return true;}catch{return false;}
+ }
+ function pending(input){
+  if(!supported)return 0;
+  try{
+   const raw=localStorage.getItem(pendingKey(input));
+   if(!raw)return 0;
+   const until=Number(raw),now=Date.now();
+   if(Notification.permission==="granted"&&Number.isSafeInteger(until)&&until>now&&until<=now+lifetime)return until;
+   forget(input);
+  }catch{/* No access to browser storage. */}
+  return 0;
+ }
+ function drawPending(){
+  pendingBox.replaceChildren();
+  for(const input of switches){
+   const until=pending(input);
+   if(!until)continue;
+   const info=document.createElement("p"),cancel=document.createElement("button");
+   const time=new Date(until).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+   info.textContent=label(input)+" · Aktivierung ausstehend bis "+time+". Bei erneuter Verbindung oder beim Öffnen versucht Pantilist es automatisch.";
+   cancel.type="button";cancel.textContent="Vormerkung für "+label(input)+" aufheben";
+   cancel.onclick=()=>{
+    if(!forget(input)){status.textContent="Vormerkung konnte nicht entfernt werden. Bitte Browserfreigabe prüfen.";return;}
+    drawPending();
+    status.textContent="Vormerkung aufgehoben.";
+   };
+   pendingBox.append(info,cancel);
+  }
+ }
+ function offerRetry(input){
+  if(pending(input)||Notification.permission!=="granted")return;
+  offer.hidden=false;
+  offer.textContent=label(input)+" für 24 Stunden zur automatischen Aktivierung vormerken";
+  offer.onclick=()=>{
+   offer.hidden=true;
+   if(busy||input.checked||Notification.permission!=="granted")return;
+   try{localStorage.setItem(pendingKey(input),String(Date.now()+lifetime));}catch{}
+   drawPending();
+   status.textContent=pending(input)?"Auf diesem Gerät vorgemerkt. Noch nicht aktiviert.":"Vormerken fehlgeschlagen. Bitte später manuell aktivieren.";
+  };
+ }
  async function manager(){
   const registration=await navigator.serviceWorker.getRegistration();
   if(registration?.active&&registration.pushManager){
@@ -298,13 +348,14 @@ function bindAnnouncements(api,key,supported){
   if(error?.code==="retry")return "Geräteanmeldung vorübergehend nicht verfügbar. Bitte später erneut versuchen.";
   if(error?.code==="forbidden")return "Gerät konnte nicht bestätigt werden. Bitte aktualisiere Pantilist und prüfe den Status erneut.";
   if(stage==="subscribe"&&error?.message==="notice-worker")return "Die getrennte Anmeldung konnte nicht gestartet werden. (P09)";
-  if(stage==="subscribe"&&error?.message==="both-failed")return "Chrome meldet bei beiden Anmeldungen einen Push-Dienstfehler. Bitte teste dieselbe Adresse in einem normalen Chrome-Tab. (P10)";
+  if(stage==="subscribe"&&error?.message==="both-failed")return "Die Push-Anmeldung ist zweimal fehlgeschlagen. Versuche es über WLAN oder später erneut. Deine Listen bleiben erhalten. (P10)";
   if(stage==="save")return "Der Server hat die Änderung nicht bestätigt. Bitte Status erneut prüfen.";
   if(stage==="read")return "Gerätestatus konnte nicht geladen werden. Bitte erneut prüfen.";
   return pushFailure(stage,error);
  }
  async function refresh(reconcile=false){
   if(busy&&reconcile!==true)return;
+  offer.hidden=true;drawPending();
   retry.onclick=refresh;
   retry.textContent="Erneut prüfen";
   const my=++version;
@@ -329,18 +380,23 @@ function bindAnnouncements(api,key,supported){
  retry.onclick=refresh;
  document.querySelector('[aria-controls="prefsPush"]').addEventListener("click",refresh);
  for(const input of switches)input.onchange=()=>change(input,input.checked);
- async function change(input,on){
+ async function change(input,on,ticket=0){
   if(busy)return;
+  if(on&&!ticket)ticket=pending(input);
   const channel=input.dataset.channel;
-  lock();busy=true;version++;retry.hidden=true;
+  lock();busy=true;version++;retry.hidden=true;offer.hidden=true;
+  input.checked=!on;
+  if(!on)forget(input);
   status.textContent="Wird gespeichert …";
   let stage="permission",created;
   try{
+   if(ticket&&pending(input)!==ticket){await refresh(true);return;}
    if(on&&Notification.permission!=="granted"&&await Notification.requestPermission()!=="granted")throw Error();
    stage="worker";
    let {m,sub}=await currentDevice();
    stage="subscribe";
    if(on&&!sub){
+    if(!navigator.onLine)throw Object.assign(Error(),{code:"network"});
     const result=await subscribe(m);
     sub=result.sub;
     if(result.created)created=sub;
@@ -348,6 +404,15 @@ function bindAnnouncements(api,key,supported){
    if(!sub)throw Error();
    stage="provider";
    const value=serializePush(sub);
+   // Consume before sending. Never silently replay an unconfirmed server write.
+   if(ticket&&pending(input)!==ticket){
+    await refresh(true);
+    return;
+   }
+   if(pending(input)){
+    if(!forget(input))throw Error();
+    drawPending();
+   }
    stage="save";
    const state=await api.appChannels(value.endpoint,channel,on,value.keys);
    if(state[channel==="app-update"?"updates":"notices"]!==on)throw Error();
@@ -362,7 +427,12 @@ function bindAnnouncements(api,key,supported){
    input.checked=!on;
    const reason=explain(stage,error);
    await refresh(true);
+   if(ticket&&pending(input)!==ticket&&stage!=="save")return;
    if(input.disabled||input.checked!==on){
+    const transient=error?.message==="both-failed"||error?.code==="network"||error?.name==="NetworkError"||
+       (error?.name==="AbortError"&&!["storage","limit","key"].includes(abortReason(error)));
+    if(on&&stage==="subscribe"&&transient)offerRetry(input);
+    if(ticket&&!transient){forget(input);drawPending();}
     if(!input.disabled&&on&&stage==="subscribe"&&Notification.permission==="granted"){
      retry.textContent=(channel==="app-update"?"App-Updates":"News und Systemhinweise")+" erneut aktivieren";
      retry.onclick=()=>change(input,true);
@@ -371,5 +441,30 @@ function bindAnnouncements(api,key,supported){
     retry.hidden=false;
    }else status.textContent=on?"Benachrichtigung aktiviert.":"Benachrichtigung deaktiviert.";
   }finally{busy=false;}
+ }
+ let running=false,lastAttempt=0;
+ async function resume(){
+  if(!supported||running||busy||document.hidden)return;
+  drawPending();
+  if(!navigator.onLine||!switches.some(pending)||Date.now()-lastAttempt<5000)return;
+  running=true;lastAttempt=Date.now();
+  try{
+   for(const input of switches){
+    const ticket=pending(input);
+    if(ticket&&!busy&&navigator.onLine&&!document.hidden)await change(input,true,ticket);
+   }
+  }finally{running=false;}
+ }
+ if(supported){
+  window.addEventListener("online",resume);
+  navigator.connection?.addEventListener?.("change",resume);
+  document.addEventListener("visibilitychange",resume);
+  window.addEventListener("storage",event=>{
+   if(!event.key||switches.some(input=>pendingKey(input)===event.key)){
+    drawPending();
+    if(!busy&&!panel.hidden)refresh();
+   }
+  });
+  resume();
  }
 }

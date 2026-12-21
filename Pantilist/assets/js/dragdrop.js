@@ -5,30 +5,39 @@ import { renderUI } from "./ui.js";
 //
 // DRAG & DROP – KATEGORIEN (innerhalb der aktiven Liste)
 //
-let dragCatIndex = null;
+const categoryType="application/x-pantilist-category";
+let drag=null;
 
 export function onCatDragStart(e) {
-    dragCatIndex = Number(e.currentTarget.dataset.index);
-    e.dataTransfer.effectAllowed = "move";
+    const source=e.currentTarget,list=state.lists[state.activeList];
+    const from=Number(source.dataset.index);
+    const session={source,list,from,order:list.categories.slice()};
+    drag=session;
+    source.addEventListener("dragend",()=>{if(drag===session)drag=null;},{once:true});
+    e.dataTransfer.setData(categoryType,String(from));
+    e.dataTransfer.effectAllowed="move";
+}
+
+function ownDrag(e) {
+    if(!drag||!e.dataTransfer?.types.includes(categoryType))return false;
+    const {source,list,order}=drag;
+    return source.isConnected && source.parentElement===e.currentTarget.parentElement &&
+        list===state.lists[state.activeList] && list.categories.length===order.length &&
+        order.every((name,i)=>name===list.categories[i]);
 }
 
 export function onCatDragOver(e) {
+    if(!ownDrag(e))return;
     e.preventDefault();
-    e.dataTransfer.dropEffect = "move";
+    e.dataTransfer.dropEffect="move";
 }
 
 export function onCatDrop(e) {
+    const session=drag,valid=ownDrag(e);
+    drag=null;
+    if(!valid||e.dataTransfer.getData(categoryType)!==String(session.from))return;
     e.preventDefault();
-    const targetIndex = Number(e.currentTarget.dataset.index);
-
-    if (dragCatIndex === null) return;
-    if (dragCatIndex === targetIndex) {
-        dragCatIndex = null;
-        return;
-    }
-
-    const from=dragCatIndex;dragCatIndex=null;
-    moveCategory(from,targetIndex);
+    moveCategory(session.from,Number(e.currentTarget.dataset.index));
 }
 
 export function moveCategory(from,to) {

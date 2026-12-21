@@ -2,10 +2,16 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 20.12.2026 · Family 05 · Build 050f · SW v104**  
+**Vorschau vom 21.12.2026 · Family 05 · Build 050g · SW v105**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
-## Projektstand · 21.12.2026
+## Stabilisierung · 050g
+
+Private Kategorien lassen sich nur aus dem aktuellen Editor und derselben unveränderten Liste ablegen. Abbruch verwirft den Startindex. Fremde Inhalte lösen keine Änderung aus.
+
+Nach einem vorübergehenden Verbindungsfehler bei der Push-Erstanmeldung kann eine Person ausdrücklich einen einzelnen Kanal für 24 Stunden vormerken. Lokal stehen nur Kanal und Ablaufzeit. Die App prüft die Vormerkung beim Start, bei Rückkehr in den Vordergrund und bei erkannten Verbindungswechseln. Die Browserfreigabe muss bereits vorliegen. Aufheben ist in den Benachrichtigungseinstellungen möglich. Keine Wiederholung einer unbestätigten Serveränderung ohne neue Aktion. Der Mobilfunkfehler P10 bleibt auf einem zweiten Gerät zu untersuchen.
+
+## Ausgangslage vor 050g · 21.12.2026
 
 **Geschlossene Alpha · Praxistest 049 läuft.** [App-Stand 050f](https://github.com/p4ntimus/Pantilist/commit/bcf121e925e1718bd4aa7d029bb8a498d80db3bd) in der Vorschau geprüft. [83 Funktionstests und 41 Chromium-Tests](https://github.com/p4ntimus/Pantilist/actions/runs/50678212925) sowie [Datenbanktests](https://github.com/p4ntimus/Pantilist/actions/runs/50678212935) bestanden. Die mobilen Tests simulieren Familienkonten und ziehen mit einem Mauszeiger. Der Griff ist noch mit dem Finger zu prüfen.
 
@@ -16,7 +22,7 @@ Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Them
 | Offline und Rollen | Gerätetest offen | Auf B offline abhaken, wieder verbinden und mit A abgleichen. Im Testhaushalt danach Leserecht entziehen und neu laden. |
 | Feedback | Bei der Prüfung keine gespeicherten In-App-Berichte | Beide Personen bewerten den Gesamteindruck unabhängig. Rückmeldungen im Gespräch getrennt auswerten. |
 
-### Offene Fehler und Reihenfolge
+### Befunde vor 050g und Reihenfolge
 
 1. **Private Desktop-Sortierung** · Im isolierten Test von dragdrop.js blieb nach abgebrochenem nativem Ziehen der Startindex erhalten. Ein fremdes Ablegen auf Position 3 verschob anschließend A in der Testliste A, B, C ans Ende. Abbruch und fremde Drops absichern. Beim Test auch einen Listenwechsel einbeziehen. Der Touch-Griff nutzt eigene Pointer-Ereignisse.
 2. **P10 bei der Erstaktivierung** · Ein zweites Profil im Mobilfunknetz prüfen. In Chrome ist der Verweis auf denselben Browser wenig hilfreich. Alternative mit WLAN nennen, ohne einen Netzfehler als Ursache festzuschreiben. Kein laufendes Abo für den Test löschen.
@@ -241,7 +247,7 @@ Unter **Einstellungen → Feedback** wählen die Testpersonen „Gut gelaufen“
 
 ## Praxistest 049
 
-**Begonnen, teilweise bestätigt.** Für weitere Prüfungen Build 050f verwenden. Das [Entwicklerhandbuch, Abschnitt 8.1](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält das gemeinsame Protokoll. Beide nutzen eigene Google-Konten. A gründet eine separate Testfamilie und lädt B ein. Beide dürfen sich über Discord helfen. Die Projektleitung gibt während des Tests keine Bedienhinweise.
+**Begonnen, teilweise bestätigt.** Für weitere Prüfungen Build 050g verwenden. Das [Entwicklerhandbuch, Abschnitt 8.1](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält das gemeinsame Protokoll. Beide nutzen eigene Google-Konten. A gründet eine separate Testfamilie und lädt B ein. Beide dürfen sich über Discord helfen. Die Projektleitung gibt während des Tests keine Bedienhinweise.
 
 **Vor dem Start** · Die Vercel-Vorschau ist geschützt. Der früher dokumentierte Freigabelink ist abgelaufen. Beide Geräte müssen im verwendeten Browser die Vorschau öffnen können. Unter „Einstellungen → Über Pantilist“ die Kennung 048o6 prüfen. Ein Familienlink ersetzt den Vorschauzugang nicht. Bei einer Vercel-Anmeldeseite zuerst den Zugang klären. Keine Browserdaten löschen.
 

@@ -36,6 +36,9 @@
   <style>
     #prefsPush label.channel{display:flex;align-items:center;gap:14px;padding:14px 10px;margin:8px 0;background:var(--shop-surface);border:1px solid var(--shop-border);border-radius:14px;cursor:pointer}
     #settingsPanel #prefsPush label.channel{box-sizing:border-box;width:100%;min-width:0;white-space:normal}
+    #settingsPanel #prefsPush :is(#channelQueue,#channelRetry,#channelPending button){display:block;width:100%;height:auto;min-height:44px;margin-block:8px;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+    #prefsPush [hidden]{display:none!important}
+    #channelPending p{margin-block:12px 4px;font-weight:600}
     #prefsPush .channel span{min-width:0;overflow-wrap:anywhere}
     #settingsPanel #prefsPush label.channel input[type=checkbox]{width:24px;min-height:24px;height:24px;flex:0 0 24px;margin:0;accent-color:var(--shop-accent)}
     #settingsPanel #prefsAbout>button{display:block;width:100%;min-height:46px;color:var(--shop-ink);background:var(--shop-soft);border-radius:12px;margin:0 0 10px;box-sizing:border-box}
@@ -137,11 +140,11 @@
   </main>
 
   <dialog id="releaseNews" aria-labelledby="newsHeadline">
-    <small>Pantilist · 050f</small>
+    <small>Pantilist · 050g</small>
     <h2 id="newsHeadline">Was ist neu?</h2>
     <div id="releaseNotes">
-      <p>Ziehe eine Kategorie am Griff ⠿ direkt an die gewünschte Stelle. Die Pfeile bleiben für einzelne Schritte.</p>
-      <p>Die Namen zeigen jetzt die volle Kategoriefarbe. In Familienlisten sortieren Admins für alle. „Sonstiges“ bleibt dort am Ende.</p>
+      <p>Falls Push vorübergehend ausfällt, kannst du die Aktivierung für 24 Stunden vormerken. Unter Einstellungen → Benachrichtigungen kannst du die Vormerkung zurücknehmen.</p>
+      <p>Wenn du das Verschieben einer privaten Kategorie abbrichst, bleibt die Reihenfolge auch beim nächsten Ablegen erhalten.</p>
     </div>
     <div id="systemNotes" hidden>
       <p>Bitte prüfe vor einem Gerätewechsel, ob deine Familienliste synchronisiert ist. Private Listen bleiben auf diesem Gerät. Du kannst sie unter Einstellungen → Datensicherung exportieren.</p>
@@ -530,7 +533,9 @@
         <p>Deine Auswahl bleibt beim Abmelden erhalten. Hinweise können auf dem Sperrbildschirm erscheinen. <a style="color:inherit" href="datenschutz.html#push" target="_blank" rel="noopener noreferrer">Datenschutz</a></p>
         <label class="channel"><input type="checkbox" data-channel="app-update" disabled><span><strong>App-Updates</strong><small>Wenn eine neue Version erscheint</small></span></label>
         <label class="channel"><input type="checkbox" data-channel="system-info" disabled><span><strong>News und Systemhinweise</strong><small>Wichtige Neuigkeiten zum Betrieb</small></span></label>
+        <div id="channelPending" aria-live="polite"></div>
         <p role="status" id="channelStatus"></p>
+        <button id="channelQueue" type="button" hidden></button>
         <button id="channelRetry" type="button" hidden>Erneut prüfen</button>
       </section>
       <section id="prefsBackup" hidden>
@@ -593,7 +598,7 @@
       <section id="prefsAbout" hidden>
         <button type="button" id="releaseOpen">Was ist neu?</button>
         <button type="button" id="systemOpen">Systemhinweise</button>
-        <div class="app-build-bar"><span id="appBuild">Family 05 · Build 050f</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 05 · Build 050g</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

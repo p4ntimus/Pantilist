@@ -981,6 +981,39 @@ try {
         assert.equal(((await active(page)).history||[]).length,0);
         assert.equal(await page.locator("#shoppingUndo").isVisible(),false);
     }));
+    await test("desktop: cancelled, foreign and stale category drops cannot reorder a list",async()=>fresh(async page=>{
+        await openPreferences(page,"Categories");
+        const before=(await active(page)).categories;
+        const result=await page.evaluate(()=>{
+            const rows=[...document.querySelectorAll(".cat-editor-item")];
+            function send(row,type,dataTransfer){
+                return row.dispatchEvent(new DragEvent(type,{bubbles:true,cancelable:true,dataTransfer}));
+            }
+            const first=new DataTransfer();
+            send(rows[0],"dragstart",first);
+            send(rows[0],"dragend",first);
+            const cancelled=send(rows[2],"drop",first);
+            const other=new DataTransfer();
+            other.setData("text/plain","unrelated");
+            send(rows[0],"dragstart",first);
+            const foreign=send(rows[2],"drop",other);
+            send(rows[0],"dragend",first);
+            send(rows[1],"dragstart",first);
+            rows[1].remove();
+            const stale=send(rows[2],"drop",first);
+            return [cancelled,foreign,stale];
+        });
+        assert.deepEqual(result,[true,true,true]);
+        assert.deepEqual((await active(page)).categories,before);
+        await page.reload();
+        await openPreferences(page,"Categories");
+        await page.evaluate(()=>{
+            const rows=[...document.querySelectorAll(".cat-editor-item")],dataTransfer=new DataTransfer();
+            rows[0].dispatchEvent(new DragEvent("dragstart",{dataTransfer}));
+            rows[2].dispatchEvent(new DragEvent("drop",{dataTransfer}));
+        });
+        assert.deepEqual((await active(page)).categories.slice(0,3),[before[1],before[2],before[0]]);
+    }));
     await test("mobile: drag a private category across several positions and reload",async()=>fresh(async page=>{
         await openPreferences(page,"Categories");
         const rows=page.locator("#categoryEditor .cat-editor-item");
@@ -2093,6 +2126,45 @@ try {
         assert.equal(await news.isChecked(),true);
         assert.equal(await page.locator('[data-channel="app-update"]').isChecked(),false);
     }));
+    await test("mobile: pending device channels require consent, cancel, expire and resume independently",async()=>fresh(async page=>{
+        await page.evaluate(async()=>{
+            const {bindFamilyPush}=await import("./assets/js/family-push.js");
+            const {getFamilyConfig,developmentHost}=await import("./assets/js/family-config.js");
+            const key=getFamilyConfig(developmentHost).vapidPublicKey;
+            Object.defineProperty(globalThis,"Notification",{configurable:true,value:{permission:"granted"}});
+            Object.defineProperty(globalThis,"PushManager",{configurable:true,value:function(){}});
+            Object.defineProperty(navigator,"onLine",{configurable:true,get:()=>window.connected===true});
+            const endpoint="https://fcm.googleapis.com/fcm/send/synthetic";
+            window.writes=[];
+            let sub=null;
+            const manager={getSubscription:async()=>sub,subscribe:async()=>sub={endpoint,toJSON:()=>({endpoint,keys:{auth:"a".repeat(22),p256dh:"B"+"a".repeat(86)}})}};
+            Object.defineProperty(navigator.serviceWorker,"getRegistration",{configurable:true,value:async()=>({active:true,pushManager:manager})});
+            const api={appChannels:async(e,kind,value)=>{
+                if(kind)window.writes.push([kind,value]);
+                return {updates:false,notices:!!window.writes.length,family:false};
+            }};
+            localStorage.setItem("pantilist_pending_push_app-update",String(Date.now()-1000));
+            bindFamilyPush({api,key,run:fn=>fn()});
+        });
+        await openPreferences(page,"Push");
+        const updates=page.locator('[data-channel="app-update"]'),news=page.locator('[data-channel="system-info"]');
+        const queue=page.locator("#channelQueue");
+        await updates.tap();await queue.waitFor();
+        assert.equal(await page.evaluate(()=>localStorage.getItem("pantilist_pending_push_app-update")),null);
+        await queue.tap();
+        assert.equal(await updates.isChecked(),false);
+        await news.tap();await queue.tap();
+        assert.equal(await page.locator("#channelPending button").count(),2);
+        await page.locator("#channelPending button").filter({hasText:"App-Updates"}).tap();
+        assert.deepEqual(await page.evaluate(()=>window.writes),[]);
+        await page.evaluate(()=>{window.connected=true;window.dispatchEvent(new Event("online"));window.dispatchEvent(new Event("online"));});
+        await page.locator("#channelStatus").filter({hasText:"aktiviert"}).waitFor();
+        assert.deepEqual(await page.evaluate(()=>window.writes),[["system-info",true]]);
+        assert.equal(await news.isChecked(),true);
+        assert.equal(await updates.isChecked(),false);
+        assert.equal(await page.locator("#channelPending button").count(),0);
+        assert.equal(await page.evaluate(()=>JSON.stringify(localStorage).includes("fcm.googleapis.com")),false);
+    }));
     await test("mobile: P06 uses a real isolated worker, persists opt-in and reports double failure",async()=>fresh(async page=>{
         await page.evaluate(async()=>{
             await navigator.serviceWorker.ready;
@@ -2121,6 +2193,8 @@ try {
         const updates=page.locator('[data-channel="app-update"]');
         await updates.tap();
         await page.locator("#channelStatus").filter({hasText:"P10"}).waitFor();
+        assert.match(await page.innerText("#channelStatus"),/WLAN/);
+        assert.ok(await page.locator("#channelQueue").isVisible());
         assert.equal(await updates.isChecked(),false);
         await page.locator("#channelRetry").tap();
         await page.locator("#channelStatus").filter({hasText:"aktiviert"}).waitFor();
