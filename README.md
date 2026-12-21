@@ -5,6 +5,23 @@ Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Them
 **Vorschau vom 20.12.2026 · Family 05 · Build 050f · SW v104**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
+## Projektstand · 21.12.2026
+
+**Geschlossene Alpha · Praxistest 049 läuft.** [App-Stand 050f](https://github.com/p4ntimus/Pantilist/commit/bcf121e925e1718bd4aa7d029bb8a498d80db3bd) in der Vorschau geprüft. [83 Funktionstests und 41 Chromium-Tests](https://github.com/p4ntimus/Pantilist/actions/runs/50678212925) sowie [Datenbanktests](https://github.com/p4ntimus/Pantilist/actions/runs/50678212935) bestanden. Die mobilen Tests simulieren Familienkonten und ziehen mit einem Mauszeiger. Der Griff ist noch mit dem Finger zu prüfen.
+
+| Prüfpunkt | Ergebnis | Nächster Nachweis |
+|---|---|---|
+| Beitritt und Anfragen | Von den Beteiligten bestätigt | 2 l und 1 l Milch zusammenführen, nach Neustart 3 l auf beiden Geräten |
+| Kategoriefarben und Sortierung | Automatisiert geprüft | Admin verschiebt eine Kategorie mit dem Finger über drei Plätze. Mitglied sieht nach Abgleich und Neustart Farbe und Reihenfolge. Privatliste unverändert. |
+| Offline und Rollen | Gerätetest offen | Auf B offline abhaken, wieder verbinden und mit A abgleichen. Im Testhaushalt danach Leserecht entziehen und neu laden. |
+| Feedback | Bei der Prüfung keine gespeicherten In-App-Berichte | Beide Personen bewerten den Gesamteindruck unabhängig. Rückmeldungen im Gespräch getrennt auswerten. |
+
+### Offene Fehler und Reihenfolge
+
+1. **Private Desktop-Sortierung** · Im isolierten Test von dragdrop.js blieb nach abgebrochenem nativem Ziehen der Startindex erhalten. Ein fremdes Ablegen auf Position 3 verschob anschließend A in der Testliste A, B, C ans Ende. Abbruch und fremde Drops absichern. Beim Test auch einen Listenwechsel einbeziehen. Der Touch-Griff nutzt eigene Pointer-Ereignisse.
+2. **P10 bei der Erstaktivierung** · Ein zweites Profil im Mobilfunknetz prüfen. In Chrome ist der Verweis auf denselben Browser wenig hilfreich. Alternative mit WLAN nennen, ohne einen Netzfehler als Ursache festzuschreiben. Kein laufendes Abo für den Test löschen.
+3. **Test 049 abschließen** · Die offenen Geräteprüfungen durchführen. Bei falschen Daten oder unerwartetem Zugriff den betroffenen Ablauf zuerst korrigieren. Vor zusätzlichen Haushalten bleiben Information, Kontakt, Widerruf, Löschweg und Anbieterprüfung offen.
+
 ## Praxistest vom 20.12.2026 · 050d4
 
 Im Android-Test scheiterte die Erstregistrierung über mobile Daten in Chrome und in der installierten PWA mit P10. Über WLAN ließen sich beide Kanäle aktivieren. Nach Neustart über LTE blieben beide aktiv. Ein Systemhinweis erreichte das gesperrte Gerät bei geschlossener App über LTE. Der App-Punkt erschien und Antippen öffnete den passenden Hinweis. Die Ursache der fehlgeschlagenen Registrierung ist offen. Vergleich mit einem zweiten Gerät und Netz steht aus. Automatisches Vormerken der Auswahl ist ein Vorschlag. Abmeldung, Widerruf sowie der separate Update-Kanal bleiben eigenständige Tests.
@@ -35,7 +52,7 @@ Bei einer neuen Version erscheint „Was ist neu?“ einmal pro Browserprofil. D
 
 Vor dem Login nennt die App die Daten des Basisprofils. Supabase Auth kann diese im Konto und im Zugriffstoken verarbeiten. Es gibt keine automatische Übernahme des Google-Vornamens in den Profileditor mehr. Bestehende Familienprofile bleiben unverändert. Die App fordert keine zusätzlichen Google-Berechtigungen an. Vor der Erweiterung den tatsächlichen Google-Zustimmungsbildschirm, die OAuth-Konfiguration und den Kontakt- und Löschweg prüfen. Die Trennung von Google ersetzt keine Kontolöschung.
 
-## Geschlossene Alpha · 20.12.2026
+## Geschlossene Alpha · 21.12.2026
 
 Familienbeitritt, Push und Einkaufsanfragen wurden im Praxistest bestätigt. Der [Datenschutzhinweis](Pantilist/datenschutz.html) ist eine Kurzhilfe. Die persönliche Testinformation mit Kontaktdaten wird getrennt und privat bereitgestellt. Keine echten Testinhalte, keine weiteren Haushalte vor Abschluss der Prüfung. Keine Freigabe für den öffentlichen Betrieb.
 
@@ -44,7 +61,7 @@ Familienbeitritt, Push und Einkaufsanfragen wurden im Praxistest bestätigt. Der
 - Mit synthetischen Konten in zwei getrennten Haushalten Rollenwechsel, Austritt, widerrufene Rechte, Push nach Widerruf, Offline-Rückkehr, Kontowechsel, lokale Löschung und Wiederherstellung testen. Push-Wiederholung ist nur im selben geöffneten Fenster möglich.
 - Prüfen, ob die persönliche Information beide Teilnehmenden erreicht hat. Kopien der Kontaktdaten gehören nicht ins öffentliche Repository.
 
-## Stand vor dem Familientest · 17.12.2026
+## Historischer Stand vor dem Familientest · 17.12.2026
 
 **Geschlossener Test 049 mit zwei Smartphones.** Die beiden Testpersonen tauschen sich über Discord aus und testen selbstständig mit 048o6. Die Projektleitung wertet ihre Berichte anschließend aus. Der [Pull Request #3](https://github.com/p4ntimus/Pantilist/pull/3) bleibt im Entwurf. Auf `main` steht Shopping 05 · Build 010.
 
@@ -59,7 +76,7 @@ Familienbeitritt, Push und Einkaufsanfragen wurden im Praxistest bestätigt. Der
 
 ## Anmeldung für den Familientest
 
-Seit Build 048o1 · weiterhin gültig für 048o6
+Seit Build 048o1 · bestätigt für 050f
 
 Die Familienansicht bietet vorerst ausschließlich „Mit Google anmelden“ an. „Auf diesem Gerät angemeldet bleiben“ ist optional. Bei fehlender Verbindung oder nicht verfügbarem Google-Login erscheint ein Hinweis mit „Erneut versuchen“. Private Listen bleiben ohne Konto nutzbar.
 
@@ -224,7 +241,7 @@ Unter **Einstellungen → Feedback** wählen die Testpersonen „Gut gelaufen“
 
 ## Praxistest 049
 
-**Noch nicht durchgeführt.** Das [Entwicklerhandbuch, Abschnitt 8.1](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält das gemeinsame Protokoll. Beide nutzen eigene Google-Konten. A gründet eine separate Testfamilie und lädt B ein. Beide dürfen sich über Discord helfen. Die Projektleitung gibt während des Tests keine Bedienhinweise.
+**Begonnen, teilweise bestätigt.** Für weitere Prüfungen Build 050f verwenden. Das [Entwicklerhandbuch, Abschnitt 8.1](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält das gemeinsame Protokoll. Beide nutzen eigene Google-Konten. A gründet eine separate Testfamilie und lädt B ein. Beide dürfen sich über Discord helfen. Die Projektleitung gibt während des Tests keine Bedienhinweise.
 
 **Vor dem Start** · Die Vercel-Vorschau ist geschützt. Der früher dokumentierte Freigabelink ist abgelaufen. Beide Geräte müssen im verwendeten Browser die Vorschau öffnen können. Unter „Einstellungen → Über Pantilist“ die Kennung 048o6 prüfen. Ein Familienlink ersetzt den Vorschauzugang nicht. Bei einer Vercel-Anmeldeseite zuerst den Zugang klären. Keine Browserdaten löschen.
 
@@ -324,7 +341,7 @@ Seit Build 037 gibt es weder eine Favoritenleiste noch eine Favoriten-Unterseite
 
 „Erledigte löschen“ übernimmt abgehakte Artikel in die lokale Historie. Ein bloßes Abhaken zählt noch keinen Kauf. Pro Name und Kategorie erscheint ein Vorschlag mit der zuletzt gekauften Menge und Einheit. Eine ausdrücklich eingegebene Menge wie „2 l Milch“ hat Vorrang. Unter „Frühere Einkäufe“ entfernt × nach Bestätigung nur den jeweiligen Verlaufseintrag. Artikel der aktuellen Liste und alte Favoriten können weiterhin als Vorschläge erscheinen.
 
-Die [Änderungshistorie](CHANGELOG.md) dokumentiert die Entwicklung bis 048o6. Die [Roadmap](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält die offenen mobilen Prüfungen und die nächsten Vorschläge.
+Die [Änderungshistorie](CHANGELOG.md) dokumentiert die Entwicklung bis 050f. Die [Roadmap](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält die offenen mobilen Prüfungen und die nächsten Vorschläge.
 
 ## Historischer Stand – 08.12.2026
 

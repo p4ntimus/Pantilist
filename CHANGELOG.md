@@ -1,5 +1,9 @@
 # Changelog
 
+## 21.12.2026 · Projektprüfung · weiterhin Build 050f
+
+Testprotokoll und Roadmap aktualisiert. Der Empfang eines Systemhinweises über LTE wurde bestätigt. Die Erstaktivierung über mobile Daten bleibt offen. Beim Abbrechen der privaten Desktop-Sortierung kann ein alter Startindex erhalten bleiben. Die Reproduktion und die nächsten Zwei-Geräte-Tests stehen im [Projektstand](README.md#projektstand--21122026). Keine Änderung am App-Code.
+
 ## 20.12.2026 · Family 05 · Build 050f · Service Worker v104
 
 Vollfarbige Kategorienamen mit heller oder dunkler Schrift. Neue Griffe für Touch und Maus in privaten und gemeinsamen Listen. Eine Verschiebung über mehrere Plätze wird beim Loslassen gespeichert. Pfeile bleiben erhalten.
