@@ -144,3 +144,30 @@
 }
 #feedbackFields fieldset legend {max-width:100%;line-height:1.35;font-size:1rem}
 #feedbackFields #overallReport .feedback-choices {grid-template-columns:1fr}
+
+/* The section dialog owns the same navigation as the shopping list. */
+.shopping-ui #settingsPanel[open] {grid-template-rows:auto minmax(0,1fr) auto}
+.shopping-ui #settingsPanel > .shopping-nav {position:static}
+.shopping-ui #settingsPanel .settings-inner {padding-bottom:12px}
+.shopping-ui #familyPanel[open] {
+    display:flex;flex-direction:column;padding-bottom:0;
+    scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom,0px));
+}
+.shopping-ui #familyPanel > * {flex-shrink:0;min-width:0}
+.shopping-ui #familyPanel > .shopping-nav {
+    position:sticky;bottom:0;z-index:6;inset-inline:auto;
+    width:calc(100% + 32px);margin:auto -16px 0;
+}
+.shopping-ui :is(#familyPanel,#settingsPanel) > .shopping-nav button {
+    min-height:56px;padding:2px;margin:0;border:0;border-radius:0;
+    font-size:min(.78rem,3.8vw);line-height:1.25;
+}
+.shopping-ui .shopping-nav button[aria-current] {
+    background-image:linear-gradient(var(--shop-ink),var(--shop-ink));
+    background-position:center top;background-repeat:no-repeat;background-size:28px 3px;
+}
+@media (max-height:620px) {
+    #settingsPanel #settingsMenu {gap:8px}
+    #settingsPanel #settingsMenu button {padding-block:4px}
+    #settingsPanel .settings-inner {padding-block:8px}
+}

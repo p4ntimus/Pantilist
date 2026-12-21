@@ -12,7 +12,7 @@ const oldCacheVersion = "browser-test-old";
 function boot({loaded = true, name = " Einkauf ", lists = null, activeList = "einkauf", confirmed = true, saveError = false} = {}) {
     const elements = new Map();
     const element = key => {
-        if (!elements.has(key)) elements.set(key, {dataset:{},focus(){},addEventListener(){},replaceChildren(...children){this.children=children;},setAttribute(){}});
+        if (!elements.has(key)) elements.set(key, {dataset:{},before(){},querySelector:element,querySelectorAll:()=>[],focus(){},addEventListener(){},replaceChildren(...children){this.children=children;},setAttribute(){}});
         return elements.get(key);
     };
     const alerts = [];
@@ -24,7 +24,8 @@ function boot({loaded = true, name = " Einkauf ", lists = null, activeList = "ei
     runInNewContext(main, {
         state, window:{addEventListener:(_,fn)=>{start=fn;}},
         navigator:{serviceWorker:{register: path=>{registrations.push(path);return Promise.resolve({addEventListener(){},update:async()=>{}});},addEventListener(){}}},
-        document:{getElementById:element,querySelector:element,querySelectorAll:()=>[element("button")],createElement:()=>({setAttribute(){}})},
+        MutationObserver:class {observe(){}},
+        document:{createComment:()=>({}),getElementById:element,querySelector:element,querySelectorAll:()=>[element("button")],createElement:()=>({setAttribute(){}})},
         askName:async()=>name,askConfirm:async()=>confirmed,notify:msg=>alerts.push(msg),bindBackup:noop,bindRecovery:noop,watchStorage:noop,bindFamily:noop,console,
         loadData:()=>loaded, saveLists:()=>{if(saveError)throw Error("quota");saves++;}, renderUI:noop, renderListSelector:noop,
         addItem:(...args)=>adds.push(args),clearDone:noop,filterList:noop,saveNewFavorite:noop,saveNewCategory:noop,

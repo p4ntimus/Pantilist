@@ -218,8 +218,47 @@ window.addEventListener("DOMContentLoaded", () => {
     }
     listSelect.addEventListener("keydown", dismissListPicker);
     picker.addEventListener("keydown", dismissListPicker);
-    document.querySelector(".shopping-nav").addEventListener("click", () => {
+    // A modal makes its siblings inert. Keep one live navigation inside the top section.
+    const nav = document.querySelector(".shopping-nav");
+    const navHome = document.createComment("Main navigation");
+    nav.before(navHome);
+    const familyPanel = document.getElementById("familyPanel");
+    const settingsPanel = document.getElementById("settingsPanel");
+    const sections = new Map([
+        [familyPanel, nav.querySelector("#familyOpen")],
+        [settingsPanel, nav.querySelector(".settings-btn")]
+    ]);
+    const listsButton = nav.querySelector("#openShoppingList");
+    function placeNav() {
+        const panel = familyPanel.open ? familyPanel : settingsPanel.open ? settingsPanel : null;
+        const previous = nav.parentElement;
+        if (panel && previous !== panel) panel.append(nav);
+        if (!panel && previous !== navHome.parentElement) navHome.after(nav);
+        const current = sections.get(panel) || listsButton;
+        for (const button of nav.querySelectorAll("button")) {
+            if (button === current) button.setAttribute("aria-current", "page");
+            else button.removeAttribute("aria-current");
+        }
+        if (!panel && sections.has(previous) && document.activeElement === document.body) {
+            sections.get(previous).focus({preventScroll:true});
+        }
+    }
+    const navObserver = new MutationObserver(placeNav);
+    for (const panel of sections.keys()) navObserver.observe(panel, {attributes:true, attributeFilter:["open"]});
+    placeNav();
+    nav.addEventListener("click", event => {
         if (!picker.hidden) closeListPicker(false);
+        const button = event.target.closest("button");
+        if (!button) return;
+        for (const [panel, trigger] of sections) {
+            if (!panel.open) continue;
+            if (button === trigger) {
+                event.stopPropagation();
+                break;
+            }
+            panel.close();
+        }
+        placeNav();
     }, true);
     listSelect.onclick = () => {
         if (!picker.hidden) {

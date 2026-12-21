@@ -67,8 +67,8 @@ export function openSettings(destination) {
             showPage(null);
         }
     };
-    document.getElementById("settingsFamily").onclick = () => document.getElementById("familyOpen").click();
     panel.onclose = () => {
+        if (document.querySelector("dialog[open]")) return;
         const hint = document.getElementById("updateHint");
         const target = fromUpdate && !hint.hidden ? hint : document.querySelector(".settings-btn");
         target.focus({preventScroll: true});

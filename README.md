@@ -2,7 +2,7 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 21.12.2026 · Family 05 · Build 051 · SW v107**  
+**Vorschau vom 21.12.2026 · Family 05 · Build 051a · SW v108**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Gemeinsamer Einkauf · 051
@@ -253,7 +253,7 @@ Unter **Einstellungen → Feedback** wählen die Testpersonen „Gut gelaufen“
 
 ## Praxistest 049
 
-**Begonnen, teilweise bestätigt.** Für weitere Prüfungen Build 051 verwenden. Das [Entwicklerhandbuch, Abschnitt 8.1](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält das gemeinsame Protokoll. Beide nutzen eigene Google-Konten. A gründet eine separate Testfamilie und lädt B ein. Beide dürfen sich über Discord helfen. Die Projektleitung gibt während des Tests keine Bedienhinweise.
+**Begonnen, teilweise bestätigt.** Für weitere Prüfungen Build 051a verwenden. Das [Entwicklerhandbuch, Abschnitt 8.1](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält das gemeinsame Protokoll. Beide nutzen eigene Google-Konten. A gründet eine separate Testfamilie und lädt B ein. Beide dürfen sich über Discord helfen. Die Projektleitung gibt während des Tests keine Bedienhinweise.
 
 **Vor dem Start** · Die Vercel-Vorschau ist geschützt. Der früher dokumentierte Freigabelink ist abgelaufen. Beide Geräte müssen im verwendeten Browser die Vorschau öffnen können. Unter „Einstellungen → Über Pantilist“ die Kennung 048o6 prüfen. Ein Familienlink ersetzt den Vorschauzugang nicht. Bei einer Vercel-Anmeldeseite zuerst den Zugang klären. Keine Browserdaten löschen.
 

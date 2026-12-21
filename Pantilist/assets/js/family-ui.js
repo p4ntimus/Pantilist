@@ -663,6 +663,8 @@ export function bindFamily(){
     for(const id of ["familyInboxCount","familyReviews","familyListSelect"])counts.observe(el(id),{childList:true,subtree:true,characterData:true});
     navigate("home");
     open.onclick=()=>{directView(false);navigate("home");if(!panel.showModal){status("Familienbereich benötigt einen aktuellen Browser.");return;}panel.showModal();panel.scrollTop=0;view();startPolling();checkGoogle();if(api.getSession()){if(busy)return;if(!navigator.onLine&&selected&&shopping.selection())shopping.offlineStatus();else if(shopping.active())automaticRefresh(true);else run(()=>refresh());}};
+    // The shortcut returns to notification preferences on close.
+    el("settingsFamily").onclick=open.onclick;
     el("familyClose").onclick=()=>panel.close();
     panel.addEventListener("close",()=>{if(panel.open)return;invites.receive(null);directView(false);navigate("home");afterLogin=false;if(!shopping.active())stopPolling();clearInvite();el("familyRemember").checked=false;el("familyJoinCode").value="";status("");});
     el("familyLogout").onclick=()=>run(async()=>{remember();clearInvite();let pushOK=true;try{const result=await push.disable();pushOK=result.local&&result.server;}catch{pushOK=false;}try{await api.signOut();status(pushOK?"Abgemeldet.":"Abgemeldet; Push-Abmeldung nicht vollständig bestätigt. Bitte Browser-Berechtigung entfernen.");}catch{status("Lokal abgemeldet; Server-Abmeldung konnte nicht bestätigt werden.");}finally{view();checkGoogle();}});

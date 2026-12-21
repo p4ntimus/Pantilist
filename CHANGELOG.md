@@ -1,5 +1,9 @@
 # Changelog
 
+## 21.12.2026 · Family 05 · Build 051a · Service Worker v108
+
+Die Hauptnavigation bleibt in Familie und Einstellungen erreichbar. Der aktive Bereich ist markiert. Der direkte Wechsel schließt den bisherigen Bereich. Der Link aus den Benachrichtigungseinstellungen öffnet die Familie weiterhin mit Rückkehr zur Unterseite.
+
 ## 21.12.2026 · Family 05 · Build 051 · Service Worker v107
 
 Der Kurzname lautet Pantilist. Startadresse und Geltungsbereich bleiben gleich. Häkchen während eines laufenden Abgleichs werden vorgemerkt. Bei einem Konflikt wird der Serverstand neu dargestellt. Bestätigter Rechteentzug bereinigt die betroffene Warteschlange.

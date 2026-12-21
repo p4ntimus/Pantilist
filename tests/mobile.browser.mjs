@@ -378,6 +378,42 @@ try {
             assert.equal(exchanges,1);
         }finally{await context.close();}
     });
+    await test("mobile: main navigation stays reachable across family and preferences",async()=>fresh(async page=>{
+        for(const [width,height] of [[320,568],[390,844]]){
+            await page.setViewportSize({width,height});
+            const check=async (selector,current)=>{
+                const nav=page.locator(selector+" > .shopping-nav");
+                await nav.waitFor();
+                assert.equal(await page.locator(".shopping-nav").count(),1);
+                assert.equal(await nav.locator("button[aria-current=page]"+current).count(),1);
+                await page.waitForFunction(()=>[...document.querySelectorAll(".shopping-nav button")].every(button=>{
+                    const r=button.getBoundingClientRect();
+                    return r.height>=44&&r.left>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&
+                        button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+                }),null,{timeout:3000});
+            };
+            await page.tap("#familyOpen");
+            await check("#familyPanel","#familyOpen");
+            await page.tap(".settings-btn");
+            assert.equal(await page.locator("#familyPanel").isVisible(),false);
+            await check("#settingsPanel",".settings-btn");
+            await page.tap('[aria-controls="prefsDisplay"]');
+            await page.locator(".settings-inner").evaluate(el=>el.scrollTop=el.scrollHeight);
+            await check("#settingsPanel",".settings-btn");
+            await page.tap("#familyOpen");
+            assert.equal(await page.locator("#settingsPanel").isVisible(),false);
+            await page.tap("#familyOpen");
+            await check("#familyPanel","#familyOpen");
+            await page.tap("#openShoppingList");
+            assert.equal(await page.locator("dialog[open]").count(),0);
+            assert.equal(await page.locator("#openShoppingList").getAttribute("aria-current"),"page");
+            await page.tap(".settings-btn");
+            await page.tap("#openAddItem");
+            await page.locator("#addItemPanel").waitFor();
+            assert.equal(await page.locator("dialog[open]").count(),1);
+            await page.tap("#closeAddItem");
+        }
+    }));
     await test("mobile: settings navigation, scroll, focus and narrow screens",async()=>fresh(async page=>{
         for(const [width,height] of [[320,568],[360,740],[430,932]]) {
             await page.setViewportSize({width,height});
