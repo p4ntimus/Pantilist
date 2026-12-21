@@ -581,17 +581,18 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
             const change=event=>{
                 if(!can("check"))return;
                 const desired=!row.completed;check.checked=!!row.completed;
+                // Persist before the async action lock so a background read cannot swallow a tap.
+                const user=api.getSession()?.userId;
+                if(!user||!household||!list||row.waiting)return;
+                const op={v:1,user,household,list,item:row.id,operation:crypto.randomUUID(),completed:desired,version:row.version};
+                try{outbox.put(op);}catch(error){message("Änderung nicht gespeichert. Offline-Speicher prüfen.");return;}
+                if(desired && event.isTrusted) document.dispatchEvent(new Event("pantilist:checked"));
+                message("Änderung auf diesem Gerät gespeichert.");rerender();pulse(el("sharedCount"));
+                if(!navigator.onLine){offlineStatus();return;}
                 run(async()=>{
-                    const user=api.getSession()?.userId;
-                    if(!user||!household||!list)return;
-                    const op={v:1,user,household,list,item:row.id,operation:crypto.randomUUID(),completed:desired,version:row.version};
-                    try{outbox.put(op);}catch(error){message("Änderung nicht gespeichert. Offline-Speicher prüfen.");throw error;}
-                    if(desired && event.isTrusted) document.dispatchEvent(new Event("pantilist:checked"));
-                    message("Änderung auf diesem Gerät gespeichert.");rerender();pulse(el("sharedCount"));
-                    if(!navigator.onLine){offlineStatus();return;}
                     try{await flush();await refreshRows();}
                     catch(error){syncStatus("Abgleich nicht möglich – vorgemerkte Änderungen bleiben gespeichert.");throw error;}
-                });
+                },{syncIfBusy:true});
             };
             check.onchange=change;
             p.append(check,name);
@@ -627,11 +628,11 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
             if(api.getSession()?.userId!==op.user||household!==op.household||list!==op.list)return;
             try{
                 await api.setItemCompleted(op.household,op.list,op.item,op.completed,op.version);
-                outbox.remove(op);
+                outbox.remove(op);itemSnapshot=null;
             }catch(error){
                 if(error.code==="conflict"||error.code==="forbidden"){
                     // Explicit terminal rejection: do not overwrite newer state or retry without permission.
-                    outbox.remove(op);conflict=true;
+                    outbox.remove(op);itemSnapshot=null;conflict=true;
                 }else{pendingNotice();throw error;}
             }
         }
@@ -661,7 +662,7 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
         if(is!==itemSnapshot){renderItems(items);itemSnapshot=is;}
         pendingNotice();
         show("familyShoppingLimit",listLimit||requests.length>100||items.length>100);
-        show("familyShoppingContent",true);syncStatus(!sources?"Favoriten und Verlauf konnten nicht aktualisiert werden.":"Mit Server abgeglichen · automatisch alle 30 Sekunden, solange geöffnet.");
+        show("familyShoppingContent",true);syncStatus(queued().length?"Änderungen warten auf Abgleich.":!sources?"Favoriten und Verlauf konnten nicht aktualisiert werden.":"Mit Server abgeglichen · automatisch alle 30 Sekunden, solange geöffnet.");
     }
     function updateArticleActions(){
         const direct=can("add"), available=!!list&&can("read")&&(direct||can("wish"));
@@ -996,5 +997,5 @@ export function bindFamilyShopping({api,run,confirm,onActive,memberName}){
             !lists.some(row=>row.id===id)||el("familyShoppingContent").hidden)return false;
         enter();return true;
     }
-    return {reopen,canRead:()=>can("read"),active:()=>active,ready:()=>!!household&&listSnapshot!==null,options,leave,compose,feedback,filter,clear,load,sync,syncStatus,offlineStatus,selection:()=>list};
+    return {discardHousehold:outbox.discardHousehold,reopen,canRead:()=>can("read"),active:()=>active,ready:()=>!!household&&listSnapshot!==null,options,leave,compose,feedback,filter,clear,load,sync,syncStatus,offlineStatus,selection:()=>list};
 }

@@ -34,5 +34,16 @@ export function createFamilyOutbox(storage){
         let count=0;for(let i=0;i<storage.length;i++)if(storage.key(i)?.startsWith(prefix+user+":"))count++;
         return count;
     }
-    return {entries,put,remove,countUser};
+    // Only call after a successful membership check. Never infer revocation from a timeout.
+    function discardHousehold(user,household){
+        if(!validId(user)||!validId(household))throw Error("Ungültiger Offline-Bereich.");
+        const start=prefix+user+":"+household+":",keys=[];
+        for(let i=0;i<storage.length;i++){
+            const k=storage.key(i);
+            if(k?.startsWith(start))keys.push(k);
+        }
+        for(const k of keys)storage.removeItem(k);
+        return keys.length;
+    }
+    return {entries,put,remove,countUser,discardHousehold};
 }

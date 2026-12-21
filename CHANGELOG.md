@@ -1,5 +1,9 @@
 # Changelog
 
+## 21.12.2026 · Family 05 · Build 051 · Service Worker v107
+
+Der Kurzname lautet Pantilist. Startadresse und Geltungsbereich bleiben gleich. Häkchen während eines laufenden Abgleichs werden vorgemerkt. Bei einem Konflikt wird der Serverstand neu dargestellt. Bestätigter Rechteentzug bereinigt die betroffene Warteschlange.
+
 ## 21.12.2026 · Family 05 · Build 050g · Service Worker v106
 
 Abgebrochene oder fremde Desktop-Ziehvorgänge werden verworfen. Bei Griffen wird die gesamte Zielzeile berücksichtigt. Bei P10 gibt es einen WLAN-Hinweis und eine freiwillige, einzeln widerrufbare Vormerkung für 24 Stunden. Erst nach Bestätigung erscheint das Häkchen. Datenschutzhinweis auf Version 5 aktualisiert.

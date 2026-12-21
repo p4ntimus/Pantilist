@@ -1448,9 +1448,14 @@ try {
             await itemCheck.click();
             await page.waitForFunction(()=>document.querySelector("#familyListItems input")?.checked===true&&!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
             assert.equal(items[0].version,2);
-            // Simulate remote write after we fetched version 2; local reopen is stale.
+            // Simulate remote write after we fetched version 2. Tap while the membership read is in flight.
             items[0].version=4;
-            await itemCheck.click();
+            await page.evaluate(()=>{
+                window.dispatchEvent(new Event("online"));
+                if(!document.querySelector("#familyPanel").hasAttribute("aria-busy"))throw Error("Expected background sync");
+                document.querySelector("#familyListItems input").click();
+                if(!Object.keys(localStorage).some(k=>k.startsWith("pantilist_family_outbox_v1:")))throw Error("Tap lost during sync");
+            });
             await page.locator("#familyShoppingStatus").filter({hasText:"anderen Gerät geändert"}).waitFor();
             await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
             assert.equal(await itemCheck.isChecked(),true);
@@ -2337,9 +2342,16 @@ try {
             assert.equal(await page.locator("#listResume").isVisible(),false);
             assert.equal(await page.locator("#sharedView").isVisible(),false);
             await selectFamily();
+            // A revoked user must never replay a previously saved offline check.
+            const key=await page.evaluate(({user,home,last})=>{
+                const item=crypto.randomUUID(),key="pantilist_family_outbox_v1:"+[user,home,last,item].join(":");
+                localStorage.setItem(key,JSON.stringify({v:1,user,household:home,list:last,item,operation:crypto.randomUUID(),completed:true,version:1}));
+                return key;
+            },{user,home,last});
             readable=false;await page.reload();
             await page.locator("#listResume").filter({hasText:"nicht mehr verfügbar"}).waitFor({timeout:5000});
             assert.equal(await page.locator("#sharedItems li").count(),0);
+            assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null);
             assert.ok(await page.locator("#shoppingList").isVisible());
             assert.deepEqual(await stored(page),before);
             assert.deepEqual(errors,[]);

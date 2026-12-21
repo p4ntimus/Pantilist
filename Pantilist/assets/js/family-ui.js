@@ -234,7 +234,9 @@ export function bindFamily(){
         clearTimeout(timer);
         if(user && user.expiresAt > Date.now())timer=setTimeout(()=>{if(!api.getSession()){view();checkGoogle();status("Sitzung abgelaufen. Bitte erneut anmelden.");}},Math.min(2147483647,Math.max(1,user.expiresAt-Date.now()+30)));
     }
-    async function run(fn,{automatic=false}={}){
+    let syncRequested=false;
+    async function run(fn,{automatic=false,syncIfBusy=false}={}){
+        if(busy&&syncIfBusy){syncRequested=true;return false;}
         if(busy){if(!automatic)status("Eine Aktion läuft bereits. Bitte erneut versuchen.");return false;}
         busy=true;if(!automatic)status("");panel.setAttribute("aria-busy","true");
         try{await fn();}catch(error){
@@ -243,6 +245,7 @@ export function bindFamily(){
         }
         finally{
             busy=false;panel.removeAttribute("aria-busy");view();
+            if(syncRequested){syncRequested=false;queueMicrotask(()=>automaticRefresh(true));}
             if(waiting)resumeInbox();
             else if(afterLogin&&api.getSession()&&panel.open)openInbox();
             else if(api.getSession())countOpen();
@@ -250,6 +253,7 @@ export function bindFamily(){
         return true;
     }
     function automaticRefresh(force=false){
+        if(busy&&force){syncRequested=true;return;}
         if(invites.token()!==null||(!panel.open&&!shopping.active())||document.hidden||busy||!api.getSession()||!selected)return;
         if(!navigator.onLine){shopping.offlineStatus();return;}
         if(!force&&Date.now()-lastAutomatic<5000)return;
@@ -259,11 +263,32 @@ export function bindFamily(){
         },{automatic:true});
     }
     async function sameRights(){
-        const own=(await api.members(selected)).find(m=>m.user_id===api.getSession()?.userId);
+        const h=selected,user=api.getSession()?.userId;
+        if(!user||!h)return false;
+        let members;
+        try{members=await api.members(h);}
+        catch(error){
+            if(error.code!=="forbidden")throw error;
+            if(h===selected&&user===api.getSession()?.userId){
+                shopping.clear(true);
+                await refresh();
+            }
+            return false;
+        }
+        if(h!==selected||user!==api.getSession()?.userId)return false;
+        const own=members.find(m=>m.user_id===user);
         const current=households.find(h=>h.id===selected);
         if(own&&current&&own.role===current.role&&JSON.stringify(own.permissions||[])===JSON.stringify(current.permissions))return true;
-        await refresh();
+        if(!own||own.role!=="admin"&&!own.permissions?.includes("read"))shopping.clear(true);
+        discardIfRevoked(user,h,own);
+        await refresh(h);
         return false;
+    }
+    function discardIfRevoked(user,h,own){
+        if(own&&(own.role==="admin"||["read","check"].every(key=>own.permissions?.includes(key))))return;
+        try{
+            if(shopping.discardHousehold(user,h))status("Freigabe geändert. Ausstehende Häkchen dieser Familie wurden verworfen.");
+        }catch{status("Offline-Speicher konnte nicht bereinigt werden.");}
     }
     function startPolling(){
         clearInterval(pollTimer);pollTimer=setInterval(()=>automaticRefresh(true),30000);
@@ -305,6 +330,7 @@ export function bindFamily(){
         if(membership.status==="rejected")throw membership.reason;
         const result=membership.value;
         if(user!==api.getSession()?.userId)return;
+        if(preferred&&!result.some(row=>row.id===preferred))discardIfRevoked(user,preferred,null);
         households=result;
         const select=el("familyHouseholds");select.replaceChildren();
         for(const h of households){const option=document.createElement("option");option.value=h.id;option.textContent=h.name+" · "+(h.role==="admin"?"Admin":"Mitglied");select.appendChild(option);}
@@ -403,6 +429,7 @@ export function bindFamily(){
         if(h!==selected||user.userId!==api.getSession()?.userId)return;
         members.forEach((m,index)=>names.set(m.user_id,displayName(m,index)));
         const own=members.find(m=>m.user_id===user.userId);
+        discardIfRevoked(user.userId,h,own);
         if(!own){show("familySelected",false);throw Error("Mitgliedschaft nicht mehr verfügbar. Bitte aktualisieren.");}
         household.role=own.role;household.permissions=own.permissions||[];
         show("familyAdmin",own.role==="admin");

@@ -23,3 +23,15 @@ test("storage failure or corrupt queue fails closed",()=>{
  const broken=memory();broken.setItem=()=>{throw Error("quota");};
  assert.throws(()=>createFamilyOutbox(broken).put(op),/quota/);
 });
+
+test("confirmed revocation clears all lists of only that account and household",()=>{
+ const storage=memory(),q=createFamilyOutbox(storage);
+ for(const x of [op,{...op,list:id(6)},{...op,user:id(7)},{...op,household:id(8)}])q.put(x);
+ storage.setItem("private","untouched");
+ assert.throws(()=>q.discardHousehold(op.user,""));
+ assert.equal(q.discardHousehold(op.user,op.household),2);
+ assert.equal(q.discardHousehold(op.user,op.household),0);
+ assert.equal(q.countUser(id(7)),1);
+ assert.equal(q.entries(op.user,id(8),op.list).length,1);
+ assert.equal(storage.getItem("private"),"untouched");
+});

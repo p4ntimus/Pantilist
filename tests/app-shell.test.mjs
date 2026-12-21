@@ -269,3 +269,13 @@ test("update UI displays waiting version, requests activation and reloads only w
     events.focus();
     assert.equal(checks,1);
 });
+
+test("Pantilist launcher uses the full brand with the existing installed start URL",()=>{
+    const manifest=JSON.parse(readFileSync("Pantilist/manifest.json","utf8"));
+    assert.equal(manifest.name,"Pantilist");
+    assert.equal(manifest.short_name,manifest.name);
+    assert.equal(manifest.start_url,"./index.html");
+    assert.equal(manifest.scope,"./");
+    assert.match(worker,/"\.\/manifest\.json"/);
+    assert.match(html,/name="application-name" content="Pantilist"/);
+});
