@@ -1,6 +1,6 @@
 # Changelog
 
-## 21.12.2026 · Family 05 · Build 051b · Service Worker v109
+## 21.12.2026 · Family 05 · Build 051c · Service Worker v110
 
 Die Hauptnavigation bleibt in Familie und Einstellungen erreichbar. Der aktive Bereich ist markiert. Der direkte Wechsel schließt den bisherigen Bereich. Der Link aus den Benachrichtigungseinstellungen öffnet die Familie weiterhin mit Rückkehr zur Unterseite.
 

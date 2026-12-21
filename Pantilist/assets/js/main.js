@@ -239,7 +239,7 @@ window.addEventListener("DOMContentLoaded", () => {
             if (button === current) button.setAttribute("aria-current", "page");
             else button.removeAttribute("aria-current");
         }
-        if (!panel && sections.has(previous) && document.activeElement === document.body) {
+        if (!panel && sections.has(previous) && !document.querySelector("dialog[open]")) {
             sections.get(previous).focus({preventScroll:true});
         }
     }
@@ -391,7 +391,12 @@ window.addEventListener("DOMContentLoaded", () => {
     const closeBtn      = document.querySelector(".close-btn");
 
     if (settingsBtn) settingsBtn.addEventListener("click", openSettings);
-    if (closeBtn)    closeBtn.addEventListener("click", closeSettings);
+    if (closeBtn) closeBtn.addEventListener("click", () => {
+        closeSettings();
+        // Return the trigger before the native close event fires on the next frame.
+        placeNav();
+        settingsBtn.focus({preventScroll:true});
+    });
 
     // --- Items ---
     const itemInput = document.getElementById("itemInput");
