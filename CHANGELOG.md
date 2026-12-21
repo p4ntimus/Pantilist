@@ -1,8 +1,8 @@
 # Changelog
 
-## 21.12.2026 · Family 05 · Build 050g · Service Worker v105
+## 21.12.2026 · Family 05 · Build 050g · Service Worker v106
 
-Abgebrochene oder fremde Desktop-Ziehvorgänge werden verworfen. Bei P10 gibt es einen WLAN-Hinweis und eine freiwillige, einzeln widerrufbare Vormerkung für 24 Stunden. Erst nach Bestätigung erscheint das Häkchen. Datenschutzhinweis auf Version 5 aktualisiert.
+Abgebrochene oder fremde Desktop-Ziehvorgänge werden verworfen. Bei Griffen wird die gesamte Zielzeile berücksichtigt. Bei P10 gibt es einen WLAN-Hinweis und eine freiwillige, einzeln widerrufbare Vormerkung für 24 Stunden. Erst nach Bestätigung erscheint das Häkchen. Datenschutzhinweis auf Version 5 aktualisiert.
 
 ## 21.12.2026 · Projektprüfung · weiterhin Build 050f
 

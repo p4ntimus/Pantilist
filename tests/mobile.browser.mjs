@@ -1587,10 +1587,10 @@ try {
             const food=page.locator("#familyCategoryRows").getByLabel("Essen bearbeiten");
             assert.equal(await food.evaluate(e=>getComputedStyle(e).backgroundColor),"rgb(217, 244, 216)");
             await lines.first().evaluate(e=>e.scrollIntoView({block:"start"}));
-            await grips.nth(4).dragTo(grips.first());await idle();
+            await grips.nth(4).dragTo(grips.first(),{targetPosition:{x:20,y:33}});await idle();
             assert.match(await lines.first().innerText(),/Vorrat/);
             await lines.first().evaluate(e=>e.scrollIntoView({block:"start"}));
-            await grips.first().dragTo(grips.nth(4));await idle();
+            await grips.first().dragTo(grips.nth(4),{targetPosition:{x:20,y:10}});await idle();
             assert.match(await lines.nth(4).innerText(),/Vorrat/);
             assert.match(await lines.last().innerText(),/Sonstiges/);
             await food.tap();

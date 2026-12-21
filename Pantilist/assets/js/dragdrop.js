@@ -68,26 +68,25 @@ export function addCategoryGrip(row,scrollBox,move) {
         grip.setPointerCapture(id);
         row.classList.add("category-dragging");
         function draw(){
-            // All hit testing uses the other rows in their original positions.
-            const center=y-offset+origin.height/2;
-            let next=0;
-            for(const other of rows){
-                if(other===row)continue;
+            // Match the whole row under the pointer. In the gap use the nearest edge.
+            row.style.translate="none";
+            const top=row.getBoundingClientRect().top;
+            let next=from,distance=Infinity;
+            for(const [index,other] of rows.entries()){
                 const rect=other.getBoundingClientRect();
-                if(center>rect.top+rect.height/2)next++;
+                const gap=Math.max(rect.top-y,y-rect.bottom,0);
+                if(gap<distance){next=index;distance=gap;}
             }
             rows[target].classList.remove("drop-before","drop-after");
             target=next;
             if(target!==from)rows[target].classList.add(target<from?"drop-before":"drop-after");
-            row.style.translate="none";
-            const top=row.getBoundingClientRect().top;
             row.style.translate="0 "+(y-offset-top)+"px";
         }
         function tick(){
             if(!row.isConnected||!row.getClientRects().length){finish(false);return;}
             const bounds=scrollBox.getBoundingClientRect();
             const top=bounds.top+(scrollBox.id==="familyPanel"?72:0);
-            const dy=y<top+32?-7:y>bounds.bottom-32?7:0;
+            const dy=y<top+32&&target>0?-7:y>bounds.bottom-32&&target<rows.length-1?7:0;
             if(dy&&Math.abs(y-e.clientY)>4){scrollBox.scrollTop+=dy;draw();}
             frame=requestAnimationFrame(tick);
         }

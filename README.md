@@ -2,12 +2,12 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 21.12.2026 · Family 05 · Build 050g · SW v105**  
+**Vorschau vom 21.12.2026 · Family 05 · Build 050g · SW v106**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Stabilisierung · 050g
 
-Private Kategorien lassen sich nur aus dem aktuellen Editor und derselben unveränderten Liste ablegen. Abbruch verwirft den Startindex. Fremde Inhalte lösen keine Änderung aus.
+Private Kategorien lassen sich nur aus dem aktuellen Editor und derselben unveränderten Liste ablegen. Abbruch verwirft den Startindex. Fremde Inhalte lösen keine Änderung aus. Beim Ziehen am Griff zählt die ganze Zielzeile.
 
 Nach einem vorübergehenden Verbindungsfehler bei der Push-Erstanmeldung kann eine Person ausdrücklich einen einzelnen Kanal für 24 Stunden vormerken. Lokal stehen nur Kanal und Ablaufzeit. Die App prüft die Vormerkung beim Start, bei Rückkehr in den Vordergrund und bei erkannten Verbindungswechseln. Die Browserfreigabe muss bereits vorliegen. Aufheben ist in den Benachrichtigungseinstellungen möglich. Keine Wiederholung einer unbestätigten Serveränderung ohne neue Aktion. Der Mobilfunkfehler P10 bleibt auf einem zweiten Gerät zu untersuchen.
 
