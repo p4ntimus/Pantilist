@@ -168,6 +168,8 @@
 }
 @media (max-height:620px) {
     #settingsPanel #settingsMenu {gap:8px}
-    #settingsPanel #settingsMenu button {padding-block:4px}
-    #settingsPanel .settings-inner {padding-block:8px}
+    #settingsPanel #settingsMenu button {min-height:50px;padding-block:4px;line-height:1.15}
+    #settingsPanel #settingsMenu small:not(#displaySummary,#buildSummary) {display:none}
+    #settingsPanel #settingsMenu small {margin-top:2px}
+    .shopping-ui #settingsPanel .settings-inner {padding-block:8px}
 }
