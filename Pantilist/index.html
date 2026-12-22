@@ -1,9 +1,27 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+    <meta name="referrer" content="no-referrer">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Pantilist</title>
+  <style>
+    #familyPanel:not([data-pane=account]) #familyAccount:has(#familySelected:not([hidden])) > #deleteAccount {display:none}
+    #deleteAccount button {width:100%;margin-top:8px}
+    #prefsBackup .secure-backup {display:grid;gap:8px;margin-block:14px;padding:12px;border:1px solid var(--shop-border);border-radius:14px}
+    #prefsBackup summary {padding-block:14px;cursor:pointer}
+    #prefsBackup .secure-backup input {width:100%;box-sizing:border-box}
+    #firstPrivacy{padding:.8rem 1rem;margin:.5rem;border:1px solid currentColor;border-radius:1rem;font-size:.95rem;line-height:1.4;overflow-wrap:anywhere}
+    #firstPrivacy p{margin:.35rem 0}
+    #firstPrivacy a{color:inherit;text-underline-offset:.2em;display:inline-flex;align-items:center;min-height:44px;margin-right:1rem}
+    #firstPrivacy button{min-height:44px}
+  </style>
+  <meta name="application-name" content="Pantilist">
+  <meta name="apple-mobile-web-app-title" content="Pantilist">
+  <style>
+    #settingsPrivacy {color:inherit;font:600 .87rem/44px system-ui,sans-serif;text-underline-offset:3px}
+    #settingsBack:not([hidden]) ~ #settingsPrivacy {display:none}
+  </style>
 
   <!-- PWA -->
   <meta name="theme-color" content="#ffe9f5" id="theme-color-meta">
@@ -26,33 +44,154 @@
   <link id="theme-coreblue" rel="stylesheet" href="assets/css/themes/theme-coreblue.css" disabled>
 
   <link rel="stylesheet" href="assets/css/shopping.css">
+  <link rel="stylesheet" href="assets/css/trip.css">
+  <link rel="stylesheet" href="assets/css/refinements.css">
+  <style>
+    #prefsPush label.channel{display:flex;align-items:center;gap:14px;padding:14px 10px;margin:8px 0;background:var(--shop-surface);border:1px solid var(--shop-border);border-radius:14px;cursor:pointer}
+    #settingsPanel #prefsPush label.channel{box-sizing:border-box;width:100%;min-width:0;white-space:normal}
+    #settingsPanel #prefsPush :is(#channelQueue,#channelRetry,#channelPending button){display:block;width:100%;height:auto;min-height:44px;margin-block:8px;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+    #prefsPush [hidden]{display:none!important}
+    #channelPending p{margin-block:12px 4px;font-weight:600}
+    #prefsPush .channel span{min-width:0;overflow-wrap:anywhere}
+    #settingsPanel #prefsPush label.channel input[type=checkbox]{width:24px;min-height:24px;height:24px;flex:0 0 24px;margin:0;accent-color:var(--shop-accent)}
+    #settingsPanel #prefsAbout>button{display:block;width:100%;min-height:46px;color:var(--shop-ink);background:var(--shop-soft);border-radius:12px;margin:0 0 10px;box-sizing:border-box}
+    .channel small{display:block;color:var(--shop-muted);margin-top:4px}
+    #releaseNews{box-sizing:border-box;width:min(92vw,26rem);max-height:85dvh;overflow:auto;padding:22px;border:1px solid var(--shop-border);border-radius:22px;background:var(--shop-surface);color:var(--shop-text);font:1rem/1.45 system-ui,sans-serif}
+    #releaseNews::backdrop{background:#10152088}
+    #releaseNews h2{margin:.25rem 0;color:var(--shop-ink)}
+    #releaseNews button{width:100%;min-height:48px;background:var(--shop-accent);color:white;border:0;border-radius:12px;font:600 1rem system-ui}
+  </style>
 </head>
 
 <body class="size-normal shopping-ui" data-theme="default">
 
   <header class="app-header card">
-    <div class="shopping-brand"><h1>Pantilist</h1><button class="settings-btn icon-btn" aria-label="Einstellungen">⚙</button></div>
-    <div class="header-left"><select id="listSelect" class="list-select" aria-label="Liste auswählen"></select><button id="addListBtn" class="add-list-btn" aria-label="Neue Liste hinzufügen">+</button></div>
+    <div class="shopping-brand">
+      <h1><span id="brandLogo" aria-hidden="true"></span>Pantilist</h1>
+      <button id="inboxBell" type="button" aria-label="Anfragezentrum" aria-haspopup="dialog" hidden>
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.5 10a6.5 6.5 0 0 0-13 0c0 5-2.5 5.5-2.5 7h18c0-1.5-2.5-2-2.5-7M10 20a2.3 2.3 0 0 0 4 0M12 2v1.5"/></svg>
+        <span id="inboxBadge" hidden aria-hidden="true"></span>
+      </button>
+    </div>
+    <details class="search-section">
+      <summary aria-label="Liste durchsuchen"><span class="shopping-search-icon" aria-hidden="true"></span></summary>
+      <input id="searchInput" type="search" placeholder="Artikel suchen…" aria-label="Liste durchsuchen">
+    </details>
+    <div class="header-left">
+      <button id="listSelect" class="list-select" type="button" aria-expanded="false" aria-controls="listPicker" aria-labelledby="activeListName listSelectLabel"><span id="sharedIcon" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3 3 0 0 1 0 6m2 3q4 1 4 6"/></svg></span><span id="activeListName"></span></button>
+      <span id="listSelectLabel" hidden>Liste wechseln oder verwalten</span>
+      <div id="listPicker" hidden>
+        <div id="listPickerOptions" role="group" aria-label="Verfügbare Einkaufslisten"></div>
+        <button id="addListBtn" type="button">
+          <svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H5v18h14V8l-5-5v5h5M9 12h6M9 16h6"/></svg>
+          Neue Liste erstellen
+        </button>
+        <details id="listManagement">
+          <summary>Aktive Liste verwalten</summary>
+          <p id="managedListName"></p>
+          <div class="list-management-actions">
+            <button id="renameListBtn" type="button">Umbenennen</button>
+            <button id="deleteListBtn" type="button">Liste löschen</button>
+          </div>
+        </details>
+      </div>
+    </div>
   </header>
   <main>
-    <section class="input-section card" aria-label="Artikel hinzufügen">
-      <div class="input-row"><input id="itemInput" type="text" placeholder="Was brauchst du?" aria-label="Artikel eingeben" autocomplete="off"><button class="add-btn" aria-label="Artikel hinzufügen">+</button></div>
-      <div id="articleSuggestions" class="article-suggestions" aria-label="Artikelvorschläge" hidden></div>
-      <div class="category-tabs"><span class="shopping-label">Kategorie für neue Artikel</span><div id="categoryTabs" class="tabs-container"></div></div>
-      <div class="favorites-section"><span class="shopping-label">Favoriten</span><div id="favoritesMain" class="favorites-buttons"></div></div>
+    <aside id="firstPrivacy" aria-labelledby="firstPrivacyTitle" hidden>
+      <strong id="firstPrivacyTitle">Willkommen bei Pantilist</strong>
+      <p>Bitte teste mit erfundenen Artikeln und Spitznamen. Private Listen bleiben in diesem Browserprofil. Vercel erhält beim Öffnen Verbindungsdaten wie deine IP-Adresse.</p>
+      <p>Familie und Feedback nutzen Google zur Anmeldung. Push ist freiwillig.</p>
+      <a href="datenschutz.html" target="_blank" rel="noopener noreferrer">Datenschutz</a>
+      <button type="button" id="dismissPrivacy">Zur Liste</button>
+    </aside>
+    <div id="listResume" hidden>
+      <span id="listResumeText" role="status"></span>
+      <button type="button" id="resumePrivate">Private Liste öffnen</button>
+    </div>
+    <section id="sharedView" class="list-section card" aria-labelledby="sharedHome" hidden>
+      <span id="sharedHome" hidden></span>
+      <div class="shopping-list-head"><span id="sharedCount" role="status"></span><button type="button" class="trip-start" aria-label="Einkaufsmodus starten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h3l3 12h10l3-8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>Einkaufen</button></div>
+      <progress id="sharedProgress" max="1" value="0" aria-label="Gemeinsamer Einkaufsfortschritt"></progress>
+      <p id="sharedFeedback" role="status"></p>
+      <p id="sharedEmpty" class="shopping-empty" hidden></p>
+      <ul id="sharedItems"></ul>
+      <div class="shopping-done-actions"><button type="button" class="family-clear" id="sharedClear" hidden>Erledigte löschen</button></div>
+      <div id="sharedUndo" class="shopping-undo" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
+      <details class="shopping-history" id="sharedPast" hidden>
+        <summary>Frühere Einkäufe</summary>
+        <div id="sharedPurchases"></div>
+        <button type="button" id="moreSharedPurchases" hidden>Weitere anzeigen</button>
+      </details>
+      <small id="sharedSync"></small>
     </section>
-    <section class="list-section card" aria-label="Einkaufsliste">
-      <div class="shopping-list-head"><h2>Einkauf</h2><span id="shoppingCount" role="status">0 von 0 erledigt</span></div>
+    <dialog id="sharedComposer" class="shopping-dialog" aria-labelledby="sharedTitle">
+      <form id="sharedForm">
+        <h2 id="sharedTitle"></h2>
+        <small id="sharedTarget"></small>
+        <label>Artikel<input id="sharedName" autocomplete="off" maxlength="200" required placeholder="z. B. 2 l Milch"></label>
+        <div class="article-suggestions" id="sharedSuggestions" aria-label="Artikelvorschläge" hidden></div>
+        <div class="family-quantity-row">
+          <label>Menge<input id="sharedQuantity" type="number" min="0.001" max="999999" step="0.001" value="1" required></label>
+          <label>Einheit<select id="sharedUnit"></select></label>
+        </div>
+        <div id="sharedDetails" class="article-details"></div>
+        <button type="button" id="sharedFavorite" hidden></button>
+        <button type="button" id="sharedDelete" hidden>Artikel löschen</button>
+        <small id="sharedError" role="alert"></small>
+        <div class="shopping-dialog-actions">
+          <button type="button" id="sharedCancel">Abbrechen</button>
+          <button type="submit" id="sharedSend"></button>
+        </div>
+      </form>
+    </dialog>
+    <section id="shoppingList" class="list-section card" aria-label="Einkaufsliste">
+      <div class="shopping-list-head">
+        <span id="shoppingCount" role="status">0 von 0 erledigt</span><button type="button" class="trip-start" aria-label="Einkaufsmodus starten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h3l3 12h10l3-8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>Einkaufen</button>
+      </div>
       <progress id="shoppingProgress" max="1" value="0" aria-label="Einkaufsfortschritt"></progress>
-      <details class="search-section"><summary>Liste durchsuchen</summary><input id="searchInput" type="search" placeholder="Artikel suchen…" aria-label="Liste durchsuchen"></details>
-      <p id="shoppingEmpty" class="shopping-empty">Noch keine Artikel. Füge oben etwas hinzu.</p>
+      <p id="shoppingEmpty" class="shopping-empty">Noch keine Artikel. Tippe unten auf „Artikel“, um loszulegen.</p>
       <div id="shoppingUndo" class="shopping-undo" hidden><span id="shoppingUndoText" role="status"></span><button id="shoppingUndoBtn" type="button">Rückgängig</button></div>
       <ul id="list"></ul>
       <div class="shopping-done-actions"><button class="clear-done" hidden>Erledigte löschen</button></div>
-      <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
+      <details class="shopping-history"><summary>Frühere Einkäufe</summary><div id="shoppingHistory"></div><button id="moreHistory" type="button" hidden>Weitere anzeigen</button><button id="clearHistoryBtn" type="button" hidden>Historie löschen</button></details>
     </section>
-    <div class="app-build-bar"><span id="appBuild">Shopping 05 · Build 010</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+    <button id="updateHint" type="button" aria-haspopup="dialog" hidden>Update verfügbar · Details ansehen</button>
   </main>
+
+  <dialog id="releaseNews" aria-labelledby="newsHeadline">
+    <small>Pantilist · 055</small>
+    <h2 id="newsHeadline">Was ist neu?</h2>
+    <div id="releaseNotes">
+      <p>Beim ersten Start siehst du jetzt, welche Daten auf dem Gerät bleiben. Die Hinweise findest du jederzeit unter Einstellungen → Datenschutz.</p>
+      <p>Mit „Angemeldet bleiben“ erneuert sich die Frist bei jeder aktiven Nutzung. Nach 90 Tagen ohne Nutzung meldest du dich wieder an. Das funktioniert auch beim Abhaken ohne Netz.</p>
+      <p>Unter Datensicherung kannst du eine Datei mit Passwort schützen. Im Familienkonto kannst du eine Kontolöschung beantragen oder den Antrag zurücknehmen.</p>
+      <p>Die untere Leiste bleibt in Familie und Einstellungen sichtbar. Du kannst direkt zur Liste zurückkehren oder einen Artikel hinzufügen.</p>
+      <p>Auf dem Startbildschirm heißt die App jetzt Pantilist. Bei vorhandenen Installationen kann das etwas dauern.</p>
+      <p>Du kannst während des Abgleichs weiter abhaken. Wenn jemand denselben Artikel inzwischen geändert hat, prüfe den aktuellen Stand in der Familienliste.</p>
+      <p>Falls Push vorübergehend ausfällt, kannst du die Aktivierung für 24 Stunden vormerken. Unter Einstellungen → Benachrichtigungen kannst du die Vormerkung zurücknehmen.</p>
+      <p>Wenn du das Verschieben einer privaten Kategorie abbrichst, bleibt die Reihenfolge auch beim nächsten Ablegen erhalten.</p>
+    </div>
+    <div id="systemNotes" hidden>
+      <p>Bitte prüfe vor einem Gerätewechsel, ob deine Familienliste synchronisiert ist. Private Listen bleiben auf diesem Gerät. Du kannst sie unter Einstellungen → Datensicherung exportieren.</p>
+    </div>
+    <form method="dialog"><button autofocus>Verstanden</button></form>
+  </dialog>
+  <nav class="shopping-nav" aria-label="Hauptnavigation">
+    <button id="openShoppingList" type="button" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 12h10l3-8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>Listen</button>
+    <button id="openAddItem" type="button" aria-label="Artikeleingabe öffnen"><span aria-hidden="true">+</span>Artikel</button>
+    <button id="familyOpen" type="button" aria-label="Familienbereich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M17 4a3 3 0 0 1 0 6m5 10v-2a5 5 0 0 0-3-4.6"/></svg>Familie</button>
+    <button class="settings-btn" type="button" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="var(--shop-surface)"/><circle cx="16" cy="12" r="2" fill="var(--shop-surface)"/><circle cx="10" cy="18" r="2" fill="var(--shop-surface)"/></svg>Einstellungen</button>
+  </nav>
+
+    <dialog id="addItemPanel" class="shopping-dialog input-section" aria-labelledby="addItemTitle">
+      <div class="item-action-header"><h2 id="addItemTitle">Artikel hinzufügen</h2><button id="closeAddItem" type="button" aria-label="Artikeleingabe schließen">✕</button></div>
+      <p id="addItemListName"></p>
+      <div class="input-row"><input id="itemInput" type="text" placeholder="Artikel eingeben" aria-label="Artikel eingeben" autocomplete="off" autofocus></div>
+      <div id="articleSuggestions" class="article-suggestions" aria-label="Artikelvorschläge" hidden></div>
+      <div class="category-tabs"><div id="categoryTabs" class="tabs-container" role="group" aria-label="Kategorie für neue Artikel"></div></div>
+      <button class="add-btn" aria-label="Artikel hinzufügen">Hinzufügen</button>
+    </dialog>
 
   <dialog id="itemActionPanel" class="shopping-dialog" aria-labelledby="itemActionTitle">
     <form id="itemActionForm">
@@ -67,6 +206,17 @@
     </form>
   </dialog>
 
+  <dialog id="familyDuplicate" class="shopping-dialog" aria-labelledby="duplicateTitle" aria-describedby="duplicateAmount duplicateHint">
+    <form method="dialog">
+      <h3 id="duplicateTitle"></h3>
+      <small id="duplicateList"></small>
+      <strong id="duplicateAmount"></strong>
+      <p id="duplicateHint"></p>
+      <button value="merge" id="duplicateMerge" type="submit">Zusammenführen</button>
+      <button value="separate" id="duplicateSeparate" type="submit">Separat hinzufügen</button>
+      <button value="cancel" id="duplicateCancel" type="submit" autofocus>Abbrechen</button>
+    </form>
+  </dialog>
   <dialog id="appDialog" class="shopping-dialog" aria-labelledby="appDialogTitle" aria-describedby="appDialogMessage">
     <form id="appDialogForm">
       <h3 id="appDialogTitle"></h3><p id="appDialogMessage"></p>
@@ -78,7 +228,8 @@
     <h3 id="recoveryTitle"></h3><p id="recoveryMessage"></p>
     <div id="recoveryOptions" hidden>
       <p>Die Originaldaten werden nicht automatisch gelöscht. Sichere sie zuerst als Rohdaten-Datei. Diese Datei dient der Fehleranalyse, nicht dem normalen Import.</p>
-      <button id="recoveryExport" type="button">Originaldaten sichern</button>
+      <button id="recoveryExport" type="button">Originaldaten unverschlüsselt sichern</button>
+      <label class="item-action-field">Bei geschützten Dateien zuerst das Passwort eingeben<input type="password" id="recoveryPass" autocomplete="off" maxlength="256"></label>
       <label class="item-action-field">Vorhandene Pantilist-Sicherung auswählen<input id="recoveryFile" type="file" accept=".json,application/json"></label>
       <p id="recoverySummary" role="status"></p>
       <button id="recoveryRestore" type="button" disabled>Sicherung wiederherstellen und neu laden</button>
@@ -87,72 +238,472 @@
     <p id="recoveryStatus" role="alert"></p>
     <button id="recoveryReload" type="button">App neu laden</button>
   </dialog>
-  <!-- SETTINGS PANEL -->
-  <div id="settingsPanel" class="settings-panel">
-      <div class="settings-inner">
-      <h2>Einstellungen</h2>
-      <h3>Aktive Einkaufsliste</h3>
-      <p>Die gewählte Liste umbenennen oder löschen.</p>
-      <div class="list-management-actions">
-        <button id="renameListBtn" type="button">Umbenennen</button>
-        <button id="deleteListBtn" type="button">Liste löschen</button>
+  <dialog id="familyPanel" class="shopping-dialog" aria-labelledby="familyTitle">
+    <div class="item-action-header"><button id="familyBack" type="button" aria-label="Zurück zur Familienübersicht" hidden>‹</button><h3 id="familyTitle">Familie</h3><button id="familyRefresh" type="button" aria-label="Familie aktualisieren" title="Aktualisieren"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg></button><button id="familyClose" type="button" aria-label="Familienbereich schließen">✕</button></div>
+    <div id="inboxNavigation" hidden>
+      <label>Familie<select id="inboxHousehold"></select></label>
+      <button type="button" id="inboxReload">Aktualisieren</button>
+    </div>
+    <p id="familyPrivacy">Deine privaten Listen bleiben auf diesem Gerät.</p>
+    <p id="familyUnavailable" hidden>Familienbereich in Entwicklung. Diese Version ist nicht für die Cloud-Anmeldung freigeschaltet. Du kannst Pantilist wie gewohnt lokal nutzen.</p>
+    <section id="familyInvitation" hidden>
+      <h4>Einladung zur Familie</h4>
+      <p id="familyPreview" role="status"></p>
+      <button type="button" id="familyConfirm" hidden>Familie beitreten</button>
+      <button type="button" id="familyRetry" hidden>Erneut prüfen</button>
+      <button type="button" id="familyDismiss">Schließen</button>
+    </section>
+    <section id="familyAuth" hidden>
+      <h4>Mit deiner Familie einkaufen</h4>
+        <label class="family-remember">
+          <input id="familyRemember" type="checkbox" aria-describedby="familyRememberHint">
+          <span>Auf diesem Gerät angemeldet bleiben</span>
+        </label>
+        <small id="familyRememberHint">Nur auf eigenen Geräten auswählen. Nach 90 Tagen ohne Nutzung meldest du dich neu an.</small>
+      <small id="googlePrivacy">Zur Anmeldung erhält Supabase von Google deine Kennung, E-Mail und Profildaten wie Name und Bildadresse. Deinen Anzeigenamen in der Familie wählst du selbst. <a style="color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:8px 0" target="_blank" rel="noopener noreferrer" href="datenschutz.html#familie">Datenschutz bei Google-Anmeldung</a></small>
+      <button aria-describedby="googlePrivacy" id="familyGoogle" type="button" hidden>Mit Google anmelden</button>
+      <small id="familyGoogleHint" role="status" hidden></small>
+      <button id="familyGoogleRetry" type="button" hidden>Erneut versuchen</button>
+    </section>
+    <section id="familyAccount" hidden>
+      <p id="familyLoading" role="status" hidden>Familie wird geladen …</p>
+      <div id="familyHouseholdChoice" hidden><label>Meine Familien<select id="familyHouseholds"></select></label></div>
+      <div id="familySelected" hidden><h4 id="familyCurrent"></h4>
+
+        <section id="wishOnly" hidden>
+          <h4>Artikel anfragen</h4>
+          <small>Nach der Freigabe kommt der Artikel auf eine Familienliste.</small>
+          <form id="wishForm">
+            <label>Artikel<input id="wishName" maxlength="200" required placeholder="z. B. Kaffee"></label>
+            <div class="article-suggestions" id="wishSuggestions" aria-label="Artikelvorschläge" hidden></div>
+            <div class="family-quantity-row">
+              <label>Menge<input id="wishQuantity" type="number" step="0.001" min="0.001" max="999999" value="1" required></label>
+              <label>Einheit<input id="wishUnit" maxlength="30" placeholder="Stück"></label>
+            </div>
+            <label>Hinweis (optional)<input id="wishNote" maxlength="300" placeholder="Wenn möglich im Angebot"></label>
+            <button type="submit">Anfrage senden</button>
+          </form>
+          <p id="wishResult" role="status"></p>
+        </section>
+        <nav id="familyHub" aria-label="Familienübersicht" hidden>
+          <button type="button" id="hubRequests" data-page="requests"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4z M8 9h8 M8 13h5"/></svg><span>Anfragen <b id="hubBadge" aria-hidden="true" hidden></b></span><small id="hubCount"></small></button>
+          <button type="button" id="hubLists" data-page="lists"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5h11M9 12h11M9 19h11M3 5l1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2"/></svg><span>Einkaufslisten</span><small id="hubListName"></small></button>
+          <button type="button" id="hubMembers" data-page="people"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20v-2a6 6 0 0112 0v2M8 4a3 3 0 100 6 3 3 0 000-6M16 5a3 3 0 010 6M17 13q5 1 5 7"/></svg><span>Mitglieder</span><small id="hubPeople"></small></button>
+          <button type="button" id="hubInvite" data-page="people"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20a6 6 0 0112 0M8 4a4 4 0 100 8 4 4 0 000-8M19 6v8M15 10h8"/></svg><span>Mitglied einladen</span><small>Link, QR-Code oder Einladungscode</small></button>
+          <button type="button" id="hubAccount" data-page="account"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 21a8 8 0 0116 0M12 3a4 4 0 100 8 4 4 0 000-8"/></svg><span>Mein Konto</span><small id="hubAccountHint">Familie gründen oder beitreten</small></button>
+        </nav>
+        <p id="familyRestricted" hidden>Für diese Familie hast du aktuell keine Einkaufsrechte.</p>
+        <section id="familyShopping" hidden>
+
+          <p id="familySyncState" role="status" aria-live="polite"></p>
+          <p id="familyOutboxStatus" role="status" aria-live="polite"></p>
+          <section id="familyInbox" hidden aria-labelledby="familyInboxTitle">
+            <h4 id="familyInboxTitle">Anfragen der Familie</h4>
+
+            <p id="familyInboxCount" role="status" aria-live="polite"></p>
+
+            <div class="family-inbox-tabs" role="group" aria-label="Anfragen filtern">
+              <button id="familyInboxOpen" type="button" aria-pressed="true">Offen</button>
+              <button id="familyInboxDeferred" type="button" aria-pressed="false">Verschoben</button>
+            </div>
+            <p id="familyInboxState" role="status"></p>
+            <div id="familyInboxRows"></div>
+            <p id="familyInboxLimit" hidden>Die ältesten 100 Anfragen dieser Ansicht werden angezeigt. Weitere folgen nach Bearbeitung.</p>
+          </section>
+          <p id="familyShoppingEmpty" hidden>Noch keine gemeinsame Liste.</p>
+          <p id="familyShoppingStatus" role="status" aria-live="polite"></p>
+          <div id="familyShoppingContent" hidden>
+            <label>Einkaufsliste<select id="familyListSelect"></select></label>
+            <details class="family-fold" id="familyNewRequest" hidden><summary>Artikel anfragen</summary>
+            <form id="familyRequestForm">
+              <label>Artikel<input id="familyRequestName" maxlength="200" required placeholder="Schokolade"></label>
+              <div class="article-suggestions" id="familyRequestSuggestions" aria-label="Artikelvorschläge" hidden></div>
+              <div class="family-quantity-row">
+                <label>Menge<input id="familyRequestQuantity" type="number" min="0.001" max="999999" step="0.001" value="1" required></label>
+                <label>Einheit<select id="familyRequestUnit"></select></label>
+              </div>
+              <div id="familyRequestDetails" class="article-details"></div>
+              <button type="submit">Anfrage senden</button>
+            </form></details>
+            <h4 id="familyRequestsHint" hidden>Meine Anfragen</h4>
+            <div id="familyRequests"></div>
+            <details class="family-fold" id="familyItemsFold">
+            <summary>Artikel auf der Liste <span id="familyItemsProgress"></span></summary>
+            <div id="familyListItems"></div>
+            <button type="button" class="family-clear" id="familyClear" hidden>Erledigte löschen</button>
+            <div id="familyUndo" class="shopping-undo" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
+            </details>
+            <details class="family-fold" id="familyCategories" hidden>
+              <summary>Kategorien verwalten</summary>
+              <p>Zum Sortieren am Griff ⠿ ziehen oder die Pfeile nutzen. Tippe auf den Namen, um die Farbe für alle zu ändern. „Sonstiges“ bleibt am Ende.</p>
+              <div id="familyCategoryRows"></div>
+              <form id="familyCategoryEditor">
+                <label><span id="familyCategoryHeading">Neue Kategorie</span><input id="familyCategoryTitle" maxlength="60" placeholder="z. B. Obst" required></label>
+                <div class="category-pair">
+                  <label>Symbol<input id="familyCategoryIcon" maxlength="16" placeholder="🍓"></label>
+                  <label>Farbe wählen<input id="familyCategoryTint" type="color" value="#36b82e"></label>
+                </div>
+                <div class="tint-preview" aria-label="Farbvorschau"></div>
+                <details class="custom-tint">
+                  <summary>Farbe selbst mischen</summary>
+                  <label><span>Rot</span><input type="range" min="0" max="255" data-name="Rot"></label>
+                  <label><span>Grün</span><input type="range" min="0" max="255" data-name="Grün"></label>
+                  <label><span>Blau</span><input type="range" min="0" max="255" data-name="Blau"></label>
+                  <label>Farbcode<input type="text" maxlength="7" placeholder="#3377CC" autocomplete="off" spellcheck="false"></label>
+                </details>
+                <button id="familyCategorySave" type="submit">Kategorie hinzufügen</button>
+                <button id="familyCategoryCancel" type="button" hidden>Abbrechen</button>
+                <label id="familyCategoryTransfer" hidden>Beim Löschen verschieben nach<select id="familyCategoryDestination"></select></label>
+                <button id="familyCategoryRemove" type="button" hidden>Kategorie löschen</button>
+              </form>
+              <small id="familyCategoryNotice" role="status"></small>
+            </details>
+            <p id="familyShoppingLimit" hidden>Es werden die ersten 100 Einträge je Bereich angezeigt. Weitere Seiten folgen in einer späteren Version.</p>
+          </div>
+          <details class="family-fold" id="familyHistory">
+            <summary>Entschiedene Anfragen</summary>
+            <small>Alle Listen dieser Familie · Ausblenden gilt nur für dich auf diesem Gerät.</small>
+            <div id="familyHistoryRows"></div>
+            <p role="status" id="familyHistoryState"></p>
+            <div class="family-toolbar" id="familyHistoryPager" hidden>
+              <button type="button" id="familyHistoryBack">Zurück</button>
+              <span id="familyHistoryPage"></span>
+              <button type="button" id="familyHistoryNext">Weiter</button>
+            </div>
+            <button type="button" id="familyHistoryRestore" hidden>Alle wieder einblenden</button>
+          </details>
+
+          <section id="firstSteps" hidden>
+            <strong>3 von 3 · Gemeinsam einkaufen</strong>
+            <p>Deine Liste ist bereit. Du kannst jetzt jemanden einladen oder später unter „Familie“ weitermachen.</p>
+            <button id="firstInvite" type="button">Mitglied einladen</button>
+            <button id="finishSetup" type="button">Später einladen</button>
+          </section>
+          <details class="family-fold" id="familyNewList" hidden><summary>Neue Liste erstellen</summary>
+          <form id="familyListCreateForm" hidden>
+            <label>Neue gemeinsame Liste<input id="familyListName" maxlength="100" required placeholder="Wocheneinkauf"></label>
+            <button type="submit">Liste erstellen</button>
+          </form></details>
+        </section>
+        <details class="family-fold" id="familyPeople">
+          <summary>Mitglieder <span id="familyMemberCount"></span><small id="familyReviews" hidden></small></summary>
+          <p id="familyProfileStatus" role="status"></p>
+        <div id="familyAdmin" hidden>
+          <div id="inviteActions">
+            <button type="button" id="inviteStart" aria-expanded="false" aria-controls="inviteSetup"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M19 7v8m-4-4h8"/></svg>Einladen</button>
+            <button type="button" id="inviteManage" aria-expanded="false" aria-controls="familyPending"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>Verwalten</button>
+          </div>
+          <div id="inviteSetup" hidden>
+          <label id="familyPresetBox">Was soll die Person dürfen?
+            <select id="familyPreset" aria-describedby="familyPresetInfo"></select>
+            <small id="familyPresetInfo"></small>
+          </label>
+          <small>Bitte vorab persönlich über den Datenschutz informieren. Nur Testdaten verwenden. <a style="color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:8px 0" target="_blank" rel="noopener noreferrer" href="datenschutz.html#familie">Datenschutz</a></small>
+          <button id="familyInvite" type="button">Einladung erstellen</button>
+          </div>
+          <div id="familyInviteResult" hidden>
+            <strong id="familyInviteLabel"></strong>
+            <small><span id="inviteExpires"></span> Nur an eine Person weitergeben.</small>
+            <button type="button" id="familyShare">Einladung teilen</button>
+            <button type="button" id="familyCopy">Link kopieren</button>
+            <label id="familyManual" hidden>Link zum Kopieren<input id="familyLink" readonly autocomplete="off"></label>
+            <small id="familyShareStatus" role="status"></small>
+            <details id="familyQrDetails">
+              <summary>QR-Code anzeigen</summary>
+              <canvas id="familyQr" role="img" aria-label="QR-Code zum Beitritt"></canvas>
+              <small>Mit der Kamera des anderen Handys scannen.</small>
+            </details>
+            <details id="familyCodeDetails"><summary>Einladungscode anzeigen</summary><label>Privater Einladungscode<input id="familyInviteCode" readonly autocomplete="off"></label></details>
+            <small id="inviteNext"></small>
+            <small>Zum Testen braucht die Person auch Zugang zur Vorschau. Kopiere oder teile den Link vor dem Schließen.</small>
+            <button id="familyDone" type="button">Fertig</button>
+            <button id="familyRevoke" type="button">Einladung widerrufen</button>
+          </div>
+          <div id="familyPending" hidden>
+            <strong>Offene Einladungen</strong>
+            <small>Für einen neuen Link die alte Einladung widerrufen und erneut einladen.</small>
+            <div id="familyPendingRows"></div>
+            <small id="familyPendingNote" role="status"></small>
+            <button id="familyPendingRefresh" type="button">Aktualisieren</button>
+          </div>
+        </div>
+          <div id="familyMembers"></div>
+        </details>
+        <button id="familyLeave" type="button">Familie verlassen</button>
+        <details class="family-fold" id="familyPush" hidden>
+          <summary>Benachrichtigungen</summary>
+          <p>Freiwillig: Dieses Browserprofil für eine Familie registrieren. Auf dem Sperrbildschirm erscheint nur ein allgemeiner Hinweis. Beim ausdrücklichen Abmelden wird das Gerät nach Möglichkeit abgemeldet.</p>
+          <p id="familyPushState" role="status" aria-live="polite"></p>
+          <small>Freiwillig. Hinweise können auf dem Sperrbildschirm erscheinen. <a style="color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:8px 0" target="_blank" rel="noopener noreferrer" href="datenschutz.html#push">Datenschutz</a></small>
+          <button id="familyPushEnable" type="button" disabled>Einkaufsanfragen aktivieren</button>
+          <button id="familyPushDisable" type="button" disabled>Einkaufsanfragen deaktivieren</button>
+          <p id="familyPushFeedback" role="status" aria-live="polite"></p>
+        </details>
       </div>
-      <hr class="settings-separator">
-
-    <div class="form-row">
-      <label for="themeSelect">Theme</label>
-      <select id="themeSelect">
-      <option value="default">Sanft & freundlich</option>
-      <option value="forest">Wald & Natur</option>
-      <option value="diablo">Diablo</option>
-      <option value="blackfantasy">Black Fantasy</option>
-      <option value="unicorn">Einhorn</option>
-      <option value="coreblue">Coreblue</option>
-    </select>
+      <details class="family-fold" id="familySetup" hidden>
+        <summary>Familie gründen oder beitreten</summary>
+      <div id="setupChoice" role="group" aria-label="Familie einrichten">
+          <button type="button" id="startFamily" aria-pressed="true" aria-controls="familyCreateForm">Neu gründen</button>
+          <button type="button" id="joinFamily" aria-pressed="false" aria-controls="familyJoinForm">Mit Code beitreten</button>
+        </div>
+        <form id="familyCreateForm"><small id="familyGuide">1 von 3 · Wie heißt deine Familie?</small><label>Familienname<input id="familyName" maxlength="100" required placeholder="Unsere Familie"></label><button type="submit">Familie erstellen</button></form>
+      <form id="familyJoinForm" hidden><small>Füge den Code ein. Vor dem Beitritt siehst du den Familiennamen.</small><label>Einladungscode<input id="familyJoinCode" maxlength="64" required autocomplete="off" placeholder="Code hier einfügen"></label><button type="submit">Einladung prüfen</button></form>
+      </details>
+      <div><a style="color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:8px 0" target="_blank" rel="noopener noreferrer" href="datenschutz.html#kontakt">Datenschutz und Konto löschen lassen</a></div>
+      <details id="deleteAccount" class="family-fold">
+        <summary>Kontolöschung beantragen</summary>
+        <p>Die Projektleitung prüft den Antrag und klärt, wer gemeinsame Listen behält. Bis zur Bearbeitung kannst du den Antrag hier zurücknehmen. Private Listen und Gerätebenachrichtigungen bleiben auf diesem Gerät.</p>
+        <p id="deleteStatus" role="status"></p>
+        <button type="button" id="deleteCheck">Status prüfen</button>
+        <button type="button" id="deleteSubmit" hidden>Antrag stellen</button>
+        <button type="button" id="deleteCancel" hidden>Antrag zurücknehmen</button>
+      </details>
+      <div class="family-toolbar"><button id="familyLogout" type="button">Abmelden</button></div>
+    </section>
+    <p id="familyStatus" role="status" aria-live="polite"></p>
+  </dialog>
+  <dialog id="settingsPanel" class="settings-panel" aria-labelledby="settingsTitle">
+    <div class="settings-bar">
+      <button id="settingsBack" type="button" aria-label="Zurück zur Übersicht" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+      <h2 id="settingsTitle" tabindex="-1" autofocus>Einstellungen</h2>
+      <a id="settingsPrivacy" href="datenschutz.html" target="_blank" rel="noopener noreferrer">Datenschutz</a>
+      <button type="button" class="close-btn" aria-label="Einstellungen schließen"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     </div>
-
-    <div class="form-row">
-      <label for="sizeSelect">Layout-Größe</label>
-      <select id="sizeSelect">
-      <option value="normal">Normal</option>
-      <option value="large">Groß</option>
-      <option value="xlarge">Extra groß</option>
-    </select>
-    </div>
-
-    <hr class="settings-separator">
-
-    <h3>Kategorien verwalten</h3>
-    <div id="categoryEditor"></div>
-
-    <div class="cat-editor-add">
-      <input id="catInput" placeholder="Neue Kategorie">
-      <button id="catAddBtn">Hinzufügen</button>
-    </div>
-
-    <hr class="settings-separator">
-
-    <h3>Favoriten verwalten</h3>
-    <div id="favoritesEditor"></div>
-
-    <div class="fav-editor-add">
-        <input id="favInput" placeholder="Neuer Favorit">
-        <select id="favCategorySelect"></select>
-        <button id="favAddBtn">Hinzufügen</button>
-    </div>
-
-    <hr class="settings-separator">
-    <h3>Datensicherung</h3>
-    <p>Alle Listen, Artikel, Kategorien, Favoriten und die Historie als JSON-Datei sichern oder importieren. Der Import ergänzt Listen, er überschreibt keine vorhandenen. Die Datei enthält private Einkaufsdaten.</p>
-    <div class="list-management-actions"><button id="exportBackupBtn" type="button">Sicherung exportieren</button><button id="importBackupBtn" type="button">Sicherung importieren</button></div>
-    <input id="backupFile" type="file" accept=".json,application/json" hidden>
-    <button class="close-btn">Schließen</button>
+    <div class="settings-inner">
+      <div id="settingsMenu">
+        <div class="prefs-group">
+        <button type="button" aria-controls="prefsDisplay">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 2-3c-1-2 0-3 2-3h1a4 4 0 0 0 4-4c0-4-5-8-10-8ZM7 11h.5M10 7h.5M15 7h.5M18 10h.5"/></svg>
+          <span><strong>Darstellung</strong><small id="displaySummary">Logo, Design und Schrift</small></span>
+        </button>
+        <button type="button" aria-controls="prefsCategories">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h8l9 9-9 9-9-9V4a1 1 0 0 1 1-1ZM8 7a1 1 0 1 0 0 2 1 1 0 0 0 0-2"/></svg>
+          <span><strong>Kategorien</strong><small>Farben und Sortierung</small></span>
+        </button>
+        </div>
+        <div class="prefs-group">
+        <button type="button" aria-controls="prefsPush" data-title="Benachrichtigungen">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 2 4 0"/></svg>
+          <span><strong>Benachrichtigungen</strong><small>Anfragen, Updates und System</small></span>
+        </button>
+        <button type="button" aria-controls="prefsBackup">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+          <span><strong>Datensicherung</strong><small>Export und Import</small></span>
+        </button>
+        <button type="button" aria-controls="prefsFeedback">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4z M8 9h8 M8 12h5"/></svg>
+          <span><strong>Feedback</strong><small>Erfahrungen und Fehler melden</small></span>
+        </button>
+        <button type="button" aria-controls="prefsAbout">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20ZM12 11v6M12 7h.1"/></svg>
+          <span><strong>Über Pantilist</strong><small id="buildSummary">Version und Updates</small></span>
+        </button>
+        </div>
       </div>
-  </div>
+      <section id="prefsDisplay" hidden>
+        <div class="form-row">
+          <label for="brandChoice">Logo der App</label>
+          <select id="brandChoice">
+            <option value="original">Pantilist – Original</option>
+            <option value="bag">Tasche mit Häkchen</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="themeSelect">Design</label>
+          <select id="themeSelect">
+            <option value="default">Sanft & freundlich</option>
+            <option value="forest">Wald & Natur</option>
+            <option value="diablo">Diablo</option>
+            <option value="blackfantasy">Black Fantasy</option>
+            <option value="unicorn">Einhorn</option>
+            <option value="coreblue">Coreblue</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="sizeSelect">Schriftgröße</label>
+          <select id="sizeSelect">
+            <option value="compact">Kompakt</option>
+            <option value="normal" selected>Normal</option>
+            <option value="large">Groß</option>
+            <option value="xlarge">Extra groß</option>
+          </select>
+        </div>
+        <label class="trip-pref"><input id="displayContrast" type="checkbox">Hoher Listenkontrast</label>
+        <label class="trip-pref"><input id="displayAmount" type="checkbox">Mengen in Artikelgröße</label>
+        <label class="trip-pref"><input id="displayBuzz" type="checkbox">Beim Abhaken vibrieren</label>
+        <div id="buzzControls">
+          <label for="buzzDuration">Vibrationsdauer</label>
+          <select id="buzzDuration">
+            <option value="25">Kurz (25 ms)</option>
+            <option value="60" selected>Mittel (60 ms)</option>
+            <option value="100">Lang (100 ms)</option>
+          </select>
+          <button type="button" id="buzzTest">Vibration testen</button>
+        </div>
+        <p id="buzzStatus" role="status"></p>
+        <div class="display-preview" aria-label="Beispiel für die Einkaufsliste" role="group">
+          <small>Vorschau<span class="compact-note"> · Nur die Liste wird kleiner</span></small>
+          <div class="preview-category">Obst und Gemüse</div>
+          <div class="preview-row">
+            <span class="check-mark" aria-hidden="true"></span>
+            <strong>Äpfel</strong>
+            <span class="preview-quantity">1,5 kg</span>
+          </div>
+        </div>
+      </section>
+      <section id="prefsCategories" hidden>
+        <div class="cat-editor-add">
+          <input maxlength="80" id="catInput" aria-label="Neue Kategorie" placeholder="Neue Kategorie">
+          <button type="button" aria-label="Kategorie hinzufügen" id="catAddBtn">+</button>
+        </div>
+        <p class="category-hint">Tippe auf das Farbfeld oder den Namen, um Farbe und Symbol zu ändern. Zum Sortieren am Griff ⠿ ziehen oder die Pfeile nutzen.</p>
+        <div id="categoryEditor"></div>
+        <div role="status" id="categoryStatus"></div>
+      </section>
+      <section id="prefsPush" hidden>
+        <h3>Einkaufsanfragen</h3>
+        <p>Als Admin kannst du diese in deiner Familie unter „Benachrichtigungen“ ein- oder ausschalten.</p>
+        <button type="button" id="settingsFamily">Familienbereich öffnen</button>
+        <h3>Auf diesem Gerät · ohne Konto</h3>
+        <p>Deine Auswahl bleibt beim Abmelden erhalten. Hinweise können auf dem Sperrbildschirm erscheinen. <a style="color:inherit" href="datenschutz.html#push" target="_blank" rel="noopener noreferrer">Datenschutz</a></p>
+        <label class="channel"><input type="checkbox" data-channel="app-update" disabled><span><strong>App-Updates</strong><small>Wenn eine neue Version erscheint</small></span></label>
+        <label class="channel"><input type="checkbox" data-channel="system-info" disabled><span><strong>News und Systemhinweise</strong><small>Wichtige Neuigkeiten zum Betrieb</small></span></label>
+        <div id="channelPending" aria-live="polite"></div>
+        <p role="status" id="channelStatus"></p>
+        <button id="channelQueue" type="button" hidden></button>
+        <button id="channelRetry" type="button" hidden>Erneut prüfen</button>
+      </section>
+      <section id="prefsBackup" hidden>
+        <p>Die Sicherung enthält private Listen, Artikel, Kategorien, Favoriten und Verlauf. Familienlisten bleiben auf dem Server.</p>
+        <div class="secure-backup">
+          <strong>Mit Passwort sichern</strong>
+          <label for="backupPass">Passwort für die Datei</label>
+          <input id="backupPass" type="password" maxlength="256" autocomplete="new-password" placeholder="Mindestens 12 Zeichen">
+          <label for="backupRepeat">Passwort wiederholen</label>
+          <input id="backupRepeat" type="password" maxlength="256" autocomplete="new-password">
+          <small>Wähle ein eigenes langes Passwort. Ohne dieses Passwort lässt sich die Datei nicht wiederherstellen.</small>
+          <button type="button" id="secureExport">Verschlüsselt sichern</button>
+        </div>
+        <p>Zum Import einer geschützten Datei oben das Passwort einmal eingeben. Vorhandene Listen bleiben erhalten.</p>
+        <button id="importBackupBtn" type="button">Sicherung importieren</button>
+        <details><summary>Ohne Passwort exportieren</summary>
+          <p>Jeder mit Zugriff auf diese Datei kann deine privaten Listen lesen.</p>
+          <button id="exportBackupBtn" type="button">Unverschlüsselte Kopie speichern</button>
+        </details>
+        <input id="backupFile" type="file" accept=".json,application/json" hidden>
+      </section>
+      <section id="prefsFeedback" hidden>
+        <div><a style="color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:8px 0" target="_blank" rel="noopener noreferrer" href="datenschutz.html#feedback">Datenschutz beim Feedback</a></div>
+        <form id="feedbackForm" autocomplete="off">
+          <fieldset id="feedbackFields">
+            <legend>Was möchtest du teilen?</legend>
+            <div class="feedback-modes" role="group" aria-label="Art der Rückmeldung">
+              <button type="button" aria-controls="singleReport" aria-pressed="true" id="singleMode">Einzelmeldung</button>
+              <button type="button" aria-controls="overallReport" aria-pressed="false" id="overallMode">Gesamteindruck</button>
+            </div>
+            <fieldset id="singleReport">
+              <legend>Wie lief dein Test?</legend>
+              <div class="feedback-choices">
+                <label><input type="radio" name="outcome" value="Gut" required>Gut gelaufen</label>
+                <label><input type="radio" name="outcome" value="Unklar">Unklar</label>
+                <label><input type="radio" name="outcome" value="Fehler">Fehler</label>
+                <label><input type="radio" name="outcome" value="Idee">Idee</label>
+              </div>
+              <label for="feedbackTopic">Was hast du getestet?</label>
+              <select id="feedbackTopic" name="topic">
+                <option>Einstieg</option><option>Familie</option>
+                <option>Artikel</option><option>Anfragen</option><option>Benachrichtigungen</option>
+                <option>Einkauf</option><option>Darstellung</option><option>Sonstiges</option>
+              </select>
+              <label for="feedbackNote">Was ist dir aufgefallen?</label>
+              <textarea required id="feedbackNote" name="note" rows="4" maxlength="1500" aria-describedby="feedbackPrivacy" placeholder="Was wolltest du tun? Was ist passiert?"></textarea>
+            </fieldset>
+            <fieldset id="overallReport" hidden disabled>
+              <legend>Würdest du Pantilist beim nächsten Einkauf freiwillig wieder nutzen?</legend>
+              <div class="feedback-choices">
+                <label><input type="radio" name="reuse" value="Ja" required>Ja</label>
+                <label><input type="radio" name="reuse" value="Vielleicht">Vielleicht</label>
+                <label><input type="radio" name="reuse" value="Nein">Nein</label>
+              </div>
+              <label for="overallReason">Warum? (optional)</label>
+              <textarea id="overallReason" name="reason" rows="2" maxlength="700" placeholder="Was war für deine Entscheidung wichtig?"></textarea>
+              <label for="overallChange">Was würdest du als Erstes ändern? (optional)</label>
+              <textarea id="overallChange" name="change" rows="2" maxlength="700" placeholder="Ein Beispiel reicht."></textarea>
+            </fieldset>
+            <label for="feedbackRole">Deine Rolle (optional)</label>
+            <select id="feedbackRole" name="perspective">
+              <option value="Offen">Keine Angabe</option><option>Admin</option><option>Mitglied</option><option>Privat</option>
+            </select>
+            <p id="feedbackPrivacy">Freiwillig. Die Projektleitung erhält deine Angaben, App-Version, Belegkennung und Zeitpunkt. Freitext kann dich erkennbar machen. Bitte keine Namen, Codes oder Links eintragen.</p>
+            <p id="feedbackHint"></p>
+            <button type="submit" id="feedbackSend">Feedback senden</button>
+            <button type="button" id="feedbackCopy">Text kopieren</button>
+            <textarea id="feedbackManual" aria-label="Bericht zum Kopieren" rows="4" readonly hidden></textarea>
+          </fieldset>
+          <p role="status" id="feedbackStatus" aria-live="polite"></p>
+        </form>
+      </section>
+      <section id="prefsAbout" hidden>
+        <button type="button" id="releaseOpen">Was ist neu?</button>
+        <button type="button" id="systemOpen">Systemhinweise</button>
+        <div class="app-build-bar"><span id="appBuild">Family 05 · Build 055</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
+      </section>
+    </div>
+  </dialog>
 
-  <div id="settingsBackdrop" class="settings-backdrop" aria-hidden="true"></div>
+  <dialog id="categoryDialog" class="shopping-dialog" aria-labelledby="categoryTitle">
+    <form id="categoryForm">
+      <h2 id="categoryTitle" tabindex="-1" autofocus>Kategorie bearbeiten</h2>
+      <label>Name<input id="categoryName" required maxlength="80" autocomplete="off"></label>
+      <div class="category-fields">
+        <label>Symbol<input id="categoryEmoji" maxlength="24" autocomplete="off" placeholder="📦"></label>
+        <label>Farbe wählen<input type="color" id="categoryColor"></label>
+      </div>
+      <div class="tint-preview" aria-label="Farbvorschau"></div>
+      <details class="custom-tint">
+        <summary>Farbe selbst mischen</summary>
+        <label><span>Rot</span><input type="range" min="0" max="255" data-name="Rot"></label>
+        <label><span>Grün</span><input type="range" min="0" max="255" data-name="Grün"></label>
+        <label><span>Blau</span><input type="range" min="0" max="255" data-name="Blau"></label>
+        <label>Farbcode<input type="text" maxlength="7" placeholder="#3377CC" autocomplete="off" spellcheck="false"></label>
+      </details>
+      <div id="categoryColors" role="group" aria-label="Farbvorschläge"></div>
+      <div class="shopping-dialog-actions">
+        <button type="button" id="categoryCancel">Abbrechen</button>
+        <button type="submit" id="categorySave">Speichern</button>
+      </div>
+    </form>
+    <details id="categoryRemoval">
+      <summary>Kategorie löschen</summary>
+      <label>Artikel und frühere Einkäufe verschieben nach
+        <select id="categoryDestination"></select>
+      </label>
+      <button type="button" class="cat-delete">Weiter zum Löschen</button>
+    </details>
+    <p id="categoryProtected">Mindestens eine Kategorie muss erhalten bleiben.</p>
+  </dialog>
 
   <!-- JS -->
+  <div id="tripBar" hidden>
+    <span id="tripStatus" role="status"></span>
+    <button id="tripSettings" type="button" aria-label="Einkaufsmodus einstellen" aria-haspopup="dialog">
+      <svg width="26" height="26" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M2 7h5m5 0h10M2 17h10m5 0h5"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
+    </button>
+    <button id="tripUndo" type="button" disabled>Rückgängig</button>
+    <button id="tripFinish" type="button">Beenden</button>
+  </div>
+  <dialog id="tripOptions" class="shopping-dialog" aria-labelledby="tripTitle">
+    <form method="dialog">
+      <h2 id="tripTitle">Einkaufsmodus</h2>
+      <label><input id="tripContrast" type="checkbox">Hoher Kontrast</label>
+      <label><input id="tripAmount" type="checkbox">Mengen in Artikelgröße</label>
+      <label><input id="tripAwake" type="checkbox">Bildschirm wach halten</label>
+      <label><input id="tripBuzz" type="checkbox">Beim Abhaken vibrieren</label>
+      <button>Fertig</button>
+    </form>
+  </dialog>
+  <script type="module" src="assets/js/trip.js"></script>
   <script type="module" src="assets/js/main.js"></script>
 
 </body>

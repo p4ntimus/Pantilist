@@ -1,34 +1,43 @@
 import { state } from "./state.js";
 import { saveLists } from "./storage.js";
-import { renderUI, renderFavoritesEditor, renderFavoritesMain } from "./ui.js";
+import { renderUI } from "./ui.js";
 
 //
 // DRAG & DROP – KATEGORIEN (innerhalb der aktiven Liste)
 //
-let dragCatIndex = null;
+const categoryType="application/x-pantilist-category";
+let drag=null;
 
 export function onCatDragStart(e) {
-    dragCatIndex = Number(e.currentTarget.dataset.index);
-    e.dataTransfer.effectAllowed = "move";
+    const source=e.currentTarget,list=state.lists[state.activeList];
+    const from=Number(source.dataset.index);
+    const session={source,list,from,order:list.categories.slice()};
+    drag=session;
+    source.addEventListener("dragend",()=>{if(drag===session)drag=null;},{once:true});
+    e.dataTransfer.setData(categoryType,String(from));
+    e.dataTransfer.effectAllowed="move";
+}
+
+function ownDrag(e) {
+    if(!drag||!e.dataTransfer?.types.includes(categoryType))return false;
+    const {source,list,order}=drag;
+    return source.isConnected && source.parentElement===e.currentTarget.parentElement &&
+        list===state.lists[state.activeList] && list.categories.length===order.length &&
+        order.every((name,i)=>name===list.categories[i]);
 }
 
 export function onCatDragOver(e) {
+    if(!ownDrag(e))return;
     e.preventDefault();
-    e.dataTransfer.dropEffect = "move";
+    e.dataTransfer.dropEffect="move";
 }
 
 export function onCatDrop(e) {
+    const session=drag,valid=ownDrag(e);
+    drag=null;
+    if(!valid||e.dataTransfer.getData(categoryType)!==String(session.from))return;
     e.preventDefault();
-    const targetIndex = Number(e.currentTarget.dataset.index);
-
-    if (dragCatIndex === null) return;
-    if (dragCatIndex === targetIndex) {
-        dragCatIndex = null;
-        return;
-    }
-
-    const from=dragCatIndex;dragCatIndex=null;
-    moveCategory(from,targetIndex);
+    moveCategory(session.from,Number(e.currentTarget.dataset.index));
 }
 
 export function moveCategory(from,to) {
@@ -40,40 +49,60 @@ export function moveCategory(from,to) {
     renderUI();return true;
 }
 
-//
-// DRAG & DROP – FAVORITEN (innerhalb der aktiven Kategorie)
-//
-let dragFavIndex = null;
-
-export function onFavDragStart(e) {
-    dragFavIndex = Number(e.currentTarget.dataset.index);
-    e.dataTransfer.effectAllowed = "move";
-}
-
-export function onFavDragOver(e) {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = "move";
-}
-
-export function onFavDrop(e) {
-    e.preventDefault();
-    const targetIndex = Number(e.currentTarget.dataset.index);
-
-    if (dragFavIndex === null) return;
-    if (dragFavIndex === targetIndex) {
-        dragFavIndex = null;
-        return;
-    }
-
-    const list = state.lists[state.activeList];
-    const favs = list.favorites[state.activeCategory] || [];
-
-    const moved = favs.splice(dragFavIndex, 1)[0];
-    favs.splice(targetIndex, 0, moved);
-
-    dragFavIndex = null;
-
-    saveLists();
-    renderFavoritesEditor();
-    renderFavoritesMain();
+// Capture only the grip, so a swipe on the rest of the row still scrolls.
+export function addCategoryGrip(row,scrollBox,move) {
+    const grip=document.createElement("span");
+    grip.className="category-grip";
+    grip.setAttribute("aria-hidden","true"); // Adjacent arrow buttons provide keyboard access.
+    grip.textContent="⠿";
+    grip.title="Zum Verschieben ziehen";
+    row.prepend(grip);
+    grip.onpointerdown=e=>{
+        if(!e.isPrimary||e.button!==0||row.parentElement.querySelector(".category-dragging"))return;
+        e.preventDefault();
+        const rows=[...row.parentElement.children].filter(r=>r.querySelector(".category-grip"));
+        const from=rows.indexOf(row),id=e.pointerId;
+        const origin=row.getBoundingClientRect();
+        const offset=e.clientY-origin.top;
+        let y=e.clientY,target=from,frame,ended=false;
+        grip.setPointerCapture(id);
+        row.classList.add("category-dragging");
+        function draw(){
+            // Match the whole row under the pointer. In the gap use the nearest edge.
+            row.style.translate="none";
+            const top=row.getBoundingClientRect().top;
+            let next=from,distance=Infinity;
+            for(const [index,other] of rows.entries()){
+                const rect=other.getBoundingClientRect();
+                const gap=Math.max(rect.top-y,y-rect.bottom,0);
+                if(gap<distance){next=index;distance=gap;}
+            }
+            rows[target].classList.remove("drop-before","drop-after");
+            target=next;
+            if(target!==from)rows[target].classList.add(target<from?"drop-before":"drop-after");
+            row.style.translate="0 "+(y-offset-top)+"px";
+        }
+        function tick(){
+            if(!row.isConnected||!row.getClientRects().length){finish(false);return;}
+            const bounds=scrollBox.getBoundingClientRect();
+            const top=bounds.top+(scrollBox.id==="familyPanel"?72:0);
+            const dy=y<top+32&&target>0?-7:y>bounds.bottom-32&&target<rows.length-1?7:0;
+            if(dy&&Math.abs(y-e.clientY)>4){scrollBox.scrollTop+=dy;draw();}
+            frame=requestAnimationFrame(tick);
+        }
+        function finish(save){
+            if(ended)return;
+            ended=true;cancelAnimationFrame(frame);
+            grip.onpointermove=grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=null;
+            if(grip.hasPointerCapture(id))grip.releasePointerCapture(id);
+            row.style.removeProperty("translate");
+            row.classList.remove("category-dragging");
+            rows[target].classList.remove("drop-before","drop-after");
+            if(save&&row.isConnected&&target!==from)move(from,target);
+        }
+        grip.onpointermove=event=>{if(event.pointerId===id){y=event.clientY;draw();}};
+        grip.onpointerup=event=>{if(event.pointerId===id){y=event.clientY;draw();finish(true);}};
+        grip.onpointercancel=grip.onlostpointercapture=event=>{if(event.pointerId===id)finish(false);};
+        frame=requestAnimationFrame(tick);
+    };
 }

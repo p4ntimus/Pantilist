@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { state } from "../Pantilist/assets/js/state.js";
 import { loadData, saveLists } from "../Pantilist/assets/js/storage.js";
-import { deleteCategory, saveNewCategory } from "../Pantilist/assets/js/categories.js";
+import { deleteCategory, saveNewCategory, editCategory } from "../Pantilist/assets/js/categories.js";
 import { escapeHTML, safeColor } from "../Pantilist/assets/js/ui.js";
 import { addItem } from "../Pantilist/assets/js/list.js";
 
@@ -145,4 +145,38 @@ test("adding a favorite preserves unfinished manual text", () => {
     addItem("Milch");
     assert.equal(input.value,"Entwurf");
     assert.equal(state.lists.default.items[0].text,"Milch");
+});
+
+test("category edits and selected transfers persist without losing purchase data",()=>{
+    const item={text:"Brot",category:"essen",unit:"Stück",count:2};
+    setup({[key]:JSON.stringify(payload([item],{
+        categories:["essen","trinken","sonstiges"], favorites:{essen:[item]},
+        history:[{...item,times:4,lastAt:100},{...item,category:"sonstiges",count:1,times:2,lastAt:50}]
+    }))});
+    assert.ok(loadData());
+    assert.equal(editCategory("essen","TRINKEN","#123456","🥖"),false);
+    assert.ok(editCategory("essen","Backwaren","#123456","🥖"));
+    assert.equal(state.activeCategory,"backwaren");
+    assert.equal(state.lists.default.history[0].category,"backwaren");
+    assert.equal(deleteCategory("backwaren","unbekannt"),false);
+    assert.ok(deleteCategory("backwaren","sonstiges"));
+    assert.ok(loadData());
+    const list=state.lists.default;
+    assert.equal(state.activeCategory,"sonstiges");
+    assert.equal(list.favorites.sonstiges[0].category,"sonstiges");
+    assert.equal(list.history.length,1);
+    assert.equal(list.history[0].times,6);
+    assert.equal(list.history[0].count,2);
+    assert.equal(list.history[0].category,"sonstiges");
+    assert.equal(list.items[0].category,"sonstiges");
+    assert.deepEqual(list.categories,["trinken","sonstiges"]);
+});
+test("failed category save leaves list and active category unchanged",()=>{
+    setup({[key]:JSON.stringify(payload([{text:"Brot",category:"essen"}]))});
+    assert.ok(loadData());
+    const before=JSON.stringify(state.lists);
+    localStorage.setItem=()=>{throw Error("quota");};
+    assert.equal(deleteCategory("essen"),false);
+    assert.equal(state.activeCategory,"essen");
+    assert.equal(JSON.stringify(state.lists),before);
 });

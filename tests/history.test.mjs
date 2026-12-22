@@ -32,3 +32,42 @@ test("history is bounded and invalid category references repaired",()=>{
  assert.equal(normalized[0].category,"essen");
  assert.deepEqual(normalizeHistory({},["essen"]),[]);
 });
+test("purchase frequency wins, with most recent purchase breaking ties",()=>{
+ const list={categories:["essen"],history:[
+  {text:"Milchreis",category:"essen",times:3,lastAt:1},
+  {text:"Milch",category:"essen",times:2,lastAt:2},
+  {text:"Milchbrot",category:"essen",times:2,lastAt:3}
+ ]};
+ assert.deepEqual(suggestions(list,"mi").map(v=>v.text),["Milchreis","Milchbrot","Milch"]);
+ assert.equal(suggestions(list,"Milch")[0].text,"Milch");
+});
+test("latest unit and quantity win across purchases without changing stored favorites",()=>{
+ const list={categories:["essen","trinken"],favorites:{trinken:["Milch"],essen:["Milch"]},history:[
+  {text:"Milch",category:"trinken",unit:"Flasche",count:3,times:5,lastAt:1},
+  {text:"milch",category:"trinken",unit:"l",count:1.5,times:1,lastAt:2}
+ ]};
+ const before=structuredClone(list);
+ assert.deepEqual(suggestions(list,"Mi").map(v=>[v.category,v.times,v.count,v.unit]),[["trinken",6,1.5,"l"],["essen",0,1,"Stück"]]);
+ assert.deepEqual(list,before);
+ assert.equal(parseArticle("1 Packung Milch").unit,"Packung");
+});
+
+import {starterSuggestions} from "../Pantilist/assets/js/catalog.js";
+test("catalog starts empty lists without seeding purchases and respects typed quantities",()=>{
+ const cats=["essen","trinken","haushalt"];
+ const start=starterSuggestions("",cats);
+ assert.deepEqual(start.map(x=>x.text),["Milch","Brot","Eier","Butter","Äpfel"]);
+ assert.ok(!starterSuggestions("",cats,[],["MILCH"]).some(x=>x.text==="Milch"));
+ const milk=starterSuggestions("2,5 l Mi",cats)[0];
+ assert.deepEqual(milk,{text:"Milch",count:2.5,unit:"l",category:"trinken",source:"Vorschlag"});
+ assert.equal(starterSuggestions("Aepf",cats)[0].text,"Äpfel");
+ assert.equal(starterSuggestions("Zahn",["Pflege","Eigene"],[],[],"Pflege")[0].category,"Pflege");
+ assert.equal(starterSuggestions("Br",["Allgemein"])[0].category,"Allgemein");
+ assert.deepEqual(starterSuggestions("Nonexistent",cats),[]);
+});
+test("catalog fills only unused places and never duplicates known names",()=>{
+ const known=[{text:"milch"},{text:"Miso"},{text:"Miete"},{text:"Minze"}];
+ assert.deepEqual(starterSuggestions("mi",["Trinken"],known).map(x=>x.text),["Mineralwasser"]);
+ assert.deepEqual(starterSuggestions("mi",["Trinken"],[...known,{text:"Mikado"}]),[]);
+ assert.deepEqual(starterSuggestions("Mil",["Trinken"],known),[]);
+});

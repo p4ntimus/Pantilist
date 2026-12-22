@@ -1,4 +1,5 @@
 import { checkStorageFresh,onStorageConflict,exportRecoveryRaw,inspectBackup,restoreRecoveryBackup } from "./storage.js";
+import {openBackup} from "./backup.js";
 const key="pantilist_lists_v2";
 function showPanel(mode){
     const panel=document.getElementById("recoveryPanel");
@@ -14,6 +15,8 @@ function showPanel(mode){
     else{panel.setAttribute("open","");panel.classList.add("recovery-fallback");}
     if(!recovery)return;
     const file=document.getElementById("recoveryFile"),restore=document.getElementById("recoveryRestore"),save=document.getElementById("recoveryExport"),status=document.getElementById("recoveryStatus"),summary=document.getElementById("recoverySummary");
+    // A failed startup disables all inputs. Re-enable only the recovery controls.
+    document.getElementById("recoveryPass").disabled=false;
     file.disabled=false;save.disabled=false;restore.disabled=true;
     let raw=null,selection=0;
     save.onclick=()=>{
@@ -27,8 +30,10 @@ function showPanel(mode){
         const token=++selection;raw=null;restore.disabled=true;summary.textContent="";status.textContent="";
         try{
             const selected=file.files?.[0];if(!selected)return;
-            if(selected.size>5*1024*1024)throw Error("Datei ist größer als 5 MB.");
-            const value=await selected.text(),info=inspectBackup(value);
+            const field=document.getElementById("recoveryPass"),password=field.value;
+            field.value="";file.value="";
+            if(selected.size>7*1024*1024)throw Error("Datei ist zu groß.");
+            const value=await openBackup(await selected.text(),password),info=inspectBackup(value);
             if(token!==selection)return;
             raw=value;summary.textContent=info.lists+" Listen, "+info.items+" Artikel. Prüfe, ob dies deine gewünschte Sicherung ist.";restore.disabled=false;
         }catch(error){if(token===selection)status.textContent="Ungültige Sicherung: "+error.message;}

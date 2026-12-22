@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Datenschutz im Test · Pantilist</title>
+<style>
+body{margin:0 auto;padding:1.2rem;max-width:40rem;font:1rem/1.6 system-ui,sans-serif;background:#fffafb;color:#302029}
+header,aside{padding:1rem;border-radius:1rem;background:#f7e7ed}
+h1,h2{line-height:1.2;margin:.5rem 0}h1{font-size:1.65rem}h2{font-size:1.18rem;margin-top:1.7rem}
+a{color:#882452;text-underline-offset:.2rem}section{scroll-margin:1rem}p{margin:.65rem 0}
+@media(prefers-color-scheme:dark){body{background:#191418;color:#fff4f8}header,aside{background:#36242e}a{color:#ffb3cf}}
+</style>
+</head>
+<body>
+<header>Pantilist · Geschlossene Alpha · 22.12.2026 · Version 9
+<h1>Deine Daten im Test</h1>
+Bitte nutze einen Spitznamen und erfundene Artikel. Lass Fotos, Angaben zu Kindern, Gesundheitsdaten und andere vertrauliche Informationen weg. Teile Zugang und Einladungen nur privat.</header>
+<main>
+<p>Diese Kurzhilfe ergänzt die persönliche Testinformation. Die Prüfung der Speicherfristen, Dienstleister und Rechtsgrundlagen läuft noch. Du kannst den Test jederzeit pausieren.</p>
+<p><a href="#kontakt">Auskunft oder Löschung anfordern</a></p>
+<section id="geraet"><h2>Auf deinem Gerät</h2>
+<p>Vercel liefert Pantilist aus und erhält dabei technische Verbindungsdaten wie die IP-Adresse. Der Browser speichert App-Dateien für die Offline-Nutzung. Private Listen, Verlauf, Kategorien, Favoriten, Einstellungen und lokale Sicherungen bleiben im Browserprofil. Wer es mitbenutzt, kann sie sehen. Du brauchst dafür kein Konto.</p>
+<p>Eine Sicherung mit Passwort wird auf dem Gerät verschlüsselt. Weder Datei noch Passwort werden dafür von Pantilist hochgeladen. Die laufende Liste, alte Exporte und die Originaldaten aus der Notfallwiederherstellung bleiben unverschlüsselt. Bewahre Datei und Passwort getrennt auf.</p></section>
+<section id="familie"><h2>Google und deine Familie</h2>
+<p>Du kannst private Listen ohne Google nutzen. Für eine Familie und das Senden von Feedback brauchst du im Test ein Konto. Erst mit „Mit Google anmelden“ startest du die Weiterleitung zu Google über Supabase. Google erfährt dabei, dass du diese Anmeldung verwendest.</p>
+<h3>Welche Daten erhält Pantilist?</h3>
+<p>Supabase Auth verwaltet dein Pantilist-Konto. Zur Zuordnung der Anmeldung speichert der Dienst die Google-Kennung, deine E-Mail-Adresse und deren Bestätigungsstatus. Das übermittelte Basisprofil kann auch deinen Namen und die Adresse des Profilbilds enthalten. Diese Angaben können im Anmeldekonto gespeichert sein. Pantilist fordert für diese Anmeldung keinen Zugriff auf Gmail, Drive, Kontakte oder Kalender an.</p>
+<p>Google-Name, Bild und E-Mail werden nicht automatisch als Familienprofil angezeigt. Ein früher selbst gespeicherter Name bleibt bestehen. Ändere ihn bei Bedarf in deinem Familienprofil. Für diesen Test empfehlen wir einen Spitznamen ohne Foto.</p>
+<h3>Was bleibt im Browser?</h3>
+<p>Während der Weiterleitung speichert der Tab vorübergehend Anmeldedaten und gegebenenfalls den Einladungscode. Die App akzeptiert die Rückkehr bis zu zehn Minuten nach dem Start. Sie entfernt den Zwischeneintrag bei der Rückkehr oder beim nächsten regulären Start in diesem Tab.</p>
+<p>Nach der Anmeldung speichert der Browser deine Konto-ID und Sitzungsdaten. Der Zugriffstoken kann Profilangaben enthalten. Ohne „Angemeldet bleiben“ nutzt die App den Speicher des Tabs. Mit dieser Option speichert sie zusätzlich einen Schlüssel zur Erneuerung der Sitzung im Browserprofil. Nach 90 Tagen ohne aktive Nutzung läuft die lokale Anmeldung ab. Dazu speichert Pantilist den letzten Bedienzeitpunkt und eine zufällige Sitzungskennung nur in diesem Browserprofil. Tippen, Tastatureingaben und Scrollen zählen auch offline. Automatische Abfragen verlängern die Frist nicht. Bei der Abmeldung entfernt die App den Zeitstempel. Das ist keine serverseitige Sperre. Nutze das nur auf deinem eigenen Gerät und melde dich nach dem Test ab.</p>
+<h3>Google-Verbindung beenden</h3>
+<p>Öffne die <a href="https://myaccount.google.com/connections" rel="noopener noreferrer" target="_blank">Verbindungen deines Google-Kontos</a> und entferne dort die Verbindung zur App. Das beendet weder sicher eine bereits aktive Pantilist-Sitzung noch löscht es bereits übermittelte Daten. Melde dich auch in Pantilist ab. Für die <a href="#kontakt">Löschung deines Pantilist-Kontos</a> kontaktiere die Projektleitung. Dein Google-Konto bleibt dabei bestehen.</p>
+<p>Weitere Informationen bei <a href="https://policies.google.com/privacy?hl=de" rel="noopener noreferrer" target="_blank">Google</a> und <a href="https://supabase.com/privacy" rel="noopener noreferrer" target="_blank">Supabase</a>.</p>
+<h3>Was sehen Familienmitglieder?</h3>
+<p>Die Testdatenbank bei Supabase liegt in Frankfurt am Main. Sie speichert Familienzugehörigkeit, Profilangaben, Einladungen, Rollen, Rechte, gemeinsame Artikel, Mengen, Notizen und Einkaufsanfragen. Auch andere Mitglieder können Angaben hinzufügen. Mitglieder sehen Profilangaben und je nach Berechtigung Listen sowie eigene oder zu entscheidende Anfragen.</p></section>
+<section id="push"><h2>Freiwillige Benachrichtigungen</h2>
+<p>Für Push speichert der Server die Zustelladresse und technische Schlüssel. Nur bei Einkaufsanfragen werden sie dem Konto und der Familie zugeordnet. Updates und Systemhinweise kannst du ohne Konto beziehen. Sie bleiben nach dem Abmelden aktiv. Wenn du das Browserprofil mit anderen teilst, können diese die Auswahl sehen und ändern. Bei Nutzung beider Dienste ist eine technische Zuordnung über die gemeinsame Zustelladresse möglich. App-Updates und Systemhinweise sind einzeln freiwillig und zunächst ausgeschaltet. Pro Browserprofil werden die gewählten Kanäle und der Änderungszeitpunkt gespeichert. Nach Abschalten beider App-Kanäle wird deren Registrierung entfernt. Einkaufsanfragen bleiben separat. Bereits übergebene Meldungen können noch eintreffen. Der Browser merkt sich die angezeigte App-Version für „Was ist neu?“. Der Push-Dienst des Browsers stellt den Hinweis zu. Auf dem Sperrbildschirm kann eine neue Anfrage angezeigt werden, ohne Namen oder Artikel.</p>
+<p>Wenn du eine Aktivierung vormerkst, speichert Pantilist im Browserprofil den Kanal und die Ablaufzeit. Die Vormerkung gilt 24 Stunden, auch nach dem Abmelden. Bei erteilter Browserfreigabe versucht die geöffnete App die Anmeldung bei erneuter Verbindung oder beim nächsten Öffnen. Abgelaufene Einträge werden bei der nächsten Prüfung entfernt. Du kannst jede Vormerkung unter Einstellungen → Benachrichtigungen zurücknehmen.</p>
+<p>App-Updates und Systemhinweise schaltest du unter Einstellungen → Benachrichtigungen aus. Für Einkaufsanfragen öffne in deiner Familie „Benachrichtigungen“ und wähle „Einkaufsanfragen deaktivieren“. Bei einem Fehler versuche es im selben Fenster erneut. Entziehe bei Bedarf zusätzlich die Website-Berechtigung im Browser.</p></section>
+<section id="feedback"><h2>Freiwilliges Feedback</h2>
+<p>Für Fehleranalyse und Verbesserung erhält die Projektleitung deine Bewertung, Thema, optionale Rolle, Texte, App-Version, Belegkennung und Zeitpunkt. Senden erfordert eine Anmeldung. Freitext kann dich erkennbar machen. Lass Namen, Codes und Links weg. „Text kopieren“ legt den Bericht in die Zwischenablage. Andere Apps können darauf Zugriff haben.</p></section>
+<section id="anbieter"><h2>Wer erhält Daten?</h2>
+<p>Vercel stellt die App bereit. Supabase verarbeitet für die jeweiligen Online-Funktionen Konto-, Familien-, Feedback- und Push-Daten. Google ist an der Anmeldung beteiligt. Bei Push ist außerdem der Push-Dienst deines Browsers beteiligt. Nutze für Feedback nur erfundene Beispiele, auch wenn du über andere Personen berichtest.</p>
+<p>Bei Betrieb und Support kann eine Verarbeitung außerhalb des Europäischen Wirtschaftsraums vorkommen. Wir prüfen die Vertragsgrundlagen, Länder und Garantien noch. Über den Kontakt in deiner Einladung kannst du nach dem aktuellen Stand fragen.</p></section>
+<section id="kontakt"><h2>Auskunft, Ausstieg und Löschung</h2>
+<p>Unter Familie → Mein Konto kannst du die Löschung deines Kontos beantragen, den Status prüfen und den offenen Antrag zurücknehmen. Ohne eigene Familie findest du die Funktion im angemeldeten Familienbereich. Wir speichern Konto-ID, Zeitpunkt und den Versandstatus des Hinweises an die Projektleitung. Eine zeitlich begrenzte Reservierung bündelt offene Vorgänge für den Versand. Die Projektleitung prüft gemeinsame Listen und Adminrollen vor der manuellen Löschung. Die Rücknahme oder Kontolöschung entfernt den offenen Antrag. Für die geschlossene Alpha prüft eine ChatGPT-Aufgabe über Supabase, ob ein Hinweis an die Projektleitung nötig ist. Sie verwendet eine zufällige Versandkennung. Die E-Mail über Gmail enthält nur die Bitte, offene Vorgänge zu prüfen. Name, Konto-ID, E-Mail-Adresse der antragstellenden Person, Einkaufsdaten und Antragszeit werden für diesen Hinweis weder abgerufen noch mitgeschickt. Die E-Mail ist keine Bestätigung der Löschung.</p>
+<p>Alternativ schreibe der Projektleitung direkt über den privaten Kontakt aus deiner Testeinladung. Für eine Kontolöschung reicht als erste Nachricht „Bitte lösche mein Pantilist-Konto“. Sende keine Passwörter, Codes oder Einladungslinks. Wir klären die Zuordnung und Auswirkungen auf gemeinsame Inhalte mit dir.</p>
+<p>Du kannst Auskunft und Berichtigung verlangen sowie je nach Voraussetzung Löschung, Einschränkung, Datenübertragung oder Widerspruch. Einwilligungen kannst du jederzeit für die Zukunft widerrufen. Du kannst dich bei einer <a href="https://datenschutz.sachsen-anhalt.de/" rel="noreferrer">Datenschutzaufsichtsbehörde</a> beschweren.</p>
+<ul>
+<li><strong>Abmelden</strong> beendet deine Sitzung auf diesem Gerät. Private Listen bleiben erhalten.</li>
+<li><strong>Familie verlassen</strong> beendet deine Mitgliedschaft. Dein Konto bleibt bestehen. Kläre als letzte Adminperson vorher die Übergabe.</li>
+<li><strong>Gerät zurücksetzen</strong> löscht lokale Daten. Sichere bei Bedarf private Listen vorab unter Einstellungen → Datensicherung. Synchronisiere offene Änderungen, deaktiviere Push, melde dich ab und schließe alle Pantilist-Fenster. Lösche in den Browsereinstellungen die Websitedaten nur für diese Pantilist-Adresse. Ungesicherte lokale Listen gehen dabei verloren. Exportierte Dateien musst du separat löschen.</li>
+<li><strong>Konto löschen lassen</strong> erfordert eine eigene Anfrage an die Projektleitung. Das Löschen der Websitedaten allein entfernt keine Serverdaten.</li>
+</ul></section>
+</main><aside>Schließe diesen Tab, um zur App zurückzukehren.</aside>
+</body></html>

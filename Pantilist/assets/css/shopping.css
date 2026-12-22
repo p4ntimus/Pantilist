@@ -1,47 +1,74 @@
 /* Shopping 01 – mobile layout, loaded after theme styles. */
-body.shopping-ui{--shop-bg:#f5f6f9;--shop-surface:#fff;--shop-text:#20283a;--shop-muted:#596477;--shop-border:#dde2ea;--shop-accent:#a52b78;--shop-soft:#f9e9f4;--card:var(--shop-surface);--text:var(--shop-text);--btn-bg:var(--shop-accent);--btn-text:#fff;--input-border:var(--shop-border);background:var(--shop-bg);color:var(--shop-text);font-family:system-ui,sans-serif}
-body.shopping-ui[data-theme="forest"]{--shop-bg:#101a15;--shop-surface:#1b2a21;--shop-text:#e7f2e9;--shop-muted:#b4c7b9;--shop-border:#435749;--shop-accent:#39794b;--shop-soft:#293e30}
-body.shopping-ui[data-theme="diablo"]{--shop-bg:#171317;--shop-surface:#2c2229;--shop-text:#f9ebee;--shop-muted:#d7bfc7;--shop-border:#654b55;--shop-accent:#a63e52;--shop-soft:#49303c}
-body.shopping-ui[data-theme="blackfantasy"]{--shop-bg:#11111a;--shop-surface:#21212f;--shop-text:#f1eef9;--shop-muted:#c6bed7;--shop-border:#514963;--shop-accent:#7651af;--shop-soft:#352c4c}
+body.shopping-ui{font-size:1rem;--shop-ink:var(--shop-accent);color-scheme:light;--shop-bg:#f5f6f9;--shop-surface:#fff;--shop-text:#20283a;--shop-muted:#596477;--shop-border:#dde2ea;--shop-accent:#a52b78;--shop-soft:#f9e9f4;--card:var(--shop-surface);--text:var(--shop-text);--btn-bg:var(--shop-accent);--btn-text:#fff;--input-border:var(--shop-border);background:var(--shop-bg);color:var(--shop-text);font-family:system-ui,sans-serif}
+body.shopping-ui[data-theme="forest"]{--shop-ink:#91e0ab;color-scheme:dark;--shop-bg:#101a15;--shop-surface:#1b2a21;--shop-text:#e7f2e9;--shop-muted:#b4c7b9;--shop-border:#435749;--shop-accent:#39794b;--shop-soft:#293e30}
+body.shopping-ui[data-theme="diablo"]{--shop-ink:#ffadbc;color-scheme:dark;--shop-bg:#171317;--shop-surface:#2c2229;--shop-text:#f9ebee;--shop-muted:#d7bfc7;--shop-border:#654b55;--shop-accent:#a63e52;--shop-soft:#49303c}
+body.shopping-ui[data-theme="blackfantasy"]{--shop-ink:#d5b5ff;color-scheme:dark;--shop-bg:#11111a;--shop-surface:#21212f;--shop-text:#f1eef9;--shop-muted:#c6bed7;--shop-border:#514963;--shop-accent:#7651af;--shop-soft:#352c4c}
 body.shopping-ui[data-theme="unicorn"]{--shop-bg:#fff0fa;--shop-surface:#fff;--shop-text:#392a46;--shop-muted:#6a5677;--shop-border:#e9d1e5;--shop-accent:#a22d8b;--shop-soft:#f9e2f5}
-body.shopping-ui[data-theme="coreblue"]{--shop-bg:#081626;--shop-surface:#152840;--shop-text:#edf5ff;--shop-muted:#b3c9e2;--shop-border:#435d7c;--shop-accent:#2869b7;--shop-soft:#243d5c}
+body.shopping-ui[data-theme="coreblue"]{--shop-ink:#94cbff;color-scheme:dark;--shop-bg:#081626;--shop-surface:#152840;--shop-text:#edf5ff;--shop-muted:#b3c9e2;--shop-border:#435d7c;--shop-accent:#2869b7;--shop-soft:#243d5c}
 body.shopping-ui [hidden]{display:none!important}
 .shopping-ui .app-header.card{display:grid;grid-template-columns:1fr;grid-template-areas:none;grid-template-rows:auto;gap:6px;max-width:760px;margin:0 auto;padding:10px 12px;border:0;border-bottom:1px solid var(--shop-border);border-radius:0;background:var(--shop-surface);box-shadow:none}
 .shopping-brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .shopping-ui .shopping-brand h1{font-size:1.35rem;letter-spacing:-.04em;color:var(--shop-text);margin:0}
 .shopping-ui .header-left{display:flex;gap:8px;min-width:0;width:100%}
 .shopping-ui .list-select{flex:1 1 0;min-width:0;max-width:none;width:100%;height:44px;background:var(--shop-surface);color:var(--shop-text);border:1px solid var(--shop-border);border-radius:10px;font-weight:600}
-.shopping-ui .settings-btn,.shopping-ui .add-btn,.shopping-ui .add-list-btn{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:10px}
+.shopping-ui .settings-btn,.shopping-ui .add-btn{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:10px}
 .shopping-ui .settings-btn{background:var(--shop-soft);color:var(--shop-text)}
-.shopping-ui .add-btn,.shopping-ui .add-list-btn{background:var(--shop-accent);color:#fff}
+.shopping-ui .add-btn{background:var(--shop-accent);color:#fff}
 .shopping-ui main{max-width:760px;padding:10px 12px 24px}
 .shopping-ui main .card{margin:0 0 10px;padding:12px;background:var(--shop-surface)!important;border:1px solid var(--shop-border);border-radius:14px;box-shadow:none!important}
 .shopping-ui .input-row input,.shopping-ui #searchInput{min-width:0;min-height:44px;height:44px;background:var(--shop-bg);color:var(--shop-text);border:1px solid var(--shop-border);border-radius:10px;font-size:1rem}
 .shopping-ui .input-row input::placeholder,.shopping-ui #searchInput::placeholder{color:var(--shop-muted)}
 .shopping-label{display:block;font-size:.75rem;color:var(--shop-muted);font-weight:600;margin:8px 0 2px}
-.shopping-ui .tabs-container,.shopping-ui .favorites-buttons{gap:5px!important;padding:2px!important}
-.shopping-ui .tabs-container button,.shopping-ui .favorites-buttons button{font-size:.82rem;min-height:44px;margin:0 2px;padding:6px 10px;border-radius:9px;color:#222!important;box-shadow:none}
-.shopping-ui .tabs-container button[aria-pressed="true"]{outline:2px solid #222;outline-offset:-2px}
-.shopping-ui .favorites-section{gap:0}
+.shopping-ui .tabs-container{gap:5px!important;padding:2px!important}
+.shopping-ui .tabs-container button{font-size:.9rem;min-height:46px;margin:0 2px;padding:6px 10px;border-radius:9px;color:var(--category-ink)!important;box-shadow:none}
+.shopping-ui .tabs-container button[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:-2px}
+/* Use the saved color and the same foreground as the category selector. */
+.shopping-ui :is(#list,#sharedItems) li[data-index] {
+    --shop-text:var(--category-ink);
+    --shop-muted:var(--category-ink);
+    --shop-soft:var(--category-color);
+    box-sizing:border-box;
+    padding-inline:10px 5px;
+    background:var(--category-color) !important;
+}
+.shopping-ui :is(#list,#sharedItems) li.done[data-index] .check-mark {
+    color:var(--category-color);
+    background:var(--category-ink);
+    border-color:var(--category-ink);
+}
+.shopping-ui :is(#list,#sharedItems) li[data-index] :is(.item-quantity[aria-expanded=true],.item-quantity-controls button) {
+    box-shadow:inset 0 0 0 1px var(--category-ink);
+}
 .shopping-list-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .shopping-list-head h2{margin:0;font-size:1.12rem}
-#shoppingCount{font-size:.78rem;color:var(--shop-muted);text-align:right}
-#shoppingProgress{width:100%;height:7px;display:block;margin:7px 0;accent-color:var(--shop-accent)}
+:is(#shoppingCount,#sharedCount){font-size:.78rem;color:var(--shop-muted);text-align:right}
+:is(#shoppingProgress,#sharedProgress){width:100%;height:7px;display:block;margin:7px 0;accent-color:var(--shop-accent)}
 .shopping-ui .search-section summary{min-height:44px;display:list-item;padding:12px 0;font-size:.83rem;color:var(--shop-muted);cursor:pointer}
 .shopping-ui .search-section[open]{margin-bottom:8px}
 .shopping-empty{font-size:.92rem;color:var(--shop-muted);margin:16px 0;text-align:center}
-.shopping-ui #list li{display:flex;min-height:54px;margin:0;padding:2px 0;border-radius:0;border-bottom:1px solid var(--shop-border);background:var(--shop-surface)!important;color:var(--shop-text);box-shadow:none;text-decoration:none;opacity:1}
-.shopping-ui #list li:last-child{border-bottom:0}
+.shopping-ui :is(#list,#sharedItems) li{display:flex;min-height:54px;margin:0;padding:2px 0;border-radius:0;border-bottom:1px solid var(--shop-border);background:var(--shop-surface)!important;color:var(--shop-text);box-shadow:none;text-decoration:none;opacity:1}
+.shopping-ui :is(#list,#sharedItems) li:last-child{border-bottom:0}
 .shopping-ui .item-row{gap:4px}
-.shopping-ui .item-check{flex:1;min-width:0;min-height:48px;display:flex;justify-content:flex-start;align-items:center;gap:9px;padding:4px 2px;background:none;color:var(--shop-text);border-radius:8px;text-align:left}
-.shopping-ui .check-mark{flex:0 0 22px;width:22px;height:22px;border:2px solid var(--shop-muted);border-radius:7px;display:grid;place-items:center}
+.shopping-ui .item-check {
+    flex: 0 0 44px;
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: none;
+    color: var(--shop-text);
+    border-radius: 8px;
+}
+.shopping-ui .check-mark{flex:0 0 22px;width:22px;height:22px;border:2px solid var(--shop-muted);border-radius:50%;display:grid;place-items:center}
 .shopping-ui .done .check-mark{background:var(--shop-accent);border-color:var(--shop-accent);color:#fff}
 .shopping-ui .item-main{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
-.shopping-ui #list .item-text{font-size:1rem;line-height:1.2;color:var(--shop-text);overflow-wrap:anywhere;word-break:normal}
-.shopping-ui .item-category{font-size:.72rem;color:var(--shop-muted);display:flex;gap:4px;align-items:center}
+.shopping-ui :is(#list,#sharedItems) .item-text{font-size:1rem;line-height:1.2;color:var(--shop-text);overflow-wrap:anywhere;word-break:normal}
+.shopping-ui .item-category{font-size:.82rem;color:var(--shop-muted);display:flex;gap:4px;align-items:center}
 .shopping-ui .item-category::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--category-color)}
 .shopping-ui .done .item-text{text-decoration:line-through;color:var(--shop-muted)}
-.shopping-ui .item-quantity{font-size:.8rem;color:var(--shop-muted);text-align:right;max-width:35%;overflow-wrap:anywhere}
+.shopping-ui .item-quantity{font-size:.9rem;color:var(--shop-muted);text-align:right;max-width:35%;overflow-wrap:anywhere}
 .shopping-ui .item-action-btn{width:44px;min-width:44px;height:44px;background:var(--shop-soft);color:var(--shop-text);border-radius:10px;box-shadow:none}
 .shopping-ui .clear-done{position:static;width:auto;min-width:0;min-height:44px;margin:8px 0 0;padding:8px 12px;background:var(--shop-soft);color:var(--shop-text);box-shadow:none}
 .shopping-done-actions{display:flex;justify-content:flex-end}
@@ -50,21 +77,18 @@ body.shopping-ui [hidden]{display:none!important}
 .shopping-ui #settingsPanel,.shopping-ui .item-action-panel{background:var(--shop-surface);color:var(--shop-text)}
 .shopping-ui #settingsPanel h2,.shopping-ui #settingsPanel h3,.shopping-ui #settingsPanel label{color:var(--shop-text)}
 .shopping-ui #settingsPanel input,.shopping-ui #settingsPanel select{background:var(--shop-bg);color:var(--shop-text);border-color:var(--shop-border)}
-.shopping-ui #settingsPanel .cat-editor-item,.shopping-ui #settingsPanel .fav-editor-item{background:var(--shop-bg);color:var(--shop-text);border-color:var(--shop-border);box-shadow:none}
-.shopping-ui #settingsPanel .cat-delete,.shopping-ui #settingsPanel .fav-delete{min-width:44px;min-height:44px}
-.shopping-ui #settingsPanel .cat-editor-add,.shopping-ui #settingsPanel .fav-editor-add{flex-wrap:wrap}
-.shopping-ui #settingsPanel .fav-editor-add select{flex:1 1 120px}
-.shopping-ui #settingsPanel .fav-editor-add input{flex:1 1 100%}
+.shopping-ui #settingsPanel .cat-editor-item{background:var(--shop-bg);color:var(--shop-text);border-color:var(--shop-border);box-shadow:none}
 .shopping-ui button:focus-visible,.shopping-ui input:focus-visible,.shopping-ui select:focus-visible,.shopping-ui summary:focus-visible{outline:2px solid var(--shop-text);outline-offset:2px}
-.shopping-ui.size-large #list .item-text{font-size:1.15rem}
-.shopping-ui.size-xlarge #list .item-text{font-size:1.3rem}
+/* Keep the browser's preferred font size as the baseline. */
+html:has(body.shopping-ui.size-large) { font-size: 112.5%; }
+html:has(body.shopping-ui.size-xlarge) { font-size: 125%; }
 @media(min-width:700px){.shopping-ui .app-header.card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:16px;border-radius:0 0 14px 14px}}
 
 /* Shopping 02: suggestions and actual category sections */
 .shopping-ui .article-suggestions {display:grid;gap:4px;padding-top:6px;}
 .shopping-ui .article-suggestion,.shopping-ui .history-item {display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;min-height:44px;background:var(--shop-soft);color:var(--shop-text);border-radius:8px;overflow-wrap:anywhere;}
 .shopping-ui .article-suggestion small {color:var(--shop-muted);font-size:.75rem;}
-.shopping-ui #list li.shopping-group {min-height:28px;padding:8px 0 2px;border:0;font-size:.78rem;font-weight:700;color:var(--shop-muted);}
+.shopping-ui :is(#list,#sharedItems) li.shopping-group {min-height:28px;padding:8px 0 2px;border:0;font-size:.78rem;font-weight:700;color:var(--shop-muted);}
 .shopping-ui .shopping-history {margin-top:12px;border-top:1px solid var(--shop-border);}
 .shopping-ui .shopping-history summary {min-height:44px;padding:12px 0;color:var(--shop-muted);font-size:.83rem;cursor:pointer;}
 .shopping-ui #shoppingHistory {display:grid;gap:5px;font-size:.85rem;}
@@ -79,9 +103,1196 @@ body.shopping-ui [hidden]{display:none!important}
 .shopping-ui .shopping-dialog #itemActionSave{background:var(--shop-accent);color:#fff;}
 .shopping-ui .shopping-dialog-actions{display:flex;gap:8px;flex-wrap:wrap;}.shopping-ui .shopping-dialog-actions button{flex:1 1 125px;}
 .shopping-ui .shopping-undo{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--shop-soft);padding:4px 8px;border-radius:8px;margin:6px 0;font-size:.85rem;}
-.shopping-ui #settingsPanel .cat-editor-item{display:flex;flex-wrap:wrap!important;gap:6px;}.shopping-ui #settingsPanel .cat-text{flex:1 1 80px!important;white-space:normal!important;overflow-wrap:anywhere;}
 .shopping-ui .cat-order-actions{display:flex;gap:4px;}.shopping-ui .cat-order-actions button{width:44px;min-width:44px;padding:0;}.shopping-ui .cat-order-actions button:disabled{opacity:.35;}
 
 .shopping-ui #appDialog h3{margin:0;font-size:1.15rem;}.shopping-ui #appDialog p{margin:0;overflow-wrap:anywhere;}.shopping-ui #appDialog p:empty{display:none;}.shopping-ui #appDialogYes{background:var(--shop-accent);color:#fff;}
 
 .shopping-ui #recoveryPanel h3{margin:0 0 12px;}.shopping-ui #recoveryPanel p{font-size:.9rem;overflow-wrap:anywhere;}.shopping-ui #recoveryOptions button,.shopping-ui #recoveryReload{width:100%;margin:6px 0;}.shopping-ui #recoveryRestore:not(:disabled),.shopping-ui #recoveryReload{background:var(--shop-accent);color:#fff;}.shopping-ui .recovery-fallback{position:fixed;inset:12px;z-index:20000;}
+
+/* Family 01: optional separate dialog, no change to local shopping data. */
+.shopping-ui .family-header-actions,.shopping-ui .family-toolbar{display:flex;align-items:center;gap:6px;}.shopping-ui #familyPanel section,.shopping-ui #familySelected,.shopping-ui #familyAdmin,.shopping-ui #familyInviteResult{display:grid;gap:10px;}.shopping-ui #familyPanel form{margin:8px 0;padding:10px 0;border-top:1px solid var(--shop-border);gap:8px;}.shopping-ui #familyPanel label{display:grid;gap:4px;}.shopping-ui #familyPanel h4{margin:8px 0 0;}.shopping-ui #familyPanel button{overflow-wrap:anywhere;}.shopping-ui #familyPanel input{min-width:0;}.shopping-ui #familyPanel form button{background:var(--shop-accent);color:#fff;}.shopping-ui .family-member{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--shop-border);}.shopping-ui .family-member span{flex:1 1 100%;}.shopping-ui #familyStatus{overflow-wrap:anywhere;font-size:.9rem;}
+
+/* Family 02: separate request inbox and shared shopping list. */
+.shopping-ui #familyShopping{padding:10px 0;border-top:2px solid var(--shop-border);}.shopping-ui .family-quantity-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;}.shopping-ui #familyRequests,.shopping-ui #familyListItems{display:grid;gap:8px;}.shopping-ui .family-request-card{display:grid;gap:6px;border:1px solid var(--shop-border);border-radius:10px;padding:10px;overflow-wrap:anywhere;}.shopping-ui .family-request-state,.shopping-ui .family-request-card small{color:var(--shop-muted);font-size:.82rem;}.shopping-ui .family-request-actions{display:flex;flex-wrap:wrap;gap:6px;}.shopping-ui .family-request-actions button{flex:1 1 90px;}.shopping-ui .family-approved-item{margin:0;padding:10px;background:var(--shop-soft);border-radius:8px;overflow-wrap:anywhere;}.shopping-ui #familyShoppingStatus{font-size:.9rem;overflow-wrap:anywhere;}.shopping-ui #familyPanel [hidden]{display:none!important;}
+
+/* Family 03: shared checklist and non-persistent sync state. */
+.shopping-ui #familySyncState,.shopping-ui #familyItemsProgress{font-size:.82rem;color:var(--shop-muted);margin:0;}.shopping-ui #familyPanel .family-approved-item{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;}.shopping-ui #familyPanel .family-approved-item input[type=checkbox]{width:24px;min-height:24px;height:24px;flex:0 0 24px;accent-color:var(--shop-accent);}.shopping-ui .family-approved-item span{min-width:0;overflow-wrap:anywhere;}.shopping-ui .family-item-completed span{text-decoration:line-through;color:var(--shop-muted);}
+
+.shopping-ui #familyOutboxStatus{font-size:.85rem;color:var(--shop-muted);overflow-wrap:anywhere;}.shopping-ui #familyOutboxStatus:empty{display:none;}.shopping-ui .family-approved-item:has(input:disabled){opacity:.75;}
+
+/* Family 04: household-wide admin inbox. */
+.shopping-ui #familyInbox{padding:10px;border:1px solid var(--shop-border);border-radius:12px;background:var(--shop-soft);}.shopping-ui .family-inbox-tabs{display:flex;gap:6px;}.shopping-ui .family-inbox-tabs button{flex:1;}.shopping-ui #familyPanel .family-inbox-tabs button[aria-pressed=true]{background:var(--shop-accent);color:#fff;}.shopping-ui #familyInboxRows{display:grid;gap:8px;}.shopping-ui .family-inbox-card{display:grid;gap:6px;padding:10px;border:1px solid var(--shop-border);border-radius:10px;background:var(--shop-bg);overflow-wrap:anywhere;}.shopping-ui .family-inbox-card small,#familyInboxState,#familyInboxLimit{font-size:.82rem;color:var(--shop-muted);}.shopping-ui #familyInboxCount{font-weight:600;}.shopping-ui .family-inbox-card button:disabled{opacity:.55;}
+
+.shopping-ui #familyPush{padding:10px;border:1px solid var(--shop-border);border-radius:12px;}.shopping-ui #familyPushState{font-size:.85rem;color:var(--shop-muted);}.shopping-ui #familyPush button:disabled{opacity:.55;}
+
+.shopping-ui #familyGoogleRetry:not([hidden]),
+.shopping-ui #familyGoogle:not([hidden]) {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    min-height: 48px;
+}
+.shopping-ui #familyGoogleHint:not([hidden]) { display: block; margin-top: 12px; }
+.shopping-ui #familyPanel .family-remember {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    cursor: pointer;
+}
+.shopping-ui #familyPanel #familyRemember {
+    appearance: auto;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    min-height: 24px;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--shop-ink);
+}
+
+.shopping-ui .shopping-brand h1 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+#brandLogo {
+    position: relative;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: url("../img/icon-192.png") 50% 23% / 160% auto no-repeat;
+}
+#brandLogo[data-logo="bag"] {
+    background: none;
+    color: var(--shop-ink);
+}
+#brandLogo[data-logo="bag"]::before {
+    content: "";
+    position: absolute;
+    inset: 0 8px 12px;
+    border: 3px solid currentColor;
+    border-radius: 9px;
+}
+#brandLogo[data-logo="bag"]::after {
+    content: "✓";
+    position: absolute;
+    inset: 8px 2px 0;
+    background: var(--shop-accent);
+    border-radius: 3px;
+    color: white;
+    font: bold 18px/22px system-ui, sans-serif;
+    text-align: center;
+}
+@media (max-width: 360px) {
+    .shopping-ui .shopping-brand h1 { font-size: 1.12rem; gap: 4px; }
+    .shopping-ui .shopping-brand { gap: 4px; }
+}
+
+
+.shopping-ui .app-header.card {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 8px 16px 0;
+    border: 0;
+    border-radius: 0;
+}
+.shopping-ui .shopping-brand {
+    min-width: 0;
+    min-height: 44px;
+    padding-inline-end: 48px;
+}
+.shopping-ui .shopping-brand h1 {
+    font-size: clamp(1.25rem, 5vw, 1.65rem);
+    font-weight: 800;
+}
+.shopping-ui .app-header .search-section {
+    position: static;
+    min-width: 0;
+    margin: 0;
+}
+.shopping-ui .search-section summary {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-end: 16px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 10px;
+    list-style: none;
+    color: var(--shop-text);
+}
+.shopping-ui .search-section summary::-webkit-details-marker {
+    display: none;
+}
+.shopping-ui .search-section[open] summary {
+    background: var(--shop-soft);
+}
+.shopping-ui .search-section #searchInput {
+    width: 100%;
+    margin-block: 4px;
+    box-sizing: border-box;
+}
+.shopping-ui .list-select {
+    box-sizing: border-box;
+    border: 0;
+    padding-block: 0;
+    padding-inline-start: 0;
+    text-overflow: ellipsis;
+    font-size: clamp(1.15rem, 5vw, 1.6rem);
+    font-weight: 800;
+}
+.shopping-ui main {
+    padding: 0 0 calc(80px + 1.5rem + env(safe-area-inset-bottom, 0px));
+}
+.shopping-ui main .list-section.card {
+    padding: 0 16px 12px;
+    border: 0;
+    border-radius: 0 0 14px 14px;
+}
+.shopping-ui .shopping-list-head {
+    justify-content: flex-start;
+    padding-block: 2px 3px;
+}
+.shopping-ui :is(#shoppingCount,#sharedCount) {
+    font-size: .85rem;
+    text-align: start;
+}
+.shopping-ui :is(#shoppingProgress,#sharedProgress) {
+    height: 7px;
+    margin: 4px 0 10px;
+    appearance: none;
+    border: 0;
+    border-radius: 20px;
+    background: var(--shop-border);
+    overflow: hidden;
+}
+.shopping-ui :is(#shoppingProgress,#sharedProgress)::-webkit-progress-bar {
+    background: var(--shop-border);
+}
+.shopping-ui :is(#shoppingProgress,#sharedProgress)::-webkit-progress-value {
+    background: var(--shop-accent);
+    border-radius: 20px;
+}
+.shopping-ui :is(#shoppingProgress,#sharedProgress)::-moz-progress-bar {
+    background: var(--shop-accent);
+    border-radius: 20px;
+}
+.shopping-ui :is(#list,#sharedItems) li.shopping-group {
+    padding-block: 12px 4px;
+    font-size: 1rem;
+    color: var(--shop-text);
+}
+.shopping-ui :is(#list,#sharedItems) .item-text {
+    font-weight: 650;
+}
+.shopping-ui :is(#list,#sharedItems) .item-action-btn {
+    background: transparent;
+    font-size: 1.2rem;
+    color: var(--shop-text);
+}
+.shopping-ui #updateHint {
+    min-height: 44px;
+    padding: 10px 16px;
+    background: var(--shop-soft);
+    color: var(--shop-text);
+    font-size: 1rem;
+    white-space: normal;
+}
+.shopping-search-icon {
+    position: relative;
+    width: 15px;
+    height: 15px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+}
+.shopping-search-icon::after {
+    content: "";
+    position: absolute;
+    width: 7px;
+    height: 2px;
+    inset: 11px auto auto 10px;
+    transform: rotate(45deg);
+    background: currentColor;
+}
+
+.shopping-ui .shopping-nav {
+    position: fixed;
+    z-index: 4;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.38fr);
+    width: min(100%, 760px);
+    margin-inline: auto;
+    padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+    background: var(--shop-surface);
+    border-top: 1px solid var(--shop-border);
+}
+.shopping-ui .shopping-nav button {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 2px;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 52px;
+    margin: 0;
+    padding: 2px;
+    border: 0;
+    background: transparent;
+    color: var(--shop-text);
+    font: inherit;
+    font-size: min(.78rem, 3.8vw);
+    line-height: 1.25;
+    text-decoration: none;
+    box-shadow: none;
+}
+.shopping-ui .shopping-nav span {
+    font-size: 1.3rem;
+    line-height: 1;
+}
+.shopping-ui .shopping-nav button[aria-current] {
+    color: var(--shop-ink);
+    font-weight: 700;
+}
+.shopping-ui #openAddItem span {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--shop-accent);
+    color: #fff;
+    font-size: 1.65rem;
+}
+.shopping-ui #addItemPanel {
+    position: fixed;
+    inset: auto 0 0;
+    box-sizing: border-box;
+    width: min(100%, 540px);
+    max-height: 85dvh;
+    margin: 0 auto;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    border-radius: 18px 18px 0 0;
+}
+.shopping-ui #addItemTitle {
+    margin: 0;
+    font-size: 1.15rem;
+}
+.shopping-ui #addItemListName {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--shop-muted);
+    margin-block: 0 12px;
+}
+.shopping-ui #addItemPanel .category-tabs {
+    margin-block-start: 8px;
+}
+.shopping-ui #addItemPanel .add-btn {
+    width: 100%;
+    margin-block-start: 10px;
+    padding-inline: 10px;
+    background: var(--shop-accent);
+    color: #fff;
+}
+
+.shopping-ui :is(#list,#sharedItems) .shopping-done-group {
+    padding: 8px 0 0;
+}
+.shopping-ui :is(#shoppingDoneToggle,#sharedDoneToggle) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background: var(--shop-soft);
+    color: var(--shop-text);
+    font-weight: 700;
+    text-align: start;
+}
+.shopping-ui :is(#shoppingDoneToggle,#sharedDoneToggle)::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+.shopping-ui :is(#shoppingDoneToggle,#sharedDoneToggle)[aria-expanded="true"]::after {
+    transform: rotate(225deg);
+}
+
+.shopping-ui :is(#list,#sharedItems) li[data-index] {
+    flex-direction: column;
+}
+.shopping-ui :is(#list,#sharedItems) .item-quantity {
+    align-self: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px 6px;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--shop-text);
+    box-shadow: none;
+    text-align: center;
+}
+.shopping-ui :is(#list,#sharedItems) .item-quantity[aria-expanded="true"] {
+    background: var(--shop-soft);
+}
+.shopping-ui .item-quantity-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    padding-block: 4px;
+}
+.shopping-ui .item-quantity-controls button {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 8px;
+    background: var(--shop-soft);
+    color: var(--shop-text);
+    font-size: 1.2rem;
+    box-shadow: none;
+}
+
+.shopping-ui .shopping-nav {
+    box-shadow: 0 -3px 14px #0001;
+}
+.shopping-ui .shopping-nav svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+}
+.shopping-ui #openAddItem span {
+    width: 42px;
+    height: 42px;
+    box-shadow: 0 2px 6px #0002;
+}
+.shopping-ui #addItemPanel {
+    padding-inline: 18px;
+    border-radius: 24px 24px 0 0;
+}
+.shopping-ui #addItemTitle {
+    font-size: 1.3rem;
+}
+.shopping-ui #addItemPanel .add-btn {
+    min-height: 48px;
+    font-weight: 700;
+}
+
+.shopping-ui #listSelect {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-inline: 4px 12px;
+    box-shadow: none;
+    text-align: start;
+}
+.shopping-ui #listSelect:focus-visible {
+    outline-offset: -2px;
+}
+#activeListName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.shopping-ui #listSelect::after {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-2px) rotate(45deg);
+}
+.shopping-ui .header-left {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+.shopping-ui #listPicker {
+    min-width: 0;
+    padding-bottom: 8px;
+}
+.shopping-ui #listPickerOptions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    max-height: 244px;
+    max-height: min(244px, 36dvh);
+    overflow-y: auto;
+    padding: 2px;
+}
+.shopping-ui #listPickerOptions button {
+    justify-content: space-between;
+    font-size: 1rem;
+    min-width: 0;
+    min-height: 44px;
+    width: 100%;
+    background: var(--shop-soft);
+    color: var(--shop-text);
+    box-shadow: none;
+    padding: 8px 12px;
+    border-radius: 9px;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+.shopping-ui #listSelect[aria-expanded="true"]::after {
+    transform: translateY(2px) rotate(225deg);
+}
+.shopping-ui #listPickerOptions [aria-current] {
+    color: var(--shop-ink);
+    font-weight: 700;
+}
+.shopping-ui #listPickerOptions [aria-current]::after {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 12px;
+    margin: 2px 3px 0 8px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+/* Settings use a fixed toolbar and a single scrollable pane. */
+html:has(#settingsPanel[open]), body:has(#settingsPanel[open]) { overflow: hidden; }
+.shopping-ui #settingsPanel {
+    box-sizing: border-box;
+    inset: 0;
+    margin: auto;
+    width: min(100%, 520px);
+    height: min(100vh, 760px);
+    height: min(100dvh, 760px);
+    max-width: 100%;
+    max-height: 100%;
+    padding: env(safe-area-inset-top, 0px) 0 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    transform: none;
+    opacity: 1;
+    transition: none;
+}
+.shopping-ui #settingsPanel[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+}
+.shopping-ui #settingsPanel::backdrop { background: #10152080; }
+@media (min-width: 560px) and (min-height: 800px) {
+    .shopping-ui #settingsPanel { border-radius: 22px; }
+}
+#settingsPanel .settings-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--shop-border);
+}
+#settingsPanel #settingsTitle {
+    flex: 1;
+    margin: 0;
+    padding-left: 4px;
+    font: 700 1.15rem/1.25 system-ui, sans-serif;
+    overflow-wrap: anywhere;
+    outline: none;
+}
+#settingsPanel .settings-bar button {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin: 0;
+    border-radius: 14px;
+    font: 1.55rem/1 system-ui, sans-serif;
+    background: var(--shop-soft);
+    color: var(--shop-text);
+    box-shadow: none;
+}
+#settingsPanel .settings-inner {
+    min-width: 0;
+    margin: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 12px 14px calc(20px + env(safe-area-inset-bottom, 0px));
+    background: var(--shop-bg);
+}
+#settingsPanel .settings-bar svg {
+    display:block; margin:auto; width:22px; height:22px; fill:none; stroke:currentColor;
+    stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; pointer-events:none;
+}
+#settingsMenu { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
+#settingsMenu[hidden] { display:none; }
+#settingsMenu .prefs-group {
+    border: 1px solid var(--shop-border);
+    border-radius: 16px;
+    background: var(--shop-surface);
+}
+#settingsMenu button {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) 10px;
+    box-sizing:border-box;
+    min-height:60px;
+    gap: 10px;
+    align-items: center;
+    text-align: left;
+    width: 100%;
+    padding: 10px 14px 10px 10px;
+    margin: 0;
+    border: none;
+    background: transparent;
+    color: var(--shop-text);
+    box-shadow: none;
+    font: 1rem/1.3 system-ui, sans-serif;
+    overflow-wrap: anywhere;
+}
+#settingsMenu button + button { border-top: 1px solid var(--shop-border); border-radius: 0; }
+#settingsMenu button:last-child {border-radius:0 0 15px 15px}
+#settingsMenu button:focus-visible {outline:2px solid var(--shop-accent);outline-offset:-3px}
+#settingsMenu [aria-controls="prefsCategories"] {--glyph:#277955}
+#settingsMenu [aria-controls="prefsPush"] {--glyph:#99600a}
+#settingsMenu [aria-controls="prefsBackup"] {--glyph:#306caa}
+#settingsMenu [aria-controls="prefsAbout"] {--glyph:#7450bd}
+#settingsMenu button:active { background: var(--shop-soft); }
+#settingsMenu small { display: block; color: var(--shop-muted); margin-top: 3px; }
+#settingsMenu svg {
+    box-sizing: border-box;
+    width: 38px;
+    height: 38px;
+    padding: 8px;
+    border-radius: 12px;
+    background: var(--shop-soft);
+    background: color-mix(in srgb,var(--glyph,var(--shop-accent)) 12%,var(--shop-surface));
+    color: color-mix(in srgb,var(--glyph,var(--shop-accent)) 76%,var(--shop-text));
+    stroke: currentColor;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-width: 1.8;
+    fill: none;
+}
+#settingsMenu button::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: solid var(--shop-muted);
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+}
+@media (max-width:380px) {
+    #settingsPanel .settings-inner {padding-inline:10px}
+    #settingsMenu button {gap:8px;grid-template-columns:34px minmax(0,1fr) 8px;padding:9px 12px 9px 8px}
+    #settingsMenu svg {width:34px;height:34px;padding:6px}
+}
+#settingsPanel section { overflow-wrap: anywhere; }
+#settingsPanel #prefsDisplay select {box-shadow:none;padding-block:6px}
+#settingsPanel #prefsBackup #importBackupBtn {background:var(--shop-soft);color:var(--shop-ink)}
+#settingsPanel #prefsBackup button {white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;min-width:0;width:100%}
+#settingsPanel section p { color: var(--shop-text); line-height: 1.5; margin: 4px 0 16px; }
+#settingsPanel .form-row { display: grid; grid-template-columns: minmax(0,1fr); gap: 4px; margin: 2px 0 14px; }
+#settingsPanel .form-row label { min-width: 0; margin: 0; }
+.shopping-ui #settingsPanel .form-row select,
+.shopping-ui #settingsPanel .settings-inner section input:not([type=color]) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    font-size: 1rem;
+    background: var(--shop-surface);
+}
+#settingsPanel .list-management-actions { display: grid; gap: 12px; }
+#settingsPanel .list-management-actions button, #settingsFamily,
+#settingsPanel #catAddBtn, #settingsPanel #updateAppBtn {
+    min-height: 48px;
+    border-radius: 12px;
+    background: var(--shop-accent);
+    color: white;
+    font-size: 1rem;
+}
+#settingsPanel .app-build-bar { display: grid; gap: 12px; font-size: 1rem; padding: 0; }
+
+.shopping-ui .history-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 8px;
+}
+.shopping-ui .history-item { min-width: 0; width: 100%; }
+.shopping-ui .history-item small { color: var(--shop-muted); }
+.shopping-ui .history-remove, .shopping-ui #moreHistory {
+    min-height: 44px;
+    color: var(--shop-text);
+    background: var(--shop-bg);
+}
+.shopping-ui .history-remove { width: 44px; padding: 0; font-size: 1.4rem; }
+.shopping-ui #moreHistory { width: 100%; margin-top: 6px; }
+
+/* Mobile Kategorienverwaltung */
+#settingsPanel #prefsCategories .cat-editor-add {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px;
+    gap: 8px;
+    margin: 0;
+}
+#settingsPanel #catAddBtn { font-size: 1.5rem; padding: 0; }
+#settingsPanel #prefsCategories .category-hint {
+    margin: 12px 0;
+    font-size: .88rem;
+    color: var(--shop-muted);
+}
+#categoryEditor { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+.shopping-ui #settingsPanel #categoryEditor .cat-editor-item {
+    display: grid;
+    grid-template-columns: 44px minmax(0,1fr) auto;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    margin: 0;
+    border-radius: 14px;
+    background: var(--shop-surface);
+}
+#categoryEditor .category-edit {
+    display: grid;
+    grid-template-columns: 36px minmax(0,1fr);
+    gap: 8px;
+    padding: 4px;
+    min-width: 0;
+    min-height: 48px;
+    background: transparent;
+    color: var(--shop-text);
+    font: 600 1rem/1.3 system-ui,sans-serif;
+    text-align: left;
+    box-shadow: none;
+}
+.category-name { overflow-wrap: anywhere; }
+.category-symbol {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-content: center;
+    border-radius: 11px;
+    font-size: 1.15rem;
+    overflow: hidden;
+}
+.shopping-ui :is(#categoryEditor,#familyCategoryRows) .category-grip {
+    display:grid;place-items:center;align-self:stretch;width:44px;min-height:44px;
+    color:var(--shop-text);font:1.55rem/1 system-ui;cursor:grab;
+    touch-action:none;user-select:none;-webkit-touch-callout:none;
+}
+.shopping-ui :is(#categoryEditor,#familyCategoryRows) .category-dragging {
+    position:relative;z-index:2;opacity:.85;box-shadow:0 6px 16px #0004;
+}
+.category-dragging .category-grip {cursor:grabbing}
+:is(#categoryEditor,#familyCategoryRows) .drop-before {box-shadow:0 -3px var(--shop-text)}
+:is(#categoryEditor,#familyCategoryRows) .drop-after {box-shadow:0 3px var(--shop-text)}
+#categoryEditor .cat-order-actions button { font-size: 1.25rem; border-radius: 12px; }
+#categoryStatus { color: var(--shop-muted); font-size: .88rem; margin-top: 8px; }
+#categoryDialog { overscroll-behavior: contain; }
+#categoryTitle { font: 700 1.16rem/1.3 system-ui,sans-serif; margin: 0 0 4px; outline: none; }
+#categoryDialog form, #categoryDialog .category-fields {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    gap: 12px;
+}
+#categoryDialog .category-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+#categoryDialog label { display: grid; gap: 6px; min-width: 0; color: var(--shop-text); }
+#categoryDialog input, #categoryDialog select { min-width: 0; height: 48px; font-size: 1rem; }
+#categoryDialog #categoryEmoji { font-size: 1.3rem; text-align: center; }
+#categoryDialog #categoryColor { padding: 4px; }
+#categoryColors { display: grid; grid-template-columns: repeat(6,minmax(44px,1fr)); gap: 6px; }
+@media (max-width: 367px) { #categoryColors { grid-template-columns: repeat(3,minmax(44px,1fr)); } }
+#categoryColors button { border-radius: 12px; color: #20283a; box-shadow: none; padding: 0; }
+#categoryColors button[aria-pressed=true]::before { content: "✓"; font-size: 1.2rem; }
+#categoryDialog #categorySave { background: var(--shop-accent); color: white; }
+#categoryDialog .shopping-dialog-actions button { flex-basis: 110px; min-height: 48px; }
+#categoryRemoval, #categoryProtected { border-top: 1px solid var(--shop-border); margin: 16px 0 0; padding-top: 8px; }
+#categoryRemoval summary { min-height: 48px; padding: 12px 0; cursor: pointer; }
+#categoryDialog .cat-delete { width: 100%; margin-top: 12px; background: #a72338; color: white; }
+
+/* Listenwechsel und Verwaltung bleiben am Listennamen. */
+#listPicker button, #listManagement summary {
+    min-height: 46px;
+    font: 600 .95rem/1.3 system-ui, sans-serif;
+    color: var(--shop-text);
+    cursor: pointer;
+}
+#listPicker #addListBtn {
+    width: 100%;
+    margin: 8px 0;
+    gap: 8px;
+    background: var(--shop-accent);
+    color: white;
+    box-shadow: none;
+    border-radius: 12px;
+}
+#listManagement { border-top: 1px solid var(--shop-border); }
+#listManagement summary { padding: 14px 6px; }
+#managedListName, #appDialogMessage { overflow-wrap: anywhere; }
+#managedListName { margin: 0 6px 10px; font-weight: 700; color: var(--shop-text); }
+#listManagement .list-management-actions { margin: 0 0 8px; }
+#listManagement button { background: var(--shop-soft); box-shadow: none; }
+#listManagement #deleteListBtn { background: var(--shop-surface); border: 1px solid var(--shop-border); }
+#listPickerOptions button:focus-visible { outline-offset: -3px; }
+
+/* Reading sizes, touch targets and narrow displays */
+.shopping-ui .shopping-dialog, .shopping-ui .shopping-dialog form,
+.shopping-ui .shopping-dialog section, .shopping-ui .shopping-dialog label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.shopping-ui .shopping-dialog form { grid-template-columns: minmax(0, 1fr); }
+.shopping-ui .shopping-dialog :is(input:not([type=checkbox]), select),
+.shopping-ui #settingsPanel select {
+    min-width: 0;
+    max-width: 100%;
+    font-size: max(1rem, 16px);
+    min-height: max(48px, 2.6rem);
+}
+.shopping-ui .shopping-dialog button,
+.shopping-ui .shopping-undo button,
+.shopping-ui :is(:is(#shoppingDoneToggle,#sharedDoneToggle), .clear-done, #clearHistoryBtn, #moreHistory, .history-item, .app-build-bar button) {
+    font-size: .94rem;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.shopping-ui .item-action-header { gap: 8px; }
+.shopping-ui .item-action-header button {
+    flex: 0 0 46px;
+    min-width: 46px;
+    min-height: 46px;
+    padding: 0;
+}
+.shopping-ui .item-action-header :is(h2,h3) { min-width: 0; line-height: 1.25; }
+.shopping-ui #addItemPanel .tabs-container button {
+    max-width: calc(100% - 6px);
+    font-size: .9rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.shopping-ui .shopping-dialog .article-suggestion small, .shopping-ui .history-item small { font-size: .84rem; }
+.shopping-ui .shopping-history summary, .shopping-ui :is(#shoppingCount,#sharedCount) { font-size: .92rem; }
+.shopping-ui .shopping-undo, .shopping-ui .family-toolbar, .shopping-ui .family-inbox-tabs { flex-wrap: wrap; }
+.shopping-ui .shopping-undo span, .shopping-ui .item-category, .shopping-ui :is(#list,#sharedItems) .shopping-group {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.shopping-ui :is(#list,#sharedItems) .item-main, .shopping-ui :is(#list,#sharedItems) .item-text { min-width: 0; max-width: 100%; }
+.shopping-ui :is(#list,#sharedItems) .item-text { line-height: 1.32; }
+.shopping-ui :is(#list,#sharedItems) .item-check { flex-shrink: 0; box-shadow: none; }
+.shopping-ui .check-mark { width: 1.4rem; height: 1.4rem; }
+.shopping-ui :is(#list,#sharedItems) .item-action-btn { padding: 0; }
+.shopping-ui :is(#list,#sharedItems) .item-quantity { font-variant-numeric: tabular-nums; white-space: normal; }
+.shopping-ui .item-quantity-controls button { min-width: 48px; min-height: 48px; }
+.shopping-ui :is(#list,#sharedItems) .item-row { min-width: 0; }
+.shopping-ui :is(#list,#sharedItems) li.done .item-category { color: var(--shop-text); }
+.shopping-ui :is(#list,#sharedItems) li.done .item-category::before { flex: none; }
+.shopping-ui :is(button,input,select,summary):focus-visible {
+    outline: 2px solid var(--shop-ink);
+    outline-offset: -2px;
+}
+.shopping-ui #addItemPanel .tabs-container button:focus-visible { outline: 3px double currentColor; }
+.shopping-ui .shopping-nav button { overflow-wrap: anywhere; min-height: 56px; }
+.shopping-ui .shopping-nav #openAddItem span { width: 44px; height: 44px; font-size: 1.65rem; }
+.shopping-ui .shopping-nav button[aria-current] svg { stroke-width: 2.2; }
+.shopping-ui .shopping-nav button:active { background: var(--shop-soft); }
+.shopping-ui #listPickerOptions [aria-current] { color: var(--shop-ink); }
+.shopping-ui #settingsPanel .settings-bar button { min-height: 44px; }
+#settingsPanel .display-preview {
+    padding: 14px;
+    background: var(--shop-surface);
+    border: 1px solid var(--shop-border);
+    border-radius: 16px;
+}
+.display-preview small { color: var(--shop-muted); font-size: .85rem; }
+.preview-category { margin: 10px 0 6px; font-weight: 700; }
+.preview-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 10px;
+    border-radius: 8px;
+    --shop-muted:#000;
+    --shop-text:#000;
+    color:#000;
+    background:#87bf7c;
+}
+.preview-quantity { margin-inline-start: auto; font-size: .9rem; }
+
+/* Keep the amount beside the name whenever both fit without breaking words. */
+.shopping-ui :is(#list,#sharedItems) .item-details {
+    display:flex;
+    align-items:center;
+    flex:1 1 0;
+    min-width:0;
+    flex-wrap:wrap;
+    gap:0 6px;
+}
+.shopping-ui :is(#list,#sharedItems) .item-main {flex:1 1 max-content;padding-block:4px}
+.shopping-ui :is(#list,#sharedItems) .item-quantity {
+    flex:0 1 auto;
+    max-width:100%;
+    box-sizing:border-box;
+    padding-inline:2px;
+    justify-content:flex-start;
+}
+.shopping-ui:is(.size-large,.size-xlarge) :is(#list,#sharedItems) .item-check {flex-basis:48px;min-height:48px}
+.shopping-ui:is(.size-large,.size-xlarge) :is(#list,#sharedItems) .item-action-btn {width:48px;height:48px;flex-shrink:0}
+.shopping-ui .compact-note {display:none}
+.shopping-ui.size-compact .compact-note {display:inline}
+.shopping-ui.size-compact :is(#list,#sharedItems) li[data-index] {min-height:46px;padding-block:1px}
+.shopping-ui.size-compact :is(#list,#sharedItems) li.shopping-group {min-height:22px;padding-block:7px 3px}
+.shopping-ui.size-compact :is(#list,#sharedItems) :is(.item-text,li.shopping-group),
+.shopping-ui.size-compact .display-preview :is(.preview-row,.preview-category) {font-size:.875rem}
+.shopping-ui.size-compact :is(#list,#sharedItems) .item-quantity,
+.shopping-ui.size-compact .display-preview .preview-quantity {font-size:.7875rem}
+.shopping-ui.size-compact .preview-row {padding-block:8px}
+
+/* Never interpolate text metrics or touch areas during a preference change. */
+.shopping-ui button, .shopping-ui input, .shopping-ui :is(#list,#sharedItems) li,
+.shopping-ui .tabs-container button { transition-property: transform; }
+.shopping-ui :is(#list,#sharedItems) .item-quantity, .shopping-ui .preview-quantity { font-size: .9rem; }
+
+
+/* Shared shopping stays separate from the local list and backup. */
+.shared-options, #sharedForm, #sharedForm label {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+.shared-options strong, #sharedHome, #sharedTarget {color:var(--shop-ink);overflow-wrap:anywhere}
+.shared-options strong {padding:8px 4px 2px}
+#sharedIcon {display:flex;flex:none;color:var(--shop-ink)}
+#sharedIcon:not([hidden]) + #activeListName {margin-inline-end:auto}
+#sharedFeedback, #sharedSync {display:block;overflow-wrap:anywhere;margin:8px 0;color:var(--shop-muted)}
+#sharedFeedback:empty, #sharedSync:empty {display:none}
+#sharedItems span.item-quantity {display:flex;align-items:center;cursor:default}
+#sharedItems li[data-waiting] .item-main::after {content:"Abgleich ausstehend";font-size:.8rem;color:var(--shop-muted)}
+#sharedComposer {max-height:90dvh;overflow-y:auto;scroll-padding:16px}
+#sharedForm select, #familyRequestUnit {width:100%;min-width:0;min-height:46px;font-size:max(16px,1rem);background:var(--shop-surface);color:var(--shop-text);border:1px solid var(--shop-border);border-radius:8px;padding:6px}
+.article-details {display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
+.article-caption {display:flex;align-items:center;justify-content:space-between}
+.shopping-ui :is(#familyPanel,#sharedForm) .article-caption input[type=color] {width:52px;height:46px;min-height:46px;padding:3px;cursor:pointer}
+.article-choices {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:7px;max-height:30dvh;overflow-y:auto;padding:3px}
+.shopping-ui :is(#sharedForm,#familyPanel) .article-choices button {border-radius:10px;min-height:46px;padding:5px;line-height:1.2;font-size:.95rem;overflow-wrap:anywhere;white-space:normal;box-shadow:none}
+.article-choices button[aria-pressed=true] {outline:2px solid currentColor;outline-offset:-3px;font-weight:700}
+.article-choices button[aria-pressed=true]::after {content:" ✓"}
+#sharedForm .family-quantity-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#sharedForm input {width:100%;min-width:0;min-height:46px;font-size:max(16px,1rem)}
+#sharedForm button {min-height:46px;white-space:normal;overflow-wrap:anywhere}
+#sharedSend {background:var(--shop-accent);color:white}
+@media (max-width:420px) {
+    #sharedForm .shopping-dialog-actions {display:grid;grid-template-columns:minmax(0,1fr)}
+    #sharedSend {grid-row:1}
+}
+
+.family-edit-row {display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:center;gap:6px}
+.family-edit-row button {min-height:46px;padding:0;font-size:1.3rem}
+.family-edit-row span {overflow-wrap:anywhere}
+#familyPanel .family-approved-item {padding-inline-start:6px}
+
+#familyPanel .member-permissions {flex:1 0 100%;min-width:0;background:var(--shop-soft);border-radius:12px;padding:8px 12px}
+#familyPanel .member-permissions summary {cursor:pointer;line-height:1.35;padding:12px 0;font-weight:650}
+#familyPanel .member-permissions label {display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}
+#familyPanel .member-permissions input {width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--shop-accent)}
+#familyPanel .member-permissions label:has(:disabled) {opacity:.65}
+#familyPanel .member-permissions select,#familyPanel .member-permissions button,#familyPanel .family-inbox-card select {width:100%;min-width:0;min-height:46px;margin:6px 0}
+#familyPanel .member-permissions button {background:var(--shop-accent);color:white}
+#familyPanel .family-inbox-card {min-width:0;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.shopping-nav:has(#openAddItem[hidden]) {grid-template-columns:repeat(3,minmax(0,1fr))}
+
+.shopping-ui #sharedDelete,.shopping-ui #sharedClear,.shopping-ui #familyPanel #familyClear {
+    background:var(--shop-soft);color:var(--shop-ink);min-height:46px;padding:8px 14px;margin:6px 0;
+}
+.shopping-ui #sharedUndo,.shopping-ui #familyUndo {
+    position:sticky;bottom:calc(88px + env(safe-area-inset-bottom));z-index:5;
+    box-shadow:0 3px 14px #0002;padding:8px 12px;flex-wrap:wrap
+}
+.shopping-ui #familyUndo {bottom:4px}
+.shopping-ui #sharedUndo button,.shopping-ui #familyUndo button {color:var(--shop-ink);font-weight:700}
+
+#sharedSuggestions,#familyRequestSuggestions {max-height: min(28dvh,230px);overflow-y:auto;min-width:0;overscroll-behavior:contain}
+.shopping-ui :is(#sharedForm,#familyRequestForm) .article-suggestion {min-height:54px;width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;padding:8px 10px;background:var(--shop-soft);color:var(--shop-text)}
+#sharedForm #sharedFavorite {background:var(--shop-soft);color:var(--shop-ink);font-weight:600}
+#sharedPast .history-item {overflow-wrap:anywhere;white-space:normal}
+#sharedPast button {min-height:46px}
+
+#familyCategoryRows {min-width:0;box-sizing:border-box;padding-inline:3px}
+#familyCategories {padding:.6rem 0; min-width:0}
+#familyCategories summary {cursor:pointer; padding:.75rem 0; font-weight:650}
+#familyCategories p,#familyCategoryNotice {font-size:.9rem;overflow-wrap:anywhere}
+.shopping-ui #familyPanel #familyCategoryRows .category-line {display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;gap:4px;margin-bottom:6px}
+.shopping-ui #familyPanel #familyCategoryRows .category-line button {box-sizing:border-box;transform:none;padding:4px;min-width:0;min-height:44px;width:auto;justify-self:stretch;margin:0}
+.shopping-ui #familyPanel #familyCategoryRows .category-line button[data-title] {text-align:left;padding-inline:8px;overflow-wrap:anywhere;white-space:normal;grid-column:2;border:0}
+.shopping-ui #familyPanel #familyCategoryRows .category-line button[data-title]:first-child {grid-column:1/-1}
+.shopping-ui #familyPanel #familyCategoryRows .category-line button[aria-pressed=true] {outline:2px solid currentColor;outline-offset:-2px}
+#familyCategoryEditor {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:12px 0;scroll-margin:20px}
+#familyCategoryEditor .category-pair {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#familyCategoryEditor input,#familyCategoryEditor select {min-height:44px;min-width:0;width:100%;box-sizing:border-box;font-size:16px}
+#familyCategoryRemove {color:#991932;background:#ffe9ef}
+
+#sharedItems .shopping-group[data-icon]::before {content:attr(data-icon) " ";}
+
+.shopping-ui #familyDuplicate {box-sizing:border-box;overflow-wrap:anywhere}
+.shopping-ui #familyDuplicate form {grid-template-columns:minmax(0,1fr)}
+.shopping-ui #familyDuplicate :is(h3,p) {margin:0}
+.shopping-ui #familyDuplicate small {color:var(--shop-muted)}
+.shopping-ui #familyDuplicate strong {padding:12px;background:var(--shop-bg);border-radius:10px;font-size:1.15rem}
+.shopping-ui #familyDuplicate button {margin:0;min-height:48px;white-space:normal}
+.shopping-ui #familyDuplicate #duplicateMerge {background:var(--shop-accent);color:white}
+.shopping-ui #familyDuplicate #duplicateCancel {background:transparent}
+
+.shopping-ui #inboxBell:not([hidden]) {display:grid;place-items:center;position:relative;flex:0 0 44px;width:44px;height:44px;margin:0;padding:0;background:transparent;color:var(--shop-text);border:0;box-shadow:none}
+.shopping-ui #inboxBadge {position:absolute;top:0;right:0;min-width:19px;line-height:19px;border-radius:20px;padding:0 4px;box-sizing:border-box;font-size:12px;font-weight:700;color:white;background:var(--shop-accent)}
+.shopping-ui #inboxBell[hidden],.shopping-ui #inboxBadge[hidden] {display:none!important}
+.shopping-ui #familyPanel.inbox-only > :not(.item-action-header,.shopping-nav,#inboxNavigation,#familyAccount,#familyStatus),
+.shopping-ui #familyPanel.inbox-only #familyAccount > :not(#familySelected),
+.shopping-ui #familyPanel.inbox-only #familySelected > :not(#familyShopping),
+.shopping-ui #familyPanel.inbox-only #familyShopping > :not(#familyInbox),
+.shopping-ui #familyPanel.inbox-only #familyInboxTitle {display:none!important}
+.shopping-ui #familyPanel.inbox-only :is(#familyAccount,#familySelected,#familyShopping,#familyInbox,#inboxNavigation) {grid-template-columns:minmax(0,1fr);min-width:0;padding:0;border:0;background:transparent}
+.shopping-ui #familyPanel.inbox-only #inboxNavigation {display:grid;gap:8px;margin-bottom:12px}
+.shopping-ui #familyPanel.inbox-only #inboxNavigation select {min-width:0;max-width:100%}
+.shopping-ui #familyPanel.inbox-only .family-inbox-tabs button {min-width:0;padding-inline:4px;white-space:normal}
+.shopping-ui #familyPanel.inbox-only .item-action-header {position:sticky;top:0;background:var(--shop-surface);z-index:2}
+
+.shopping-ui #listResume:not([hidden]) {display:grid;gap:12px;padding:20px 16px;background:var(--shop-surface);color:var(--shop-text);overflow-wrap:anywhere}
+.shopping-ui #resumePrivate {min-height:46px;background:var(--shop-soft);color:var(--shop-text)}
+.shopping-ui.resuming-list :is(#shoppingList,#listSelect,#openAddItem,.search-section) {visibility:hidden}
+
+/* Family 048c: one inbox, compact household controls, on-demand history. */
+.shopping-ui #familyPanel { scroll-padding-block: 74px 16px; }
+.shopping-ui #familyPanel > .item-action-header {
+    position:sticky; top:-18px; z-index:3; background:var(--shop-surface);
+    padding-block:8px; border-bottom:1px solid var(--shop-border); margin-bottom:12px;
+}
+.shopping-ui #familyPanel :is(p,h4) { margin:0; line-height:1.4; overflow-wrap:anywhere; }
+.shopping-ui #familyPanel :is(p, #familyRequests):empty {display:none}
+.shopping-ui #familyPanel #familyCurrent {font-size:1.18rem; color:var(--shop-ink)}
+.shopping-ui #familyPanel #familyShopping {border:0; padding:0}
+.shopping-ui #familyPanel :is(#familyAccount,#familySelected,#familyShopping,#familyShoppingContent,#familyInbox) {
+    grid-template-columns:minmax(0,1fr); min-width:0; gap:8px;
+}
+.shopping-ui #familyShoppingContent { display:grid; }
+.shopping-ui #familyPanel #familyInboxCount {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+}
+.shopping-ui #familyPanel .family-inbox-tabs button {min-width:0;padding-inline:4px;white-space:normal}
+.shopping-ui #familyPanel .family-fold {
+    margin:0; min-width:0; padding:0 12px; background:var(--shop-surface);
+    border:1px solid var(--shop-border); border-radius:12px; overflow-wrap:anywhere;
+}
+.shopping-ui #familyPanel .family-fold > summary {
+    cursor:pointer; padding:14px 0; min-height:48px; box-sizing:border-box;
+    font-weight:600; line-height:1.35; color:var(--shop-text);
+}
+.shopping-ui #familyPanel .family-fold > summary::marker {color:var(--shop-ink)}
+.shopping-ui #familyPanel .family-fold[open] {padding-bottom:12px}
+.shopping-ui #familyPanel .family-fold[open] > summary {color:var(--shop-ink)}
+.shopping-ui #familyPanel .family-fold button {max-width:100%; min-height:44px}
+.shopping-ui #familyPanel #familyPush button,.shopping-ui #familyPanel #familyAdmin button,
+.shopping-ui #familyPanel #familyLeave {width:100%; margin-top:8px}
+.shopping-ui #familyPanel #familyLeave {background:transparent; color:var(--shop-text);border:1px solid var(--shop-border)}
+.shopping-ui #familyPanel #familyHistoryRows article {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+    padding:8px 0; border-bottom:1px solid var(--shop-border); gap:4px 8px;
+}
+.shopping-ui #familyHistoryRows button {grid-area:1/2/3/3; font-size:.84rem; padding:4px 8px}
+.shopping-ui #familyHistory small {color:var(--shop-muted);line-height:1.4}
+.shopping-ui #familyPanel #familyHistoryPager {justify-content:space-between;margin-top:8px;font-size:.88rem}
+.shopping-ui #familyHistoryPager button:disabled {opacity:.55}
+.shopping-ui #familyHistoryRestore {width:100%;margin-top:8px}
+.shopping-ui #familyAccount > .family-toolbar button {flex:1}
+.shopping-ui #familyPanel #familyItemsProgress {font-weight:400;margin-left:4px}
+.shopping-ui #familyPanel #familyAuth {margin-block:12px}
+@media (max-width:360px) {
+    .shopping-ui #familyPanel #familyHistoryRows article {grid-template-columns:minmax(0,1fr)}
+    .shopping-ui #familyHistoryRows button {grid-area:auto;justify-self:start}
+}
+
+/* Family profiles. */
+.shopping-ui #familyPanel #familyMemberCount {
+    display:inline-block; padding:2px 8px; border-radius:14px; vertical-align:middle;
+    font-size:.82rem; color:var(--shop-ink); background:var(--shop-soft);
+}
+.shopping-ui #familyPanel #familyInvite {
+    background:var(--shop-accent);color:white;min-height:48px;margin:6px 0;
+}
+.shopping-ui #familyPanel #familyInviteResult {padding:10px 0;min-width:0}
+.shopping-ui #familyPanel #familyMembers {display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.shopping-ui #familyPanel .family-member.profile-card {
+    display:block; min-width:0; max-width:100%; padding:0; margin:0;
+    border-bottom:1px solid var(--shop-border); color:var(--shop-text);
+}
+.shopping-ui #familyPanel .profile-card[open] {padding-bottom:10px}
+.shopping-ui #familyPanel .profile-card .profile-head {
+    display:flex; align-items:center; gap:10px; min-height:64px; padding:10px 2px;
+    color:var(--shop-text); list-style:none; overflow-wrap:anywhere; text-align:left;
+}
+.shopping-ui #familyPanel .profile-head::-webkit-details-marker {display:none}
+.shopping-ui #familyPanel summary.profile-head::after {
+    content:"";width:8px;height:8px;flex:none;margin:0 6px 4px auto;
+    border:solid var(--shop-muted);border-width:0 2px 2px 0;transform:rotate(45deg);
+}
+.shopping-ui #familyPanel details[open] > summary.profile-head::after {transform:rotate(225deg);margin-bottom:0}
+.shopping-ui #familyPanel .profile-head > div:last-child {min-width:0;display:grid;gap:4px;justify-items:start}
+.shopping-ui #familyPanel .profile-card small {display:block;line-height:1.45;color:var(--shop-muted);overflow-wrap:anywhere}
+.shopping-ui #familyPanel .profile-card .profile-role {
+    max-width:100%;box-sizing:border-box;font-size:.81rem;font-weight:550;
+    padding:2px 8px;border-radius:10px;background:var(--shop-bg);color:var(--shop-text);
+}
+.shopping-ui #familyPanel .profile-card .profile-role.is-admin {background:var(--shop-soft);color:var(--shop-ink)}
+.shopping-ui #familyPanel .my-permissions {margin:0 0 12px}
+.shopping-ui #familyPanel .member-management {border-top:1px solid var(--shop-border)}
+.shopping-ui #familyPanel .member-management button {width:100%;margin-bottom:6px}
+.shopping-ui #familyPanel .member-management button:last-child {background:var(--shop-surface);border:1px solid var(--shop-border);color:var(--shop-text)}
+.shopping-ui #familyPanel .profile-card summary:focus-visible {outline:2px solid var(--shop-ink);outline-offset:-2px;border-radius:8px}
+.shopping-ui #familyPanel .profile-picture {
+    border-radius:50%;width:48px;height:48px;display:grid;place-items:center;
+    flex:none;overflow:hidden;color:white;font-size:1.05rem;font-weight:650;
+}
+.shopping-ui #familyPanel .profile-picture canvas {width:100%;height:100%;display:block}
+.shopping-ui #familyPanel .profile-card form .profile-picture {width:76px;height:76px;margin:auto;font-size:1.45rem}
+.shopping-ui #familyPanel .profile-card summary {cursor:pointer;padding:12px 0;line-height:1.4;min-height:44px;box-sizing:border-box;color:var(--shop-ink);font-weight:600}
+.shopping-ui #familyPanel .profile-actions {display:flex;flex-wrap:wrap;gap:6px}
+.shopping-ui #familyPanel .profile-actions button {background:var(--shop-soft);color:var(--shop-text);flex:1 1 98px}
+.shopping-ui #familyPanel #familyProfileStatus {color:var(--shop-ink);font-weight:600}
+
+.shopping-ui #familyPanel #familyShare,.shopping-ui #familyPanel #familyConfirm {background:var(--shop-accent);color:#fff}
+.shopping-ui #familyInvitation,.shopping-ui #familyInviteResult {grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.shopping-ui #familyInvitation p {margin:0}
+.shopping-ui #familyCodeDetails summary {padding:12px 0;cursor:pointer}
+.shopping-ui #familyShareStatus:empty {display:none}
+
+.shopping-ui #familyQr {display:block;width:min(100%,288px);height:auto;margin:4px auto;image-rendering:pixelated;forced-color-adjust:none}
+.shopping-ui #familyAdmin {grid-template-columns:minmax(0,1fr)}
+.shopping-ui #familyAdmin summary {padding:12px 0;cursor:pointer;min-height:44px}
+.shopping-ui #familyPendingRows article {display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-bottom:1px solid var(--shop-border);padding:10px 0}
+.shopping-ui #familyPendingRows article span {flex:1 1 9rem;overflow-wrap:anywhere;white-space:pre-line}
+.shopping-ui #familyPanel #familyPendingRows button {width:auto;min-height:44px}
+.shopping-ui #familyPendingNote {display:block;margin:8px 0}
+
+.shopping-ui #familyPreset {width:100%;max-width:100%;min-width:0;min-height:44px;font-size:1rem}
+.shopping-ui #familyReviews {display:block;color:var(--shop-accent);overflow-wrap:anywhere}
+.shopping-ui #familyPanel .access-review {display:grid;gap:8px;grid-template-columns:minmax(0,1fr);margin:8px 0;padding:10px;border:1px solid var(--shop-border);border-radius:12px;overflow-wrap:anywhere}
+.shopping-ui #familyPanel .access-review button {min-height:44px}
+.shopping-ui #familyPanel .access-review button:first-of-type {background:var(--shop-accent);color:#fff}
+
+.shopping-ui #familyPanel #familyPeople {container-type:inline-size}
+.shopping-ui #familyPanel #familyPeople > summary {font-size:1.04rem}
+.shopping-ui #familyPanel #familyProfileStatus:empty {display:none}
+.shopping-ui #familyPanel #familyAdmin {gap:0;margin-bottom:6px;min-width:0}
+.shopping-ui #familyPanel #inviteActions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:2px 0 6px}
+.shopping-ui #familyPanel #inviteActions button {
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    min-width:0;margin:0;padding:8px 4px;box-sizing:border-box;min-height:46px;
+    font-size:.93rem;line-height:1.25;color:var(--shop-ink);background:var(--shop-soft);
+}
+.shopping-ui #familyPanel #inviteActions button[aria-expanded=true] {box-shadow:inset 0 0 0 2px var(--shop-accent)}
+.shopping-ui #familyPanel #inviteActions svg {width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.shopping-ui #familyPanel #familyAdmin :is(button,select,input,label,div,details) {min-width:0;max-width:100%;box-sizing:border-box}
+.shopping-ui #familyPanel #inviteSetup,.shopping-ui #familyPanel #familyPending {display:grid;gap:8px;padding:10px 0;border-bottom:1px solid var(--shop-border)}
+.shopping-ui #familyPanel #familyPresetBox {grid-template-columns:minmax(0,1fr);gap:8px}
+.shopping-ui #familyPanel #familyPreset {padding:8px;font-size:1rem}
+.shopping-ui #familyPanel #familyAdmin button {padding:9px 10px;margin:0}
+.shopping-ui #familyPanel #familyAdmin small {line-height:1.4;color:var(--shop-muted)}
+@container (max-width: 235px) {
+    .shopping-ui #familyPanel #inviteActions svg {display:none}
+    .shopping-ui #familyPanel .profile-card .profile-head {gap:6px}
+}
+@container (max-width: 12em) {
+    .shopping-ui #familyPanel #inviteActions {grid-template-columns:minmax(0,1fr)}
+}
+.shopping-ui #familyPanel #familyLeave {box-sizing:border-box;padding:10px 6px;min-height:44px}
+
+/* Familienübersicht und Unterseiten. Die Glocke öffnet weiterhin das Anfragezentrum. */
+#familyPanel:not(.inbox-only):not([data-pane=home]) :is(#familyHub,#wishOnly,#familyRestricted,#familyHouseholdChoice),
+#familyPanel:not(.inbox-only):not([data-pane=people]) #familyPeople,
+#familyPanel:not(.inbox-only):not([data-pane=account]) :is(#familyPush,#familyLeave),
+#familyPanel:not(.inbox-only):not([data-pane=account]) #familyAccount:has(#familySelected:not([hidden])) :is(#familySetup,#familyLogout),
+#familyPanel:not(.inbox-only):not([data-pane=requests]) :is(#familyInbox,#familyHistory),
+#familyPanel:not(.inbox-only):not([data-pane=lists]) #familyShopping > :is(#familyShoppingContent,#familyNewList,#familyShoppingEmpty,#firstSteps),
+#familyPanel:not(.inbox-only):is([data-pane=people],[data-pane=account],[data-pane=home]) #familyShoppingStatus,
+#familyPanel[data-pane=people] #familyPeople > summary,
+#familyPanel #familyAccount:has(#familySelected:not([hidden])) #familyGuide,
+#familyPanel #familyShoppingStatus:empty {display:none!important}
+#familyPanel.inbox-only #familyHub {display:none!important}
+.shopping-ui #familyPanel #familyBack:not([hidden]) {min-width:44px;width:44px;min-height:44px;padding:0;margin:0;font-size:1.75rem;line-height:1;background:var(--shop-soft);color:var(--shop-ink)}
+#familyPanel #familyTitle {flex:1;min-width:0;overflow-wrap:anywhere}
+.shopping-ui #familyPanel #familyHub:not([hidden]) {display:grid;gap:8px;min-width:0}
+.shopping-ui #familyPanel #familyHub button:not([hidden]) {
+    display:grid;grid-template-columns:26px minmax(0,1fr) 12px;gap:3px 12px;
+    align-items:center;text-align:left;width:100%;margin:0;padding:13px 12px;
+    background:var(--shop-surface);border:1px solid var(--shop-border);border-radius:14px;
+    color:var(--shop-text);font-size:1rem;font-weight:650;line-height:1.35;overflow-wrap:anywhere;
+}
+.shopping-ui #familyPanel #familyHub button::after {content:"›";grid-area:1/3/3/4;font-size:1.4rem;color:var(--shop-ink)}
+.shopping-ui #familyPanel #familyHub button:active {background:var(--shop-soft)}
+.shopping-ui #familyPanel #familyHub #hubInvite {background:var(--shop-soft)}
+#familyHub svg {grid-area:1/1/3/2;width:24px;height:24px;stroke:var(--shop-ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.shopping-ui #familyPanel #familyHub small {grid-column:2;font-size:.86rem;font-weight:400;color:var(--shop-muted)}
+.shopping-ui #familyPanel #familyPeople {padding:0 6px;border:0}
+.shopping-ui #familyPanel #familyGuide {font-size:.94rem;line-height:1.5}
+.shopping-ui #familyPanel #firstInvite {width:100%;min-height:48px}
+
+.shopping-ui #familyPanel .member-permissions,
+.shopping-ui #familyPanel .member-permissions :is(select,button,div,label) {min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.shopping-ui #familyPanel .member-permissions input {width:24px;min-width:24px;max-width:24px}
+.shopping-ui #familyPanel #familyHub [hidden] {display:none!important}
+.shopping-ui #familyPanel #familySelected:has(#wishOnly:not([hidden])) #familyHub {margin-top:8px}
+
+.shopping-ui #familyPanel #familyLoading:not([hidden]) {
+    padding:24px 12px; margin:0; text-align:center; color:var(--shop-muted);
+}
+#familyPanel #familyAccount:has(> #familyLoading:not([hidden])) > :is(.family-toolbar,#familyHouseholdChoice) {
+    display:none!important;
+}
+
+/* Erste Schritte und Einladung */
+.shopping-ui #familyPanel #setupChoice {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:6px 0 12px}
+.shopping-ui #familyPanel #setupChoice button {min-width:0;min-height:48px;line-height:1.25;padding:6px;margin:0;overflow-wrap:anywhere}
+.shopping-ui #familyPanel #setupChoice [aria-pressed=true] {background:var(--shop-accent);color:white}
+.shopping-ui #familyPanel :is(#familyGuide,#familyJoinForm small,#inviteNext,#familyShoppingEmpty) {font-size:.96rem;line-height:1.4;color:var(--shop-text)}
+.shopping-ui #familyPanel #firstSteps:not([hidden]) {display:grid;gap:10px;padding-block:12px}
+.shopping-ui #familyPanel #firstSteps button {width:100%;margin:0;min-height:48px}
+.shopping-ui #familyPanel #firstSteps #firstInvite {background:var(--shop-accent);color:white}
+#familyPanel #familyShopping:has(#firstSteps:not([hidden])) > :is(#familyShoppingContent,#familyNewList),
+#familyPanel[data-inviting] :is(#inviteActions,#familyProfileStatus,#familyMembers,#familyRefresh),
+#familyPanel:has(#familyInviteResult:not([hidden])) #familyRefresh {display:none!important}
+.shopping-ui #familyPanel #familyInviteResult {scroll-margin-top:74px}
+.shopping-ui #familyPanel #familyInviteResult small {line-height:1.45}
+
+.shopping-ui #familyPanel :is(#familyCreateForm,#familyJoinForm,#familyListCreateForm) :is(input,label,button) {
+    box-sizing:border-box;min-width:0;max-width:100%;margin-inline:0
+}
+.shopping-ui #familyPanel #familyInviteResult:not([hidden]) {display:grid;gap:6px}
+.shopping-ui #familyPanel #familyInviteResult :is(button,details,small) {margin-block:0;min-width:0;box-sizing:border-box}
+.shopping-ui #familyPanel #familyInviteResult summary {padding-block:10px;min-height:44px;box-sizing:border-box}
+.shopping-ui #familyPanel #familyInviteResult #familyRevoke {background:var(--shop-surface);color:var(--shop-text);border:1px solid var(--shop-border)}
+
+/* Device-independent color editing in private and shared lists. */
+:is(#categoryDialog,#familyCategoryEditor) .tint-preview {
+    text-align:center;font-weight:650;padding:9px;border-radius:10px;
+    box-shadow:inset 0 0 0 1px currentColor;
+}
+:is(#categoryDialog,#familyCategoryEditor) .custom-tint summary {
+    cursor:pointer;min-height:44px;box-sizing:border-box;padding:11px 0;font-weight:600;
+}
+:is(#categoryDialog,#familyCategoryEditor) .custom-tint label {
+    display:grid;grid-template-columns:6em minmax(0,1fr);align-items:center;gap:6px;margin:3px 0;
+}
+:is(#categoryDialog,#familyCategoryEditor) .custom-tint input {
+    width:100%;min-width:0;box-sizing:border-box;margin:0;
+}
+:is(#categoryDialog,#familyCategoryEditor) .custom-tint input[type=range] {
+    appearance:auto;min-height:44px;padding:0;cursor:pointer;background:transparent;
+}
+#categoryDialog #categoryColor,#familyCategoryEditor #familyCategoryTint {
+    width:100%;min-width:0;box-sizing:border-box;cursor:pointer;padding:4px;
+}

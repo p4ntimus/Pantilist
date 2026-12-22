@@ -3,10 +3,10 @@ import { state } from "./state.js";
 import { askName, askConfirm, notify } from "./dialogs.js";
 import { bindBackup } from "./backup.js";
 import { bindRecovery, watchStorage } from "./recovery.js";
+import { bindFamily } from "./family-ui.js";
 
 import { renderUI, renderListSelector } from "./ui.js";
 import { addItem, clearDone, filterList } from "./list.js";
-import { saveNewFavorite } from "./favorites.js";
 import { saveNewCategory } from "./categories.js";
 import { 
     openSettings, closeSettings, applySavedSettings,
@@ -45,17 +45,21 @@ function initUpdates() {
     if (!("serviceWorker" in navigator)) return;
     const button = document.getElementById("updateAppBtn");
     const status = document.getElementById("updateStatus");
+    const hint = document.getElementById("updateHint");
+    if (hint) hint.onclick = () => openSettings("prefsAbout");
     let requested = false;
     navigator.serviceWorker.register("./service-worker.js", {updateViaCache:"none"}).then(registration => {
         if (!button || !status) return;
         button.hidden = false;
         const showWaiting = () => {
-            if (registration.waiting && navigator.serviceWorker.controller) {
-                button.textContent = "Update installieren";
-                status.textContent = "Eine neue Version ist verfügbar.";
-            }
+            const ready = !!(registration.waiting && navigator.serviceWorker.controller);
+            if (hint) hint.hidden = !ready;
+            button.textContent = ready ? "Update installieren" : "Update prüfen";
+            if (ready) status.textContent = "Eine neue Version ist verfügbar.";
         };
         navigator.serviceWorker.addEventListener("controllerchange", () => {
+            showWaiting();
+            status.textContent = "";
             if (requested) window.location.reload();
         });
         navigator.serviceWorker.addEventListener("message", event => {
@@ -65,11 +69,19 @@ function initUpdates() {
                 status.textContent = "Bitte alle anderen Pantilist-Tabs schließen und erneut versuchen.";
             }
         });
-        registration.addEventListener("updatefound", () => {
+        const watchInstall = () => {
             const worker = registration.installing;
-            worker?.addEventListener("statechange", showWaiting);
-        });
+            worker?.addEventListener("statechange", () => {
+                if (worker.state === "redundant" && !registration.waiting) {
+                    status.textContent = "Update konnte nicht geladen werden. Bitte erneut prüfen.";
+                }
+                showWaiting();
+            });
+        };
+        registration.addEventListener("updatefound", watchInstall);
+        watchInstall();
         button.onclick = async () => {
+            if (requested || button.disabled) return;
             if (registration.waiting && navigator.serviceWorker.controller) {
                 if (!await askConfirm("Update installieren? Bereits gespeicherte Listen bleiben erhalten. Noch nicht hinzugefügte Eingaben können verloren gehen.")) return;
                 if (!registration.waiting) return;
@@ -92,7 +104,10 @@ function initUpdates() {
         showWaiting();
         const check = () => registration.update().catch(() => {});
         window.addEventListener("focus", check);
-    }).catch(error => console.warn("Offline-Funktion konnte nicht aktiviert werden.", error));
+    }).catch(error => {
+        if (status) status.textContent = "Updateprüfung momentan nicht verfügbar.";
+        console.warn("Offline-Funktion konnte nicht aktiviert werden.", error);
+    });
 }
 
 //
@@ -100,6 +115,52 @@ function initUpdates() {
 //
 window.addEventListener("DOMContentLoaded", () => {
     initUpdates();
+    const news=document.getElementById("releaseNews");
+    const initialHash=window.location?.hash;
+    const direct=["#neu","#system"].includes(initialHash)&&!location.search;
+    if(direct)history.replaceState(history.state,"",location.pathname);
+    const build=document.getElementById("appBuild").textContent;
+    const seen="pantilist:release";
+    function showNews(system=false){
+        document.getElementById("releaseNotes").hidden=system;
+        document.getElementById("systemNotes").hidden=!system;
+        document.getElementById("newsHeadline").textContent=system?"Systemhinweis":"Was ist neu?";
+        if(!news.open)news.showModal();
+        news.scrollTop=0;
+        if(!system)try{localStorage.setItem(seen,build);}catch{}
+    }
+    document.getElementById("releaseOpen").onclick=()=>showNews();
+    document.getElementById("systemOpen").onclick=()=>showNews(true);
+    navigator.serviceWorker?.addEventListener("message",e=>{
+        if(e.data?.type==="OPEN_RELEASE")showNews();
+        if(e.data?.type==="OPEN_SYSTEM")showNews(true);
+    });
+    let updated=false,firstVisit=false;
+    try{
+        const previous=localStorage.getItem(seen);
+        updated=previous?previous!==build:!!localStorage.getItem("pantilist_lists_v2");
+        if(!updated&&!previous){
+            firstVisit=!initialHash&&!window.location?.search;
+            localStorage.setItem(seen,build);
+        }
+    }catch{}
+    const logo = document.getElementById("brandLogo");
+    const choice = document.getElementById("brandChoice");
+    if (logo && choice) {
+        const logoKey = "pantilist_header_logo";
+        try {
+            if (localStorage.getItem(logoKey) === "bag") choice.value = "bag";
+        } catch { /* Use the original logo when storage is unavailable. */ }
+        logo.dataset.logo = choice.value;
+        choice.addEventListener("change", () => {
+            logo.dataset.logo = choice.value;
+            try {
+                localStorage.setItem(logoKey, choice.value);
+            } catch {
+                notify("Die Logoauswahl gilt nur bis zum Neuladen.");
+            }
+        });
+    }
 
 
     //
@@ -117,11 +178,28 @@ window.addEventListener("DOMContentLoaded", () => {
         return;
     }
     watchStorage();
+    if(direct)showNews(initialHash==="#system");
+    else if(updated&&!initialHash&&!location.search){
+        queueMicrotask(()=>{
+            if(!document.querySelector("dialog[open]")&&localStorage.getItem(seen)!==build)showNews();
+        });
+    }
 
     //
     // 2. UI aufbauen
     //
     renderUI();
+    const welcome=document.getElementById("firstPrivacy");
+    if(firstVisit&&welcome){
+        welcome.hidden=false;
+        const hide=()=>{welcome.hidden=true;};
+        document.getElementById("dismissPrivacy").addEventListener("click",()=>{
+            hide();
+            document.getElementById("activeListName")?.focus();
+        });
+        document.querySelector(".shopping-nav")?.addEventListener("click",hide,{once:true});
+        document.querySelector("header")?.addEventListener("click",hide,{once:true});
+    }
 
     //
     // 3. gespeicherte Settings anwenden
@@ -133,28 +211,112 @@ window.addEventListener("DOMContentLoaded", () => {
     //
 
     // --- LISTEN AUSWAHL ---
+    const family = bindFamily();
     const listSelect = document.getElementById("listSelect");
     const addListBtn = document.getElementById("addListBtn");
 
-    if (listSelect) {
-        listSelect.onchange = e => {
-            const id = e.target.value;
-
-            if (!state.lists[id]) return;
-
-            const previousList=state.activeList,previousCategory=state.activeCategory;
-            state.activeList = id;
-
-            const list = state.lists[id];
-            state.activeCategory = list.categories[0];
-
-            try{saveLists();}catch{state.activeList=previousList;state.activeCategory=previousCategory;listSelect.value=previousList;return;}
-            renderUI();
-        };
+    const picker = document.getElementById("listPicker");
+    const management = document.getElementById("listManagement");
+    const listOptions = document.getElementById("listPickerOptions");
+    function closeListPicker(focus = true) {
+        picker.hidden = true;
+        management.open = false;
+        listSelect.setAttribute("aria-expanded", "false");
+        if (focus) listSelect.focus();
     }
+    function dismissListPicker(event) {
+        if (event.key === "Escape" && !picker.hidden) {
+            event.preventDefault();
+            closeListPicker();
+        }
+    }
+    listSelect.addEventListener("keydown", dismissListPicker);
+    picker.addEventListener("keydown", dismissListPicker);
+    // A modal makes its siblings inert. Keep one live navigation inside the top section.
+    const nav = document.querySelector(".shopping-nav");
+    const navHome = document.createComment("Main navigation");
+    nav.before(navHome);
+    const familyPanel = document.getElementById("familyPanel");
+    const settingsPanel = document.getElementById("settingsPanel");
+    const sections = new Map([
+        [familyPanel, nav.querySelector("#familyOpen")],
+        [settingsPanel, nav.querySelector(".settings-btn")]
+    ]);
+    const listsButton = nav.querySelector("#openShoppingList");
+    function placeNav() {
+        const panel = familyPanel.open ? familyPanel : settingsPanel.open ? settingsPanel : null;
+        const previous = nav.parentElement;
+        if (panel && previous !== panel) panel.append(nav);
+        if (!panel && previous !== navHome.parentElement) navHome.after(nav);
+        const current = sections.get(panel) || listsButton;
+        for (const button of nav.querySelectorAll("button")) {
+            if (button === current) button.setAttribute("aria-current", "page");
+            else button.removeAttribute("aria-current");
+        }
+        if (!panel && sections.has(previous) && !document.querySelector("dialog[open]")) {
+            sections.get(previous).focus({preventScroll:true});
+        }
+    }
+    const navObserver = new MutationObserver(placeNav);
+    for (const panel of sections.keys()) navObserver.observe(panel, {attributes:true, attributeFilter:["open"]});
+    placeNav();
+    nav.addEventListener("click", event => {
+        if (!picker.hidden) closeListPicker(false);
+        const button = event.target.closest("button");
+        if (!button) return;
+        for (const [panel, trigger] of sections) {
+            if (!panel.open) continue;
+            if (button === trigger) {
+                event.stopPropagation();
+                break;
+            }
+            panel.close();
+        }
+        placeNav();
+    }, true);
+    listSelect.onclick = () => {
+        if (!picker.hidden) {
+            closeListPicker();
+            return;
+        }
+        listOptions.replaceChildren();
+        for (const [id, list] of Object.entries(state.lists)) {
+            const option = document.createElement("button");
+            option.type = "button";
+            option.textContent = list.name;
+            if (id === state.activeList && !family?.active()) {
+                option.setAttribute("aria-current", "true");
+            }
+            option.onclick = () => {
+                if (id !== state.activeList) {
+                    const previousList = state.activeList;
+                    const previousCategory = state.activeCategory;
+                    state.activeList = id;
+                    state.activeCategory = list.categories[0];
+                    try {
+                        saveLists();
+                    } catch {
+                        state.activeList = previousList;
+                        state.activeCategory = previousCategory;
+                        notify("Die Listenauswahl konnte nicht gespeichert werden.");
+                        return;
+                    }
+                    renderUI();
+                }
+                family?.leave();
+                closeListPicker();
+            };
+            listOptions.append(option);
+        }
+        picker.hidden = false;
+        family?.options(listOptions,closeListPicker);
+        listOptions.scrollTop = 0;
+        listSelect.setAttribute("aria-expanded", "true");
+    };
 
     if (addListBtn) {
         addListBtn.onclick = async () => {
+            closeListPicker();
             const name = (await askName("Name der neuen Liste?"))?.trim();
             if (!name) return;
 
@@ -190,6 +352,7 @@ window.addEventListener("DOMContentLoaded", () => {
             state.activeCategory = "allgemein";
 
             try{saveLists();}catch{delete state.lists[id];state.activeList=previousList;state.activeCategory=previousCategory;return;}
+            family?.leave();
             renderUI();
         };
     }
@@ -197,6 +360,7 @@ window.addEventListener("DOMContentLoaded", () => {
     // Listen-ID beim Umbenennen beibehalten, damit keine Referenzen verloren gehen.
     const renameListBtn = document.getElementById("renameListBtn");
     if (renameListBtn) renameListBtn.onclick = async () => {
+        closeListPicker();
         const list = state.lists[state.activeList];
         const name = (await askName("Neuer Listenname?", list.name))?.trim();
         if (!name || name === list.name) return;
@@ -212,6 +376,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
     const deleteListBtn = document.getElementById("deleteListBtn");
     if (deleteListBtn) deleteListBtn.onclick = async () => {
+        closeListPicker();
         const ids = Object.keys(state.lists);
         if (ids.length <= 1) {
             notify("Mindestens eine Einkaufsliste muss erhalten bleiben.");
@@ -231,6 +396,7 @@ window.addEventListener("DOMContentLoaded", () => {
             state.activeCategory = previousCategory;
             return;
         }
+        family?.leave();
         renderUI();
     };
 
@@ -239,42 +405,45 @@ window.addEventListener("DOMContentLoaded", () => {
     const closeBtn      = document.querySelector(".close-btn");
 
     if (settingsBtn) settingsBtn.addEventListener("click", openSettings);
-    if (closeBtn)    closeBtn.addEventListener("click", closeSettings);
-    // Backdrop click should also close settings
-    const settingsBackdrop = document.getElementById("settingsBackdrop");
-    if (settingsBackdrop) settingsBackdrop.addEventListener("click", closeSettings);
+    if (closeBtn) closeBtn.addEventListener("click", () => {
+        closeSettings();
+        // Return the trigger before the native close event fires on the next frame.
+        placeNav();
+        settingsBtn.focus({preventScroll:true});
+    });
 
     // --- Items ---
     const itemInput = document.getElementById("itemInput");
+    document.getElementById("openShoppingList").addEventListener("click", () => {
+        listSelect.scrollIntoView({block: "start"});
+    });
+    const addPanel = document.getElementById("addItemPanel");
+    const openAddItem = document.getElementById("openAddItem");
+    openAddItem.addEventListener("click", () => {
+        if (family?.active()) return family.compose();
+        const list = state.lists[state.activeList];
+        document.getElementById("addItemListName").textContent = list.name;
+        addPanel.showModal();
+        itemInput.focus();
+    });
+    document.getElementById("closeAddItem").addEventListener("click", () => addPanel.close());
     itemInput.addEventListener("keydown", e => {
-        if (e.key === "Enter") addItem();
+        if (e.key === "Enter" && !e.isComposing) addItem();
     });
 
     
-    // --- Favoriten ---
     const addBtn = document.querySelector(".add-btn");
     if (addBtn) addBtn.onclick = () => addItem();
-    const favInput = document.getElementById("favInput");
-    const favCategorySelect = document.getElementById("favCategorySelect");
-
-    favInput.addEventListener("keydown", e => {
-        if (e.key === "Enter") saveNewFavorite(favCategorySelect.value);
-    });
-
-    document.getElementById("favAddBtn").onclick = () => {
-        saveNewFavorite(favCategorySelect.value);
-    };
-
     // --- Kategorien ---
     const catInput = document.getElementById("catInput");
     catInput.addEventListener("keydown", e => {
-        if (e.key === "Enter") saveNewCategory();
+        if (e.key === "Enter" && !e.isComposing) saveNewCategory();
     });
 
     document.getElementById("catAddBtn").onclick = saveNewCategory;
 
     // --- Suche ---
-    document.getElementById("searchInput").addEventListener("input", filterList);
+    document.getElementById("searchInput").addEventListener("input", () => family?.active() ? family.filter() : filterList());
 
     // --- Settings ---
     document.getElementById("themeSelect").addEventListener("change", changeTheme);

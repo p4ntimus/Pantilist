@@ -156,7 +156,7 @@ export function loadData() {
         const theme = localStorage.getItem(THEME_KEY);
         const size = localStorage.getItem(SIZE_KEY);
         if (["default", "forest", "diablo", "blackfantasy", "unicorn", "coreblue"].includes(theme)) state.theme = theme;
-        state.size = ["normal", "large", "xlarge"].includes(size) ? size : "normal";
+        state.size = ["compact", "normal", "large", "xlarge"].includes(size) ? size : "normal";
     } catch (error) {
         console.warn("Einstellungen konnten nicht geladen werden.", error);
     }
