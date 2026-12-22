@@ -5,6 +5,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Pantilist</title>
+  <style>
+    #familyPanel:not([data-pane=account]) #familyAccount:has(#familySelected:not([hidden])) > #deleteAccount {display:none}
+    #deleteAccount button {width:100%;margin-top:8px}
+    #prefsBackup .secure-backup {display:grid;gap:8px;margin-block:14px;padding:12px;border:1px solid var(--shop-border);border-radius:14px}
+    #prefsBackup summary {padding-block:14px;cursor:pointer}
+    #prefsBackup .secure-backup input {width:100%;box-sizing:border-box}
+  </style>
   <meta name="application-name" content="Pantilist">
   <meta name="apple-mobile-web-app-title" content="Pantilist">
   <style>
@@ -142,9 +149,10 @@
   </main>
 
   <dialog id="releaseNews" aria-labelledby="newsHeadline">
-    <small>Pantilist · 051c</small>
+    <small>Pantilist · 052</small>
     <h2 id="newsHeadline">Was ist neu?</h2>
     <div id="releaseNotes">
+      <p>Unter Datensicherung kannst du eine Datei mit Passwort schützen. Die gespeicherte Anmeldung gilt auf diesem Gerät höchstens 14 Tage. Im Familienkonto kannst du eine Kontolöschung beantragen oder den Antrag zurücknehmen.</p>
       <p>Die untere Leiste bleibt in Familie und Einstellungen sichtbar. Du kannst direkt zur Liste zurückkehren oder einen Artikel hinzufügen.</p>
       <p>Auf dem Startbildschirm heißt die App jetzt Pantilist. Bei vorhandenen Installationen kann das etwas dauern.</p>
       <p>Du kannst während des Abgleichs weiter abhaken. Wenn jemand denselben Artikel inzwischen geändert hat, prüfe den aktuellen Stand in der Familienliste.</p>
@@ -207,7 +215,8 @@
     <h3 id="recoveryTitle"></h3><p id="recoveryMessage"></p>
     <div id="recoveryOptions" hidden>
       <p>Die Originaldaten werden nicht automatisch gelöscht. Sichere sie zuerst als Rohdaten-Datei. Diese Datei dient der Fehleranalyse, nicht dem normalen Import.</p>
-      <button id="recoveryExport" type="button">Originaldaten sichern</button>
+      <button id="recoveryExport" type="button">Originaldaten unverschlüsselt sichern</button>
+      <label class="item-action-field">Bei geschützten Dateien zuerst das Passwort eingeben<input type="password" id="recoveryPass" autocomplete="off" maxlength="256"></label>
       <label class="item-action-field">Vorhandene Pantilist-Sicherung auswählen<input id="recoveryFile" type="file" accept=".json,application/json"></label>
       <p id="recoverySummary" role="status"></p>
       <button id="recoveryRestore" type="button" disabled>Sicherung wiederherstellen und neu laden</button>
@@ -237,7 +246,7 @@
           <input id="familyRemember" type="checkbox" aria-describedby="familyRememberHint">
           <span>Auf diesem Gerät angemeldet bleiben</span>
         </label>
-        <small id="familyRememberHint">Nur auf eigenen Geräten auswählen.</small>
+        <small id="familyRememberHint">Nur auf eigenen Geräten auswählen. Nach spätestens 14 Tagen meldest du dich neu an.</small>
       <small id="googlePrivacy">Zur Anmeldung erhält Supabase von Google deine Kennung, E-Mail und Profildaten wie Name und Bildadresse. Deinen Anzeigenamen in der Familie wählst du selbst. <a style="color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:8px 0" target="_blank" rel="noopener noreferrer" href="datenschutz.html#familie">Datenschutz bei Google-Anmeldung</a></small>
       <button aria-describedby="googlePrivacy" id="familyGoogle" type="button" hidden>Mit Google anmelden</button>
       <small id="familyGoogleHint" role="status" hidden></small>
@@ -428,6 +437,14 @@
       <form id="familyJoinForm" hidden><small>Füge den Code ein. Vor dem Beitritt siehst du den Familiennamen.</small><label>Einladungscode<input id="familyJoinCode" maxlength="64" required autocomplete="off" placeholder="Code hier einfügen"></label><button type="submit">Einladung prüfen</button></form>
       </details>
       <div><a style="color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:8px 0" target="_blank" rel="noopener noreferrer" href="datenschutz.html#kontakt">Datenschutz und Konto löschen lassen</a></div>
+      <details id="deleteAccount" class="family-fold">
+        <summary>Kontolöschung beantragen</summary>
+        <p>Die Projektleitung prüft den Antrag und klärt, wer gemeinsame Listen behält. Bis zur Bearbeitung kannst du den Antrag hier zurücknehmen. Private Listen und Gerätebenachrichtigungen bleiben auf diesem Gerät.</p>
+        <p id="deleteStatus" role="status"></p>
+        <button type="button" id="deleteCheck">Status prüfen</button>
+        <button type="button" id="deleteSubmit" hidden>Antrag stellen</button>
+        <button type="button" id="deleteCancel" hidden>Antrag zurücknehmen</button>
+      </details>
       <div class="family-toolbar"><button id="familyLogout" type="button">Abmelden</button></div>
     </section>
     <p id="familyStatus" role="status" aria-live="polite"></p>
@@ -544,9 +561,22 @@
         <button id="channelRetry" type="button" hidden>Erneut prüfen</button>
       </section>
       <section id="prefsBackup" hidden>
-        <p>Sichere Listen, Artikel, Kategorien, Favoriten und Verlauf als JSON-Datei.</p>
-        <p>Die Datei enthält private Einkaufsdaten. Beim Import bleiben vorhandene Listen erhalten.</p>
-        <div class="list-management-actions"><button id="exportBackupBtn" type="button">Sicherung exportieren</button><button id="importBackupBtn" type="button">Sicherung importieren</button></div>
+        <p>Die Sicherung enthält private Listen, Artikel, Kategorien, Favoriten und Verlauf. Familienlisten bleiben auf dem Server.</p>
+        <div class="secure-backup">
+          <strong>Mit Passwort sichern</strong>
+          <label for="backupPass">Passwort für die Datei</label>
+          <input id="backupPass" type="password" maxlength="256" autocomplete="new-password" placeholder="Mindestens 12 Zeichen">
+          <label for="backupRepeat">Passwort wiederholen</label>
+          <input id="backupRepeat" type="password" maxlength="256" autocomplete="new-password">
+          <small>Wähle ein eigenes langes Passwort. Ohne dieses Passwort lässt sich die Datei nicht wiederherstellen.</small>
+          <button type="button" id="secureExport">Verschlüsselt sichern</button>
+        </div>
+        <p>Zum Import einer geschützten Datei oben das Passwort einmal eingeben. Vorhandene Listen bleiben erhalten.</p>
+        <button id="importBackupBtn" type="button">Sicherung importieren</button>
+        <details><summary>Ohne Passwort exportieren</summary>
+          <p>Jeder mit Zugriff auf diese Datei kann deine privaten Listen lesen.</p>
+          <button id="exportBackupBtn" type="button">Unverschlüsselte Kopie speichern</button>
+        </details>
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </section>
       <section id="prefsFeedback" hidden>
@@ -603,7 +633,7 @@
       <section id="prefsAbout" hidden>
         <button type="button" id="releaseOpen">Was ist neu?</button>
         <button type="button" id="systemOpen">Systemhinweise</button>
-        <div class="app-build-bar"><span id="appBuild">Family 05 · Build 051c</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
+        <div class="app-build-bar"><span id="appBuild">Family 05 · Build 052</span><button id="updateAppBtn" type="button" hidden>Update prüfen</button><span id="updateStatus" role="status" aria-live="polite"></span></div>
         <p>Pantilist speichert deine privaten Einkaufslisten auf diesem Gerät. Sie sind auch offline verfügbar.</p>
       </section>
     </div>

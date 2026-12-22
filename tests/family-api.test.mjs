@@ -154,3 +154,24 @@ test("device notifications work without user credentials and reject incomplete s
  fail=true;
  await assert.rejects(api.appChannels("test",null,null,keys),/nicht bestätigt/);
 });
+
+test("remembered sessions have an absolute local expiry across rotation",async()=>{
+ const env={localStorage:browserStorage(),sessionStorage:browserStorage()};
+ const key="pantilist:family:session:"+config.url;
+ const session=familySession(config.url,async()=>({...credentials,access_token:"new"}),env);
+ session.save({...credentials,expires_in:1},true);
+ const prior=JSON.parse(env.localStorage.getItem(key));
+ assert.ok(prior.until>Date.now()&&prior.until<=Date.now()+14*86400000);
+ assert.equal(await session.access(),"new");
+ assert.equal(JSON.parse(env.localStorage.getItem(key)).until,prior.until);
+ env.localStorage.setItem(key,JSON.stringify({...prior,until:Date.now()-1}));
+ assert.equal(familySession(config.url,null,env).info(),null);
+ assert.deepEqual(env.localStorage.values(),[]);
+});
+test("switching to a tab session leaves no remembered login behind",()=>{
+ const env={localStorage:browserStorage(),sessionStorage:browserStorage()};
+ const a=familySession(config.url,null,env);
+ a.save(credentials,true);a.save(credentials,false);
+ assert.deepEqual(env.localStorage.values(),[]);
+ assert.equal(env.sessionStorage.values()[0].includes("refresh-example"),false);
+});

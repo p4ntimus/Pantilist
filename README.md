@@ -2,8 +2,23 @@
 
 Mobile-first Einkaufslisten-PWA mit Kategorien, Favoriten, mehreren Listen, Themes und Offline-Nutzung.
 
-**Vorschau vom 21.12.2026 · Family 05 · Build 051c · SW v110**  
+**Vorschau vom 22.12.2026 · Family 05 · Build 052 · SW v111**  
 [App öffnen](https://pantilist-git-feature-family-foundation-p4ntimus-projects.vercel.app/) · [Einkaufsmodus und Lesbarkeit](#einkaufsmodus-und-lesbarkeit) · [Praxistest 049](#praxistest-049) · [Änderungsprotokoll](CHANGELOG.md)
+
+## Sicherheit · 052
+
+Die gespeicherte Anmeldung ist ab Anmeldung oder erster Übernahme einer älteren Sitzung lokal auf 14 Tage begrenzt. Tokenrotation verlängert die Grenze nicht. Eine serverseitige Sitzungsbegrenzung und ein Wechsel auf HttpOnly-Cookies sind offen. Keine Browserdaten auf gemeinsam genutzten Geräten belassen. Die Web-App nutzt Sicherheitsheader über die Projektkonfiguration in Pantilist/vercel.json.
+
+Geschützte Exporte verwenden Web Crypto mit AES-256-GCM, eigener Zufallskennung für jede Schlüsselableitung (16 Byte Salt), 12 Byte IV und PBKDF2-SHA-256 (600000 Iterationen). Passwort und Datei werden lokal verarbeitet. Private Arbeitsdaten, Rohdaten für die Wiederherstellung und bewusst ungeschützte JSON-Kopien sind weiterhin unverschlüsselt. Lokale Daten sind nicht an ein Google-Konto gebunden.
+
+### Löschanträge in der geschlossenen Alpha
+
+1. Die Projektleitung prüft an jedem Testtag die offenen Anträge in family_private.deletion_requests. Es gibt keine automatische Benachrichtigung. Nur Konto-ID und Antragszeit werden für diesen Vorgang gespeichert. Prüfen, ob ein Antrag noch offen ist, bevor er bearbeitet wird. Keine Kennungen im Repository ablegen.
+2. Identität über einen vereinbarten privaten Kontakt prüfen und Folgen klären. Bei der letzten Adminrolle Übergabe oder Entscheidung über gemeinsame Inhalte einholen. Datensparsam dokumentieren. Eine Rücknahme beendet den offenen Antrag.
+3. Vor der Ausführung die Zuordnung von Mitgliedschaften, Einladungen, Push-Abos, Offline-Vormerkungen, Sitzungen und geteilten Daten prüfen. Bei unklarer Zuordnung keine Daten löschen. Die Kontolöschung erfolgt manuell. Erneuerbare Sitzungen widerrufen, aktuelle Zugriffe berücksichtigen und Rechte entziehen. Rücknahme unmittelbar vor Ausführung erneut prüfen. Durch Löschen des Auth-Kontos entfällt die Antragszeile automatisch.
+4. Rechte, verbleibende Inhalte und Wiederherstellung aus Sicherungen isoliert nachprüfen. Abschluss privat bestätigen. Gerätekanäle und private Listen verwaltet der Nutzer auf dem Gerät. Alte Backups und anonyme Rückmeldungen sind gesondert zu behandeln. Vor Ausweitung Löschung und Wiederherstellung vollständig mit Testkonten proben und Fristen festlegen.
+
+Geräte-Push bleibt ohne Konto verfügbar. Den internen Namensraum pantilist_device nicht in der Data API freigeben. PostgreSQL-Tests laufen getrennt von der Alpha. Auf zwei Smartphones mit Testdaten den Familienwechsel und Rechteentzug nach einer Offline-Phase prüfen.
 
 ## Gemeinsamer Einkauf · 051
 
@@ -253,7 +268,7 @@ Unter **Einstellungen → Feedback** wählen die Testpersonen „Gut gelaufen“
 
 ## Praxistest 049
 
-**Begonnen, teilweise bestätigt.** Für weitere Prüfungen Build 051c verwenden. Das [Entwicklerhandbuch, Abschnitt 8.1](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält das gemeinsame Protokoll. Beide nutzen eigene Google-Konten. A gründet eine separate Testfamilie und lädt B ein. Beide dürfen sich über Discord helfen. Die Projektleitung gibt während des Tests keine Bedienhinweise.
+**Begonnen, teilweise bestätigt.** Für weitere Prüfungen Build 052 verwenden. Das [Entwicklerhandbuch, Abschnitt 8.1](https://docs.google.com/document/d/1aBd_ES-ucbKYlOCVTpeUW9UfHZ2HiDP018nOEs-FNZ8/edit) enthält das gemeinsame Protokoll. Beide nutzen eigene Google-Konten. A gründet eine separate Testfamilie und lädt B ein. Beide dürfen sich über Discord helfen. Die Projektleitung gibt während des Tests keine Bedienhinweise.
 
 **Vor dem Start** · Die Vercel-Vorschau ist geschützt. Der früher dokumentierte Freigabelink ist abgelaufen. Beide Geräte müssen im verwendeten Browser die Vorschau öffnen können. Unter „Einstellungen → Über Pantilist“ die Kennung 048o6 prüfen. Ein Familienlink ersetzt den Vorschauzugang nicht. Bei einer Vercel-Anmeldeseite zuerst den Zugang klären. Keine Browserdaten löschen.
 

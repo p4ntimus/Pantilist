@@ -2,6 +2,8 @@
 export function familySession(base, request, environment = globalThis) {
     const key = "pantilist:family:session:" + base;
     const validId = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
+    // A refresh may rotate tokens but never extend this local deadline.
+    const maxAge = 14 * 86400000;
     let storage;
     let current = null;
     let pending;
@@ -23,6 +25,19 @@ export function familySession(base, request, environment = globalThis) {
                 const source = environment[name];
                 const value = read(source);
                 if (value) {
+                    if (name === "localStorage") {
+                        if (value.until === undefined) {
+                            // Bound existing profiles once on upgrade.
+                            value.until = Date.now() + maxAge;
+                            source.setItem(key, JSON.stringify(value));
+                        }
+                        if (!Number.isFinite(value.until) || value.until <= Date.now() || value.until > Date.now()+maxAge) {
+                            source.removeItem(key);
+                            continue;
+                        }
+                    } else {
+                        delete value.refreshToken;
+                    }
                     storage = source;
                     current = value;
                     break;
@@ -40,10 +55,14 @@ export function familySession(base, request, environment = globalThis) {
         storage = undefined;
     }
 
-    function save(data, remember) {
+    function save(data, remember, until = Date.now()+maxAge) {
         if (!validId.test(data?.user?.id) || typeof data.access_token !== "string" ||
             !data.access_token || !Number.isFinite(data.expires_in) || data.expires_in <= 0) {
             throw Error("Anmeldung konnte nicht bestätigt werden.");
+        }
+        if (remember && until <= Date.now()) {
+            clear();
+            throw Error("Bitte erneut anmelden.");
         }
         current = {
             userId: data.user.id,
@@ -52,8 +71,11 @@ export function familySession(base, request, environment = globalThis) {
         };
         if (remember && typeof data.refresh_token === "string" && data.refresh_token) {
             current.refreshToken = data.refresh_token;
+            current.until = until;
         }
         try {
+            // A new sign-in must not leave the prior profile available on reload.
+            environment[remember ? "sessionStorage" : "localStorage"]?.removeItem(key);
             storage = environment[remember ? "localStorage" : "sessionStorage"];
             storage.setItem(key, JSON.stringify(current));
         } catch {
@@ -62,8 +84,8 @@ export function familySession(base, request, environment = globalThis) {
     }
 
     function info() {
-        if (current && current.expiresAt <= Date.now() && !current.refreshToken) clear();
-        return current ? {userId: current.userId, expiresAt: current.expiresAt} : null;
+        if (current && (current.until <= Date.now() || (current.expiresAt <= Date.now() && !current.refreshToken))) clear();
+        return current ? {userId: current.userId, expiresAt: current.until || current.expiresAt} : null;
     }
 
     async function renew(previous) {
@@ -94,7 +116,7 @@ export function familySession(base, request, environment = globalThis) {
             clear();
             throw Error("Bitte erneut anmelden.");
         }
-        save(data, true);
+        save(data, true, original.until);
     }
 
     async function access() {
@@ -113,7 +135,7 @@ export function familySession(base, request, environment = globalThis) {
     function onStorageChange(event) {
         if (!storage || event.storageArea !== storage || (event.key !== key && event.key !== null)) return false;
         const latest = read(storage);
-        if (current && latest?.userId === current.userId) {
+        if (current && latest?.userId === current.userId && latest.until === current.until && latest.until > Date.now()) {
             current = latest;
             return false;
         }

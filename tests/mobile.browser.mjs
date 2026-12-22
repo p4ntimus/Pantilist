@@ -1096,8 +1096,21 @@ try {
         await add(page,"1,5 l Milch");
         await controlled(page);await context.setOffline(true);
         await openPreferences(page,"Backup");
+        await page.fill("#backupPass","Muster für offline 052");
+        await page.fill("#backupRepeat","Muster für offline 052");
+        const encrypted=page.waitForEvent("download");
+        await page.click("#secureExport");
+        const sealed=await readFile(await (await encrypted).path(),"utf8");
+        assert.ok(!sealed.includes("Milch"));
+        assert.equal(await page.inputValue("#backupPass"),"");
+        await page.fill("#backupPass","Muster für offline 052");
+        await page.locator("#backupFile").setInputFiles({name:"protected.json",mimeType:"application/json",buffer:Buffer.from(sealed)});
+        await page.locator("#appDialogMessage").filter({hasText:"importieren?"}).waitFor();
+        await page.click("#appDialogNo");
+        await page.click("#prefsBackup summary");
         const downloadPromise=page.waitForEvent("download");
         await page.locator("#exportBackupBtn").click();
+        await page.click("#appDialogYes");
         const download=await downloadPromise;
         assert.match(download.suggestedFilename(),/^Pantilist-Sicherung-.*\.json$/);
         const raw=await readFile(await download.path(),"utf8"),backup=JSON.parse(raw);
@@ -1143,7 +1156,8 @@ try {
     await test("mobile: damaged local data can be exported and restored from validated backup",async()=>fresh(async(page)=>{
         await add(page,"Rettung Brot");
         const data=await stored(page);
-        const raw=JSON.stringify({format:"pantilist-backup",version:1,data});
+        const raw=await page.evaluate(async data=>(await import("./assets/js/backup.js")).protectBackup(
+            JSON.stringify({format:"pantilist-backup",version:1,data}),"Rettung der Testliste"),data);
         await page.evaluate(k=>localStorage.setItem(k,"{broken"),key);
         await page.reload();
         await page.locator("#recoveryPanel").waitFor({state:"visible"});
@@ -1154,6 +1168,7 @@ try {
         await page.locator("#recoveryFile").setInputFiles({name:"bad.json",mimeType:"application/json",buffer:Buffer.from("{}")});
         await page.waitForFunction(()=>document.querySelector("#recoveryStatus").textContent.includes("Ungültige Sicherung"));
         assert.equal(await page.locator("#recoveryRestore").isDisabled(),true);
+        await page.fill("#recoveryPass","Rettung der Testliste");
         await page.locator("#recoveryFile").setInputFiles({name:"backup.json",mimeType:"application/json",buffer:Buffer.from(raw)});
         await page.waitForFunction(()=>!document.querySelector("#recoveryRestore").disabled);
         await page.locator("#recoveryRestore").click();
@@ -1179,6 +1194,7 @@ try {
         const code="a".repeat(64),rows=[],revoked=[];
         const sharedList="00000000-0000-4000-8000-000000000005",otherList="00000000-0000-4000-8000-000000000006";
         const lists=[],requests=[],items=[],templates=[],profiles=new Map(),extraPeople=[];let lostResponse=true;
+        let deletionStamp=null;
         let delayHouseholds=false,failHouseholds=false,asRequester=false,rights=["wish"],savedRights=["wish"],pendingAccess="read";
         const decisions=[],requestedAccess=[];
         const calls=[];
@@ -1191,6 +1207,12 @@ try {
             if(path.endsWith("/authorize"))return r.fulfill({status:302,headers:{location:url.searchParams.get("redirect_to")+"?code=example"}});
             if(path.endsWith("/settings"))data={external:{google:true}};
             else if(url.searchParams.get("grant_type")==="pkce")data={user:{id:user,user_metadata:{full_name:"Google Testname",picture:"https://example.org/avatar.png"}},access_token:"test-only-jwt",refresh_token:"test-only-refresh",expires_in:3600};
+            else if(path.endsWith("/account_deletion")){
+                const action=req.postDataJSON().p_action;
+                if(action==="request")deletionStamp="2026-12-22T00:00:00Z";
+                if(action==="cancel")deletionStamp=null;
+                data={requested_at:deletionStamp};
+            }
             else if(path.endsWith("/family_create_household")){rows.push({household_id:home,role:"admin",households:{id:home,name:"Unser Haushalt"}});data=home;}
             else if(path.endsWith("/family_invitation_preview"))data=[{family_name:"Zweiter Haushalt",already_member:false}];
             else if(path.endsWith("/family_accept_invitation")){rows.push({household_id:other,role:"member",households:{id:other,name:"Zweiter Haushalt"}});data=other;}
@@ -2032,7 +2054,17 @@ try {
             await page.locator("#appDialogNo").click();await idle();
             assert.equal(await profilesUI.count(),6);
             await page.setViewportSize(mobile.viewport);
-            await go("Account");
+            await go("Account");await idle();
+            await page.click("#deleteAccount summary");
+            await page.locator("#deleteSubmit").waitFor();await idle();
+            await dialogClick(page,"#deleteSubmit",false);await idle();
+            assert.equal(deletionStamp,null);
+            await dialogClick(page,"#deleteSubmit",true);
+            await page.locator("#deleteCancel").waitFor();await idle();
+            assert.ok(deletionStamp);
+            await dialogClick(page,"#deleteCancel",true);
+            await page.locator("#deleteSubmit").waitFor();await idle();
+            assert.equal(deletionStamp,null);
             await page.locator("#familyLogout").click();await page.locator("#familyGoogle").waitFor();
             assert.equal(await bell.isVisible(),false);
             assert.equal(await page.locator("#familyAccount").isVisible(),false);

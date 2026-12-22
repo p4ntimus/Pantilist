@@ -90,7 +90,7 @@ export function bindFamily(){
     document.addEventListener("visibilitychange",retrySelection);
     // A delayed response must not switch views while someone is shopping locally.
     document.addEventListener("pointerdown",event=>{
-        if(!el("listResume").hidden&&!el("listResume").contains(event.target))finishResume();
+        if(!el("listResume").hidden&&!el("listResume").contains(event.target)&&!el("releaseNews").contains(event.target))finishResume();
     },true);
     const names=new Map();
     const memberName=id=>names.get(id)||"Ehemaliges Mitglied";
@@ -221,9 +221,45 @@ export function bindFamily(){
         await refresh(id);navigate("home");startPolling();panel.scrollTop=0;
         status("Familie beigetreten.");
     });
+    const deletion=el("deleteAccount"),deletionStatus=el("deleteStatus");
+    let deletionUser=null;
+    function resetDeletion(){
+        deletionUser=null;
+        deletionStatus.textContent="";
+        show("deleteSubmit",false);show("deleteCancel",false);
+    }
+    function deletionAction(action){
+        const owner=api.getSession()?.userId;
+        if(!owner||!deletion.open||action!=="status"&&owner!==deletionUser)return;
+        run(async()=>{
+            if(action!=="status"&&!await askConfirm(action==="request"
+                ?"Kontolöschung bei der Projektleitung beantragen? Es wird noch nichts gelöscht."
+                :"Den offenen Löschantrag zurücknehmen?"))return;
+            if(owner!==api.getSession()?.userId||!deletion.open)return;
+            resetDeletion();
+            deletionStatus.textContent="Antrag wird geprüft …";
+            try{
+                const result=await api.accountDeletion(action);
+                if(owner!==api.getSession()?.userId||!deletion.open)return;
+                const stamp=result?.requested_at;
+                if(stamp!==null&&(typeof stamp!=="string"||!Number.isFinite(Date.parse(stamp))))throw Error();
+                deletionUser=owner;
+                deletionStatus.textContent=stamp?"Antrag vom "+new Date(stamp).toLocaleDateString("de-DE")+" liegt zur Prüfung vor.":"Kein offener Antrag.";
+                show("deleteSubmit",!stamp);show("deleteCancel",!!stamp);
+            }catch{
+                if(owner===api.getSession()?.userId)deletionStatus.textContent="Status nicht bestätigt. Bitte erneut prüfen oder die Projektleitung kontaktieren.";
+            }
+        });
+    }
+    deletion.ontoggle=()=>{resetDeletion();if(deletion.open)deletionAction("status");};
+    el("deleteCheck").onclick=()=>deletionAction("status");
+    el("deleteSubmit").onclick=()=>deletionAction("request");
+    el("deleteCancel").onclick=()=>deletionAction("cancel");
+    panel.addEventListener("close",()=>{deletion.open=false;resetDeletion();});
     function view(){
         refreshFeedback();
         const user=api.getSession();
+        if(!user||deletionUser&&deletionUser!==user.userId){deletion.open=false;resetDeletion();}
         show("familyUnavailable",!api.configured);
         show("familyAuth",api.configured&&!user);
         show("familyPrivacy",!user);

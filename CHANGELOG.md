@@ -1,5 +1,9 @@
 # Changelog
 
+## 22.12.2026 · Family 05 · Build 052 · Service Worker v111
+
+Geräte-Push über eine öffentliche Funktion mit Aufruferrechten, getrennte interne Ausführung. Löschantrag für das eigene Konto mit Bestätigung, Status und Rücknahme. Lokale Grenze von 14 Tagen für die gespeicherte Anmeldung. Passwortgeschützte Sicherung und Wiederherstellung, Sicherheitsheader und Datenschutzhilfe Version 6. Das Schließen der Versionshinweise bricht das Laden der Familienliste nicht mehr ab.
+
 ## 21.12.2026 · Family 05 · Build 051c · Service Worker v110
 
 Die Hauptnavigation bleibt in Familie und Einstellungen erreichbar. Der aktive Bereich ist markiert. Der direkte Wechsel schließt den bisherigen Bereich. Der Link aus den Benachrichtigungseinstellungen öffnet die Familie weiterhin mit Rückkehr zur Unterseite.

@@ -58,6 +58,7 @@ export function createFamilyApi(config,fetcher=globalThis.fetch){
     const rpc=(name,body)=>request("/rest/v1/rpc/"+name,{method:"POST",body});
     return {
         configured,getSession,onStorageChange:session.onStorageChange,
+        accountDeletion:action=>rpc("account_deletion",{p_action:action}),
         submitFeedback:({operation,build,topic,outcome,perspective,note})=>rpc("submit_alpha_feedback",{
             p_operation:id(operation),p_build:build,p_topic:topic,p_outcome:outcome,p_perspective:perspective,p_note:note
         }),

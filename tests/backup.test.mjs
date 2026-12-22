@@ -30,3 +30,17 @@ test("quota failure rolls back in-memory lists and selection",()=>{
  globalThis.localStorage.setItem=()=>{throw Error("quota");};
  assert.throws(()=>importBackup(raw));assert.equal(state.activeList,"default");assert.equal(Object.keys(state.lists).length,1);assert.equal(values.get("pantilist_lists_v2"),before);
 });
+
+import {protectBackup,openBackup} from "../Pantilist/assets/js/backup.js";
+test("protected backups use fresh randomness and fail closed before importing",async()=>{
+ const values=setup(),before=values.get("pantilist_lists_v2"),pass="Testphrase nur für 052";
+ const raw=exportBackup(),a=await protectBackup(raw,pass),b=await protectBackup(raw,pass);
+ assert.notEqual(a,b);assert.ok(!a.includes("Milch"));
+ assert.equal(await openBackup(a,pass),raw);
+ assert.equal(await openBackup(raw,""),raw);
+ await assert.rejects(protectBackup(raw,"kurz"));
+ await assert.rejects(openBackup(a,"falsches Passwort"));
+ const changed=JSON.parse(a);changed.data=(changed.data[0]==="A"?"B":"A")+changed.data.slice(1);
+ await assert.rejects(openBackup(JSON.stringify(changed),pass));
+ assert.equal(values.get("pantilist_lists_v2"),before);
+});
