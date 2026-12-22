@@ -210,3 +210,35 @@ end $$;
 reset role;
 rollback;
 
+
+-- No real accounts or deliveries. All records from this test roll back.
+begin;
+do $$begin
+ if has_function_privilege('anon','public.account_deletion(text)','execute') or
+    has_table_privilege('authenticated','family_private.deletion_requests','select,insert,update,delete')
+ then raise exception 'request privileges';end if;
+ if (select prosecdef from pg_proc where oid='public.device_notifications(text,text,text,text,boolean)'::regprocedure)
+ then raise exception 'privileged public wrapper';end if;
+end$$;
+set local role authenticated;
+set local request.jwt.claims='{}';
+set local request.jwt.claim.sub='00000000-0000-4000-8000-000000000001';
+do $$declare first_request jsonb;begin
+ first_request:=public.account_deletion('request');
+ if first_request->>'requested_at' is null or public.account_deletion('request')<>first_request then raise exception 'request';end if;
+end$$;
+set local request.jwt.claim.sub='00000000-0000-4000-8000-000000000002';
+do $$begin
+ if public.account_deletion('status')->>'requested_at' is not null or public.account_deletion('cancel')->>'requested_at' is not null then raise exception 'cross account';end if;
+end$$;
+set local request.jwt.claim.sub='00000000-0000-4000-8000-000000000001';
+do $$begin
+ if public.account_deletion('status')->>'requested_at' is null then raise exception 'request lost';end if;
+ if public.account_deletion('cancel')->>'requested_at' is not null then raise exception 'cancel';end if;
+end$$;
+set local request.jwt.claims='{"is_anonymous":true}';
+do $$begin
+ perform public.account_deletion('request');
+ raise exception 'anonymous deletion accepted';
+exception when insufficient_privilege then null;end$$;
+rollback;

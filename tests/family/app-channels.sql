@@ -24,6 +24,7 @@ reset role;
 do $$
 declare e text:='https://fcm.googleapis.com/fcm/send/synthetic'; k text:='B'||repeat('a',86); a text:=repeat('b',22); s jsonb; r record;
 begin
+ if has_schema_privilege('anon','family_private','usage') then raise exception 'guest sees private schema'; end if;
  if has_function_privilege('anon','public.pantilist_push_claim(integer)','execute') then raise exception 'dispatch grant';end if;
  perform public.device_notifications(e,k,a,'system-info',false);
  if family_private.enqueue_announcement('system-info')<>0 or family_private.enqueue_announcement('app-update')<>1 then raise exception 'filter';end if;
