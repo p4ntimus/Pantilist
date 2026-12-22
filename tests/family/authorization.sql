@@ -261,3 +261,30 @@ do $$begin
  if exists(select from family_private.app_devices where endpoint='https://fcm.googleapis.com/fcm/send/synthetic') then raise exception 'device remains';end if;
 end$$;
 rollback;
+
+-- No outbound transport. Test operator-only notification state in isolation.
+begin;
+do $$declare t uuid;u uuid; a uuid:='00000000-0000-4000-8000-000000000001';b uuid:='00000000-0000-4000-8000-000000000002';
+begin
+ if has_function_privilege('authenticated','family_private.claim_deletion_notice()','execute') or
+    has_function_privilege('anon','family_private.confirm_deletion_notice(uuid)','execute')
+ then raise exception 'notice grants';end if;
+ if family_private.claim_deletion_notice() is not null then raise exception 'unexpected notice';end if;
+ insert into family_private.deletion_requests(account_id) values(a),(b);
+ t:=family_private.claim_deletion_notice();
+ if t is null or not family_private.deletion_notice_pending(t) or family_private.claim_deletion_notice() is not null then raise exception 'duplicate claim';end if;
+ delete from family_private.deletion_requests where account_id in (a,b);
+ if family_private.deletion_notice_pending(t) then raise exception 'cancelled';end if;
+ insert into family_private.deletion_requests(account_id) values(a);
+ t:=family_private.claim_deletion_notice();
+ update family_private.deletion_requests set notice_lease_until=now()-interval '1 minute';
+ u:=family_private.claim_deletion_notice();
+ if u is null or t=u or family_private.confirm_deletion_notice(t) then raise exception 'retry';end if;
+ insert into family_private.deletion_requests(account_id) values(b);
+ if not family_private.confirm_deletion_notice(u) then raise exception 'ack';end if;
+ if (select notice_sent from family_private.deletion_requests where account_id=b) then raise exception 'late arrival';end if;
+ t:=family_private.claim_deletion_notice();
+ if t is null or not family_private.confirm_deletion_notice(t) then raise exception 'next batch';end if;
+ if family_private.claim_deletion_notice() is not null then raise exception 'repeat notice';end if;
+end$$;
+rollback;

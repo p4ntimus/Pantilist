@@ -1,5 +1,9 @@
 # Changelog
 
+## 22.12.2026 · Family 05 · Build 053 · Service Worker v113
+
+Datenschutzhilfe Version 7 und interne Sammelhinweise für offene Kontolöschanträge. Keine Empfängeradresse im Quellcode. Die separate Alpha-Aufgabe übernimmt den Versand. Konten werden weiterhin manuell geprüft.
+
 ## 22.12.2026 · Family 05 · Build 052a · Service Worker v112
 
 Das Passwortfeld ist auch beim Wiederherstellen nach einem fehlgeschlagenen Start verfügbar. Normale Eingaben bleiben bis zur Wiederherstellung gesperrt.
