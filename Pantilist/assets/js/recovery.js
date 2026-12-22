@@ -15,6 +15,8 @@ function showPanel(mode){
     else{panel.setAttribute("open","");panel.classList.add("recovery-fallback");}
     if(!recovery)return;
     const file=document.getElementById("recoveryFile"),restore=document.getElementById("recoveryRestore"),save=document.getElementById("recoveryExport"),status=document.getElementById("recoveryStatus"),summary=document.getElementById("recoverySummary");
+    // A failed startup disables all inputs. Re-enable only the recovery controls.
+    document.getElementById("recoveryPass").disabled=false;
     file.disabled=false;save.disabled=false;restore.disabled=true;
     let raw=null,selection=0;
     save.onclick=()=>{

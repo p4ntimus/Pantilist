@@ -1,5 +1,9 @@
 # Changelog
 
+## 22.12.2026 · Family 05 · Build 052a · Service Worker v112
+
+Das Passwortfeld ist auch beim Wiederherstellen nach einem fehlgeschlagenen Start verfügbar. Normale Eingaben bleiben bis zur Wiederherstellung gesperrt.
+
 ## 22.12.2026 · Family 05 · Build 052 · Service Worker v111
 
 Geräte-Push über eine öffentliche Funktion mit Aufruferrechten, getrennte interne Ausführung. Löschantrag für das eigene Konto mit Bestätigung, Status und Rücknahme. Lokale Grenze von 14 Tagen für die gespeicherte Anmeldung. Passwortgeschützte Sicherung und Wiederherstellung, Sicherheitsheader und Datenschutzhilfe Version 6. Das Schließen der Versionshinweise bricht das Laden der Familienliste nicht mehr ab.
