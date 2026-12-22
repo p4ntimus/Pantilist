@@ -242,3 +242,22 @@ do $$begin
  raise exception 'anonymous deletion accepted';
 exception when insufficient_privilege then null;end$$;
 rollback;
+
+-- The CI job streams this file directly to psql. Exercise both callers of the new wrapper.
+begin;
+update family_private.push_settings set enrollment_enabled=true, enabled=true;
+set local role anon;
+do $$declare s jsonb;begin
+ s:=public.device_notifications('https://fcm.googleapis.com/fcm/send/synthetic','B'||repeat('a',86),repeat('b',22),'system-info',true);
+ if s is distinct from '{"updates":false,"notices":true,"family":false}'::jsonb then raise exception 'guest notice';end if;
+end$$;
+set local role authenticated;
+do $$declare s jsonb;begin
+ s:=public.device_notifications('https://fcm.googleapis.com/fcm/send/synthetic','B'||repeat('a',86),repeat('b',22),'system-info',false);
+ if s is distinct from '{"updates":false,"notices":false,"family":false}'::jsonb then raise exception 'notice cancellation';end if;
+end$$;
+reset role;
+do $$begin
+ if exists(select from family_private.app_devices where endpoint='https://fcm.googleapis.com/fcm/send/synthetic') then raise exception 'device remains';end if;
+end$$;
+rollback;
