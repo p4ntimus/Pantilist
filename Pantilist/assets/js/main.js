@@ -135,11 +135,14 @@ window.addEventListener("DOMContentLoaded", () => {
         if(e.data?.type==="OPEN_RELEASE")showNews();
         if(e.data?.type==="OPEN_SYSTEM")showNews(true);
     });
-    let updated=false;
+    let updated=false,firstVisit=false;
     try{
         const previous=localStorage.getItem(seen);
         updated=previous?previous!==build:!!localStorage.getItem("pantilist_lists_v2");
-        if(!updated&&!previous)localStorage.setItem(seen,build);
+        if(!updated&&!previous){
+            firstVisit=!initialHash&&!window.location?.search;
+            localStorage.setItem(seen,build);
+        }
     }catch{}
     const logo = document.getElementById("brandLogo");
     const choice = document.getElementById("brandChoice");
@@ -186,6 +189,17 @@ window.addEventListener("DOMContentLoaded", () => {
     // 2. UI aufbauen
     //
     renderUI();
+    const welcome=document.getElementById("firstPrivacy");
+    if(firstVisit&&welcome){
+        welcome.hidden=false;
+        const hide=()=>{welcome.hidden=true;};
+        document.getElementById("dismissPrivacy").addEventListener("click",()=>{
+            hide();
+            document.getElementById("activeListName")?.focus();
+        });
+        document.querySelector(".shopping-nav")?.addEventListener("click",hide,{once:true});
+        document.querySelector("header")?.addEventListener("click",hide,{once:true});
+    }
 
     //
     // 3. gespeicherte Settings anwenden

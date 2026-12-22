@@ -1,5 +1,10 @@
 # Changelog
 
+## 22.12.2026 · Family 05 · Build 055 · Service Worker v115
+
+- Ersthinweis mit Zugang zur Datenschutz-Kurzhilfe v9, ohne zusätzliche Einwilligung oder neue Speicherkennung.
+- Regressionstest für Kontolöschung nach Übergabe der Administration im isolierten Testschema. Alpha bleibt geschlossen.
+
 ## 22.12.2026 · Family 05 · Build 054 · Service Worker v114
 
 Die freiwillige gespeicherte Anmeldung endet nach 90 Tagen ohne aktive Bedienung. Eingaben gelten auch offline und im selben Browserprofil über mehrere Tabs hinweg. Hintergrundabfragen und automatische Tokenwechsel verlängern die Frist nicht. Gültige ältere Sitzungen werden übernommen. Datenschutzhilfe Version 8.

@@ -122,6 +122,33 @@ do $$begin
  begin perform public.family_remove_member((select v::uuid from fixture where k='a'),'00000000-0000-4000-8000-000000000002');raise exception 'outsider removed member';exception when insufficient_privilege then null;end;
 end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+-- 055. Only in the isolated CI database with synthetic auth.users and rollback.
+select public.account_deletion('request');
+do $$declare h uuid:=(select v::uuid from fixture where k='a'); l uuid; r uuid:=gen_random_uuid();
+begin
+ l:=public.family_create_list(h,'Test 055');
+ perform public.family_submit_request(h,l,r,'Testbrot',1,'Stück');
+ perform public.family_decide_request(h,r,'approved');
+ insert into fixture values('r55',r::text);
+ perform public.family_create_invitation(h);
+end$$;
+reset role;
+do $$declare a uuid:='00000000-0000-4000-8000-000000000001'; h uuid:=(select v::uuid from fixture where k='a'); s uuid;
+begin
+ if current_database()<>'pantilist_test' then raise exception 'test DB only';end if;
+ begin
+  delete from auth.users where id=a;
+  raise exception 'active membership did not block deletion';
+ exception when foreign_key_violation then null;end;
+ update public.family_list_items set removed_by=a,removed_at=now(),removed_batch=gen_random_uuid()
+ where request_id=(select v::uuid from fixture where k='r55');
+ if not found then raise exception 'missing shared article';end if;
+ insert into family_private.push_subscriptions(household_id,user_id,endpoint,p256dh,auth_secret)
+ values(h,a,'https://fcm.googleapis.com/fcm/send/synthetic055','B'||repeat('a',86),repeat('b',22)) returning id into s;
+ insert into family_private.push_pending(subscription_id) values(s);
+ insert into fixture values('sub55',s::text);
+end$$;
+set local role authenticated;
 select public.family_set_member_role((select v::uuid from fixture where k='a'),'00000000-0000-4000-8000-000000000002','admin');
 select public.family_remove_member((select v::uuid from fixture where k='a'),auth.uid());
 do $$begin
@@ -151,6 +178,27 @@ reset role;
 do $assert$begin
  if exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname like 'family_%' and p.prosecdef) then raise exception 'privileged public function remains';end if;
 end$assert$;
+do $$declare a uuid:='00000000-0000-4000-8000-000000000001';
+ s uuid:=(select v::uuid from fixture where k='sub55'); r uuid:=(select v::uuid from fixture where k='r55');
+begin
+ if current_database()<>'pantilist_test' then raise exception 'test DB only';end if;
+ if exists(select from family_private.push_subscriptions where id=s)
+ or exists(select from family_private.push_pending where subscription_id=s)
+ or exists(select from public.household_members where user_id=a)
+ or not exists(select from family_private.deletion_requests where account_id=a)
+ then raise exception 'unexpected state after exit';end if;
+ -- Manual operator steps, no production delete function.
+ update public.household_invitations set revoked_at=now()
+ where created_by=a and revoked_at is null and used_at is null and expires_at>now();
+ update public.family_list_items set removed_by=null where removed_by=a;
+ delete from auth.users where id=a;
+ if not found then raise exception 'test account missing';end if;
+ if exists(select from family_private.deletion_requests where account_id=a)
+ or exists(select from public.household_invitations where created_by=a)
+ or not exists(select from public.family_requests where id=r and requested_by is null and decided_by is null)
+ or not exists(select from public.family_list_items where request_id=r and removed_by is null)
+ then raise exception 'shared data or account cleanup failed';end if;
+end$$;
 rollback;
 \echo 'Family authorization scenarios passed (household isolation, invitations, roles, departure, anonymous access).'
 

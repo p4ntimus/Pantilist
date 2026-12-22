@@ -85,6 +85,18 @@ async function controlled(page) {
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
 }
 try {
+    await test("mobile: first privacy notice links to the local help and dismisses once",async()=>fresh(async page=>{
+        await page.setViewportSize({width:320,height:568});
+        const card=page.locator("#firstPrivacy");
+        assert.ok(await card.isVisible());
+        assert.equal(await card.locator("a").getAttribute("href"),"datenschutz.html");
+        assert.ok(await card.evaluate(el=>el.scrollWidth<=el.clientWidth));
+        await page.tap("#dismissPrivacy");
+        assert.ok(await card.isHidden());
+        await page.reload();
+        await page.locator("#activeListName").waitFor();
+        assert.ok(await card.isHidden());
+    }));
     await test("mobile: release notes once after an upgrade, independent disabled opt-ins",async()=>fresh(async page=>{
         await page.evaluate(()=>localStorage.setItem("pantilist:release","previous"));
         await page.reload();
