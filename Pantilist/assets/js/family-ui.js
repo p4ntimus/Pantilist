@@ -267,9 +267,29 @@ export function bindFamily(){
         if(!user&&invites.token())invites.receive(invites.token());
         if(!user){show("familySetup",false);familyLoading(false);names.clear();resetBell();households=[];selected="";el("familyHouseholds").replaceChildren();el("familyMembers").replaceChildren();show("familySelected",false);clearInvite();shopping.clear(true);push.clear();}
         hub();
-        clearTimeout(timer);
-        if(user && user.expiresAt > Date.now())timer=setTimeout(()=>{if(!api.getSession()){view();checkGoogle();status("Sitzung abgelaufen. Bitte erneut anmelden.");}},Math.min(2147483647,Math.max(1,user.expiresAt-Date.now()+30)));
+        scheduleExpiry(user);
     }
+    function scheduleExpiry(user){
+        clearTimeout(timer);timer=null;
+        if(!user)return;
+        // A 90-day delay exceeds the browser timer range. Recheck after each slice.
+        timer=setTimeout(checkExpiry,Math.min(2147483647,Math.max(1,user.expiresAt-Date.now()+30)));
+    }
+    function checkExpiry(){
+        if(timer===null)return;
+        const user=api.getSession();
+        if(user){scheduleExpiry(user);return;}
+        view();checkGoogle();status("Sitzung abgelaufen. Bitte erneut anmelden.");
+    }
+    function activity(event){
+        if(!event.isTrusted||document.hidden||timer===null)return;
+        if(!api.getSession()){checkExpiry();return;}
+        api.recordActivity();
+    }
+    for(const type of ["pointerdown","click","keydown","wheel","input"])
+        document.addEventListener(type,activity,{capture:true,passive:true});
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkExpiry();});
+    window.addEventListener("pageshow",checkExpiry);
     let syncRequested=false;
     async function run(fn,{automatic=false,syncIfBusy=false}={}){
         if(busy&&syncIfBusy){syncRequested=true;return false;}

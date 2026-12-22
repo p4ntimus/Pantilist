@@ -155,13 +155,13 @@ test("device notifications work without user credentials and reject incomplete s
  await assert.rejects(api.appChannels("test",null,null,keys),/nicht bestätigt/);
 });
 
-test("remembered sessions have an absolute local expiry across rotation",async()=>{
+test("background rotation does not extend the 90-day inactivity limit",async()=>{
  const env={localStorage:browserStorage(),sessionStorage:browserStorage()};
  const key="pantilist:family:session:"+config.url;
  const session=familySession(config.url,async()=>({...credentials,access_token:"new"}),env);
  session.save({...credentials,expires_in:1},true);
  const prior=JSON.parse(env.localStorage.getItem(key));
- assert.ok(prior.until>Date.now()&&prior.until<=Date.now()+14*86400000);
+ assert.ok(prior.until>Date.now()&&prior.until<=Date.now()+90*86400000);
  assert.equal(await session.access(),"new");
  assert.equal(JSON.parse(env.localStorage.getItem(key)).until,prior.until);
  env.localStorage.setItem(key,JSON.stringify({...prior,until:Date.now()-1}));
@@ -174,4 +174,66 @@ test("switching to a tab session leaves no remembered login behind",()=>{
  a.save(credentials,true);a.save(credentials,false);
  assert.deepEqual(env.localStorage.values(),[]);
  assert.equal(env.sessionStorage.values()[0].includes("refresh-example"),false);
+});
+
+const day = 86400000;
+const sessionKey = "pantilist:family:session:"+config.url;
+function clockProfile(){
+    let time=Date.now();
+    return {localStorage:browserStorage(),sessionStorage:browserStorage(),Date:{now:()=>time},advance:ms=>{time+=ms;}};
+}
+test("offline activity on day 89 survives reload, expiry is exact and cannot be revived",()=>{
+    const env=clockProfile(),a=familySession(config.url,null,env);
+    a.save(credentials,true);
+    const start=env.Date.now();
+    env.advance(89*day);
+    a.recordActivity();
+    const b=familySession(config.url,null,env);
+    assert.equal(b.info().expiresAt,start+179*day);
+    env.advance(90*day-1);
+    assert.ok(b.info());
+    env.advance(1);
+    b.recordActivity();
+    assert.equal(b.info(),null);
+    assert.deepEqual(env.localStorage.values(),[]);
+    a.recordActivity();
+    assert.equal(a.info(),null);
+});
+test("migration retains the start of valid old sessions, not expired ones",()=>{
+    for(const remaining of [0,day]){
+        const env=clockProfile(),start=env.Date.now();
+        env.localStorage.setItem(sessionKey,JSON.stringify({userId:user,accessToken:"old",refreshToken:"old-refresh",expiresAt:start-1,until:start+remaining}));
+        const a=familySession(config.url,null,env);
+        if(!remaining){assert.equal(a.info(),null);continue;}
+        assert.equal(a.info().expiresAt,start+77*day);
+        env.advance(2*day);
+        assert.equal(familySession(config.url,null,env).info().expiresAt,start+77*day);
+    }
+});
+test("activity in another tab during a token rotation keeps the latest deadline",async()=>{
+    const env=clockProfile();
+    let done;
+    const a=familySession(config.url,()=>new Promise(resolve=>{done=resolve;}),env);
+    a.save(credentials,true);
+    const b=familySession(config.url,null,env);
+    env.advance(10*day);
+    const pending=a.access();
+    b.recordActivity();
+    a.onStorageChange({key:sessionKey+":activity",storageArea:env.localStorage});
+    done({...credentials,access_token:"new"});
+    assert.equal(await pending,"new");
+    assert.equal(b.onStorageChange({key:sessionKey,storageArea:env.localStorage}),false);
+    assert.equal(await b.access(),"new");
+    env.advance(89*day);
+    assert.ok(a.info());
+    env.advance(day);
+    assert.equal(b.info(),null);
+});
+test("tab-only sessions do not extend on activity or store activity",()=>{
+    const env=clockProfile(),a=familySession(config.url,null,env);
+    a.save(credentials,false);
+    env.advance(1000);a.recordActivity();
+    assert.deepEqual(env.localStorage.values(),[]);
+    env.advance(3600000);
+    assert.equal(a.info(),null);
 });

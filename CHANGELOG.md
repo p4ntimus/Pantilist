@@ -1,5 +1,9 @@
 # Changelog
 
+## 22.12.2026 · Family 05 · Build 054 · Service Worker v114
+
+Die freiwillige gespeicherte Anmeldung endet nach 90 Tagen ohne aktive Bedienung. Eingaben gelten auch offline und im selben Browserprofil über mehrere Tabs hinweg. Hintergrundabfragen und automatische Tokenwechsel verlängern die Frist nicht. Gültige ältere Sitzungen werden übernommen. Datenschutzhilfe Version 8.
+
 ## 22.12.2026 · Family 05 · Build 053 · Service Worker v113
 
 Datenschutzhilfe Version 7 und interne Sammelhinweise für offene Kontolöschanträge. Keine Empfängeradresse im Quellcode. Die separate Alpha-Aufgabe übernimmt den Versand. Konten werden weiterhin manuell geprüft.

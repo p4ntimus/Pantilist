@@ -2083,6 +2083,11 @@ try {
             await page.locator("#familyGoogle").click();
             await page.locator("#familyAccount").waitFor();
             await page.waitForFunction(()=>!document.querySelector("#familyPanel").hasAttribute("aria-busy"));
+            const activityKey="pantilist:family:session:https://test-project.supabase.co:activity";
+            const stamp=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k))?.at??0,activityKey);
+            const beforeSynthetic=await stamp();
+            await page.evaluate(()=>document.dispatchEvent(new Event("pointerdown")));
+            assert.equal(await stamp(),beforeSynthetic);
             const reopened = await context.newPage();
             await reopened.route("**/assets/js/family-config.js", route => route.fulfill({
                 contentType:"text/javascript",
@@ -2096,9 +2101,11 @@ try {
             await reopened.goto(url);
             await reopened.locator("#familyOpen").click();
             await reopened.locator("#familyAccount").waitFor();
+            assert.ok(await stamp()>beforeSynthetic);
             await go("Account");
             await page.locator("#familyLogout").click();
             await reopened.locator("#familyAuth").waitFor();
+            assert.equal(await stamp(),0);
             assert.equal(await reopened.evaluate(()=>JSON.stringify(localStorage).includes("test-only-refresh")),false);
             await reopened.close();
             assert.deepEqual(errors,[]);
